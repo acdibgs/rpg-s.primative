@@ -1,0 +1,66 @@
+{
+  "$id": "roll.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "actorId",
+    "skill",
+    "roll",
+    "effectiveSkill"
+  ],
+
+  "properties": {
+
+    "actorId": {
+      "type": "string"
+    },
+
+    "skill": {
+      "type": "string"
+    },
+
+    "roll": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+
+    "baseSkill": {
+      "type": "integer"
+    },
+
+    "difficultyModifier": {
+      "type": "integer"
+    },
+
+    "tierModifier": {
+      "type": "integer"
+    },
+
+    "effectiveSkill": {
+      "type": "integer"
+    },
+
+    "margin": {
+      "type": "integer"
+    },
+
+    "success": {
+      "type": "boolean"
+    },
+
+    "tier": {
+      "enum": [
+        "minorFailure",
+        "failure",
+        "majorFailure",
+        "criticalFailure",
+        "basicSuccess",
+        "goodSuccess",
+        "greatSuccess",
+        "exceptionalSuccess"
+      ]
+    }
+  }
+}

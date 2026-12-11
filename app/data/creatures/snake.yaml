@@ -1,0 +1,23 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: snake
+name: Snake
+size: small
+behavior:
+  id: predator
+  type: predator
+traits:
+- venomous
+- ambusher
+health: 8
+armor: 0
+movement: 3
+damage: 4
+reach: 1
+skills:
+  strike: 50
+  dodge: 50
+  sneak: 60
+harvest:
+  meat: 1
+  hide: 1
+  venom: 1

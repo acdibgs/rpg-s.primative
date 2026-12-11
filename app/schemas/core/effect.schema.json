@@ -1,0 +1,55 @@
+{
+  "$id": "effect.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "type",
+    "value"
+  ],
+
+  "properties": {
+
+    "type": {
+      "enum": [
+        "damage",
+        "healing",
+        "tierModifier",
+        "difficultyModifier",
+        "skillModifier",
+        "movementModifier",
+        "armorModifier",
+        "resistanceModifier",
+        "condition",
+        "resourceGain",
+        "resourceLoss"
+      ]
+    },
+
+    "value": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+
+    "duration": {
+      "enum": [
+        "instant",
+        "encounter",
+        "scene",
+        "day",
+        "permanent"
+      ]
+    },
+
+    "target": {
+      "enum": [
+        "self",
+        "ally",
+        "enemy",
+        "environment"
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: short_faced_bear
+name: Short-Faced Bear
+size: huge
+behavior:
+  id: apexPredator
+  type: apexPredator
+traits:
+- tough
+- fearsome
+- powerful
+health: 50
+armor: 3
+movement: 4
+damage: 11
+reach: 1
+skills:
+  strike: 70
+  dodge: 30
+  track: 50
+  survival: 70
+harvest:
+  meat: 5
+  hide: 4
+  bones: 2

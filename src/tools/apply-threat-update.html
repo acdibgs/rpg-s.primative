@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Apply threat update</title>
+<style>body{font-family:Arial,sans-serif;max-width:760px;margin:auto;padding:20px}.file{border:1px solid #ccc;border-radius:8px;padding:12px;margin-top:12px}.bad{color:#b91c1c}button{padding:8px 14px}</style></head>
+<body>
+<h1>Apply threat update</h1>
+<p>Select these four files from <b>rpg-s\rules</b> (hold Ctrl to pick several): beastiary, encounters, adventuring and training adventure. Your originals are not changed. Download each updated copy, then use it to replace the original.</p>
+<input type="file" id="pick" multiple accept=".md">
+<div id="out"></div>
+<script>
+const FORMULA = [/Threat = \(Health ÷ 10\) \+ Armor \+ Resistance \+ Damage/g, "Threat = (Health ÷ 10) + Armor + Damage + Dodge Resistance + Attack Resistance"];
+const NOTE = "Dodge Resistance uses Dodge. Attack Resistance uses the higher of Strike or Throw. A missing skill counts as 0.";
+const afterLine = line => [new RegExp(line.replace(/\./g, "\\.") + "(?!\\n\\n(Round Health down\\. )?Dodge Resistance)", "g"), line + "\n\n" + (line.startsWith("Add") ? "Round Health down. " : "") + NOTE];
+const charFormula = last => [new RegExp("\\+ Armor\\n\\+ Resistance\\n\\+ " + last, "g"), "+ Armor\n+ " + last + "\n+ Dodge Resistance\n+ Attack Resistance"];
+const HUNTER = [/- Resistance 1\n- Spear Damage 5/g, "- Spear Damage 5\n- Dodge 15 resistance = 0\n- Throw 25 resistance = 1"];
+
+const creatures = [["Snake",6,8],["Wild Cat",9,11],["Wolf",8,9],["Moa",11,12],["Boar",12,13],["Cave Lion",13,15],["Giant Hyena",13,14],["Saber-Toothed Cat",14,16],["Dire Wolf Alpha",14,16],["Terror Bird",17,18],["Terror Moa",18,19],["Short-Faced Bear",21,22]];
+const LIST = [["Snake",8],["Wolf",9],["Wild Cat",11],["Moa",12],["Komodo Dragon",12],["Boar",13],["Giant Hyena",14],["Cave Lion",15],["Bear",15],["Saber Cat",16],["Dire Wolf Alpha",16],["Alligator",16],["Terror Bird",18],["Terror Moa",19],["Cave Bear",19],["Short-Faced Bear",22],["Giant Crocodile",22],["Mammoth",23]]
+  .map(([n,t]) => n.padEnd(18) + t).join("\n");
+
+/* each rule: [label, pattern, replacement, expected count] */
+const FILES = {
+  "beastiary": [
+    ["Formula", ...FORMULA, 1],
+    ["Formula note", ...afterLine("Round Health down before calculating."), 1],
+    ["Bear example", /Resistance = 2\nDamage 8 += 8/g, "Damage 8   = 8\nDodge 20   = 0\nStrike 55  = 2", 1],
+    ["Threat list", /Wolf +8\n[\s\S]*?Mammoth +23/g, LIST, 1],
+    ...creatures.map(([n,o,v]) => [n + " " + o + " to " + v, new RegExp("(## " + n + "\\n\\s*Threat: )" + o + "\\b", "g"), "$1" + v, 1])
+  ],
+  "encounters": [
+    ["Formula", ...FORMULA, 1],
+    ["Formula note", ...afterLine("Round Health down before calculating."), 1],
+    ["Bear example", /- Resistance 2 = 2\n- Damage 8 = 8/g, "- Damage 8 = 8\n- Dodge 20 resistance = 0\n- Strike 55 resistance = 2", 1],
+    ["Character formula", ...charFormula("Weapon Damage"), 1],
+    ["Hunter example", ...HUNTER, 1],
+    ["Wolf entries", /- Wolf \(8\)/g, "- Wolf (9)", 6],
+    ["Three wolves total", /Encounter Threat = \*\*24\*\*/g, "Encounter Threat = **27**", 1],
+    ["Alpha", /Dire Wolf Alpha \(14\)/g, "Dire Wolf Alpha (16)", 1],
+    ["Pack total", /Encounter Threat: 38/g, "Encounter Threat: 43", 1]
+  ],
+  "adventuring": [
+    ["Party formula", ...charFormula("Weapon Damage"), 1],
+    ["Formula note", ...afterLine("Add all characters together."), 1],
+    ["Hunter example", ...HUNTER, 1],
+    ["Encounter formula", ...charFormula("Damage"), 1]
+  ],
+  "training adventure": [
+    ["Wolf threat, scene", /Threat: 8\b/g, "Threat: 9", 1],
+    ["Wolf threat, quick reference", /- Threat 8\b/g, "- Threat 9", 1],
+    ["River difficulty", /(Difficult|Extreme) \(-40\)/g, "Difficult (-20)", null],
+    ["River tier penalty removed", /Environment:\n\s*- Adverse \(-1 Tier\)\n\n/g, "", 2]
+  ]
+};
+
+function update(name, text){
+  const key = Object.keys(FILES).find(k => name.toLowerCase().includes(k));
+  if(!key) return null;
+  const crlf = text.includes("\r\n");
+  let t = text.replace(/\r\n/g, "\n");
+  const report = FILES[key].map(([label, pattern, replacement, expected]) => {
+    const found = (t.match(pattern) || []).length;
+    t = t.replace(pattern, replacement);
+    return { label, found, ok: expected === null || found === expected, expected };
+  });
+  return { text: crlf ? t.replace(/\n/g, "\r\n") : t, report };
+}
+
+document.getElementById("pick").addEventListener("change", async e => {
+  const out = document.getElementById("out");
+  out.textContent = "";
+  for(const f of e.target.files){
+    const box = document.createElement("div");
+    box.className = "file";
+    const result = update(f.name, await f.text());
+    const title = document.createElement("h3");
+    title.textContent = f.name;
+    box.appendChild(title);
+    if(!result){ box.append("Not one of the four files. Skipped."); out.appendChild(box); continue; }
+    for(const r of result.report){
+      const row = document.createElement("div");
+      row.className = r.ok ? "" : "bad";
+      row.textContent = (r.ok ? "✓ " : "⚠ Check: ") + r.label + " (" + r.found + " changed" + (r.ok ? "" : ", expected " + r.expected) + ")";
+      box.appendChild(row);
+    }
+    const b = document.createElement("button");
+    b.textContent = "Download updated copy";
+    b.onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([result.text], {type:"text/markdown"})); a.download = f.name; a.click(); };
+    box.appendChild(b);
+    out.appendChild(box);
+  }
+});
+</script></body></html>

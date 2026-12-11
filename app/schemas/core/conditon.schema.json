@@ -1,0 +1,45 @@
+{
+  "$id": "condition.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name"
+  ],
+
+  "properties": {
+
+    "id": {
+      "type": "string"
+    },
+
+    "name": {
+      "enum": [
+        "healthy",
+        "hurt",
+        "wounded",
+        "critical",
+        "incapacitated",
+        "dead",
+        "venom",
+        "encumbered",
+        "overloaded"
+      ]
+    },
+
+    "effects": {
+      "type": "array"
+    },
+
+    "duration": {
+      "enum": [
+        "instant",
+        "encounter",
+        "scene",
+        "day",
+        "permanent"
+      ]
+    }
+  }
+}

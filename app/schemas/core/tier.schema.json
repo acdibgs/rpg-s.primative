@@ -1,0 +1,39 @@
+{
+  "$id": "tier.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "category",
+    "name"
+  ],
+
+  "properties": {
+
+    "category": {
+      "enum": [
+        "success",
+        "failure"
+      ]
+    },
+
+    "name": {
+      "enum": [
+        "basicSuccess",
+        "goodSuccess",
+        "greatSuccess",
+        "exceptionalSuccess",
+        "minorFailure",
+        "failure",
+        "majorFailure",
+        "criticalFailure"
+      ]
+    },
+
+    "ladderPosition": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$id": "project.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "difficulty",
+    "scale",
+    "materials"
+  ],
+
+  "properties": {
+
+    "difficulty": {
+      "enum": [
+        "easy",
+        "normal",
+        "difficult",
+        "extreme"
+      ]
+    },
+
+    "scale": {
+      "enum": [
+        "simple",
+        "standard",
+        "major",
+        "large"
+      ]
+    },
+
+    "materials": {
+      "type": "array"
+    },
+
+    "requiredTools": {
+      "type": "array"
+    }
+  }
+}

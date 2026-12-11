@@ -1,0 +1,38 @@
+{
+  "$id": "encounter.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "type",
+    "participants",
+    "environment"
+  ],
+
+  "properties": {
+
+    "type": {
+      "enum": [
+        "combat",
+        "survival",
+        "exploration",
+        "social",
+        "hunt",
+        "mixed"
+      ]
+    },
+
+    "participants": {
+      "type": "array"
+    },
+
+    "environment": {
+      "$ref": "environment.schema.json"
+    },
+
+    "objectives": {
+      "type": "array"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$id": "adventure.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "title",
+    "type",
+    "scenes"
+  ],
+
+  "properties": {
+
+    "title": {
+      "type": "string"
+    },
+
+    "type": {
+      "enum": [
+        "hunt",
+        "exploration",
+        "survival",
+        "social",
+        "combat",
+        "mixed"
+      ]
+    },
+
+    "hook": {
+      "type": "string"
+    },
+
+    "objective": {
+      "type": "string"
+    },
+
+    "scenes": {
+      "type": "array"
+    }
+  }
+}

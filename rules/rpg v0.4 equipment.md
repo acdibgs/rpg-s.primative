@@ -1,0 +1,222 @@
+# Equipment
+
+## Equipment Philosophy
+
+Skills determine capability.
+
+Equipment determines effectiveness.
+
+Characters attempt actions using their skills. Equipment does not increase skill values. Instead, equipment improves outcomes, reduces difficulty, enables specialized activities, and expands the range of actions a character can reasonably attempt.
+
+This follows the core design principle that skills remain the primary representation of character capability while equipment influences results.
+
+Equipment is intentionally simple. The game does not track durability, maintenance, or detailed inventories. Most equipment is represented by a single item with a clearly defined purpose.
+
+---
+
+## Equipment and Encumbrance
+
+All equipment occupies Slots.
+
+Characters may carry up to 10 Slots of equipment without penalty.
+
+Encumbrance effects are resolved using the normal encumbrance rules.
+
+---
+
+## Tool Kits
+
+Tool Kits represent collections of tools, supplies, and materials required for specialized activities.
+
+A Tool Kit is treated as a single piece of equipment.
+
+Without appropriate tools, the GM may apply a Difficulty Modifier when common sense suggests proper equipment is necessary.
+
+### Crafting Kit
+
+**Slots:** 1
+
+Contains stone-working tools, shaping tools, cutting implements, and repair materials.
+
+**Effect:** Remove one tool-related Difficulty penalty when using Craft.
+
+### Medical Kit
+
+**Slots:** 1
+
+Contains herbs, bandages, splints, needles, and similar supplies.
+
+**Effect:** +1 Tier on successful First Aid checks.
+
+### Hunting Kit
+
+**Slots:** 2
+
+Contains traps, cordage, skinning tools, and preservation materials.
+
+**Effect:** +1 Tier when harvesting animals for food or resources.
+
+### Tracking Kit
+
+**Slots:** 1
+
+Contains trail markers, tracking aids, and observation tools.
+
+**Effect:** Ignore one adverse environmental modifier affecting Track checks.
+
+### Survival Kit
+
+**Slots:** 2
+
+Contains fire-making tools, basic shelter materials, and survival supplies.
+
+**Effect:** Reduce one Survival-related Difficulty penalty by one step.
+
+Examples:
+
+- Extreme → Difficult
+- Difficult → Normal
+
+---
+
+## Utility Equipment
+
+Utility equipment allows characters to interact with the environment in practical ways.
+
+These items typically do not grant direct numerical bonuses. Instead, they enable actions that would otherwise be impossible or significantly more difficult.
+
+The final effect of utility equipment is always determined by the circumstances and GM judgment.
+
+---
+
+## Equipment Table
+
+### Weapons
+
+| Item | Slots | Notes |
+|--------|--------|--------|
+| Club | 2 | Primitive melee weapon |
+| Staff | 2 | Primitive reach weapon |
+| Spear | 2 | Melee or thrown weapon |
+| Bow | 2 | Ranged weapon |
+| Sling | 1 | Ranged weapon |
+| Dart Bundle | 1 | Thrown weapons |
+| Rock Pouch | 1 | Supply of throwing stones |
+
+### Armor
+
+| Item | Slots | Armor |
+|--------|--------|--------|
+| Hide Armor | 2 | 1 |
+| Thick Hide Armor | 3 | 2 |
+| Reinforced Hide Armor | 4 | 3 |
+
+### Tool Kits
+
+| Item | Slots | Effect |
+|--------|--------|--------|
+| Crafting Kit | 1 | Removes tool-related crafting penalties |
+| Medical Kit | 1 | +1 Tier on successful First Aid |
+| Hunting Kit | 2 | +1 Tier when harvesting animals |
+| Tracking Kit | 1 | Ignore one adverse modifier to Track |
+| Survival Kit | 2 | Reduce one Survival difficulty penalty by one step |
+
+### Utility Equipment
+
+| Item | Slots | Purpose |
+|--------|--------|--------|
+| Rope | 1 | Climbing, hauling, trapping |
+| Waterskin | 1 | Carry water |
+| Torch Bundle | 1 | Light source |
+| Carry Sack | 1 | Storage |
+| Bedroll | 1 | Shelter and rest |
+| Tent | 2 | Shelter |
+| Fishing Net | 2 | Fishing |
+| Canoe | 4 | Water travel |
+| Fire-Making Tools | 1 | Create fire reliably |
+
+### Resources and Trade Goods
+
+| Item | Slots | Purpose |
+|--------|--------|--------|
+| Animal Hide Bundle | 2 | Crafting material |
+| Stone Materials | 2 | Crafting material |
+| Food Rations | 1 | Stored food |
+
+---
+
+## Starting Equipment Packages
+
+Players may either select equipment individually or choose one of the following packages.
+
+### Hunter
+
+- Spear
+- Hunting Kit
+- Survival Kit
+- Hide Armor
+
+**Total Slots:** 8
+
+### Scout
+
+- Bow
+- Tracking Kit
+- Survival Kit
+- Hide Armor
+
+**Total Slots:** 8
+
+### Crafter
+
+- Club
+- Crafting Kit
+- Carry Sack
+- Hide Armor
+
+**Total Slots:** 6
+
+### Healer
+
+- Staff
+- Medical Kit
+- Survival Kit
+- Hide Armor
+
+**Total Slots:** 7
+
+### Gatherer
+
+- Staff
+- Carry Sack
+- Survival Kit
+- Waterskin
+- Hide Armor
+
+**Total Slots:** 8
+
+---
+
+## Equipment Availability
+
+Most settlements possess access to common primitive equipment, including:
+
+- Primitive weapons
+- Hide armor
+- Tool kits
+- Utility equipment
+- Basic trade goods
+
+The GM may designate unusual, rare, ceremonial, or region-specific equipment as appropriate for the setting.
+
+---
+
+## Design Principle
+
+Equipment should expand possibilities without adding complexity.
+
+Whenever possible, equipment should modify existing outcomes rather than introduce new subsystems.
+
+The core process remains unchanged:
+
+**Skill → Roll → Margin → Tier → Outcome**

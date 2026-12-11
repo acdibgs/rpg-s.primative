@@ -1,0 +1,68 @@
+{
+  "$id": "character.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "health",
+    "movement",
+    "skills",
+    "equipment"
+  ],
+
+  "properties": {
+
+    "id": {
+      "type": "string"
+    },
+
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+
+    "concept": {
+      "type": "string"
+    },
+
+    "health": {
+      "$ref": "../common/health.schema.json"
+    },
+
+    "movement": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "armor": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "skills": {
+      "type": "object",
+      "required": [
+        "move",
+        "jump",
+        "climb",
+        "sneak",
+        "strike",
+        "throw",
+        "dodge",
+        "track",
+        "survival",
+        "craft",
+        "firstAid",
+        "persuade",
+        "intimidate",
+        "deceive"
+      ]
+    },
+
+    "equipment": {
+      "type": "array"
+    }
+  }
+}

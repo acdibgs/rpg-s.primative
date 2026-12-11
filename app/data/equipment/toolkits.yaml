@@ -1,0 +1,27 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+toolkits:
+- id: crafting_kit
+  name: Crafting Kit
+  type: toolkit
+  slots: 1
+  effect: Remove one tool-related Difficulty penalty when using Craft
+- id: medical_kit
+  name: Medical Kit
+  type: toolkit
+  slots: 1
+  effect: +1 Tier on successful First Aid checks
+- id: hunting_kit
+  name: Hunting Kit
+  type: toolkit
+  slots: 2
+  effect: +1 Tier when harvesting animals
+- id: tracking_kit
+  name: Tracking Kit
+  type: toolkit
+  slots: 1
+  effect: Ignore one adverse environmental modifier affecting Track
+- id: survival_kit
+  name: Survival Kit
+  type: toolkit
+  slots: 2
+  effect: Reduce one Survival Difficulty penalty by one step

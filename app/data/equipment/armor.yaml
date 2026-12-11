@@ -1,0 +1,17 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+armor:
+- id: hide_armor
+  name: Hide Armor
+  type: armor
+  armor: 1
+  slots: 2
+- id: thick_hide_armor
+  name: Thick Hide Armor
+  type: armor
+  armor: 2
+  slots: 3
+- id: reinforced_hide_armor
+  name: Reinforced Hide Armor
+  type: armor
+  armor: 3
+  slots: 4

@@ -1,0 +1,14 @@
+{
+  "id": "medical_kit",
+
+  "type": "tool_kit",
+
+  "slots": 1,
+
+  "effects": [
+    {
+      "trigger": "first_aid_success",
+      "effect": "+1_tier"
+    }
+  ]
+}

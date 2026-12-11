@@ -1,0 +1,42 @@
+{
+  "$id": "behavior.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "type"
+  ],
+
+  "properties": {
+
+    "id": {
+      "type": "string"
+    },
+
+    "type": {
+      "enum": [
+        "predator",
+        "apexPredator",
+        "packHunter",
+        "territorial",
+        "herdAnimal",
+        "scavenger",
+        "protector"
+      ]
+    },
+
+    "retreatThreshold": {
+      "enum": [
+        "none",
+        "critical",
+        "wounded",
+        "halfStrength"
+      ]
+    },
+
+    "targetPriority": {
+      "type": "array"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$id": "action.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "actorId",
+    "skill"
+  ],
+
+  "properties": {
+
+    "actorId": {
+      "type": "string"
+    },
+
+    "targetId": {
+      "type": "string"
+    },
+
+    "skill": {
+      "type": "string"
+    },
+
+    "difficultyModifier": {
+      "type": "integer"
+    },
+
+    "tierModifier": {
+      "type": "integer"
+    },
+
+    "environmentId": {
+      "type": "string"
+    },
+
+    "weaponId": {
+      "type": "string"
+    },
+
+    "toolId": {
+      "type": "string"
+    }
+  }
+}

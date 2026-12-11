@@ -1,0 +1,72 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+weapons:
+- id: unarmed
+  name: Unarmed
+  type: weapon
+  damage: 1
+  reach: 1
+  actions:
+  - strike
+- id: improvised_weapon
+  name: Improvised Weapon
+  type: weapon
+  damage: 2
+  reach: 1
+  actions:
+  - strike
+- id: rock
+  name: Rock
+  type: weapon
+  damage: 3
+  range: 3
+  actions:
+  - throw
+- id: dart
+  name: Dart
+  type: weapon
+  damage: 2
+  range: 4
+  actions:
+  - throw
+- id: staff
+  name: Staff
+  type: weapon
+  damage: 4
+  reach: 2
+  actions:
+  - strike
+  slots: 2
+- id: sling
+  name: Sling
+  type: weapon
+  damage: 4
+  range: 8
+  actions:
+  - throw
+  slots: 1
+- id: spear
+  name: Spear
+  type: weapon
+  damage: 5
+  reach: 2
+  range: 5
+  actions:
+  - strike
+  - throw
+  slots: 2
+- id: bow
+  name: Bow
+  type: weapon
+  damage: 5
+  range: 10
+  actions:
+  - throw
+  slots: 2
+- id: club
+  name: Club
+  type: weapon
+  damage: 6
+  reach: 1
+  actions:
+  - strike
+  slots: 2

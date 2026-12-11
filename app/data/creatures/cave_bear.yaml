@@ -1,0 +1,24 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: cave_bear
+name: Cave Bear
+size: huge
+behavior:
+  id: apexPredator
+  type: apexPredator
+traits:
+- tough
+- powerful
+health: 45
+armor: 3
+movement: 3
+damage: 10
+reach: 1
+skills:
+  strike: 65
+  dodge: 20
+  track: 40
+  survival: 60
+harvest:
+  meat: 4
+  hide: 3
+  bones: 2

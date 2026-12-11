@@ -1,0 +1,49 @@
+{
+  "$id": "creature.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "size",
+    "behavior",
+    "health",
+    "armor",
+    "movement",
+    "damage",
+    "reach"
+  ],
+
+  "properties": {
+
+    "name": {
+      "type": "string"
+    },
+
+    "size": {
+      "enum": [
+        "small",
+        "medium",
+        "large",
+        "huge"
+      ]
+    },
+
+    "behavior": {
+      "$ref": "../core/behavior.schema.json"
+    },
+
+    "traits": {
+      "type": "array"
+    },
+
+    "skills": {
+      "type": "object"
+    },
+
+    "harvest": {
+      "$ref": "harvest.schema.json"
+    }
+  }
+}

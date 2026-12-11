@@ -1,0 +1,25 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: saber_toothed_cat
+name: Saber-Toothed Cat
+size: large
+behavior:
+  id: predator
+  type: predator
+traits:
+- ambusher
+- fearsome
+health: 32
+armor: 1
+movement: 4
+damage: 8
+reach: 1
+skills:
+  strike: 65
+  dodge: 60
+  track: 50
+  sneak: 70
+harvest:
+  meat: 3
+  hide: 2
+  bones: 1
+  fangs: 2

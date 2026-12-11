@@ -1,0 +1,26 @@
+{
+  "id": "lost_hunter",
+
+  "title": "The Lost Hunter",
+
+  "type": "mixed",
+
+  "stages": [
+    {
+      "name": "discovery",
+      "primary_skills": ["track", "survival"]
+    },
+    {
+      "name": "river_crossing",
+      "primary_skills": ["move", "survival"]
+    },
+    {
+      "name": "wolf_encounter",
+      "primary_skills": [
+        "strike",
+        "throw",
+        "intimidate"
+      ]
+    }
+  ]
+}

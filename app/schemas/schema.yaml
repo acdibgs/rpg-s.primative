@@ -1,0 +1,44 @@
+Character
+Creature
+Item
+Kit
+Skill
+Calculates
+Encounter
+Adventure
+Action
+Effect
+Resource
+Rule
+
+
+
+# Schemas
+# │
+# ├── Character
+# ├── Creature
+# ├── Item
+# ├── Encounter
+# ├── Adventure
+# ├── Rule
+# │
+# Rules Engine
+# │
+# ├── Roll Resolver
+# ├── Margin Calculator
+# ├── Tier Calculator
+# ├── Outcome Resolver
+# │
+# Generators
+# │
+# ├── NPC Generator
+# ├── Encounter Generator
+# ├── Adventure Generator
+# ├── Creature Generator
+# │
+# Simulators
+# │
+# ├── Combat Simulator
+# ├── Encounter Simulator
+# ├── Advancement Simulator
+# └── Balance Simulator

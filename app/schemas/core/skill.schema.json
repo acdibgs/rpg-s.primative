@@ -1,0 +1,41 @@
+{
+  "$id": "skill.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "category",
+    "value"
+  ],
+
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+
+    "name": {
+      "type": "string"
+    },
+
+    "category": {
+      "enum": [
+        "physical",
+        "mental",
+        "social"
+      ]
+    },
+
+    "value": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+
+    "practice": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

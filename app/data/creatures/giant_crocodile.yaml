@@ -1,0 +1,24 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: giant_crocodile
+name: Giant Crocodile
+size: huge
+behavior:
+  id: predator
+  type: predator
+traits:
+- aquatic
+- ambusher
+- thickHide
+health: 50
+armor: 4
+movement: 2
+waterMovement: 5
+damage: 11
+reach: 2
+skills:
+  strike: 65
+  sneak: 60
+harvest:
+  meat: 5
+  hide: 4
+  bones: 2

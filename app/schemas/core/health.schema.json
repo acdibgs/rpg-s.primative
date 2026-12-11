@@ -1,0 +1,22 @@
+{
+  "$id": "health.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "max",
+    "current"
+  ],
+
+  "properties": {
+    "max": {
+      "type": "integer",
+      "minimum": 1
+    },
+
+    "current": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: boar
+name: Boar
+size: medium
+behavior:
+  id: territorial
+  type: territorial
+traits:
+- charger
+health: 25
+armor: 1
+movement: 3
+damage: 7
+reach: 1
+skills:
+  strike: 55
+  dodge: 30
+harvest:
+  meat: 2
+  hide: 1
+  tusks: 1

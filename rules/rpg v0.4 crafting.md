@@ -1,0 +1,164 @@
+# Crafting
+
+## Crafting Philosophy
+
+Crafting follows the same principles as every other system in Primitive RPG.
+
+Characters do not learn recipes. They apply knowledge, experience, tools, materials, and time to complete projects.
+
+Crafting uses the standard resolution process described in the Core Resolution System.
+
+**Craft → Roll → Margin → Tier → Outcome**
+
+If a character possesses the necessary knowledge, materials, tools, and time, they may attempt the project.
+
+---
+
+## Crafting Requirements
+
+To begin a project, a character must possess:
+
+- Required materials
+- Required tools
+- Sufficient time
+- Reasonable knowledge of the item being created
+
+The GM determines whether a character possesses enough knowledge to attempt a project.
+
+Common primitive items may be crafted freely. Rare, unusual, or unfamiliar items may require observation, instruction, experimentation, or previous experience.
+
+---
+
+## Materials
+
+Materials are intentionally abstract.
+
+A material unit represents enough resources for one standard crafting project.
+
+| Material | Description |
+|-----------|-------------|
+| Wood | Branches, timber, shafts, carved components |
+| Plant Fiber | Vines, grasses, cordage, woven materials |
+| Stone Materials | Flint, obsidian, shaping stone, knappable rock |
+| Hide Bundle | Processed animal hides and leather |
+| Herbs | Medicinal plants and treatment supplies |
+
+The GM may introduce additional materials when appropriate.
+
+---
+
+## Project Scale
+
+Projects require different amounts of time.
+
+| Scale | Time Required |
+|---------|---------|
+| Simple | One Action |
+| Standard | One Scene |
+| Major | One Day |
+| Large | Several Days |
+
+Projects may be interrupted and completed later.
+
+---
+
+## Crafting Projects
+
+| Project | Materials | Tools Required | Difficulty | Scale |
+|-----------|------------|------------|------------|------------|
+| Club | Wood | None | Easy | Simple |
+| Staff | Wood | None | Easy | Simple |
+| Dart Bundle | Wood, Stone Materials | Crafting Kit | Easy | Simple |
+| Rock Pouch | Hide Bundle | Crafting Kit | Easy | Simple |
+| Rope | Plant Fiber | Crafting Kit | Normal | Standard |
+| Waterskin | Hide Bundle | Crafting Kit | Normal | Standard |
+| Torch Bundle | Wood, Plant Fiber | None | Easy | Simple |
+| Carry Sack | Hide Bundle | Crafting Kit | Normal | Standard |
+| Fire-Making Tools | Stone Materials | Crafting Kit | Normal | Standard |
+| Fishing Net | Plant Fiber | Crafting Kit | Difficult | Major |
+| Sling | Hide Bundle, Plant Fiber | Crafting Kit | Normal | Standard |
+| Spear | Wood, Stone Materials, Plant Fiber | Crafting Kit | Normal | Standard |
+| Bow | Wood, Plant Fiber | Crafting Kit | Difficult | Major |
+| Hunting Kit | Hide Bundle, Stone Materials | Crafting Kit | Difficult | Major |
+| Tracking Kit | Hide Bundle, Stone Materials | Crafting Kit | Difficult | Major |
+| Medical Kit | Herbs, Hide Bundle | Crafting Kit | Difficult | Major |
+| Survival Kit | Hide Bundle, Plant Fiber, Wood | Crafting Kit | Difficult | Major |
+| Hide Armor | Hide Bundle | Crafting Kit | Difficult | Major |
+| Thick Hide Armor | 2 Hide Bundles | Crafting Kit | Extreme | Large |
+| Reinforced Hide Armor | 3 Hide Bundles, Stone Materials | Crafting Kit | Extreme | Large |
+| Canoe | Wood, Plant Fiber | Crafting Kit | Extreme | Large |
+
+The GM may create additional projects using these examples as guidelines.
+
+---
+
+## Crafting Procedure
+
+1. Choose a project.
+2. Gather required materials.
+3. Obtain any required tools.
+4. Spend the required time.
+5. Roll Craft using the listed Difficulty.
+6. Apply Success or Failure Tiers normally.
+
+---
+
+## Crafting Results
+
+Apply Success and Failure Tiers normally as described in the Core Resolution System.
+
+| Result | Crafting Outcome |
+|----------|----------|
+| Minor Failure | No progress is made. |
+| Failure | No progress is made. |
+| Major Failure | Half the project materials are lost. |
+| Critical Failure | All project materials are lost. |
+| Basic Success | Project completed successfully. |
+| Good Success | Project completed efficiently. |
+| Great Success | Project completed and recover one material unit used in the project. |
+| Exceptional Success | Project completed and recover one material unit used in the project. Gain 1 Practice Point in Craft even if one has already been earned during the current scene. |
+
+---
+
+## Improvised Crafting
+
+Characters may attempt projects not listed in the crafting table.
+
+The GM determines:
+
+- Required materials
+- Required tools
+- Difficulty
+- Project Scale
+
+Use existing projects as benchmarks when creating new projects.
+
+---
+
+## Repair
+
+Damaged equipment can often be repaired rather than replaced.
+
+Repairs follow the normal crafting procedure.
+
+| Repair Severity | Materials Required | Difficulty |
+|-----------------|-------------------|------------|
+| Minor Repair | None | Easy |
+| Significant Repair | Half original materials | Normal |
+| Major Repair | Half original materials | Difficult |
+
+Destroyed items cannot be repaired and must be crafted again from scratch.
+
+---
+
+## Design Principle
+
+Crafting is intentionally knowledge-based rather than recipe-based.
+
+Characters do not learn recipes, unlock crafting trees, or maintain crafting lists.
+
+If a character possesses the necessary knowledge, materials, tools, and time, they may attempt the project.
+
+The core process remains unchanged:
+
+**Craft → Roll → Margin → Tier → Outcome**

@@ -1,0 +1,44 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+skills:
+- id: move
+  name: Move
+  category: physical
+- id: jump
+  name: Jump
+  category: physical
+- id: climb
+  name: Climb
+  category: physical
+- id: sneak
+  name: Sneak
+  category: physical
+- id: strike
+  name: Strike
+  category: physical
+- id: throw
+  name: Throw
+  category: physical
+- id: dodge
+  name: Dodge
+  category: physical
+- id: track
+  name: Track
+  category: mental
+- id: survival
+  name: Survival
+  category: mental
+- id: craft
+  name: Craft
+  category: mental
+- id: firstAid
+  name: First Aid
+  category: mental
+- id: persuade
+  name: Persuade
+  category: social
+- id: intimidate
+  name: Intimidate
+  category: social
+- id: deceive
+  name: Deceive
+  category: social

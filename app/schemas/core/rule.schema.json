@@ -1,0 +1,26 @@
+{
+  "$id": "rule.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "trigger",
+    "effect"
+  ],
+
+  "properties": {
+
+    "trigger": {
+      "type": "string"
+    },
+
+    "condition": {
+      "type": "object"
+    },
+
+    "effect": {
+      "$ref": "effect.schema.json"
+    }
+  }
+}

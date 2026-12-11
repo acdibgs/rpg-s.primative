@@ -1,0 +1,23 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: moa
+name: Moa
+size: large
+behavior:
+  id: herdAnimal
+  type: herdAnimal
+traits:
+- swift
+- herdAnimal
+health: 30
+armor: 0
+movement: 5
+damage: 7
+reach: 2
+skills:
+  strike: 45
+  dodge: 40
+  survival: 40
+harvest:
+  meat: 4
+  bones: 1
+  feathers: 2

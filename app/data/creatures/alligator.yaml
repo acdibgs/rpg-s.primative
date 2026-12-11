@@ -1,0 +1,24 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: alligator
+name: Alligator
+size: large
+behavior:
+  id: predator
+  type: predator
+traits:
+- aquatic
+- ambusher
+- thickHide
+health: 30
+armor: 3
+movement: 2
+waterMovement: 4
+damage: 8
+reach: 1
+skills:
+  strike: 55
+  sneak: 50
+harvest:
+  meat: 3
+  hide: 3
+  bones: 1

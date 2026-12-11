@@ -1,0 +1,23 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: giant_hyena
+name: Giant Hyena
+size: large
+behavior:
+  id: scavenger
+  type: scavenger
+traits:
+- powerful
+- keenTracker
+health: 30
+armor: 1
+movement: 3
+damage: 7
+reach: 1
+skills:
+  strike: 60
+  dodge: 40
+  track: 70
+harvest:
+  meat: 3
+  hide: 2
+  bones: 1

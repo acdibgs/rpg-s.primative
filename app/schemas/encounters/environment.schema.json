@@ -1,0 +1,52 @@
+{
+  "$id": "environment.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "terrain",
+    "difficulty"
+  ],
+
+  "properties": {
+
+    "terrain": {
+      "enum": [
+        "normal",
+        "difficult",
+        "extreme",
+        "impassable"
+      ]
+    },
+
+    "difficulty": {
+      "$ref": "#/$defs/difficulty"
+    },
+
+    "tierModifier": {
+      "minimum": -2,
+      "maximum": 2,
+      "type": "integer"
+    },
+
+    "weather": {
+      "type": "string"
+    },
+
+    "hazards": {
+      "type": "array"
+    }
+  },
+
+  "$defs": {
+
+    "difficulty": {
+      "enum": [
+        "easy",
+        "normal",
+        "difficult",
+        "extreme"
+      ]
+    }
+  }
+}

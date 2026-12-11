@@ -1,0 +1,112 @@
+{
+  "$id": "npc.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "role",
+    "competence",
+    "health",
+    "movement",
+    "skills"
+  ],
+
+  "properties": {
+
+    "id": {
+      "type": "string"
+    },
+
+    "name": {
+      "type": "string"
+    },
+
+    "role": {
+      "enum": [
+        "commoner",
+        "hunter",
+        "warrior",
+        "leader",
+        "merchant",
+        "specialist"
+      ]
+    },
+
+    "competence": {
+      "enum": [
+        "novice",
+        "trained",
+        "veteran",
+        "expert",
+        "master"
+      ]
+    },
+
+    "primaryMotivation": {
+      "$ref": "#/$defs/motivation"
+    },
+
+    "secondaryMotivation": {
+      "$ref": "#/$defs/motivation"
+    },
+
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+
+    "equipment": {
+      "type": "array"
+    }
+  },
+
+  "$defs": {
+
+    "motivation": {
+      "enum": [
+        "survival",
+        "wealth",
+        "status",
+        "duty",
+        "knowledge",
+        "power",
+        "faith",
+        "revenge",
+        "family"
+      ]
+    },
+
+    "relationship": {
+      "type": "object",
+
+      "required": [
+        "type",
+        "target"
+      ],
+
+      "properties": {
+        "type": {
+          "enum": [
+            "ally",
+            "friend",
+            "family",
+            "rival",
+            "enemy",
+            "dependent",
+            "patron",
+            "apprentice",
+            "mentor"
+          ]
+        },
+
+        "target": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

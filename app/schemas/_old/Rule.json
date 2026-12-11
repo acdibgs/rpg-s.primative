@@ -1,0 +1,13 @@
+{
+  "id": "medical_kit_bonus",
+
+  "trigger": "first_aid_success",
+
+  "condition": {
+    "has_item": "medical_kit"
+  },
+
+  "effect": {
+    "tier_modifier": 1
+  }
+}

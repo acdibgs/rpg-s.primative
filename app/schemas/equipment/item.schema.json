@@ -1,0 +1,34 @@
+{
+  "$id": "item.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "type",
+    "slots"
+  ],
+
+  "properties": {
+
+    "type": {
+      "enum": [
+        "weapon",
+        "armor",
+        "toolkit",
+        "utility",
+        "resource"
+      ]
+    },
+
+    "slots": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "effects": {
+      "type": "array"
+    }
+  }
+}

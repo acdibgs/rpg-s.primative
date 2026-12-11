@@ -1,0 +1,20 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: komodo_dragon
+name: Komodo Dragon
+size: large
+behavior:
+  id: predator
+  type: predator
+traits:
+- venomous
+health: 28
+armor: 1
+movement: 3
+damage: 7
+reach: 1
+skills:
+  strike: 55
+harvest:
+  meat: 2
+  hide: 2
+  venom: 1

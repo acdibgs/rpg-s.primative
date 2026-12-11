@@ -1,0 +1,40 @@
+{
+  "$id": "weapon.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "damage",
+    "actions"
+  ],
+
+  "properties": {
+
+    "damage": {
+      "type": "integer",
+      "minimum": 1
+    },
+
+    "reach": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "range": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "actions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "strike",
+          "throw"
+        ]
+      }
+    }
+  }
+}

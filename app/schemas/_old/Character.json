@@ -1,0 +1,37 @@
+{
+  "id": "hunter_001",
+  "name": "Karr",
+  "type": "character",
+
+  "health": {
+    "max": 20,
+    "current": 20
+  },
+
+  "movement": 3,
+
+  "armor": {
+    "value": 1,
+    "source": "Hide Armor"
+  },
+
+  "skills": {
+    "move": 20,
+    "jump": 15,
+    "climb": 15,
+    "strike": 30,
+    "track": 40,
+    "survival": 40
+  },
+
+  "equipment": [
+    "spear",
+    "hunting_kit",
+    "survival_kit"
+  ],
+
+  "practice": {
+    "track": 0,
+    "survival": 0
+  }
+}

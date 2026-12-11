@@ -1,0 +1,19 @@
+{
+  "id": "lost_hunter_wolf",
+
+  "environment": {
+    "terrain": "normal",
+    "difficulty": "normal",
+    "environment_modifier": 0
+  },
+
+  "participants": [
+    "karr",
+    "nara",
+    "wolf"
+  ],
+
+  "objectives": [
+    "rescue_tarr"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$id": "scene.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "type"
+  ],
+
+  "properties": {
+
+    "id": {
+      "type": "string"
+    },
+
+    "name": {
+      "type": "string"
+    },
+
+    "type": {
+      "enum": [
+        "discovery",
+        "obstacle",
+        "complication",
+        "climax",
+        "resolution"
+      ]
+    },
+
+    "description": {
+      "type": "string"
+    },
+
+    "primarySkills": {
+      "type": "array"
+    },
+
+    "difficulty": {
+      "$ref": "../encounters/environment.schema.json#/defs/difficulty"
+    },
+
+    "successOutcome": {
+      "type": "string"
+    },
+
+    "failureOutcome": {
+      "type": "string"
+    },
+
+    "encounterIds": {
+      "type": "array"
+    }
+  }
+}

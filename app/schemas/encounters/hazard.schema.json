@@ -1,0 +1,49 @@
+{
+  "$id": "hazard.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "severity"
+  ],
+
+  "properties": {
+
+    "id": {
+      "type": "string"
+    },
+
+    "name": {
+      "type": "string"
+    },
+
+    "severity": {
+      "enum": [
+        "minor",
+        "major",
+        "severe"
+      ]
+    },
+
+    "difficultyModifier": {
+      "type": "integer"
+    },
+
+    "tierModifier": {
+      "type": "integer"
+    },
+
+    "suggestedSkills": {
+      "type": "array"
+    },
+
+    "failureEffects": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/effect.schema.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Primitive RPG Combat Simulator v0.52</title>
+<style>
+body{ font-family:Arial,sans-serif; max-width:1600px; margin:auto; padding:20px; }
+h1,h2{ margin-bottom:8px; }
+.grid{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.panel{ border:1px solid #ccc; border-radius:8px; padding:12px; }
+.member{ border:1px solid #ddd; padding:8px; margin-bottom:8px; border-radius:6px; background:#f8f8f8; }
+.member input{ width:65px; }
+.member select{ width:90px; }
+.name{ width:120px !important; }
+button{ padding:8px 14px; border:none; border-radius:6px; cursor:pointer; margin:2px; }
+.run{ background:#2563eb; color:white; }
+.export{ background:#16a34a; color:white; }
+.add{ background:#3b82f6; color:white; }
+.remove{ background:#dc2626; color:white; }
+.results{ margin-top:20px; white-space:pre-wrap; font-family:monospace; }
+canvas{ border:1px solid #ccc; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<h1>Primitive RPG Combat Simulator v0.52</h1>
+<p>Initiative: each combatant rolls d100 once per encounter. Lowest acts first and the order stays fixed.</p>
+
+<div class="grid">
+    <div class="panel">
+        <h2>Side A</h2>
+        <button class="add" onclick="addCombatant('sideA')">Add Member</button>
+        <div id="sideA"></div>
+    </div>
+    <div class="panel">
+        <h2>Side B</h2>
+        <button class="add" onclick="addCombatant('sideB')">Add Member</button>
+        <div id="sideB"></div>
+    </div>
+</div>
+
+<br>
+<label>Simulations <input id="simulationCount" type="number" value="1000"></label>
+<br><br>
+<button class="run" id="runBtn">Run Simulation</button>
+<button class="export" id="exportBtn">Export CSV</button>
+<div id="results" class="results"></div>
+<canvas id="chart" width="1200" height="450"></canvas>
+
+<script>
+let lastResults = [];
+let lastSummary = null;
+
+function d100(){
+    return Math.floor(Math.random() * 100) + 1;
+}
+
+function resistanceTier(skill){
+    if(skill >= 75) return 3;
+    if(skill >= 50) return 2;
+    if(skill >= 25) return 1;
+    return 0;
+}
+
+function successTier(margin){
+    if(margin <= 9) return 0;
+    if(margin <= 29) return 1;
+    if(margin <= 49) return 2;
+    return 3;
+}
+
+function attack(attacker, defender){
+    const roll = d100();
+    if(roll > attacker.strike) return 0;
+
+    const tier = successTier(attacker.strike - roll) - resistanceTier(defender.dodge);
+    if(tier < 0) return 0;
+
+    return Math.max(0, attacker.damage + tier - defender.armor);
+}
+
+function createCombatant(){
+    return { name:"Unit", type:"Character", health:20, strike:20, dodge:20, damage:6, armor:0 };
+}
+
+function addCombatant(containerId, combatant = null){
+    const unit = combatant || createCombatant();
+    const div = document.createElement("div");
+    div.className = "member";
+
+    const options = ["Character", "Creature", "Creator"]
+        .map(t => `<option ${unit.type === t ? "selected" : ""}>${t}</option>`)
+        .join("");
+
+    const field = (label, cls, value) =>
+        `<li>${label} <input class="${cls}" type="number" value="${value}"></li>`;
+
+    div.innerHTML = `
+<input class="name" value="${unit.name}">
+Type <select class="type">${options}</select>
+<br><br>
+<ul>
+${field("HP", "hp", unit.health)}
+${field("Strike", "strike", unit.strike)}
+${field("Dodge", "dodge", unit.dodge)}
+${field("Damage", "damage", unit.damage)}
+${field("Armor", "armor", unit.armor)}
+</ul>
+<button class="remove" onclick="this.parentElement.remove();">Remove</button>`;
+
+    document.getElementById(containerId).appendChild(div);
+}
+
+function readRoster(containerId){
+    const members = document.getElementById(containerId).querySelectorAll(".member");
+
+    return Array.from(members).map(m => {
+        const number = cls => parseInt(m.querySelector("." + cls).value);
+        return {
+            name: m.querySelector(".name").value,
+            type: m.querySelector(".type").value,
+            health: number("hp"),
+            strike: number("strike"),
+            dodge: number("dodge"),
+            damage: number("damage"),
+            armor: number("armor")
+        };
+    });
+}
+
+function cloneRoster(roster){
+    return JSON.parse(JSON.stringify(roster));
+}
+
+function countLiving(roster){
+    return roster.filter(unit => unit.health > 0).length;
+}
+
+function randomLivingTarget(roster){
+    const living = roster.filter(unit => unit.health > 0);
+    if(living.length === 0) return null;
+    return living[Math.floor(Math.random() * living.length)];
+}
+
+/* Roll once at the start of the encounter. Lowest acts first.
+   The rules do not cover tied rolls, so ties are broken at random. */
+function rollInitiative(A, B){
+    return [
+        ...A.map(unit => ({ side:"A", unit })),
+        ...B.map(unit => ({ side:"B", unit }))
+    ]
+    .map(actor => ({ ...actor, initiativeRoll: d100(), tieBreak: Math.random() }))
+    .sort((a, b) => a.initiativeRoll - b.initiativeRoll || a.tieBreak - b.tieBreak);
+}
+
+function teamBattle(sideA, sideB){
+    const A = cloneRoster(sideA);
+    const B = cloneRoster(sideB);
+    const turnOrder = rollInitiative(A, B);
+    let rounds = 0;
+
+    while(countLiving(A) > 0 && countLiving(B) > 0 && rounds < 500){
+        rounds++;
+
+        for(const actor of turnOrder){
+            /* Units at 0 health lose their turn */
+            if(actor.unit.health <= 0) continue;
+
+            const target = randomLivingTarget(actor.side === "A" ? B : A);
+            if(!target) break;
+
+            target.health -= attack(actor.unit, target);
+        }
+    }
+
+    return {
+        winner: countLiving(A) > countLiving(B) ? "A" : "B",
+        rounds,
+        survivorsA: countLiving(A),
+        survivorsB: countLiving(B)
+    };
+}
+
+function drawHistogram(histogram){
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const keys = Object.keys(histogram).map(Number).sort((a, b) => a - b);
+    if(keys.length === 0) return;
+
+    const maxCount = Math.max(...Object.values(histogram));
+    const chartHeight = 320;
+    const chartWidth = 1050;
+    const barWidth = Math.max(4, chartWidth / keys.length);
+
+    const line = (x1, y1, x2, y2) => {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+    };
+
+    /* Title and axes */
+    ctx.fillStyle = "#000";
+    ctx.font = "16px Arial";
+    ctx.fillText("Combat Length Distribution", 420, 22);
+    line(50, 40, 50, 380);
+    line(50, 380, 1150, 380);
+
+    /* Axis labels */
+    ctx.font = "14px Arial";
+    ctx.fillText("Combat Length (Rounds)", 470, 425);
+    ctx.save();
+    ctx.translate(15, 250);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Simulation Count", 0, 0);
+    ctx.restore();
+
+    /* Y axis ticks */
+    const ySteps = 5;
+    for(let i = 0; i <= ySteps; i++){
+        const value = Math.round(maxCount * i / ySteps);
+        const y = 380 - chartHeight * i / ySteps;
+        ctx.fillText(value, 10, y + 4);
+        line(45, y, 50, y);
+    }
+
+    /* Bars */
+    const labelEvery = Math.max(1, Math.ceil(keys.length / 15));
+    keys.forEach((rounds, index) => {
+        const height = histogram[rounds] / maxCount * chartHeight;
+        const x = 55 + index * barWidth;
+
+        ctx.fillStyle = "#2563eb";
+        ctx.fillRect(x, 380 - height, barWidth - 2, height);
+
+        if(index % labelEvery === 0){
+            ctx.fillStyle = "#000";
+            ctx.font = "10px Arial";
+            ctx.fillText(rounds, x, 395);
+        }
+    });
+}
+
+function runSimulation(){
+    const sideA = readRoster("sideA");
+    const sideB = readRoster("sideB");
+
+    if(sideA.length === 0 || sideB.length === 0){
+        alert("Both sides need combatants.");
+        return;
+    }
+
+    const simulations = parseInt(document.getElementById("simulationCount").value);
+    let aWins = 0, bWins = 0, totalRounds = 0, totalASurvivors = 0, totalBSurvivors = 0;
+    const histogram = {};
+    lastResults = [];
+
+    for(let i = 0; i < simulations; i++){
+        const result = teamBattle(sideA, sideB);
+        lastResults.push({ simulation: i + 1, ...result });
+
+        if(result.winner === "A") aWins++;
+        else bWins++;
+
+        totalRounds += result.rounds;
+        totalASurvivors += result.survivorsA;
+        totalBSurvivors += result.survivorsB;
+        histogram[result.rounds] = (histogram[result.rounds] || 0) + 1;
+    }
+
+    lastSummary = {
+        simulations,
+        aWinPct: aWins / simulations * 100,
+        bWinPct: bWins / simulations * 100,
+        avgRounds: totalRounds / simulations,
+        avgASurvivors: totalASurvivors / simulations,
+        avgBSurvivors: totalBSurvivors / simulations
+    };
+
+    document.getElementById("results").textContent =
+`A Wins .......... ${lastSummary.aWinPct.toFixed(2)}%
+B Wins .......... ${lastSummary.bWinPct.toFixed(2)}%
+
+Average Rounds .. ${lastSummary.avgRounds.toFixed(2)}
+
+Avg A Survivors . ${lastSummary.avgASurvivors.toFixed(2)}
+Avg B Survivors . ${lastSummary.avgBSurvivors.toFixed(2)}
+
+Simulations ..... ${simulations}`;
+
+    drawHistogram(histogram);
+}
+
+function exportCSV(){
+    if(lastResults.length === 0){
+        alert("Run a simulation first.");
+        return;
+    }
+
+    const rows = ["Simulation,Winner,Rounds,SurvivorsA,SurvivorsB"];
+    lastResults.forEach(r =>
+        rows.push(`${r.simulation},${r.winner},${r.rounds},${r.survivorsA},${r.survivorsB}`));
+
+    const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "primitive-rpg-simulation.csv";
+    link.click();
+}
+
+document.getElementById("runBtn").addEventListener("click", runSimulation);
+document.getElementById("exportBtn").addEventListener("click", exportCSV);
+
+/* Default units */
+addCombatant("sideA", { name:"Hunter", type:"Character", health:20, strike:20, dodge:20, damage:6, armor:0 });
+addCombatant("sideB", { name:"Raider", type:"Character", health:20, strike:20, dodge:20, damage:6, armor:0 });
+</script>
+</body>
+</html>

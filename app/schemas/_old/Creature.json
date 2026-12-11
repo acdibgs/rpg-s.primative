@@ -1,0 +1,34 @@
+{
+  "id": "wolf",
+  "type": "creature",
+
+  "threat": 8,
+
+  "size": "medium",
+
+  "behavior": "pack_hunter",
+
+  "traits": [
+    "keen_tracker"
+  ],
+
+  "stats": {
+    "health": 18,
+    "armor": 0,
+    "movement": 4,
+    "damage": 5,
+    "reach": 1
+  },
+
+  "skills": {
+    "strike": 50,
+    "dodge": 50,
+    "track": 60
+  },
+
+  "harvest": {
+    "meat": 1,
+    "hide": 1,
+    "bones": 1
+  }
+}

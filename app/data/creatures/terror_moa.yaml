@@ -1,0 +1,23 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: terror_moa
+name: Terror Moa
+size: huge
+behavior:
+  id: territorial
+  type: territorial
+traits:
+- giant
+- charger
+- fearsome
+health: 50
+armor: 1
+movement: 5
+damage: 10
+reach: 2
+skills:
+  strike: 65
+  dodge: 40
+harvest:
+  meat: 6
+  bones: 2
+  feathers: 4

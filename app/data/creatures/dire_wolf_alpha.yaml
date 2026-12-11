@@ -1,0 +1,24 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: dire_wolf_alpha
+name: Dire Wolf Alpha
+size: large
+behavior:
+  id: packHunter
+  type: packHunter
+traits:
+- packHunter
+- fearsome
+- keenTracker
+health: 30
+armor: 1
+movement: 4
+damage: 8
+reach: 1
+skills:
+  strike: 65
+  dodge: 50
+  track: 80
+harvest:
+  meat: 3
+  hide: 2
+  bones: 1

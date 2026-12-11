@@ -1,0 +1,13 @@
+{
+  "actor": "hunter_001",
+
+  "skill": "track",
+
+  "base_skill": 40,
+
+  "difficulty_modifier": -20,
+
+  "tier_modifier": 0,
+
+  "roll": 17
+}

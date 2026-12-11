@@ -1,0 +1,70 @@
+{
+  "$id": "recipe.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "itemId",
+    "difficulty",
+    "scale"
+  ],
+
+  "properties": {
+
+    "itemId": {
+      "type": "string"
+    },
+
+    "difficulty": {
+      "enum": [
+        "easy",
+        "normal",
+        "difficult",
+        "extreme"
+      ]
+    },
+
+    "scale": {
+      "enum": [
+        "simple",
+        "standard",
+        "major",
+        "large"
+      ]
+    },
+
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/material"
+      }
+    },
+
+    "requiredTools": {
+      "type": "array"
+    }
+  },
+
+  "$defs": {
+
+    "material": {
+      "type": "object",
+
+      "required": [
+        "resource",
+        "quantity"
+      ],
+
+      "properties": {
+        "resource": {
+          "type": "string"
+        },
+
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

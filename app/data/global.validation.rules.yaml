@@ -1,0 +1,41 @@
+skill:
+  0 <= value <= 100
+
+health:
+  current <= max
+
+damage:
+  final_damage >= 0
+
+armor:
+  armor >= 0
+
+movement:
+  movement >= 0
+
+encumbrance:
+  slots_used = sum(item.slots)
+
+resistance:
+  0-24 => 0
+  25-49 => 1
+  50-74 => 2
+  75+ => 3
+
+tier_modifier:
+  -2 <= modifier <= 2
+
+difficulty:
+  only highest difficulty applies
+
+practice:
+  max 1 per skill per encounter
+
+crafting:
+  materials must exist before project starts
+
+weapon:
+  damage >= 1
+
+creature:
+  threat recomputed automatically

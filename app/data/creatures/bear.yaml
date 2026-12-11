@@ -1,0 +1,23 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+id: bear
+name: Bear
+size: large
+behavior:
+  id: territorial
+  type: territorial
+traits:
+- powerful
+health: 35
+armor: 2
+movement: 3
+damage: 8
+reach: 1
+skills:
+  strike: 55
+  dodge: 20
+  track: 35
+  survival: 60
+harvest:
+  meat: 3
+  hide: 2
+  bones: 1

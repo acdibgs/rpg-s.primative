@@ -1,0 +1,14 @@
+# Draft from the v0.3.3 / v0.4 rules. Review before use.
+resistance:
+- min: 0
+  max: 24
+  tiers: 0
+- min: 25
+  max: 49
+  tiers: 1
+- min: 50
+  max: 74
+  tiers: 2
+- min: 75
+  max: 100
+  tiers: 3
