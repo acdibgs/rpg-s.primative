@@ -1,0 +1,12 @@
+{
+  "name": "rpg-s",
+  "private": true,
+  "description": "Primitive RPG: rules, data and tools",
+  "scripts": {
+    "check": "node scripts/check-data.js"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "js-yaml": "^4.1.0"
+  }
+}

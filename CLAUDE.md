@@ -14,6 +14,7 @@ app/
 src/
   tools/   Standalone HTML tools. Latest simulator: sim4v0.56.html (no build, no network needed)
 .github/workflows/
+scripts/   check-data.js: schema validation + TL drift check. Run `npm run check` (Node; ajv and js-yaml are dev dependencies).
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
 ```
 
@@ -78,7 +79,7 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 1. (Done) River crossings: calm or shallow = Minor Hazard (Difficult -20); swollen or fast = Major Hazard (Extreme -40, -1 tier). A crossing aid (log, rope, raft) lowers difficulty one step. The training adventure river is Difficult, or Normal with an aid.
 2. (Done in v0.56) The simulator counts stalemates (500-round cap) as draws.
 3. Fill the placeholder YAML files (schemas are fixed), then build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
-4. Consider a script that recomputes TL for every creature YAML and checks it against the bestiary, so the docs cannot drift.
+4. (Done) `npm run check` (scripts/check-data.js) validates all data against the schemas and checks TL drift.
 
 ## Working rules for Claude in this repo
 
@@ -87,5 +88,6 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 - Do not add strategy, movement or range to the simulator unless asked.
 - Preserve existing file names and CRLF line endings in the markdown files (they are Windows files). Make small, targeted edits.
 - Verify numeric changes by running code (a quick script or the simulator), not by estimation.
+- After changing data, schemas, creature stats or any TL, run `npm run check` (first time: `npm install`). It must end with "All OK".
 - Prefer creating new versioned files for tools over overwriting; this is a git repo, so commit changes with clear messages.
 - Keep the existing plain style in the rules text.

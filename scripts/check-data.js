@@ -1,0 +1,192 @@
+// Data checks for Primitive RPG.  Run:  npm run check
+//
+// 1. Schemas: every schema in app/schemas compiles and every filled data
+//    file in app/data validates against its schema.
+// 2. TL drift: each creature's tl in app/data/creatures/*.yaml must match
+//    every place the rules docs (and CLAUDE.md) state that creature's TL,
+//    and the bestiary card's stats must match the YAML stats.
+//    The formula TL is shown for information only: a measured TL from the
+//    simulator's "Humans for 50/50" calculator may differ on purpose.
+//
+// Exit code 1 if anything fails.
+
+const fs = require("fs");
+const path = require("path");
+const Ajv2020 = require("ajv/dist/2020");
+const yaml = require("js-yaml");
+
+const root = path.join(__dirname, "..");
+const schemaDir = path.join(root, "app/schemas");
+const dataDir = path.join(root, "app/data");
+const rulesDir = path.join(root, "rules");
+
+let failures = 0;
+const fail = msg => { failures++; console.log("  FAIL " + msg); };
+const read = f => fs.readFileSync(f, "utf8");
+const loadYaml = rel => yaml.load(read(path.join(dataDir, rel)));
+
+// ---------------------------------------------------------------- schemas
+
+console.log("Schemas");
+const ajv = new Ajv2020({ allErrors: true, strict: false });
+const schemaIds = [];
+for (const dir of fs.readdirSync(schemaDir)) {
+  const full = path.join(schemaDir, dir);
+  if (dir.startsWith("_") || !fs.statSync(full).isDirectory()) continue;
+  for (const f of fs.readdirSync(full).filter(f => f.endsWith(".json"))) {
+    const id = dir + "/" + f;
+    const text = read(path.join(full, f));
+    if (!text.trim()) { fail(id + ": empty file"); continue; }
+    try {
+      const schema = JSON.parse(text);
+      if (schema.$id !== id) fail(`${id}: $id is "${schema.$id}", expected "${id}"`);
+      ajv.addSchema(schema, id);
+      schemaIds.push(id);
+    } catch (e) { fail(id + ": " + e.message); }
+  }
+}
+for (const id of schemaIds) {
+  try { ajv.getSchema(id); } catch (e) { fail(id + ": " + e.message); }
+}
+console.log(`  ${schemaIds.length} schemas loaded`);
+
+// ------------------------------------------------------------------- data
+
+console.log("Data");
+function validate(schemaId, items, label) {
+  let check;
+  try { check = ajv.getSchema(schemaId); } catch (e) { return fail(`${label}: schema ${schemaId} is broken`); }
+  if (!check) return fail(`${label}: no schema ${schemaId}`);
+  items.forEach((item, i) => {
+    if (check(item)) return;
+    const why = check.errors.map(e =>
+      `${e.instancePath || "/"} ${e.message}` +
+      (e.params.additionalProperty ? ` (${e.params.additionalProperty})` : "")).join("; ");
+    fail(`${label} ${(item && item.id) || i}: ${why}`);
+  });
+  console.log(`  ${label}: ${items.length} checked`);
+}
+
+const creatureFiles = fs.readdirSync(path.join(dataDir, "creatures")).filter(f => f.endsWith(".yaml")).sort();
+const creatures = creatureFiles.map(f => {
+  const c = loadYaml("creatures/" + f);
+  if (c.id + ".yaml" !== f) fail(`creatures/${f}: id "${c.id}" does not match the file name`);
+  return c;
+});
+validate("actors/creature.schema.json", creatures, "creatures");
+validate("equipment/weapon.schema.json", loadYaml("equipment/weapons.yaml").weapons, "weapons");
+validate("equipment/armor.schema.json", loadYaml("equipment/armor.yaml").armor, "armor");
+validate("equipment/toolkit.schema.json", loadYaml("equipment/toolkits.yaml").toolkits, "toolkits");
+validate("core/skill.schema.json", loadYaml("skills/skills.yaml").skills, "skills");
+
+// --------------------------------------------------------------- TL drift
+
+// Formula from "rpg v0.4 threat level.md". Whole numbers only.
+function formulaTL(u) {
+  const strike = Math.max(u.strike || 0, u.throw || 0);
+  const offense = Math.max(strike - 10, 0) * Math.max(u.damage - 2, 0);
+  const d = u.dodge || 0;
+  const dodgeMult = d >= 75 ? 8 : d >= 50 ? 4 : d >= 25 ? 1.5 : 1;
+  const durability = u.health * dodgeMult * (9 + u.armor) / 10;
+  return Math.round(Math.sqrt(offense * durability / 8));
+}
+
+console.log("TL drift");
+const base = formulaTL({ health: 20, strike: 20, dodge: 20, damage: 6, armor: 1 });
+if (base !== 10) fail(`baseline person gives TL ${base}, expected 10`);
+
+const byName = new Map(creatures.map(c => [c.name.toLowerCase(), c]));
+const rulesFiles = fs.readdirSync(rulesDir).filter(f => f.endsWith(".md")).sort();
+const docs = rulesFiles.map(f => ({ name: f, lines: read(path.join(rulesDir, f)).split(/\r?\n/) }));
+docs.push({ name: "CLAUDE.md", lines: read(path.join(root, "CLAUDE.md")).split(/\r?\n/) });
+const seen = new Map(creatures.map(c => [c.id, 0]));
+
+function compare(c, tl, where) {
+  seen.set(c.id, seen.get(c.id) + 1);
+  if (tl !== c.tl) fail(`${c.name}: YAML tl ${c.tl}, but ${where} says ${tl}`);
+}
+
+const NAME = "([A-Z][A-Za-z'-]*(?: [A-Z][A-Za-z'-]*)*)";
+for (const doc of docs) {
+  doc.lines.forEach((line, i) => {
+    const where = `${doc.name}:${i + 1}`;
+    let m;
+    // "Bear (TL 36)"
+    for (m of line.matchAll(new RegExp(NAME + " \\(TL (\\d+)\\)", "g"))) {
+      const c = byName.get(m[1].toLowerCase());
+      if (c) compare(c, +m[2], where);
+    }
+    // "| Snake | 8 | 17 |" in a table whose header names a TL column
+    if ((m = line.match(/^\|\s*([^|]+?)\s*\|/))) {
+      const c = byName.get(m[1].toLowerCase());
+      if (c) {
+        let h = i;
+        while (h > 0 && doc.lines[h - 1].startsWith("|")) h--;
+        const header = doc.lines[h].split("|").map(s => s.trim());
+        const col = header.findIndex(s => s === "TL" || s === "New TL");
+        if (col > 0) compare(c, +line.split("|")[col].trim(), where);
+      }
+    }
+    // Bestiary list "Snake              17" and CLAUDE.md "Snake 17, Wolf 19, ..."
+    if (/^Current TLs:/.test(line)) {
+      for (m of line.matchAll(new RegExp(NAME + " (\\d+)", "g"))) {
+        const c = byName.get(m[1].toLowerCase());
+        if (c) compare(c, +m[2], where);
+      }
+    }
+    if ((m = line.match(/^([A-Z][A-Za-z' -]*?)\s{2,}(\d+)\s*$/))) {
+      const c = byName.get(m[1].toLowerCase());
+      if (c) compare(c, +m[2], where);
+    }
+    // A line that is just the name ("## Wolf", "### Wolf", "- Wolf"),
+    // followed within 3 lines by "TL: 19" or "- TL 19"
+    if ((m = line.match(/^(?:#+ |- )?([A-Z][A-Za-z' -]*?)\s*$/))) {
+      const c = byName.get(m[1].toLowerCase());
+      if (c) {
+        for (let j = i + 1; j <= i + 3 && j < doc.lines.length; j++) {
+          const t = doc.lines[j].match(/^(?:- )?TL:? (\d+)\s*$/);
+          if (t) { compare(c, +t[1], `${doc.name}:${j + 1}`); break; }
+        }
+      }
+    }
+  });
+}
+
+// Bestiary cards: the stats must match the YAML too.
+const bestiary = docs.find(d => /beastiary/.test(d.name));
+const STATS = { Health: "health", Armor: "armor", Movement: "movement", Damage: "damage", Reach: "reach" };
+const SKILLS = { Strike: "strike", Dodge: "dodge", Track: "track", Sneak: "sneak", Survival: "survival" };
+for (const c of creatures) {
+  const start = bestiary.lines.findIndex(l => l === "## " + c.name);
+  if (start < 0) { fail(`${c.name}: no card in the bestiary`); continue; }
+  let end = bestiary.lines.findIndex((l, i) => i > start && (l.startsWith("## ") || l === "---"));
+  if (end < 0) end = bestiary.lines.length;
+  const card = {};
+  for (const l of bestiary.lines.slice(start + 1, end)) {
+    // "Movement: 2 (Land)" / "Movement: 4 (Water)" on aquatic creatures
+    const m = l.match(/^([A-Za-z]+): (\S+)(?: \((Land|Water)\))?\s*$/);
+    if (m) card[m[3] === "Water" ? "Water Movement" : m[1]] = m[2];
+  }
+  const want = (label, yamlValue) => {
+    const text = card[label];
+    const value = text === undefined || text === "—" || text === "-" ? undefined : +text;
+    if (value !== yamlValue) fail(`${c.name}: YAML ${label.toLowerCase()} ${yamlValue ?? "none"}, bestiary card says ${text ?? "nothing"}`);
+  };
+  for (const [label, key] of Object.entries(STATS)) want(label, c[key]);
+  if (card["Water Movement"] !== undefined || c.waterMovement !== undefined) want("Water Movement", c.waterMovement);
+  for (const [label, key] of Object.entries(SKILLS)) want(label, c.skills[key]);
+}
+
+for (const c of creatures) {
+  if (seen.get(c.id) === 0) fail(`${c.name}: TL not found in any doc`);
+}
+
+console.log("  Creature            YAML  Formula  Doc mentions");
+for (const c of [...creatures].sort((a, b) => a.tl - b.tl)) {
+  const f = formulaTL({ ...c.skills, health: c.health, damage: c.damage, armor: c.armor });
+  const note = f === c.tl ? "" : `  (formula ${f}; fine if ${c.tl} was measured)`;
+  console.log(`  ${c.name.padEnd(19)} ${String(c.tl).padStart(4)}  ${String(f).padStart(7)}  ${String(seen.get(c.id)).padStart(12)}${note}`);
+}
+
+console.log(failures ? `\n${failures} problem(s)` : "\nAll OK");
+process.exitCode = failures ? 1 : 0;
