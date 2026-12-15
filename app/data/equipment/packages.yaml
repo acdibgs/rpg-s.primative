@@ -1,0 +1,23 @@
+# Starting equipment packages, from rules/rpg v0.4 equipment.md.
+# totalSlots is the total the rules state; npm run check adds up the items.
+packages:
+- id: hunter
+  name: Hunter
+  items: [spear, hunting_kit, survival_kit, hide_armor]
+  totalSlots: 8
+- id: scout
+  name: Scout
+  items: [bow, tracking_kit, survival_kit, hide_armor]
+  totalSlots: 7
+- id: crafter
+  name: Crafter
+  items: [club, crafting_kit, carry_sack, hide_armor]
+  totalSlots: 6
+- id: healer
+  name: Healer
+  items: [staff, medical_kit, survival_kit, hide_armor]
+  totalSlots: 7
+- id: gatherer
+  name: Gatherer
+  items: [staff, carry_sack, survival_kit, waterskin, hide_armor]
+  totalSlots: 8

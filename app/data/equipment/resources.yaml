@@ -6,18 +6,21 @@
 # category food      Stored food.
 # category harvest   Gained by harvesting creatures (creature harvest: keys).
 #
-# slots is given only where the rules state it.
+# slots from rules/rpg v0.4 equipment.md. Each harvested unit is one
+# deer-sized share, the same as one Hide.
 # spoilsAfterDays: lost after this many days unless prepared or preserved.
 resources:
 - id: wood
   name: Wood
   type: resource
   category: material
+  slots: 2
   purpose: Branches, timber, shafts, carved components
 - id: plant_fiber
   name: Plant Fiber
   type: resource
   category: material
+  slots: 1
   purpose: Vines, grasses, cordage, woven materials
 - id: stone_materials
   name: Stone Materials
@@ -35,6 +38,7 @@ resources:
   name: Herbs
   type: resource
   category: material
+  slots: 1
   purpose: Medicinal plants and treatment supplies
 - id: food_rations
   name: Food Rations
@@ -47,6 +51,7 @@ resources:
   name: Meat
   type: resource
   category: harvest
+  slots: 2
   purpose: Food, preservation, trade goods
 - id: hide
   name: Hide (raw)
@@ -59,34 +64,41 @@ resources:
   name: Bones
   type: resource
   category: harvest
+  slots: 1
   purpose: Tools, weapons, needles, decoration
 - id: feathers
   name: Feathers
   type: resource
   category: harvest
+  slots: 1
   purpose: Insulation, decoration, fletching
 - id: venom
   name: Venom
   type: resource
   category: harvest
+  slots: 1
   purpose: Medicine, poison, trade
 - id: horns
   name: Horns
   type: resource
   category: harvest
+  slots: 1
   purpose: Crafting and trade materials
 - id: tusks
   name: Tusks
   type: resource
   category: harvest
+  slots: 2
   purpose: Crafting and trade materials
 - id: antlers
   name: Antlers
   type: resource
   category: harvest
+  slots: 2
   purpose: Crafting and trade materials
 - id: fangs
   name: Fangs
   type: resource
   category: harvest
+  slots: 1
   purpose: Crafting and trade materials

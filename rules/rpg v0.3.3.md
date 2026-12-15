@@ -866,6 +866,8 @@ or
 One Movement
 ```
 
+Movement penalties from encumbrance and health add up. Example: a Wounded, Encumbered character loses 2 Movement. Movement never drops below 0.
+
 ---
 
 # Equipment Philosophy

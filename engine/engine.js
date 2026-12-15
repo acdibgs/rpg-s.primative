@@ -7,7 +7,7 @@
  *
  * The engine holds no game numbers. They come from app/data/rules/*.yaml,
  * passed in as a rules object:
- *   { resolution, resistance, combat, recovery, advancement, threatLevel }
+ *   { resolution, resistance, combat, recovery, advancement, encumbrance, threatLevel }
  * In Node, engine/load-rules.js builds it. The simulator build bakes it in.
  *
  *   const engine = PrimitiveEngine.create(rules);
@@ -64,6 +64,7 @@
     const H = required(rules, "recovery");
     const T = required(rules, "threatLevel");
     const A = () => required(rules, "advancement");   // only needed for advancement
+    const E = () => required(rules, "encumbrance");   // only needed for encumbrance
 
     // Success tiers from best to worst; ladder index 0 = Basic Success.
     const successTiers = R.successTiers;                 // basic .. exceptional
@@ -325,6 +326,51 @@
       return { character: r.character, learned, raised: r.raised };
     }
 
+    // --------------------------------------------------- encumbrance
+
+    /**
+     * Slots used by what a character carries (worn armor included).
+     * entries: item ids, or { id, quantity } for several (e.g. 3 Prepared Hides).
+     * catalog: item id -> item with slots (load-rules.js loadCatalog()).
+     */
+    function slotsCarried(entries, catalog) {
+      let total = 0;
+      for (const e of entries) {
+        const id = typeof e === "string" ? e : e.id;
+        const qty = typeof e === "string" ? 1 : (e.quantity === undefined ? 1 : e.quantity);
+        const item = catalog[id];
+        if (!item) throw new Error("Unknown item " + id);
+        if (!Number.isFinite(item.slots)) throw new Error("Item " + id + " has no slots");
+        total += item.slots * qty;
+      }
+      return total;
+    }
+
+    /** Load state for a slot total: unburdened, loaded, encumbered, overloaded. */
+    function loadState(slots) {
+      const s = band(E().states, Math.max(0, num(slots)), "min", "max");
+      return { state: s.id, movementModifier: s.movementModifier || 0, oneActionOrMovement: !!s.oneActionOrMovement };
+    }
+
+    /**
+     * Movement this turn from base Movement, Health and slots carried.
+     * Health and load penalties add up; never below the minimum (0).
+     * Returns { movement, oneActionOrMovement, cannotAct, healthState, loadState }.
+     */
+    function movementFor({ base = C.movement.base, health = H.baseHealth, slots = 0 } = {}) {
+      const h = healthEffects(health), l = loadState(slots);
+      const penalty = E().movementPenaltiesAdd ? h.movementModifier + l.movementModifier
+                                               : Math.min(h.movementModifier, l.movementModifier);
+      const movement = h.cannotAct ? 0 : Math.max(E().minimumMovement, num(base) + penalty);
+      return {
+        movement,
+        oneActionOrMovement: h.oneActionOrMovement || l.oneActionOrMovement,
+        cannotAct: h.cannotAct,
+        healthState: h.state,
+        loadState: l.state
+      };
+    }
+
     // ----------------------------------------------------------- TL
 
     /** Unit TL by the formula. Uses the better of Strike and Throw. */
@@ -367,10 +413,11 @@
       expectedDamage, canHurt, healthState,
       healthEffects, applyDamage, naturalRecovery, resolveFirstAid, firstAid,
       practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession,
+      slotsCarried, loadState, movementFor,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
       baseline: { ...T.baseline }
     };
   }
 
-  return { create, seededRng, version: "0.3.0" };
+  return { create, seededRng, version: "0.4.0" };
 });

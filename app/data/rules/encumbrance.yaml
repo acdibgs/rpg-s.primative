@@ -16,6 +16,10 @@ slotsUsed: larger of size and weight
 tinyItemBundle: 1
 wornArmorCounts: true
 
+# Movement penalties from encumbrance and health add up; never below 0.
+movementPenaltiesAdd: true
+minimumMovement: 0
+
 states:
 - id: unburdened
   min: 0
@@ -33,3 +37,4 @@ states:
 - id: overloaded
   min: 16
   effect: Choose one each turn - one Action or one Movement
+  oneActionOrMovement: true

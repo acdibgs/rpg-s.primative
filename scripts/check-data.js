@@ -282,6 +282,15 @@ for (const n of npcTemplates) {
   (n.equipment || []).forEach(e => need(carryIds, e, "equipment", `npc ${n.id}`));
   Object.values(n.equipmentByProfession || {}).flat().forEach(e => need(carryIds, e, "equipment", `npc ${n.id}`));
 }
+// Starting packages: items exist and add up to the stated total.
+const catalog = loadRules.loadCatalog();
+for (const pk of loadYaml("equipment/packages.yaml").packages) {
+  pk.items.forEach(i => need(carryIds, i, "equipment", `package ${pk.name}`));
+  try {
+    const sum = engine.slotsCarried(pk.items, catalog);
+    if (sum !== pk.totalSlots) fail(`package ${pk.name}: items add up to ${sum} slots, but totalSlots says ${pk.totalSlots}`);
+  } catch (e) { fail(`package ${pk.name}: ${e.message}`); }
+}
 for (const h of hazardData.hazards) {
   skillsIn(h.suggestedSkills, `hazard ${h.id}`);
   const sev = hazardData.severities[h.severity];
@@ -337,6 +346,7 @@ bands(resolution.failureTiers, "minMargin", "maxMargin", "failure tiers", 0);
 bands(R("resistance.yaml").resistance, "min", "max", "resistance", 0, 100);
 bands([...R("recovery.yaml").healthStates].reverse(), "min", "max", "health states", 0, R("recovery.yaml").baseHealth);
 bands(R("encumbrance.yaml").states, "min", "max", "encumbrance", 0);
+for (const [id, item] of Object.entries(loadRules.loadCatalog())) if (!Number.isInteger(item.slots)) fail(`item ${id} has no slots`);
 bands(R("threat_level.yaml").durability.dodgeMultipliers, "min", "max", "TL dodge multipliers", 0);
 if (formulaTL(engine.baseline) !== engine.baseline.tl) fail("threat_level.yaml: baseline does not give its own tl");
 const successIds = resolution.successTiers.map(t => t.id);

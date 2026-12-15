@@ -3,7 +3,7 @@
   "$id": "equipment/resource.schema.json",
 
   "type": "object",
-  "required": ["id", "name", "type", "category"],
+  "required": ["id", "name", "type", "category", "slots"],
   "additionalProperties": false,
 
   "properties": {
@@ -12,7 +12,6 @@
     "type": { "const": "resource" },
     "category": { "enum": ["material", "food", "harvest"] },
     "slots": {
-      "description": "Only where the rules state it.",
       "type": "integer",
       "minimum": 0
     },

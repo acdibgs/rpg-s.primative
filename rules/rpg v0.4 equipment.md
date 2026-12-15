@@ -121,6 +121,8 @@ The final effect of utility equipment is always determined by the circumstances 
 | Dart Bundle | 1 | Thrown weapons |
 | Rock Pouch | 1 | Supply of throwing stones |
 
+Unarmed attacks and improvised weapons (picked up on the spot) use no slots.
+
 ### Armor
 
 | Item | Slots | Armor |
@@ -160,7 +162,20 @@ The final effect of utility equipment is always determined by the circumstances 
 | Hide (raw) | 2 | Must be prepared before crafting; spoils after 3 days |
 | Prepared Hide | 1 | Crafting material |
 | Stone Materials | 2 | Crafting material |
+| Wood | 2 | Crafting material |
+| Plant Fiber | 1 | Crafting material |
+| Herbs | 1 | Crafting material, medicine |
 | Food Rations | 1 | Stored food |
+| Meat | 2 | Harvested; one deer-sized share |
+| Bones | 1 | Harvested |
+| Feathers | 1 | Harvested |
+| Venom | 1 | Harvested; carried in a pouch |
+| Horns | 1 | Harvested |
+| Tusks | 2 | Harvested |
+| Antlers | 2 | Harvested |
+| Fangs | 1 | Harvested; carried in a pouch |
+
+Each harvested unit is one deer-sized share, the same as one Hide.
 
 ---
 
@@ -184,7 +199,7 @@ Players may either select equipment individually or choose one of the following 
 - Survival Kit
 - Hide Armor
 
-**Total Slots:** 8
+**Total Slots:** 7
 
 ### Crafter
 
