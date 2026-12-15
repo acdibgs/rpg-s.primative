@@ -1,2 +1,19 @@
+# From rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
+# player characters. Skills not listed use otherSkills. Equipment ids refer
+# to app/data/equipment; otherEquipment is items the equipment rules do not list.
+id: hunter
+name: Hunter
 role: hunter
+description: Hunters provide food, hides, and resources for the community.
 health: 20
+armor: 1
+movement: 3
+skills:
+  track: 40
+  survival: 40
+  throw: 40
+  sneak: 35
+  strike: 30
+otherSkills: 20
+equipment: [spear, hunting_kit, survival_kit, hide_armor]
+notes: Hunters are often among the most respected members of a settlement because they provide food and valuable resources.

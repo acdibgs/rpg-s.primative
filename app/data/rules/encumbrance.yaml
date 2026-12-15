@@ -1,1 +1,22 @@
-capacity: 10
+# Encumbrance, from rules/rpg v0.3.3.md (Encumbrance) and
+# rules/rpg v0.4 equipment.md. Items occupy Slots.
+
+capacity: 10   # slots carried without penalty
+
+states:
+- id: unburdened
+  min: 0
+  max: 5
+  effect: None
+- id: loaded
+  min: 6
+  max: 10
+  effect: None
+- id: encumbered
+  min: 11
+  max: 15
+  effect: Lose 1 Movement
+  movementModifier: -1
+- id: overloaded
+  min: 16
+  effect: Choose one each turn - one Action or one Movement

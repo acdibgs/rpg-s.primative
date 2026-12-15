@@ -1,2 +1,62 @@
-wolfPack:
-  threat: 24
+# Sample encounters, from rules/rpg v0.4 encounters.md (Worked Examples)
+# and rules/rpg v0.4 training adventure.md (Scene 4).
+# Encounter TL = sum of the opposition's TL (creature tl in app/data/creatures).
+# rating compares Enemy TL / Party TL (see rules/rpg v0.4 threat level.md).
+encounters:
+- id: wolf_pack
+  name: "Worked Example: Wolf Pack"
+  type: combat
+  party:
+    description: Four Hunters (TL 11 each)
+    tl: 44
+  opposition:
+  - creature: wolf
+    count: 3
+  tl: 57
+  rating: dangerous
+  environment:
+    terrain: difficult
+    description: Dense forest. Movement is restricted and visibility is limited.
+  behavior: The pack remains together and concentrates attacks on isolated characters.
+  notes: The wolves are not individually powerful, but coordinated attacks and superior positioning can rapidly overwhelm careless hunters.
+
+- id: mammoth_hunt
+  name: "Worked Example: Mammoth Hunt"
+  type: hunt
+  opposition:
+  - creature: mammoth
+    count: 1
+  tl: 67
+  stages:
+  - name: Locate the Herd
+    skills: [track]
+    text: Track is used to find signs of mammoth activity. Failure delays the hunt.
+  - name: Approach
+    skills: [sneak]
+    text: Sneak is used to close distance without alarming the herd. Failure alerts the mammoths.
+  - name: Cross Dangerous Terrain
+    skills: [move, survival]
+    text: A frozen river blocks progress. Characters rely on Move and Survival to continue safely.
+  - name: Combat
+    skills: []
+    text: The hunters confront a Mammoth (TL 67).
+  - name: Harvest
+    skills: [track, survival]
+    text: The hunters recover resources using Track or Survival. A Hunting Kit grants +1 Tier when harvesting.
+  notes: The encounter becomes an entire adventure rather than a single combat.
+
+- id: lost_hunter_wolf
+  name: "The Lost Hunter: The Wolf"
+  type: mixed
+  opposition:
+  - creature: wolf
+    count: 1
+  tl: 19
+  environment:
+    terrain: normal
+    description: Tarr is trapped on a rocky rise. A wolf circles below.
+  objectives:
+  - Kill or drive off the wolf (combat)
+  - Intimidate the wolf (social)
+  - Distract the wolf, rescue Tarr, or use terrain advantage (creative)
+  notes: "Failure: the wolf injures a character."

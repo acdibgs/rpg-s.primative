@@ -3,37 +3,55 @@
   "$id": "encounters/encounter.schema.json",
 
   "type": "object",
-
-  "required": [
-    "id",
-    "type",
-    "participants",
-    "environment"
-  ],
+  "required": ["id", "name", "type", "opposition", "tl"],
+  "additionalProperties": false,
 
   "properties": {
-
-    "type": {
-      "enum": [
-        "combat",
-        "survival",
-        "exploration",
-        "social",
-        "hunt",
-        "mixed"
-      ]
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "type": { "enum": ["combat", "survival", "exploration", "social", "hunt", "mixed"] },
+    "party": {
+      "type": "object",
+      "required": ["description", "tl"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "tl": { "type": "integer", "minimum": 0 }
+      }
     },
-
-    "participants": {
-      "type": "array"
+    "opposition": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["creature", "count"],
+        "additionalProperties": false,
+        "properties": {
+          "creature": { "type": "string" },
+          "count": { "type": "integer", "minimum": 1 }
+        }
+      }
     },
-
-    "environment": {
-      "$ref": "environment.schema.json"
+    "tl": {
+      "description": "Encounter TL: sum of the opposition's TL.",
+      "type": "integer", "minimum": 0
     },
-
-    "objectives": {
-      "type": "array"
-    }
+    "rating": { "enum": ["easy", "easyToFair", "fair", "dangerous", "deadly"] },
+    "environment": { "$ref": "environment.schema.json" },
+    "behavior": { "type": "string" },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "skills", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "skills": { "type": "array", "items": { "type": "string" } },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "objectives": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "string" }
   }
 }

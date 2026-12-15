@@ -1,2 +1,72 @@
-successBonus:
+# Combat, from rules/rpg v0.3.3.md (Combat, Armor, Initiative and Action
+# Economy, Movement and Terrain, Reach, Range, Ammunition).
+# Combat uses the normal resolution (resolution.yaml); there is no separate
+# combat subsystem. Opposition: only the attacker rolls; the defender's
+# Dodge gives Resistance (resistance.yaml).
+
+attackSkills:
+  melee: strike
+  ranged: throw
+defenseSkill: dodge
+
+# Damage = weapon damage + success tier bonus - armor (minimum 0)
+successTierBonus:
   basicSuccess: 0
+  goodSuccess: 1
+  greatSuccess: 2
+  exceptionalSuccess: 3
+
+armor:
+  minimumDamage: 0
+  doesNotAffect:
+  - strike
+  - throw
+  - dodge
+  - initiative
+  - successTiers
+
+initiative:
+  roll: d100
+  order: lowestFirst
+  fixedForEncounter: true
+  # The rules do not cover tied rolls. The simulator breaks ties at random.
+
+turn:
+  movement: 1
+  action: 1
+  fullRoundAction:
+    uses: [movement, action]
+    examples:
+    - Extended Climb
+    - Complex Crafting
+    - Medical Procedures
+  delay: A character may move later in the initiative order. The new position becomes permanent.
+  readyAction: Choose a trigger and an action. The action occurs when the trigger condition occurs.
+
+movement:
+  unit: hex
+  base: 3
+  # Hexes a character with Movement 3 covers per turn. Only the most severe
+  # terrain applies.
+  terrain:
+    normal: 3
+    difficult: 2
+    extreme: 1
+    impassable: needsSkill   # e.g. Climb or Jump
+
+reach:
+  1: Adjacent hex only (club, improvised weapon, unarmed)
+  2: Up to two hexes away (staff, spear, pole)
+
+# Ranged attack difficulty by distance, in multiples of the weapon's range.
+rangeBands:
+- upTo: 1
+  difficulty: normal
+- upTo: 2
+  difficulty: difficult
+- upTo: 3
+  difficulty: extreme
+- beyond: 3
+  difficulty: impossible
+
+ammunition: Not tracked. Assume enough arrows, rocks, darts and sling stones unless scarcity is a deliberate scenario element.

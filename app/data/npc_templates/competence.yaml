@@ -1,0 +1,22 @@
+# Competence tiers, from rules/rpg v0.4 npcs.md (Competence Tiers).
+# Primary skill value for each tier. Secondary skills are typically 10-20
+# points lower than primary skills.
+competence:
+- id: novice
+  name: Novice
+  primarySkill: 25
+- id: trained
+  name: Trained
+  primarySkill: 40
+- id: veteran
+  name: Veteran
+  primarySkill: 55
+- id: expert
+  name: Expert
+  primarySkill: 70
+- id: master
+  name: Master
+  primarySkill: 85
+secondarySkillsLower:
+  min: 10
+  max: 20

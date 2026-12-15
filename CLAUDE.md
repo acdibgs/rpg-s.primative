@@ -71,7 +71,7 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 
 - Creature YAML fields: id, name, size, tl, behavior {id,type}, traits[], health, armor, movement, damage, reach, skills{strike,dodge,...}, harvest{...}. A missing dodge means 0.
 - `traits.yaml` (16 traits) and `behaviors.yaml` (7 templates) are filled from the bestiary; stat traits are marked `kind: stat` (already in creature stats, never apply again). `npm run check` keeps them in step with the bestiary cards.
-- Still placeholders (one sample entry or empty): combat, recovery, advancement, encumbrance, recipes, utilities, resources, npc_templates, hazards, encounters, adventure.
+- All data files are filled (Dec 2026). `rules/resolution.yaml` holds the success/failure tiers, difficulty and tier modifiers. Rules YAML keeps the rules wording where a value is GM judgment. `npm run check` validates every file and its cross-references (items, resources, skills, creatures, hazards, encounter TL sums and ratings, rules table bands).
 - Schemas (JSON Schema 2020-12) were fixed Dec 2026. Each `$id` is its path under `app/schemas/` (e.g. `actors/creature.schema.json`), so a relative `$ref` like `../core/behavior.schema.json` resolves. The creature schema is strict (`additionalProperties: false`, `tl` integer required, skill names limited to the 14 skills): add any new creature field to the schema. `skill.schema.json` covers both definitions and character values (`value` optional). All filled data (creatures, weapons, armor, toolkits, skills) validates with Ajv.
 - `src/index.html` and `.gitignore` are empty.
 
@@ -79,7 +79,7 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 
 1. (Done) River crossings: calm or shallow = Minor Hazard (Difficult -20); swollen or fast = Major Hazard (Extreme -40, -1 tier). A crossing aid (log, rope, raft) lowers difficulty one step. The training adventure river is Difficult, or Normal with an aid.
 2. (Done in v0.56) The simulator counts stalemates (500-round cap) as draws.
-3. Fill the placeholder YAML files (schemas are fixed), then build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
+3. Build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
 4. (Done) `npm run check` (scripts/check-data.js) validates all data against the schemas and checks TL drift.
 
 ## Working rules for Claude in this repo

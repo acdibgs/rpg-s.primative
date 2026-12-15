@@ -1,2 +1,49 @@
-rope:
+# Utility equipment, from rules/rpg v0.4 equipment.md (Utility Equipment).
+# Utility items rarely give numbers. They make actions possible or easier;
+# the final effect is the GM's call.
+utilities:
+- id: rope
+  name: Rope
+  type: utility
   slots: 1
+  purpose: Climbing, hauling, trapping
+- id: waterskin
+  name: Waterskin
+  type: utility
+  slots: 1
+  purpose: Carry water
+- id: torch_bundle
+  name: Torch Bundle
+  type: utility
+  slots: 1
+  purpose: Light source
+- id: carry_sack
+  name: Carry Sack
+  type: utility
+  slots: 1
+  purpose: Storage
+- id: bedroll
+  name: Bedroll
+  type: utility
+  slots: 1
+  purpose: Shelter and rest
+- id: tent
+  name: Tent
+  type: utility
+  slots: 2
+  purpose: Shelter
+- id: fishing_net
+  name: Fishing Net
+  type: utility
+  slots: 2
+  purpose: Fishing
+- id: canoe
+  name: Canoe
+  type: utility
+  slots: 4
+  purpose: Water travel
+- id: fire_making_tools
+  name: Fire-Making Tools
+  type: utility
+  slots: 1
+  purpose: Create fire reliably

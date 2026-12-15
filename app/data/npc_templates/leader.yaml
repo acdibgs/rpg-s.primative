@@ -1,0 +1,19 @@
+# From rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
+# player characters. Skills not listed use otherSkills. Equipment ids refer
+# to app/data/equipment; otherEquipment is items the equipment rules do not list.
+id: leader
+name: Leader
+role: leader
+description: Leaders guide settlements, hunting bands, clans, and families.
+health: 20
+armor: 1
+movement: 3
+skills:
+  persuade: 50
+  intimidate: 50
+  survival: 40
+  strike: 35
+otherSkills: 25
+equipment: [spear, hide_armor]
+otherEquipment: [Ceremonial Items]
+notes: A leader's authority often comes from wisdom, reputation, survival skill, or proven accomplishments rather than physical strength alone.

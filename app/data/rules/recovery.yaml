@@ -1,2 +1,45 @@
+# Health and recovery, from rules/rpg v0.3.3.md (Health and Recovery,
+# Recovery, Incapacitation and Death).
+
+baseHealth: 20
+
+healthStates:
+- id: healthy
+  min: 16
+  max: 20
+  effect: None
+- id: hurt
+  min: 11
+  max: 15
+  effect: None
+- id: wounded
+  min: 6
+  max: 10
+  effect: Lose 1 Movement
+  movementModifier: -1
+- id: critical
+  min: 1
+  max: 5
+  effect: Choose one each turn - one Action or one Movement
+- id: incapacitated
+  min: 0
+  max: 0
+  effect: Cannot move, act, defend or perform skill checks. Any further damage causes death.
+
 naturalRecovery:
   health: 5
+  when: After a full rest
+  # Cannot restore an Incapacitated character; First Aid must succeed first.
+  worksWhenIncapacitated: false
+
+firstAid:
+  skill: firstAid
+  perDay: 1
+  healing:
+    basicSuccess: 1
+    goodSuccess: 2
+    greatSuccess: 3
+    exceptionalSuccess: 4
+  stacksWithNaturalRecovery: true
+
+death: Any damage to an Incapacitated character causes death.

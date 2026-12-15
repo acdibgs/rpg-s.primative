@@ -1,0 +1,19 @@
+# From rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
+# player characters. Skills not listed use otherSkills. Equipment ids refer
+# to app/data/equipment; otherEquipment is items the equipment rules do not list.
+id: merchant
+name: Merchant
+role: merchant
+description: Merchants specialize in trade, negotiation, and resource exchange.
+health: 20
+armor: 0
+movement: 3
+skills:
+  persuade: 55
+  deceive: 40
+  craft: 35
+  survival: 30
+otherSkills: 15
+equipment: [carry_sack, waterskin]
+otherEquipment: [Trade Goods]
+notes: Merchants are often well-traveled and possess information about distant groups and opportunities.

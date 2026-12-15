@@ -1,1 +1,121 @@
+# The Lost Hunter, from rules/rpg v0.4 training adventure.md.
+# A short introductory adventure: 2-4 first-time players, one session.
+id: lost_hunter
 title: The Lost Hunter
+type: mixed
+hook: A young hunter named Tarr left the settlement yesterday and never returned. His mother asks the characters to find him and bring him home before darkness arrives.
+objective: Find Tarr and bring him home.
+background: Tarr slipped while crossing the river and injured his leg. Unable to travel quickly, he became trapped on a rocky rise while a hungry wolf prowled nearby.
+players: 2-4
+sessions: 1
+teaches: [Skill checks, Success tiers, Environmental modifiers, Tracking, Hazards, Combat, Healing, Harvesting]
+
+# Pre-generated characters. Only the skills the adventure lists.
+characters:
+- name: Karr the Hunter
+  health: 20
+  armor: 1
+  skills: {track: 30, survival: 25, throw: 25, sneak: 20, strike: 15, dodge: 15}
+  equipment: [spear, hunting_kit, survival_kit, hide_armor]
+- name: Nara the Scout
+  health: 20
+  armor: 1
+  skills: {move: 25, climb: 25, jump: 20, sneak: 20, track: 15, throw: 15}
+  equipment: [bow, tracking_kit, survival_kit, hide_armor]
+- name: Dren the Warrior
+  health: 20
+  armor: 2
+  skills: {strike: 30, dodge: 25, move: 25, intimidate: 20, survival: 15}
+  equipment: [club, spear, thick_hide_armor]
+- name: Sela the Healer
+  health: 20
+  armor: 1
+  skills: {firstAid: 30, survival: 25, persuade: 20, craft: 20, move: 15}
+  equipment: [staff, medical_kit, survival_kit, hide_armor]
+
+scenes:
+- id: discovery
+  name: "Scene 1: Discovery"
+  type: discovery
+  description: "Tarr's mother explains: Tarr carried a spear, he hunts near the river, and he should have returned yesterday."
+  primarySkills: [track, survival, persuade]
+  notes: The GM quick reference gives Easy or Normal difficulty.
+  outcomes:
+    success: Find the trail quickly
+    failure: Search starts late
+
+- id: following_the_trail
+  name: "Scene 2: Following the Trail"
+  type: obstacle
+  description: The trail enters muddy woodland. Recent rain makes tracking difficult.
+  primarySkills: [track, survival]
+  difficulty: difficult
+  outcomes:
+    success: Continue following trail
+    good: Discover Tarr is injured
+    great: Determine injury location
+    failure: Lose time
+
+- id: river_crossing
+  name: "Scene 3: River Crossing"
+  type: obstacle
+  description: The trail leads to a cold, waist-deep river. A fallen log lies a short way upstream for those who look.
+  primarySkills: [move, survival]
+  difficulty: difficult
+  hazardIds: [calm_river_crossing]
+  notes: Normal with a crossing aid (log, rope or raft). Without an aid, the characters will most likely fail.
+  outcomes:
+    success: Cross
+    good: Cross quickly
+    great: Help another
+    failure: "Choose one: lose time, minor injury, or lose equipment"
+
+- id: the_wolf
+  name: "Scene 4: The Wolf"
+  type: climax
+  description: The characters find Tarr trapped on a rocky rise. A wolf circles below.
+  primarySkills: [strike, throw, intimidate]
+  encounterIds: [lost_hunter_wolf]
+  outcomes:
+    success: Kill, drive off, intimidate or distract the wolf, or rescue Tarr
+    failure: Wolf injures a character
+
+- id: recovery
+  name: "Scene 5: Recovery"
+  type: resolution
+  description: Tarr's leg requires treatment.
+  primarySkills: [firstAid]
+  difficulty: normal
+  outcomes:
+    success: Tarr walks home
+    failure: Characters carry him home
+
+harvest:
+  when: The wolf was killed
+  skills: [track, survival]
+  resources: {meat: 1, hide: 1, bones: 1}
+  notes: A Hunting Kit grants +1 Tier.
+
+conclusion:
+  success: [Tarr survives, Settlement is grateful, Characters gain reputation]
+  failure: [Tarr remains injured or dies, Future wolf problems threaten the settlement]
+
+followUpHooks:
+- A larger wolf pack moves into the valley.
+- Strange tracks are found near the river.
+- Tarr claims he saw something watching him before his accident.
+
+npcs:
+- name: Tarr's Mother
+  role: commoner
+  motivation: family
+  goal: Save Tarr
+- name: Tarr
+  role: Hunter Apprentice
+  motivation: status
+  goal: Prove himself as a hunter
+  health: 20
+  currentHealth: 16
+  conditions: [Leg injury, Exhausted]
+
+designNotes: Allow players to solve problems creatively. Do not force combat. Reward good ideas with better outcomes. The purpose of this adventure is teaching the system rather than defeating the players.

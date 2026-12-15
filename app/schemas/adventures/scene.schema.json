@@ -3,55 +3,24 @@
   "$id": "adventures/scene.schema.json",
 
   "type": "object",
-
-  "required": [
-    "id",
-    "name",
-    "type"
-  ],
+  "required": ["id", "name", "type"],
+  "additionalProperties": false,
 
   "properties": {
-
-    "id": {
-      "type": "string"
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "type": { "enum": ["discovery", "obstacle", "complication", "climax", "resolution"] },
+    "description": { "type": "string" },
+    "primarySkills": { "type": "array", "items": { "type": "string" } },
+    "difficulty": { "$ref": "../encounters/environment.schema.json#/$defs/difficulty" },
+    "hazardIds": { "type": "array", "items": { "type": "string" } },
+    "encounterIds": { "type": "array", "items": { "type": "string" } },
+    "outcomes": {
+      "description": "Result text by tier: success, good, great, exceptional, failure.",
+      "type": "object",
+      "propertyNames": { "enum": ["success", "good", "great", "exceptional", "failure"] },
+      "additionalProperties": { "type": "string" }
     },
-
-    "name": {
-      "type": "string"
-    },
-
-    "type": {
-      "enum": [
-        "discovery",
-        "obstacle",
-        "complication",
-        "climax",
-        "resolution"
-      ]
-    },
-
-    "description": {
-      "type": "string"
-    },
-
-    "primarySkills": {
-      "type": "array"
-    },
-
-    "difficulty": {
-      "$ref": "../encounters/environment.schema.json#/$defs/difficulty"
-    },
-
-    "successOutcome": {
-      "type": "string"
-    },
-
-    "failureOutcome": {
-      "type": "string"
-    },
-
-    "encounterIds": {
-      "type": "array"
-    }
+    "notes": { "type": "string" }
   }
 }

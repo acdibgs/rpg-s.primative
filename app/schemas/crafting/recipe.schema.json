@@ -2,69 +2,39 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "crafting/recipe.schema.json",
 
-  "type": "object",
+  "description": "A crafting project (app/data/crafting/recipes.yaml).",
 
-  "required": [
-    "itemId",
-    "difficulty",
-    "scale"
-  ],
+  "type": "object",
+  "required": ["itemId", "name", "materials", "requiredTools", "difficulty", "scale"],
+  "additionalProperties": false,
 
   "properties": {
-
     "itemId": {
+      "description": "Id of the weapon, armor, toolkit or utility made.",
       "type": "string"
     },
-
-    "difficulty": {
-      "enum": [
-        "easy",
-        "normal",
-        "difficult",
-        "extreme"
-      ]
-    },
-
-    "scale": {
-      "enum": [
-        "simple",
-        "standard",
-        "major",
-        "large"
-      ]
-    },
-
+    "name": { "type": "string", "minLength": 1 },
+    "difficulty": { "$ref": "../encounters/environment.schema.json#/$defs/difficulty" },
+    "scale": { "enum": ["simple", "standard", "major", "large"] },
     "materials": {
       "type": "array",
-      "items": {
-        "$ref": "#/$defs/material"
-      }
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/material" }
     },
-
     "requiredTools": {
-      "type": "array"
+      "type": "array",
+      "items": { "type": "string" }
     }
   },
 
   "$defs": {
-
     "material": {
       "type": "object",
-
-      "required": [
-        "resource",
-        "quantity"
-      ],
-
+      "required": ["resource", "quantity"],
+      "additionalProperties": false,
       "properties": {
-        "resource": {
-          "type": "string"
-        },
-
-        "quantity": {
-          "type": "integer",
-          "minimum": 1
-        }
+        "resource": { "type": "string" },
+        "quantity": { "type": "integer", "minimum": 1 }
       }
     }
   }

@@ -1,2 +1,97 @@
-riverCrossing:
-  difficulty: extreme
+# Environmental hazards, from rules/rpg v0.4 encounters.md
+# (Environmental Hazards, Resolving Hazards).
+# Hazards use ordinary skill checks. Extra consequences come from Failure
+# Tiers, not separate mechanics.
+
+severities:
+  minor:
+    difficulty: difficult
+    difficultyModifier: -20
+    tierModifier: 0
+  major:
+    difficulty: extreme
+    difficultyModifier: -40
+    tierModifier: -1
+  severe:
+    difficulty: extreme
+    difficultyModifier: -40
+    tierModifier: -2
+
+hazards:
+- id: dense_brush
+  name: Dense brush
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+- id: light_rain
+  name: Light rain
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+- id: smoke
+  name: Smoke
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+- id: mud
+  name: Mud
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+- id: calm_river_crossing
+  name: Calm or shallow river crossing
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+  suggestedSkills: [move]
+  aids:
+    examples: [log, rope, raft]
+    effect: Lowers the difficulty one step (Difficult to Normal)
+- id: swollen_river_crossing
+  name: Swollen or fast river crossing
+  severity: major
+  difficultyModifier: -40
+  tierModifier: -1
+  suggestedSkills: [move]
+  aids:
+    examples: [log, rope, raft]
+    effect: Lowers the difficulty one step (Extreme to Difficult); the tier penalty stays
+- id: blizzard
+  name: Blizzard
+  severity: major
+  difficultyModifier: -40
+  tierModifier: -1
+  suggestedSkills: [survival]
+- id: cliff
+  name: Cliff
+  severity: major
+  difficultyModifier: -40
+  tierModifier: -1
+  suggestedSkills: [climb]
+- id: swamp
+  name: Swamp
+  severity: major
+  difficultyModifier: -40
+  tierModifier: -1
+- id: wildfire
+  name: Wildfire
+  severity: severe
+  difficultyModifier: -40
+  tierModifier: -2
+  suggestedSkills: [survival, move]
+- id: avalanche
+  name: Avalanche
+  severity: severe
+  difficultyModifier: -40
+  tierModifier: -2
+- id: flash_flood
+  name: Flash flood
+  severity: severe
+  difficultyModifier: -40
+  tierModifier: -2
+- id: cave_collapse
+  name: Cave collapse
+  severity: severe
+  difficultyModifier: -40
+  tierModifier: -2
+  suggestedSkills: [move, climb]

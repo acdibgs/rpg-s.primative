@@ -3,48 +3,29 @@
   "$id": "encounters/hazard.schema.json",
 
   "type": "object",
-
-  "required": [
-    "id",
-    "name",
-    "severity"
-  ],
+  "required": ["id", "name", "severity", "difficultyModifier", "tierModifier"],
+  "additionalProperties": false,
 
   "properties": {
-
-    "id": {
-      "type": "string"
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "severity": { "enum": ["minor", "major", "severe"] },
+    "difficultyModifier": { "type": "integer" },
+    "tierModifier": { "type": "integer", "minimum": -2, "maximum": 2 },
+    "suggestedSkills": { "type": "array", "items": { "type": "string" } },
+    "aids": {
+      "description": "Things that make the hazard easier, e.g. a log for a river crossing.",
+      "type": "object",
+      "required": ["examples", "effect"],
+      "additionalProperties": false,
+      "properties": {
+        "examples": { "type": "array", "items": { "type": "string" } },
+        "effect": { "type": "string" }
+      }
     },
-
-    "name": {
-      "type": "string"
-    },
-
-    "severity": {
-      "enum": [
-        "minor",
-        "major",
-        "severe"
-      ]
-    },
-
-    "difficultyModifier": {
-      "type": "integer"
-    },
-
-    "tierModifier": {
-      "type": "integer"
-    },
-
-    "suggestedSkills": {
-      "type": "array"
-    },
-
     "failureEffects": {
       "type": "array",
-      "items": {
-        "$ref": "../core/effect.schema.json"
-      }
+      "items": { "$ref": "../core/effect.schema.json" }
     }
   }
 }

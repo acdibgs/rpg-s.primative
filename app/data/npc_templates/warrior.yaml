@@ -1,0 +1,18 @@
+# From rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
+# player characters. Skills not listed use otherSkills. Equipment ids refer
+# to app/data/equipment; otherEquipment is items the equipment rules do not list.
+id: warrior
+name: Warrior
+role: warrior
+description: Warriors defend the settlement against hostile creatures, rival groups, and other threats.
+health: 20
+armor: 2
+movement: 3
+skills:
+  strike: 45
+  dodge: 40
+  move: 35
+  intimidate: 30
+otherSkills: 20
+equipment: [club, spear, thick_hide_armor]
+notes: Warriors frequently act as guards, escorts, scouts, and defenders.

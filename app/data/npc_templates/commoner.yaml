@@ -1,1 +1,17 @@
+# From rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
+# player characters. Skills not listed use otherSkills. Equipment ids refer
+# to app/data/equipment; otherEquipment is items the equipment rules do not list.
+id: commoner
+name: Commoner
 role: commoner
+description: The majority of a settlement's population, including laborers, gatherers, fishers, and family members.
+health: 20
+armor: 0
+movement: 3
+skills:
+  craft: 25
+  survival: 25
+  persuade: 25
+otherSkills: 15
+equipment: [carry_sack, waterskin, food_rations]
+notes: Commoners avoid unnecessary danger and generally defer to hunters, warriors, and leaders during crises.

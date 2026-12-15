@@ -1,2 +1,89 @@
-wood:
-  type: material
+# Resources, from rules/rpg v0.4 crafting.md (Materials),
+# rules/rpg v0.4 equipment.md (Resources and Trade Goods) and
+# rules/rpg v0.4 beastiary.md (Harvesting: Resource Types).
+#
+# category material  Crafting material. One unit = enough for one standard project.
+# category food      Stored food.
+# category harvest   Gained by harvesting creatures (creature harvest: keys).
+#
+# slots is given only where the rules state it.
+resources:
+- id: wood
+  name: Wood
+  type: resource
+  category: material
+  purpose: Branches, timber, shafts, carved components
+- id: plant_fiber
+  name: Plant Fiber
+  type: resource
+  category: material
+  purpose: Vines, grasses, cordage, woven materials
+- id: stone_materials
+  name: Stone Materials
+  type: resource
+  category: material
+  slots: 2
+  purpose: Flint, obsidian, shaping stone, knappable rock
+- id: hide_bundle
+  name: Hide Bundle
+  type: resource
+  category: material
+  slots: 2
+  purpose: Processed animal hides and leather (equipment.md calls it Animal Hide Bundle)
+- id: herbs
+  name: Herbs
+  type: resource
+  category: material
+  purpose: Medicinal plants and treatment supplies
+- id: food_rations
+  name: Food Rations
+  type: resource
+  category: food
+  slots: 1
+  purpose: Stored food
+
+- id: meat
+  name: Meat
+  type: resource
+  category: harvest
+  purpose: Food, preservation, trade goods
+- id: hide
+  name: Hide
+  type: resource
+  category: harvest
+  purpose: Armor, leatherworking, shelter materials
+- id: bones
+  name: Bones
+  type: resource
+  category: harvest
+  purpose: Tools, weapons, needles, decoration
+- id: feathers
+  name: Feathers
+  type: resource
+  category: harvest
+  purpose: Insulation, decoration, fletching
+- id: venom
+  name: Venom
+  type: resource
+  category: harvest
+  purpose: Medicine, poison, trade
+- id: horns
+  name: Horns
+  type: resource
+  category: harvest
+  purpose: Crafting and trade materials
+- id: tusks
+  name: Tusks
+  type: resource
+  category: harvest
+  purpose: Crafting and trade materials
+- id: antlers
+  name: Antlers
+  type: resource
+  category: harvest
+  purpose: Crafting and trade materials
+- id: fangs
+  name: Fangs
+  type: resource
+  category: harvest
+  purpose: Saber-Toothed Cat harvest; not yet in the bestiary's Resource Types list

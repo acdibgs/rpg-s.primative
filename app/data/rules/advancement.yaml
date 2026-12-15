@@ -1,1 +1,23 @@
+# Skill advancement, from rules/rpg v0.3.3.md (Skill Advancement).
+# Skills improve through Practice. There are no character levels.
+
 skillCap: 100
+
+practice:
+  gain: 1
+  when: A skill is used meaningfully in an encounter, scene or challenge.
+  maxPerSkillPerEncounter: 1
+  notAwardedFor:
+  - Repetitive actions
+  - Trivial actions
+  - Risk-free actions
+
+learningFromFailure:
+  when: End of each session
+  appliesTo: Every skill that had at least one failure that session
+  roll: Roll the skill; roll <= skill gains the practice
+  gain: 1
+
+# Practice needed to raise a skill = the new skill level.
+# Example: 10 -> 11 needs 11 Practice; 75 -> 76 needs 76.
+practiceRequired: nextSkillLevel

@@ -3,51 +3,19 @@
   "$id": "encounters/environment.schema.json",
 
   "type": "object",
-
-  "required": [
-    "terrain",
-    "difficulty"
-  ],
+  "required": ["terrain"],
+  "additionalProperties": false,
 
   "properties": {
-
-    "terrain": {
-      "enum": [
-        "normal",
-        "difficult",
-        "extreme",
-        "impassable"
-      ]
-    },
-
-    "difficulty": {
-      "$ref": "#/$defs/difficulty"
-    },
-
-    "tierModifier": {
-      "minimum": -2,
-      "maximum": 2,
-      "type": "integer"
-    },
-
-    "weather": {
-      "type": "string"
-    },
-
-    "hazards": {
-      "type": "array"
-    }
+    "terrain": { "enum": ["normal", "difficult", "extreme", "impassable"] },
+    "difficulty": { "$ref": "#/$defs/difficulty" },
+    "tierModifier": { "type": "integer", "minimum": -2, "maximum": 2 },
+    "weather": { "type": "string" },
+    "hazards": { "type": "array", "items": { "type": "string" } },
+    "description": { "type": "string" }
   },
 
   "$defs": {
-
-    "difficulty": {
-      "enum": [
-        "easy",
-        "normal",
-        "difficult",
-        "extreme"
-      ]
-    }
+    "difficulty": { "enum": ["easy", "normal", "difficult", "extreme"] }
   }
 }

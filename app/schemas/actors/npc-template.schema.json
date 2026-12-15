@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "actors/npc-template.schema.json",
+
+  "description": "An NPC role template (app/data/npc_templates). Not competence.yaml.",
+
+  "type": "object",
+  "required": ["id", "name", "role", "description"],
+  "additionalProperties": false,
+
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string", "minLength": 1 },
+    "role": { "$ref": "npc.schema.json#/properties/role" },
+    "description": { "type": "string" },
+    "health": { "type": "integer", "minimum": 1 },
+    "armor": { "type": "integer", "minimum": 0 },
+    "movement": { "type": "integer", "minimum": 0 },
+    "skills": { "$ref": "#/$defs/skills" },
+    "otherSkills": {
+      "description": "Value of every skill not listed in skills.",
+      "type": "integer", "minimum": 0, "maximum": 100
+    },
+    "skillStructure": {
+      "type": "object",
+      "required": ["primary", "secondary", "supporting", "other"],
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 }
+    },
+    "examples": { "type": "array", "items": { "type": "string" } },
+    "equipment": { "$ref": "#/$defs/ids" },
+    "otherEquipment": { "type": "array", "items": { "type": "string" } },
+    "equipmentByProfession": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/ids" }
+    },
+    "notes": { "type": "string" }
+  },
+
+  "$defs": {
+    "ids": { "type": "array", "items": { "type": "string" } },
+    "skills": {
+      "type": "object",
+      "propertyNames": {
+        "enum": ["move", "jump", "climb", "sneak", "strike", "throw", "dodge", "track",
+                 "survival", "craft", "firstAid", "persuade", "intimidate", "deceive"]
+      },
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 }
+    }
+  }
+}

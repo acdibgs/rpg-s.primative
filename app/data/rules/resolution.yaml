@@ -1,0 +1,66 @@
+# Core resolution, from rules/rpg v0.3.3.md (Core Resolution System,
+# Success Tiers, Failure Tiers, Environmental Effects).
+#
+# Skill -> Roll -> Margin -> Tier -> Outcome
+# Roll d100. Roll <= skill is a success.
+# Success margin = skill - roll. Failure margin = roll - skill.
+die: 100
+successWhen: roll <= skill
+
+successTiers:
+- id: basicSuccess
+  name: Basic Success
+  minMargin: 0
+  maxMargin: 9
+- id: goodSuccess
+  name: Good Success
+  minMargin: 10
+  maxMargin: 29
+- id: greatSuccess
+  name: Great Success
+  minMargin: 30
+  maxMargin: 49
+- id: exceptionalSuccess
+  name: Exceptional Success
+  minMargin: 50
+
+failureTiers:
+- id: minorFailure
+  name: Minor Failure
+  minMargin: 0
+  maxMargin: 9
+- id: failure
+  name: Failure
+  minMargin: 10
+  maxMargin: 29
+- id: majorFailure
+  name: Major Failure
+  minMargin: 30
+  maxMargin: 49
+- id: criticalFailure
+  name: Critical Failure
+  minMargin: 50
+
+# Added to the skill before rolling. Only the most severe applies; they do
+# not stack.
+difficultyModifiers:
+  easy: 20
+  normal: 0
+  difficult: -20
+  extreme: -40
+
+# Moves the result up or down the success ladder.
+tierModifiers:
+  advantageous: 1
+  neutral: 0
+  adverse: -1
+maxTierAdjustment: 2
+
+# Resistance (resistance.yaml) and tier modifiers move results along this
+# ladder. Below Basic Success is a failure.
+successLadder:
+- exceptionalSuccess
+- greatSuccess
+- goodSuccess
+- basicSuccess
+- failure

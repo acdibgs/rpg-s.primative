@@ -3,46 +3,19 @@
   "$id": "equipment/resource.schema.json",
 
   "type": "object",
-
-  "required": [
-    "id",
-    "name",
-    "type",
-    "slots"
-  ],
-
+  "required": ["id", "name", "type", "category"],
   "additionalProperties": false,
 
   "properties": {
-
-    "id": {
-      "type": "string"
-    },
-
-    "name": {
-      "type": "string",
-      "minLength": 1
-    },
-
-    "type": {
-      "const": "resource"
-    },
-
-    "category": {
-      "enum": [
-        "material",
-        "food",
-        "trade"
-      ]
-    },
-
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "type": { "const": "resource" },
+    "category": { "enum": ["material", "food", "harvest"] },
     "slots": {
+      "description": "Only where the rules state it.",
       "type": "integer",
       "minimum": 0
     },
-
-    "purpose": {
-      "type": "string"
-    }
+    "purpose": { "type": "string" }
   }
 }

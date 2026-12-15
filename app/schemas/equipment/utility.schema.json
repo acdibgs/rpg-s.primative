@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "equipment/utility.schema.json",
+
+  "type": "object",
+  "required": ["id", "name", "type", "slots", "purpose"],
+  "additionalProperties": false,
+
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string", "minLength": 1 },
+    "type": { "const": "utility" },
+    "slots": { "type": "integer", "minimum": 0 },
+    "purpose": { "type": "string" }
+  }
+}

@@ -82,6 +82,27 @@ const traits = loadYaml("traits/traits.yaml").traits;
 const behaviors = loadYaml("behaviors/behaviors.yaml").behaviors;
 validate("core/trait.schema.json", traits, "traits");
 validate("core/behavior-template.schema.json", behaviors, "behaviors");
+const weapons = loadYaml("equipment/weapons.yaml").weapons;
+const armors = loadYaml("equipment/armor.yaml").armor;
+const toolkits = loadYaml("equipment/toolkits.yaml").toolkits;
+const utilities = loadYaml("equipment/utilities.yaml").utilities;
+const resources = loadYaml("equipment/resources.yaml").resources;
+const crafting = loadYaml("crafting/recipes.yaml");
+const npcFiles = fs.readdirSync(path.join(dataDir, "npc_templates")).filter(f => f.endsWith(".yaml") && f !== "competence.yaml").sort();
+const npcTemplates = npcFiles.map(f => loadYaml("npc_templates/" + f));
+const hazardData = loadYaml("hazards/hazards.yaml");
+const encounters = loadYaml("encounters/sample_encounters.yaml").encounters;
+const adventureFiles = fs.readdirSync(path.join(dataDir, "adventures")).filter(f => f.endsWith(".yaml")).sort();
+const adventures = adventureFiles.map(f => loadYaml("adventures/" + f));
+validate("equipment/utility.schema.json", utilities, "utilities");
+validate("equipment/resource.schema.json", resources, "resources");
+validate("crafting/recipe.schema.json", crafting.recipes, "recipes");
+validate("actors/npc-template.schema.json", npcTemplates, "npc templates");
+validate("encounters/hazard.schema.json", hazardData.hazards, "hazards");
+validate("encounters/encounter.schema.json", encounters, "encounters");
+validate("adventures/adventure.schema.json", adventures, "adventures");
+npcFiles.forEach((f, i) => { if (npcTemplates[i].id + ".yaml" !== f) fail(`npc_templates/${f}: id "${npcTemplates[i].id}" does not match the file name`); });
+adventureFiles.forEach((f, i) => { if (adventures[i].id + ".yaml" !== f) fail(`adventures/${f}: id "${adventures[i].id}" does not match the file name`); });
 
 // --------------------------------------------------------------- TL drift
 
@@ -234,6 +255,99 @@ for (const c of [...creatures].sort((a, b) => a.tl - b.tl)) {
   const note = f === c.tl ? "" : `  (formula ${f}; fine if ${c.tl} was measured)`;
   console.log(`  ${c.name.padEnd(19)} ${String(c.tl).padStart(4)}  ${String(f).padStart(7)}  ${String(seen.get(c.id)).padStart(12)}${note}`);
 }
+
+// ------------------------------------------------------ cross references
+
+console.log("References");
+const ids = list => new Set(list.map(x => x.id));
+const skillIds = ids(loadYaml("skills/skills.yaml").skills);
+const toolkitIds = ids(toolkits);
+const resourceIds = ids(resources);
+const harvestIds = new Set(resources.filter(r => r.category === "harvest").map(r => r.id));
+const itemIds = new Set([...ids(weapons), ...ids(armors), ...toolkitIds, ...ids(utilities)]);
+const carryIds = new Set([...itemIds, ...resourceIds]);
+const creatureById = new Map(creatures.map(c => [c.id, c]));
+const hazardIds = ids(hazardData.hazards);
+const encounterById = new Map(encounters.map(e => [e.id, e]));
+let refs = 0;
+const need = (set, id, what, where) => { refs++; if (!set.has(id)) fail(`${where}: unknown ${what} "${id}"`); };
+const skillsIn = (list, where) => (list || []).forEach(s => need(skillIds, s, "skill", where));
+
+for (const r of crafting.recipes) {
+  need(itemIds, r.itemId, "item", `recipe ${r.name}`);
+  r.materials.forEach(m => need(resourceIds, m.resource, "resource", `recipe ${r.name}`));
+  r.requiredTools.forEach(t => need(toolkitIds, t, "toolkit", `recipe ${r.name}`));
+  if (!(r.scale in crafting.scales)) fail(`recipe ${r.name}: scale ${r.scale} has no time in scales`);
+}
+for (const c of creatures)
+  Object.keys(c.harvest || {}).forEach(h => need(harvestIds, h, "harvest resource", c.name));
+for (const n of npcTemplates) {
+  (n.equipment || []).forEach(e => need(carryIds, e, "equipment", `npc ${n.id}`));
+  Object.values(n.equipmentByProfession || {}).flat().forEach(e => need(carryIds, e, "equipment", `npc ${n.id}`));
+}
+for (const h of hazardData.hazards) {
+  skillsIn(h.suggestedSkills, `hazard ${h.id}`);
+  const sev = hazardData.severities[h.severity];
+  if (sev.difficultyModifier !== h.difficultyModifier || sev.tierModifier !== h.tierModifier)
+    fail(`hazard ${h.id}: modifiers ${h.difficultyModifier}/${h.tierModifier} differ from ${h.severity} (${sev.difficultyModifier}/${sev.tierModifier})`);
+}
+
+// Encounter TL = sum of opposition TL; rating must match Enemy TL / Party TL.
+const ratingFor = pct => pct <= 75 ? "easy" : pct < 90 ? "easyToFair" : pct <= 110 ? "fair" : pct < 150 ? "dangerous" : "deadly";
+for (const e of encounters) {
+  let sum = 0;
+  for (const o of e.opposition) {
+    need(new Set(creatureById.keys()), o.creature, "creature", `encounter ${e.id}`);
+    sum += (creatureById.get(o.creature) || { tl: 0 }).tl * o.count;
+  }
+  if (sum !== e.tl) fail(`encounter ${e.id}: tl ${e.tl}, but the opposition adds up to ${sum}`);
+  (e.stages || []).forEach(s => skillsIn(s.skills, `encounter ${e.id}`));
+  if (e.party && e.rating) {
+    const want = ratingFor(e.tl / e.party.tl * 100);
+    if (want !== e.rating) fail(`encounter ${e.id}: rating ${e.rating}, but TL ${e.tl} vs party ${e.party.tl} is ${want}`);
+  }
+}
+for (const a of adventures) {
+  for (const s of a.scenes) {
+    skillsIn(s.primarySkills, `${a.id} scene ${s.id}`);
+    (s.hazardIds || []).forEach(h => need(hazardIds, h, "hazard", `${a.id} scene ${s.id}`));
+    (s.encounterIds || []).forEach(x => need(new Set(encounterById.keys()), x, "encounter", `${a.id} scene ${s.id}`));
+  }
+  for (const c of a.characters || []) c.equipment.forEach(e => need(carryIds, e, "equipment", `${a.id} ${c.name}`));
+  if (a.harvest) {
+    skillsIn(a.harvest.skills, `${a.id} harvest`);
+    Object.keys(a.harvest.resources).forEach(r => need(harvestIds, r, "harvest resource", `${a.id} harvest`));
+  }
+}
+console.log(`  ${refs} references checked`);
+
+// ----------------------------------------------------------- rules tables
+
+console.log("Rules tables");
+const R = f => loadYaml("rules/" + f);
+// Bands must start at `from`, have no gaps or overlaps, and (if `to` is
+// given) end there; the last band may be open-ended.
+function bands(list, lo, hi, label, from, to) {
+  let next = from;
+  list.forEach((b, i) => {
+    if (b[lo] !== next) fail(`${label}: band ${i + 1} starts at ${b[lo]}, expected ${next}`);
+    next = b[hi] === undefined ? Infinity : b[hi] + 1;
+  });
+  if (to !== undefined && next !== to + 1) fail(`${label}: bands end at ${next - 1}, expected ${to}`);
+}
+const resolution = R("resolution.yaml");
+bands(resolution.successTiers, "minMargin", "maxMargin", "success tiers", 0);
+bands(resolution.failureTiers, "minMargin", "maxMargin", "failure tiers", 0);
+bands(R("resistance.yaml").resistance, "min", "max", "resistance", 0, 100);
+bands([...R("recovery.yaml").healthStates].reverse(), "min", "max", "health states", 0, R("recovery.yaml").baseHealth);
+bands(R("encumbrance.yaml").states, "min", "max", "encumbrance", 0);
+const successIds = resolution.successTiers.map(t => t.id);
+if (!sameSet(Object.keys(R("combat.yaml").successTierBonus), successIds)) fail("combat.yaml successTierBonus keys differ from the success tiers");
+if (!sameSet(Object.keys(R("recovery.yaml").firstAid.healing), successIds)) fail("recovery.yaml firstAid healing keys differ from the success tiers");
+if (!sameSet(Object.keys(crafting.results), [...successIds, ...resolution.failureTiers.map(t => t.id)])) fail("recipes.yaml results keys differ from the tiers");
+const comp = loadYaml("npc_templates/competence.yaml").competence.map(c => c.primarySkill);
+if (comp.some((v, i) => i > 0 && v <= comp[i - 1])) fail("competence tiers are not in rising order");
+console.log("  tiers, resistance, health, encumbrance, competence checked");
 
 console.log(failures ? `\n${failures} problem(s)` : "\nAll OK");
 process.exitCode = failures ? 1 : 0;

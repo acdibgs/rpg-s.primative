@@ -1,0 +1,22 @@
+# From rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
+# player characters. Skills not listed use otherSkills. Equipment ids refer
+# to app/data/equipment; otherEquipment is items the equipment rules do not list.
+#
+# A specialist picks skills to fit the profession: one primary, one
+# secondary, some supporting. The rules do not give Health, Armor or
+# Movement for specialists, so they are left out (use the core defaults).
+id: specialist
+name: Specialist
+role: specialist
+description: Specialists focus on a particular profession or area of expertise.
+skillStructure:
+  primary: 55
+  secondary: 40
+  supporting: 30
+  other: 15
+examples: [Healer, Crafter, Scout, Tracker, Shaman, Animal Handler]
+# Equipment should reflect the profession. The rules list these three.
+equipmentByProfession:
+  healer: [staff, medical_kit, survival_kit, hide_armor]
+  crafter: [club, crafting_kit, carry_sack, hide_armor]
+  scout: [bow, tracking_kit, survival_kit, hide_armor]
