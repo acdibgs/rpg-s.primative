@@ -14,6 +14,8 @@ const fs = require("fs");
 const path = require("path");
 const Ajv2020 = require("ajv/dist/2020");
 const yaml = require("js-yaml");
+const PrimitiveEngine = require("../engine/engine");
+const loadRules = require("../engine/load-rules");
 
 const root = path.join(__dirname, "..");
 const schemaDir = path.join(root, "app/schemas");
@@ -106,18 +108,13 @@ adventureFiles.forEach((f, i) => { if (adventures[i].id + ".yaml" !== f) fail(`a
 
 // --------------------------------------------------------------- TL drift
 
-// Formula from "rpg v0.4 threat level.md". Whole numbers only.
-function formulaTL(u) {
-  const strike = Math.max(u.strike || 0, u.throw || 0);
-  const offense = Math.max(strike - 10, 0) * Math.max(u.damage - 2, 0);
-  const d = u.dodge || 0;
-  const dodgeMult = d >= 75 ? 8 : d >= 50 ? 4 : d >= 25 ? 1.5 : 1;
-  const durability = u.health * dodgeMult * (9 + u.armor) / 10;
-  return Math.round(Math.sqrt(offense * durability / 8));
-}
+// TL formula and difficulty bands come from the rules engine
+// (numbers in app/data/rules/threat_level.yaml). Whole numbers only.
+const engine = PrimitiveEngine.create(loadRules());
+const formulaTL = u => engine.threatLevel(u);
 
 console.log("TL drift");
-const base = formulaTL({ health: 20, strike: 20, dodge: 20, damage: 6, armor: 1 });
+const base = formulaTL(engine.baseline);
 if (base !== 10) fail(`baseline person gives TL ${base}, expected 10`);
 
 const byName = new Map(creatures.map(c => [c.name.toLowerCase(), c]));
@@ -293,7 +290,6 @@ for (const h of hazardData.hazards) {
 }
 
 // Encounter TL = sum of opposition TL; rating must match Enemy TL / Party TL.
-const ratingFor = pct => pct <= 75 ? "easy" : pct < 90 ? "easyToFair" : pct <= 110 ? "fair" : pct < 150 ? "dangerous" : "deadly";
 for (const e of encounters) {
   let sum = 0;
   for (const o of e.opposition) {
@@ -303,7 +299,7 @@ for (const e of encounters) {
   if (sum !== e.tl) fail(`encounter ${e.id}: tl ${e.tl}, but the opposition adds up to ${sum}`);
   (e.stages || []).forEach(s => skillsIn(s.skills, `encounter ${e.id}`));
   if (e.party && e.rating) {
-    const want = ratingFor(e.tl / e.party.tl * 100);
+    const want = engine.difficulty(e.tl / e.party.tl).id;
     if (want !== e.rating) fail(`encounter ${e.id}: rating ${e.rating}, but TL ${e.tl} vs party ${e.party.tl} is ${want}`);
   }
 }
@@ -341,13 +337,15 @@ bands(resolution.failureTiers, "minMargin", "maxMargin", "failure tiers", 0);
 bands(R("resistance.yaml").resistance, "min", "max", "resistance", 0, 100);
 bands([...R("recovery.yaml").healthStates].reverse(), "min", "max", "health states", 0, R("recovery.yaml").baseHealth);
 bands(R("encumbrance.yaml").states, "min", "max", "encumbrance", 0);
+bands(R("threat_level.yaml").durability.dodgeMultipliers, "min", "max", "TL dodge multipliers", 0);
+if (formulaTL(engine.baseline) !== engine.baseline.tl) fail("threat_level.yaml: baseline does not give its own tl");
 const successIds = resolution.successTiers.map(t => t.id);
 if (!sameSet(Object.keys(R("combat.yaml").successTierBonus), successIds)) fail("combat.yaml successTierBonus keys differ from the success tiers");
 if (!sameSet(Object.keys(R("recovery.yaml").firstAid.healing), successIds)) fail("recovery.yaml firstAid healing keys differ from the success tiers");
 if (!sameSet(Object.keys(crafting.results), [...successIds, ...resolution.failureTiers.map(t => t.id)])) fail("recipes.yaml results keys differ from the tiers");
 const comp = loadYaml("npc_templates/competence.yaml").competence.map(c => c.primarySkill);
 if (comp.some((v, i) => i > 0 && v <= comp[i - 1])) fail("competence tiers are not in rising order");
-console.log("  tiers, resistance, health, encumbrance, competence checked");
+console.log("  tiers, resistance, health, encumbrance, TL dodge bands, competence checked");
 
 console.log(failures ? `\n${failures} problem(s)` : "\nAll OK");
 process.exitCode = failures ? 1 : 0;

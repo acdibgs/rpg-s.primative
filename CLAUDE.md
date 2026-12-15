@@ -13,9 +13,11 @@ app/
   schemas/ JSON schemas for the data
 maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
 src/
-  tools/   Standalone HTML tools. Latest simulator: sim4v0.56.html (no build, no network needed)
+  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html (built from the engine; no network needed)
+engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js (reads app/data/rules/*.yaml), sim.template.html (simulator source)
+tests/     Engine tests (node:test). Run `npm test`.
 .github/workflows/
-scripts/   check-data.js: schema validation + TL drift check. Run `npm run check` (Node; ajv and js-yaml are dev dependencies).
+scripts/   check-data.js: schema validation + TL drift check. build-sim.js: builds a new simulator version. Run `npm run check` (Node; ajv and js-yaml are dev dependencies).
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
 ```
 
@@ -62,9 +64,19 @@ Measured person-equivalents (5,000 sims): Wolf 1.96, Komodo 2.49, Moa 3.04, Bear
 
 Where TL appears (keep all in sync): the bestiary (each creature card and the list), encounters, adventuring, training adventure, the `tl:` field in each `app/data/creatures/*.yaml`, and `rpg v0.4 threat level.md`. Changing a creature stat means recomputing TL in the bestiary card, the list, and the YAML.
 
-## Simulator (src/tools/sim4v0.56.html)
+## Rules engine (engine/)
 
-Single self-contained HTML file (js-yaml embedded). Open it in a browser. Features: two sides, per-unit and per-side TL, live TL comparison and guide win chance, Monte Carlo runs, histogram, CSV export, "Add from YAML" (loads files from app/data/creatures), and "Humans for 50/50" calculator. Save new versions as `simN.NN.html` and never edit an old version in place. Version bump rules: increment the number in the title, the h1 and the file name.
+One implementation of the mechanic, shared by the simulator, `npm run check` and the tests. Plain JavaScript, no build tools. The engine holds no game numbers: it reads them from `app/data/rules/` (resolution, resistance, combat, recovery, threat_level). `PrimitiveEngine.create(rules)` gives: resolve/check (roll, margin, tier, difficulty, tier modifiers capped at +-2, Resistance), attack, expectedDamage, canHurt, healthState, threatLevel, sideThreatLevel, difficulty (TL bands), guideWinChance. Pass an rng (Math.random or `PrimitiveEngine.seededRng(seed)`).
+
+Tier modifiers and Resistance move only successful rolls along the success ladder; a failed roll keeps its failure tier.
+
+Covered so far: core resolution, combat, health states, TL. Not yet: recovery, advancement, encumbrance, crafting, hazards, harvesting, traits, behavior.
+
+`npm test` must pass after any engine or rules YAML change. The tests check the engine against simulator v0.56 roll by roll.
+
+## Simulator (src/tools/sim4v0.57.html)
+
+Single self-contained HTML file (js-yaml embedded). Open it in a browser. Features: two sides, per-unit and per-side TL, live TL comparison and guide win chance, Monte Carlo runs, histogram, CSV export, "Add from YAML" (loads files from app/data/creatures), and "Humans for 50/50" calculator. Since v0.57 the simulator is built: edit `engine/sim.template.html` (UI) or `engine/engine.js` (mechanic), then `npm run build:sim -- N.NN` writes `src/tools/sim4vN.NN.html` with the engine and rules inlined (title and h1 get the version). It refuses to overwrite an existing version. Never edit a built or old version in place.
 
 YAML import maps: name, health (number or {max,current}/{value}), skills.strike, skills.dodge, damage (default 6), armor (number or {value}); type Creature if `behavior` is present.
 
@@ -80,7 +92,7 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 
 1. (Done) River crossings: calm or shallow = Minor Hazard (Difficult -20); swollen or fast = Major Hazard (Extreme -40, -1 tier). A crossing aid (log, rope, raft) lowers difficulty one step. The training adventure river is Difficult, or Normal with an aid.
 2. (Done in v0.56) The simulator counts stalemates (500-round cap) as draws.
-3. Build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
+3. Rules engine: started (core, combat, health states, TL; simulator v0.57 uses it). Next: recovery, advancement, encumbrance, crafting, hazards, harvesting, traits and behavior.
 4. (Done) `npm run check` (scripts/check-data.js) validates all data against the schemas and checks TL drift.
 5. (Done) Slots: rate size and weight 0-4, the item uses the larger; tiny items come in 1-slot bundles (Dart Bundle, Rock Pouch); worn armor counts. See equipment.md "How Many Slots".
 6. (Done) Hides: 1 harvested Hide = one deer-sized raw hide (2 slots, spoils after 3 days unless preserved). Prepare Hide (Craft, Normal, one day, Crafting Kit) makes 1 Prepared Hide (1 slot). Recipes count Prepared Hides: small items 1, Hide Armor 3, Thick 5, Reinforced 7; armor also needs 1 Plant Fiber for lacing. Repairs needing "half the materials" round up. "Hide Bundle" is gone.
@@ -93,7 +105,7 @@ Two Claude sessions work in this repo. The **rules session** owns game rules and
 Rules for the content session:
 
 1. Re-read a file from disk right before you edit it, and make small targeted edits. Never save a whole file from an earlier copy: that silently reverts other work (this has happened to CLAUDE.md and the bestiary).
-2. Do not change game mechanics: core rules, difficulties, tiers, hazards, TL formula, crafting, slots, `app/data/rules/`, `app/schemas/`, `scripts/`, the simulator. Write proposals in a "Proposals" section of your content file instead, and say so in the log.
+2. Do not change game mechanics: core rules, difficulties, tiers, hazards, TL formula, crafting, slots, `app/data/rules/`, `app/schemas/`, `scripts/`, `engine/`, `tests/`, the simulator. Write proposals in a "Proposals" section of your content file instead, and say so in the log.
 3. In CLAUDE.md, only add lines (e.g. a new file in Layout or the TL list). Do not rewrite or remove existing lines.
 4. Log every create, update and delete in `content-log.md` (newest first): date, C/U/D, file, one-line summary, and "RULES?" if it touches or relies on a rule.
 5. Run `npm run check` before you finish. A new data field needs a schema change: ask the rules session (log it as RULES?).
@@ -106,6 +118,6 @@ Rules for the content session:
 - Do not add strategy, movement or range to the simulator unless asked.
 - Preserve existing file names and CRLF line endings in the markdown files (they are Windows files). Make small, targeted edits.
 - Verify numeric changes by running code (a quick script or the simulator), not by estimation.
-- After changing data, schemas, creature stats or any TL, run `npm run check` (first time: `npm install`). It must end with "All OK".
+- After changing data, schemas, creature stats or any TL, run `npm run check` (first time: `npm install`). It must end with "All OK". After changing the engine or rules YAML, also run `npm test`.
 - Prefer creating new versioned files for tools over overwriting; this is a git repo, so commit changes with clear messages.
 - Keep the existing plain style in the rules text.

@@ -3,7 +3,9 @@
   "private": true,
   "description": "Primitive RPG: rules, data and tools",
   "scripts": {
-    "check": "node scripts/check-data.js"
+    "check": "node scripts/check-data.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "build:sim": "node scripts/build-sim.js"
   },
   "devDependencies": {
     "ajv": "^8.17.1",

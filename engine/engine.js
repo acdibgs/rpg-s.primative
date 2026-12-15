@@ -1,0 +1,213 @@
+/*
+ * Primitive RPG rules engine.
+ *
+ * One implementation of the mechanic, shared by the simulator, the data
+ * checks and the tests. Plain JavaScript, no dependencies. Works in Node
+ * (require) and in a browser (<script>, sets window.PrimitiveEngine).
+ *
+ * The engine holds no game numbers. They come from app/data/rules/*.yaml,
+ * passed in as a rules object:
+ *   { resolution, resistance, combat, recovery, threatLevel }
+ * In Node, engine/load-rules.js builds it. The simulator build bakes it in.
+ *
+ *   const engine = PrimitiveEngine.create(rules);
+ *   engine.check({ skill: 40, difficulty: "difficult" }, rng)
+ *   engine.attack(attacker, defender, rng)
+ *   engine.threatLevel(unit)
+ *
+ * rng is a function returning a number in [0, 1), like Math.random.
+ * Use PrimitiveEngine.seededRng(seed) for repeatable results.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.PrimitiveEngine = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  // ------------------------------------------------------------ helpers
+
+  /** Repeatable random numbers in [0, 1) (mulberry32). */
+  function seededRng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /** The band whose [min, max] holds value; a band without max is open-ended. */
+  function band(bands, value, minKey, maxKey) {
+    for (const b of bands) {
+      if (value >= b[minKey] && (b[maxKey] === undefined || value <= b[maxKey])) return b;
+    }
+    throw new Error("No band for " + value);
+  }
+
+  /** Blank or missing numbers count as 0, as in the simulator. */
+  const num = v => (Number.isFinite(v) ? v : 0);
+
+  function required(rules, key) {
+    if (!rules || !rules[key]) throw new Error("rules." + key + " is missing");
+    return rules[key];
+  }
+
+  // ------------------------------------------------------------- engine
+
+  function create(rules) {
+    const R = required(rules, "resolution");
+    const resistanceBands = required(rules, "resistance").resistance;
+    const C = required(rules, "combat");
+    const H = required(rules, "recovery");
+    const T = required(rules, "threatLevel");
+
+    // Success tiers from best to worst; ladder index 0 = Basic Success.
+    const successTiers = R.successTiers;                 // basic .. exceptional
+    const topStep = successTiers.length - 1;
+
+    function d100(rng) {
+      return Math.floor(rng() * R.die) + 1;
+    }
+
+    /** Resistance (0-3) a defender's skill gives. */
+    function resistance(skill) {
+      return band(resistanceBands, Math.max(0, num(skill)), "min", "max").tiers;
+    }
+
+    /**
+     * Resolve a roll against a skill. Pure: pass the roll in.
+     *   skill          the skill value
+     *   roll           d100 result
+     *   difficulty     easy | normal | difficult | extreme (default normal)
+     *   tierModifier   environment / equipment / trait tiers, capped at +-maxTierAdjustment
+     *   resistance     opponent's Resistance (0-3)
+     * Tier modifiers and Resistance move a success along the success ladder.
+     * Pushed below Basic Success it becomes a failure ("pushedDown").
+     * A failed roll keeps its failure tier; modifiers do not change it.
+     */
+    function resolve({ skill, roll, difficulty = "normal", tierModifier = 0, resistance: res = 0 }) {
+      if (!(difficulty in R.difficultyModifiers)) throw new Error("Unknown difficulty " + difficulty);
+      const effectiveSkill = num(skill) + R.difficultyModifiers[difficulty];
+      const success = roll <= effectiveSkill;
+      if (!success) {
+        const margin = roll - effectiveSkill;
+        const tier = band(R.failureTiers, margin, "minMargin", "maxMargin");
+        return { roll, effectiveSkill, success: false, margin, tier: tier.id, step: -1 };
+      }
+      const margin = effectiveSkill - roll;
+      const rolled = successTiers.indexOf(band(successTiers, margin, "minMargin", "maxMargin"));
+      const cap = R.maxTierAdjustment;
+      const mod = Math.max(-cap, Math.min(cap, tierModifier));
+      const step = Math.min(topStep, rolled + mod - res);
+      if (step < 0) {
+        return { roll, effectiveSkill, success: false, margin, tier: "failure", step: -1, pushedDown: true };
+      }
+      return { roll, effectiveSkill, success: true, margin, tier: successTiers[step].id, step };
+    }
+
+    /** Roll d100 and resolve. Same options as resolve(), without roll. */
+    function check(options, rng) {
+      return resolve({ ...options, roll: d100(rng) });
+    }
+
+    /** Attack skill a unit uses: Strike for melee, Throw for ranged. */
+    function attackSkill(unit, mode = "melee") {
+      return num(unit[C.attackSkills[mode]]);
+    }
+
+    /** Damage of a hit at a given success step (0 = Basic). */
+    function damageFor(attacker, defender, step) {
+      const bonus = C.successTierBonus[successTiers[step].id];
+      return Math.max(C.armor.minimumDamage, num(attacker.damage) + bonus - num(defender.armor));
+    }
+
+    /**
+     * One attack. Only the attacker rolls; the defender's Dodge gives Resistance.
+     * Returns { roll, hit, tier, damage }.
+     */
+    function attack(attacker, defender, rng, options = {}) {
+      const r = resolve({
+        skill: attackSkill(attacker, options.mode),
+        roll: d100(rng),
+        difficulty: options.difficulty,
+        tierModifier: options.tierModifier,
+        resistance: resistance(defender[C.defenseSkill])
+      });
+      const damage = r.success ? damageFor(attacker, defender, r.step) : 0;
+      return { roll: r.roll, hit: r.success, tier: r.tier, damage };
+    }
+
+    /** Exact average damage of one attack (no randomness). */
+    function expectedDamage(attacker, defender, options = {}) {
+      let total = 0;
+      for (let roll = 1; roll <= R.die; roll++) {
+        const r = resolve({
+          skill: attackSkill(attacker, options.mode), roll,
+          difficulty: options.difficulty, tierModifier: options.tierModifier,
+          resistance: resistance(defender[C.defenseSkill])
+        });
+        if (r.success) total += damageFor(attacker, defender, r.step);
+      }
+      return total / R.die;
+    }
+
+    /** True if the attacker can ever hurt the defender. */
+    function canHurt(attacker, defender, options = {}) {
+      return expectedDamage(attacker, defender, options) > 0;
+    }
+
+    /** Health state id (healthy, hurt, wounded, critical, incapacitated). */
+    function healthState(health) {
+      const h = Math.max(0, Math.min(H.baseHealth, Math.round(num(health))));
+      return band(H.healthStates, h, "min", "max").id;
+    }
+
+    // ----------------------------------------------------------- TL
+
+    /** Unit TL by the formula. Uses the better of Strike and Throw. */
+    function threatLevel(unit) {
+      const strike = Math.max(num(unit.strike), num(unit.throw));
+      const offense = Math.max(strike - T.offense.strikeOffset, 0) *
+                      Math.max(num(unit.damage) - T.offense.damageOffset, 0);
+      const mult = band(T.durability.dodgeMultipliers, Math.max(0, num(unit.dodge)), "min", "max").multiplier;
+      const durability = Math.max(num(unit.health), 0) * mult *
+                         (T.durability.armorOffset + num(unit.armor)) / T.durability.armorDivisor;
+      return Math.round(Math.sqrt(offense * durability / T.divisor));
+    }
+
+    /** Side TL = sum of unit TLs. */
+    function sideThreatLevel(units) {
+      return units.reduce((sum, u) => sum + threatLevel(u), 0);
+    }
+
+    /** Difficulty band for Enemy TL / Party TL (ratio, e.g. 1.3). */
+    function difficulty(ratio) {
+      // Compare ratios, not ratio * 100, to avoid 1.1 * 100 = 110.00000000000001.
+      return T.difficultyBands.find(b => b.maxPercent === undefined || ratio <= b.maxPercent / 100);
+    }
+
+    /** Guide party win chance (percent) for a TL ratio (enemy / party). */
+    function guideWinChance(ratio) {
+      const pts = T.guideWinChance;
+      if (ratio <= pts[0][0]) return pts[0][1];
+      for (let i = 1; i < pts.length; i++) {
+        if (ratio <= pts[i][0]) {
+          const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+          return y0 + (y1 - y0) * (ratio - x0) / (x1 - x0);
+        }
+      }
+      return pts[pts.length - 1][1];
+    }
+
+    return {
+      rules, d100, resistance, resolve, check, attackSkill, attack, damageFor,
+      expectedDamage, canHurt, healthState,
+      threatLevel, sideThreatLevel, difficulty, guideWinChance,
+      baseline: { ...T.baseline }
+    };
+  }
+
+  return { create, seededRng, version: "0.1.0" };
+});

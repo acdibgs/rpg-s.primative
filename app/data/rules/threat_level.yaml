@@ -1,0 +1,69 @@
+# Threat Level (TL), from rules/rpg v0.4 threat level.md.
+#
+# Offense    = max(Strike - strikeOffset, 0) * max(Damage - damageOffset, 0)
+# Durability = HP * DodgeMultiplier * (armorOffset + Armor) / armorDivisor
+# Unit TL    = round( sqrt(Offense * Durability / divisor) )
+# Side TL    = sum of unit TLs
+# Use the attack skill the unit actually uses (Strike or Throw) as Strike.
+# The measured value from the simulator's "Humans for 50/50" calculator
+# wins over the formula when they differ.
+
+baseline:          # a baseline person is TL 10
+  health: 20
+  strike: 20
+  dodge: 20
+  damage: 6
+  armor: 1
+  tl: 10
+
+offense:
+  strikeOffset: 10
+  damageOffset: 2
+
+durability:
+  armorOffset: 9
+  armorDivisor: 10
+  dodgeMultipliers:
+  - min: 0
+    max: 24
+    multiplier: 1
+  - min: 25
+    max: 49
+    multiplier: 1.5
+  - min: 50
+    max: 74
+    multiplier: 4
+  - min: 75
+    multiplier: 8
+
+divisor: 8
+
+# Difficulty by Enemy TL / Party TL, in percent. A band covers ratios up to
+# and including maxPercent; the last band has no upper limit.
+difficultyBands:
+- id: easy
+  name: Easy
+  maxPercent: 75
+- id: easyToFair
+  name: Easy to Fair
+  maxPercent: 90
+- id: fair
+  name: Fair
+  maxPercent: 110
+- id: dangerous
+  name: Dangerous
+  maxPercent: 150
+- id: deadly
+  name: Deadly
+
+# Party win chance (percent) by TL ratio (enemy / party), measured with the
+# simulator. Interpolate between points.
+guideWinChance:
+- [0.4, 99]
+- [0.625, 93]
+- [0.825, 76]
+- [1.0, 46]
+- [1.175, 24]
+- [1.375, 10]
+- [1.75, 1.5]
+- [2.5, 0]
