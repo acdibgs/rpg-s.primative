@@ -11,6 +11,7 @@ rules/     Human-readable rules (markdown). Source of truth for design.
 app/
   data/    YAML game data (creatures, skills, weapons, armor, toolkits, resistance, traits, behaviors, ...)
   schemas/ JSON schemas for the data
+maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
 src/
   tools/   Standalone HTML tools. Latest simulator: sim4v0.56.html (no build, no network needed)
 .github/workflows/
@@ -84,6 +85,19 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 5. (Done) Slots: rate size and weight 0-4, the item uses the larger; tiny items come in 1-slot bundles (Dart Bundle, Rock Pouch); worn armor counts. See equipment.md "How Many Slots".
 6. (Done) Hides: 1 harvested Hide = one deer-sized raw hide (2 slots, spoils after 3 days unless preserved). Prepare Hide (Craft, Normal, one day, Crafting Kit) makes 1 Prepared Hide (1 slot). Recipes count Prepared Hides: small items 1, Hide Armor 3, Thick 5, Reinforced 7; armor also needs 1 Plant Fiber for lacing. Repairs needing "half the materials" round up. "Hide Bundle" is gone.
 7. Chasm and "Tracking Through Storms" are in the Resolving Hazards table but have no severity, so they are not in hazards.yaml yet.
+
+## Two editors: rules and content
+
+Two Claude sessions work in this repo. The **rules session** owns game rules and design. The **content session** writes setting, creatures, adventures and maps. Rules settled by the rules session win; the content session may not be current on them.
+
+Rules for the content session:
+
+1. Re-read a file from disk right before you edit it, and make small targeted edits. Never save a whole file from an earlier copy: that silently reverts other work (this has happened to CLAUDE.md and the bestiary).
+2. Do not change game mechanics: core rules, difficulties, tiers, hazards, TL formula, crafting, slots, `app/data/rules/`, `app/schemas/`, `scripts/`, the simulator. Write proposals in a "Proposals" section of your content file instead, and say so in the log.
+3. In CLAUDE.md, only add lines (e.g. a new file in Layout or the TL list). Do not rewrite or remove existing lines.
+4. Log every create, update and delete in `content-log.md` (newest first): date, C/U/D, file, one-line summary, and "RULES?" if it touches or relies on a rule.
+5. Run `npm run check` before you finish. A new data field needs a schema change: ask the rules session (log it as RULES?).
+6. Commit only your own files, with messages starting `content:`.
 
 ## Working rules for Claude in this repo
 
