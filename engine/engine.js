@@ -7,7 +7,7 @@
  *
  * The engine holds no game numbers. They come from app/data/rules/*.yaml,
  * passed in as a rules object:
- *   { resolution, resistance, combat, recovery, threatLevel }
+ *   { resolution, resistance, combat, recovery, advancement, threatLevel }
  * In Node, engine/load-rules.js builds it. The simulator build bakes it in.
  *
  *   const engine = PrimitiveEngine.create(rules);
@@ -63,6 +63,7 @@
     const C = required(rules, "combat");
     const H = required(rules, "recovery");
     const T = required(rules, "threatLevel");
+    const A = () => required(rules, "advancement");   // only needed for advancement
 
     // Success tiers from best to worst; ladder index 0 = Basic Success.
     const successTiers = R.successTiers;                 // basic .. exceptional
@@ -235,6 +236,95 @@
       return resolveFirstAid(patient, { ...options, roll: d100(rng) });
     }
 
+    // --------------------------------------------------- advancement
+    //
+    // A character is { skills: { track: 40, ... }, practice?: { track: 3 },
+    //   practiceEncounter?: { track: "enc-7" }, failedThisSession?: ["track"] }.
+    // These functions return a new character; the one passed in is unchanged.
+
+    const copyCharacter = c => ({
+      ...c,
+      skills: { ...(c.skills || {}) },
+      practice: { ...(c.practice || {}) },
+      practiceEncounter: { ...(c.practiceEncounter || {}) },
+      failedThisSession: [...(c.failedThisSession || [])]
+    });
+
+    /** Practice needed to raise a skill from its current value (= next level). */
+    function practiceRequired(skillValue) {
+      return num(skillValue) + 1;
+    }
+
+    /**
+     * Award 1 Practice for meaningful use of a skill. The GM decides what is
+     * meaningful (not repetitive, trivial or risk-free). At most one per skill
+     * per encounter: pass encounter (any id). ignoreLimit is for rules that
+     * grant an extra point, e.g. an Exceptional crafting success.
+     * Returns { character, awarded, reason? }.
+     */
+    function awardPractice(character, skill, { encounter, ignoreLimit = false } = {}) {
+      const c = copyCharacter(character);
+      const limit = A().practice.maxPerSkillPerEncounter;
+      if (encounter !== undefined && !ignoreLimit && limit <= 1 && c.practiceEncounter[skill] === encounter)
+        return { character: c, awarded: 0, reason: "alreadyThisEncounter" };
+      c.practice[skill] = num(c.practice[skill]) + A().practice.gain;
+      if (encounter !== undefined) c.practiceEncounter[skill] = encounter;
+      return { character: c, awarded: A().practice.gain };
+    }
+
+    /** Note that a skill failed this session (for Learning From Failure). */
+    function recordFailure(character, skill) {
+      const c = copyCharacter(character);
+      if (!c.failedThisSession.includes(skill)) c.failedThisSession.push(skill);
+      return c;
+    }
+
+    /**
+     * Raise every skill that has enough Practice, spending it and keeping the
+     * leftover. Several raises are possible. Skills stop at the skill cap.
+     * Returns { character, raised: [{ skill, from, to }] }.
+     */
+    function raiseSkills(character) {
+      const c = copyCharacter(character);
+      const cap = A().skillCap;
+      const raised = [];
+      for (const skill of Object.keys(c.practice)) {
+        const from = num(c.skills[skill]);
+        let value = from;
+        while (value < cap && c.practice[skill] >= practiceRequired(value)) {
+          c.practice[skill] -= practiceRequired(value);
+          value++;
+        }
+        if (value > from) {
+          c.skills[skill] = value;
+          raised.push({ skill, from, to: value });
+        }
+      }
+      return { character: c, raised };
+    }
+
+    /**
+     * End of session: roll each skill that failed this session (roll <= skill
+     * gains 1 Practice), then raise skills. Clears the session's failures and
+     * the per-encounter limits. Pass rolls ({ skill: roll }) or an rng.
+     * Returns { character, learned: [{ skill, roll, gained }], raised }.
+     */
+    function endOfSession(character, rngOrRolls) {
+      let c = copyCharacter(character);
+      const learned = [];
+      for (const skill of c.failedThisSession) {
+        const roll = typeof rngOrRolls === "function" ? d100(rngOrRolls) : rngOrRolls[skill];
+        if (!Number.isFinite(roll)) throw new Error("No roll for " + skill);
+        const gained = roll <= num(c.skills[skill]) ? A().learningFromFailure.gain : 0;
+        c.practice[skill] = num(c.practice[skill]) + gained;
+        learned.push({ skill, roll, gained });
+      }
+      c.failedThisSession = [];
+      c.practiceEncounter = {};
+      const r = raiseSkills(c);
+      return { character: r.character, learned, raised: r.raised };
+    }
+
     // ----------------------------------------------------------- TL
 
     /** Unit TL by the formula. Uses the better of Strike and Throw. */
@@ -276,10 +366,11 @@
       rules, d100, resistance, resolve, check, attackSkill, attack, damageFor,
       expectedDamage, canHurt, healthState,
       healthEffects, applyDamage, naturalRecovery, resolveFirstAid, firstAid,
+      practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
       baseline: { ...T.baseline }
     };
   }
 
-  return { create, seededRng, version: "0.2.0" };
+  return { create, seededRng, version: "0.3.0" };
 });

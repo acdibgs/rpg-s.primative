@@ -9,6 +9,7 @@ const RULE_FILES = {
   resistance: "resistance.yaml",
   combat: "combat.yaml",
   recovery: "recovery.yaml",
+  advancement: "advancement.yaml",
   threatLevel: "threat_level.yaml"
 };
 

@@ -21,3 +21,9 @@ learningFromFailure:
 # Practice needed to raise a skill = the new skill level.
 # Example: 10 -> 11 needs 11 Practice; 75 -> 76 needs 76.
 practiceRequired: nextSkillLevel
+
+# Skills rise at the end of the session, after Learning From Failure.
+# Raising a skill spends the Practice it requires; leftover is kept.
+raise:
+  when: endOfSession
+  leftoverKept: true

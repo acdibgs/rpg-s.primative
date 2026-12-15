@@ -521,7 +521,7 @@ after a full rest.
 
 ## First Aid
 
-Once per day.
+Once per day for each patient. A failed attempt uses that patient's First Aid for the day.
 
 | Result | Healing |
 | --- | --- |
@@ -658,6 +658,12 @@ Examples:
 75 → 76 requires 76 Practice
 ```
 
+Skills rise at the end of the session, after Learning From Failure.
+
+Raising a skill spends the Practice it requires. Leftover Practice is kept toward the next level.
+
+Example: Track 24 with 27 Practice rises to 25 and keeps 2 Practice.
+
 ---
 
 # Environmental Effects
@@ -698,6 +704,8 @@ Maximum adjustment:
 +2 Tiers
 -2 Tiers
 ```
+
+Tier modifiers apply only to successful rolls. A failed roll keeps its Failure Tier. A success pushed below Basic Success becomes a failure.
 
 ---
 
