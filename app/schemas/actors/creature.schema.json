@@ -9,6 +9,7 @@
     "name",
     "size",
     "tl",
+    "origin",
     "behavior",
     "health",
     "armor",
@@ -45,6 +46,14 @@
       "description": "Threat Level. Whole number. Baseline person = 10.",
       "type": "integer",
       "minimum": 0
+    },
+
+    "origin": {
+      "description": "native: lives in the Alps in the setting. exotic: Ice Age or distant animals, legends only.",
+      "enum": [
+        "native",
+        "exotic"
+      ]
     },
 
     "behavior": {

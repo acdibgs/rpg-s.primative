@@ -18,7 +18,7 @@ scripts/   check-data.js: schema validation + TL drift check. Run `npm run check
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
 ```
 
-Key rules files in `rules/`: `rpg v0.3.3.md` (core), `rpg v0.4 beastiary.md` (filename spelling is intentional, do not rename), `encounters`, `adventuring`, `equipment`, `crafting`, `npcs`, `training adventure`, and `rpg v0.4 threat level.md` (TL plan).
+Key rules files in `rules/`: `rpg v0.3.3.md` (core), `rpg v0.4 beastiary.md` (filename spelling is intentional, do not rename), `encounters`, `adventuring`, `equipment`, `crafting`, `npcs`, `training adventure`, and `rpg v0.4 threat level.md` (TL plan), and `rpg v0.4 alpine world.md` (the setting: Copper Age Alps, about 3300 BCE, the Iceman's world; seasons, altitude bands, hazards, settlements, personas, encounter tables).
 
 ## Core mechanic
 
@@ -55,7 +55,7 @@ Difficulty = Enemy TL / Party TL: <=75% Easy, 75-90% Easy to Fair, 90-110% Fair,
 
 The formula is a quick estimate (about 7% mean error against measured values; worst about 18%). The authoritative value is the simulator's "Humans for 50/50" calculator: baseline humans needed to win 50% (interpolated), TL = humans x 10. When a creature or character is created or changed, run the calculator and prefer the measured TL if it differs from the formula.
 
-Current TLs: Snake 17, Wolf 19, Komodo Dragon 28, Moa 30, Boar 32, Alligator 35, Bear 36, Wild Cat 36, Giant Hyena 38, Cave Bear 54, Terror Bird 60, Cave Lion 61, Giant Crocodile 63, Terror Moa 64, Mammoth 67, Dire Wolf Alpha 70, Saber-Toothed Cat 73, Short-Faced Bear 78.
+Current TLs (Native creatures marked N, others are Exotic): Snake 17 N, Wolf 19 N, Komodo Dragon 28, Moa 30, Boar 32 N, Alligator 35, Bear 36 N, Wild Cat 36 N, Giant Hyena 38, Cave Bear 54, Terror Bird 60, Cave Lion 61, Giant Crocodile 63, Terror Moa 64, Mammoth 67, Dire Wolf Alpha 70, Saber-Toothed Cat 73, Short-Faced Bear 78. New native fauna: Chamois 11, Ibex 16, Lynx 18, Red Deer 23, Aurochs 29 (TL measured with the calculator).
 
 Measured person-equivalents (5,000 sims): Wolf 1.96, Komodo 2.49, Moa 3.04, Bear 3.13, Alligator 3.31, Boar 3.41, Giant Hyena 3.91, Cave Bear 5.49, Terror Bird 6.27, Mammoth 6.33, Terror Moa 6.75, Giant Crocodile 7.11, Short-Faced Bear 9.51.
 
@@ -69,11 +69,11 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 
 ## Data notes
 
-- Creature YAML fields: id, name, size, tl, behavior {id,type}, traits[], health, armor, movement, damage, reach, skills{strike,dodge,...}, harvest{...}. A missing dodge means 0.
+- Every creature is `origin: native` (lives in the Alps in the setting) or `origin: exotic` (Ice Age or distant animals, legends only). Creature YAML fields: id, name, size, tl, origin, behavior {id,type}, traits[], health, armor, movement, damage, reach, skills{strike,dodge,...}, harvest{...}. A missing dodge means 0.
 - `traits.yaml` (16 traits) and `behaviors.yaml` (7 templates) are filled from the bestiary; stat traits are marked `kind: stat` (already in creature stats, never apply again). `npm run check` keeps them in step with the bestiary cards.
 - All data files are filled (Dec 2026). `rules/resolution.yaml` holds the success/failure tiers, difficulty and tier modifiers. Rules YAML keeps the rules wording where a value is GM judgment. `npm run check` validates every file and its cross-references (items, resources, skills, creatures, hazards, encounter TL sums and ratings, rules table bands).
 - Schemas (JSON Schema 2020-12) were fixed Dec 2026. Each `$id` is its path under `app/schemas/` (e.g. `actors/creature.schema.json`), so a relative `$ref` like `../core/behavior.schema.json` resolves. The creature schema is strict (`additionalProperties: false`, `tl` integer required, skill names limited to the 14 skills): add any new creature field to the schema. `skill.schema.json` covers both definitions and character values (`value` optional). All filled data (creatures, weapons, armor, toolkits, skills) validates with Ajv.
-- `src/index.html` and `.gitignore` are empty.
+- `src/index.html` is empty. `.gitignore` ignores `node_modules/`.
 
 ## Open items
 
