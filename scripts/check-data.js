@@ -296,6 +296,9 @@ for (const h of hazardData.hazards) {
   const sev = hazardData.severities[h.severity];
   if (sev.difficultyModifier !== h.difficultyModifier || sev.tierModifier !== h.tierModifier)
     fail(`hazard ${h.id}: modifiers ${h.difficultyModifier}/${h.tierModifier} differ from ${h.severity} (${sev.difficultyModifier}/${sev.tierModifier})`);
+  if (sev.difficultyModifier !== engine.rules.resolution.difficultyModifiers[sev.difficulty])
+    fail(`hazard severity ${h.severity}: ${sev.difficulty} is not ${sev.difficultyModifier}`);
+  try { engine.hazardDifficulty(h, { aid: true }); } catch (e) { fail(e.message); }
 }
 
 // Encounter TL = sum of opposition TL; rating must match Enemy TL / Party TL.

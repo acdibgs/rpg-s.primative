@@ -37,12 +37,14 @@ results:
     completed: true
     timeFactor: 0.5
   greatSuccess:
-    text: Project completed and recover one material unit used in the project.
+    text: Project completed in half its usual time; recover one material unit used in the project.
     completed: true
+    timeFactor: 0.5
     materialsRecovered: 1
   exceptionalSuccess:
-    text: Project completed and recover one material unit used in the project. Gain 1 Practice Point in Craft even if one has already been earned during the current scene.
+    text: Project completed in half its usual time; recover one material unit used in the project. Gain 1 Practice Point in Craft even if one has already been earned during the current scene.
     completed: true
+    timeFactor: 0.5
     materialsRecovered: 1
     extraPractice: 1
 

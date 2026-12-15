@@ -142,3 +142,8 @@ test("raw Hide harvested on day 1 is spoiled on day 4", () => {
   assert.deepEqual([1, 2, 3, 4, 5].map(spoiled), [false, false, false, true, true]);
   assert.equal(engine.isSpoiled({ harvestDay: 1, today: 30 }), false);     // no spoilage set
 });
+
+test("Great and Exceptional Success also take half the time", () => {
+  assert.equal(engine.resolveCraft(spear, { skill: 70, roll: 25 }).timeFactor, 0.5);   // Great
+  assert.equal(engine.resolveCraft(spear, { skill: 90, roll: 30 }).timeFactor, 0.5);   // Exceptional
+});

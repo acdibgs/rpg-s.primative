@@ -92,7 +92,7 @@ Hazards use existing systems only. Pick a skill, set the difficulty, and use the
 | Pasture storm | Survival | Difficult (-20) | Cold, lost time |
 | Storm or whiteout on Rock and Ice | Survival | Extreme (-40), -1 Tier | Lost, cold, lost time |
 | Cold night without shelter | Survival | Difficult | Injury, exhaustion |
-| Fire, smoke and embers | Survival | Normal | Lost equipment, burns |
+| Fire, smoke and embers | Survival | Difficult (-20) | Lost equipment, burns |
 
 Treat falls and cold as the same kinds of injury the core rules already use. Do not invent new damage rules.
 

@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-15 | U | rules/rpg v0.4 alpine world.md | Hazards table: Fire, smoke and embers is Difficult (-20), matching Smoke as a Minor Hazard (rules session, Ben decision) | RULES? |
 | 2026-12-15 | U | rules/rpg v0.4 alpine world.md | Stone Ford Extreme in spring flood; pasture storms Difficult, Rock and Ice storms Extreme -1 Tier (rules session, Ben decision) | RULES? |
 | 2026-12-14 | U | CLAUDE.md | Added maps/ line to Layout, alpine world file and native fauna TLs, origin field note (adds only) | |
 | 2026-12-13 | U | rules/ beastiary, encounters, adventuring, training adventure; app/data/creatures/*.yaml (tl field); src/tools/sim4v0.55.html | Moved all TL values to the new formula (baseline person = TL 10) | RULES? (TL formula) |

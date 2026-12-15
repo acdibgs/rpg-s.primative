@@ -124,8 +124,8 @@ Apply Success and Failure Tiers normally as described in the Core Resolution Sys
 | Critical Failure | All project materials are lost. |
 | Basic Success | Project completed successfully. |
 | Good Success | Project completed efficiently: it takes half its usual time. |
-| Great Success | Project completed and recover one material unit used in the project. |
-| Exceptional Success | Project completed and recover one material unit used in the project. Gain 1 Practice Point in Craft even if one has already been earned during the current scene. |
+| Great Success | Project completed in half its usual time; recover one material unit used in the project. |
+| Exceptional Success | Project completed in half its usual time; recover one material unit used in the project. Gain 1 Practice Point in Craft even if one has already been earned during the current scene. |
 
 ---
 

@@ -1,5 +1,6 @@
 # Environmental hazards, from rules/rpg v0.4 encounters.md
-# (Environmental Hazards, Resolving Hazards).
+# (Environmental Hazards, Aids, Resolving Hazards) and the hazards table in
+# rules/rpg v0.4 alpine world.md.
 # Hazards use ordinary skill checks. Extra consequences come from Failure
 # Tiers, not separate mechanics.
 
@@ -17,6 +18,12 @@ severities:
     difficultyModifier: -40
     tierModifier: -2
 
+# An aid that suits the hazard (a log or raft for a river, a rope for a cliff
+# or chasm) lowers the difficulty one step. The tier penalty stays.
+aid:
+  difficultySteps: 1
+  tierPenaltyStays: true
+
 hazards:
 - id: dense_brush
   name: Dense brush
@@ -29,10 +36,11 @@ hazards:
   difficultyModifier: -20
   tierModifier: 0
 - id: smoke
-  name: Smoke
+  name: Smoke, fire and embers
   severity: minor
   difficultyModifier: -20
   tierModifier: 0
+  suggestedSkills: [survival]
 - id: mud
   name: Mud
   severity: minor
@@ -68,6 +76,9 @@ hazards:
   difficultyModifier: -40
   tierModifier: -1
   suggestedSkills: [climb]
+  aids:
+    examples: [rope]
+    effect: Lowers the difficulty one step (Extreme to Difficult); the tier penalty stays
 - id: swamp
   name: Swamp
   severity: major
@@ -80,10 +91,11 @@ hazards:
   tierModifier: -2
   suggestedSkills: [survival, move]
 - id: avalanche
-  name: Avalanche
+  name: Avalanche or rockfall
   severity: severe
   difficultyModifier: -40
   tierModifier: -2
+  suggestedSkills: [move, jump]
 - id: flash_flood
   name: Flash flood
   severity: severe
@@ -95,3 +107,48 @@ hazards:
   difficultyModifier: -40
   tierModifier: -2
   suggestedSkills: [move, climb]
+- id: chasm
+  name: Chasm
+  severity: major
+  difficultyModifier: -40
+  tierModifier: -1
+  suggestedSkills: [jump]
+  aids:
+    examples: [rope, log bridge]
+    effect: Lowers the difficulty one step (Extreme to Difficult); the tier penalty stays
+- id: storm_tracking
+  name: Tracking through storms
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+  suggestedSkills: [track]
+- id: steep_slope
+  name: Steep slope or scree
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+  suggestedSkills: [move, climb]
+- id: crevasse
+  name: Crevasse or hidden ice
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+  suggestedSkills: [survival, track]
+- id: pasture_storm
+  name: Pasture storm
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+  suggestedSkills: [survival]
+- id: whiteout
+  name: Storm or whiteout on Rock and Ice
+  severity: major
+  difficultyModifier: -40
+  tierModifier: -1
+  suggestedSkills: [survival]
+- id: cold_night
+  name: Cold night without shelter
+  severity: minor
+  difficultyModifier: -20
+  tierModifier: 0
+  suggestedSkills: [survival]

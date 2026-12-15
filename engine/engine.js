@@ -489,6 +489,54 @@
       return today - harvestDay >= spoilsAfterDays;
     }
 
+    // ------------------------------------------------------- hazards
+
+    const HZ = () => required(rules, "hazards");
+
+    /** A hazard by id (from hazards.yaml), or the hazard object itself. */
+    function hazard(h) {
+      if (typeof h !== "string") return h;
+      const found = HZ().hazards.find(x => x.id === h);
+      if (!found) throw new Error("Unknown hazard " + h);
+      return found;
+    }
+
+    /**
+     * Difficulty and tier penalty of a hazard. aid = true: an aid that suits
+     * the hazard (log, rope, raft) lowers the difficulty one step; the tier
+     * penalty stays. Returns { difficulty, tierModifier }.
+     */
+    function hazardDifficulty(h, { aid = false } = {}) {
+      h = hazard(h);
+      // Difficulties from hardest to easiest: extreme, difficult, normal, easy.
+      const steps = Object.keys(R.difficultyModifiers)
+        .sort((a, b) => R.difficultyModifiers[a] - R.difficultyModifiers[b]);
+      let i = steps.findIndex(d => R.difficultyModifiers[d] === h.difficultyModifier);
+      if (i < 0) throw new Error(`Hazard ${h.id}: no difficulty with modifier ${h.difficultyModifier}`);
+      if (aid) i = Math.min(steps.length - 1, i + HZ().aid.difficultySteps);
+      return { difficulty: steps[i], tierModifier: h.tierModifier };
+    }
+
+    /**
+     * Resolve a hazard check (ordinary skill check; consequences come from the
+     * failure tiers and are the GM's call).
+     *   skill          the skill used (see the hazard's suggestedSkills)
+     *   aid            true if the character has a suitable aid
+     *   tierModifier   other tier modifiers (equipment, traits), added to the hazard's
+     * Returns { hazard (id), difficulty, tierModifier, result }.
+     */
+    function resolveHazard(h, { skill, roll, aid = false, tierModifier = 0 } = {}) {
+      h = hazard(h);
+      const d = hazardDifficulty(h, { aid });
+      const total = d.tierModifier + tierModifier;
+      const result = resolve({ skill, roll, difficulty: d.difficulty, tierModifier: total });
+      return { hazard: h.id, difficulty: d.difficulty, tierModifier: total, result };
+    }
+
+    function hazardCheck(h, options, rng) {
+      return resolveHazard(h, { ...options, roll: d100(rng) });
+    }
+
     // ----------------------------------------------------------- TL
 
     /** Unit TL by the formula. Uses the better of Strike and Throw. */
@@ -534,10 +582,11 @@
       slotsCarried, loadState, movementFor,
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
+      hazard, hazardDifficulty, resolveHazard, hazardCheck,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
       baseline: { ...T.baseline }
     };
   }
 
-  return { create, seededRng, version: "0.5.0" };
+  return { create, seededRng, version: "0.6.0" };
 });

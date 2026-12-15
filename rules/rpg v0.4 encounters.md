@@ -221,6 +221,7 @@ Examples:
 - Smoke
 - Mud
 - Calm or shallow river crossings
+- Tracking through storms
 
 Effect:
 
@@ -233,6 +234,7 @@ Examples:
 - Swollen or fast river crossings
 - Blizzards
 - Cliffs
+- Chasms
 - Swamps
 
 Effects:
@@ -256,6 +258,10 @@ Effects:
 
 Additional consequences should result from Failure Tiers rather than separate mechanics.
 
+### Aids
+
+An aid that suits the hazard (a log or raft for a river, a rope for a cliff or chasm) lowers the difficulty by one step: Extreme to Difficult, Difficult to Normal. The tier penalty stays.
+
 ---
 
 ## Resolving Hazards
@@ -278,7 +284,7 @@ Apply normal Success and Failure Tiers.
 
 A calm or shallow river is a Minor Hazard (Difficult -20). A swollen or fast river is a Major Hazard (Extreme -40, -1 Tier).
 
-A crossing aid (a log, rope or raft) lowers the difficulty by one step:
+A crossing aid (a log, rope or raft) lowers the difficulty by one step (see Aids above):
 
 - Extreme -> Difficult
 - Difficult -> Normal

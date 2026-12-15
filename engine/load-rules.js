@@ -13,6 +13,7 @@ const RULE_FILES = {
   encumbrance: "encumbrance.yaml",
   harvesting: "harvesting.yaml",
   crafting: "../crafting/recipes.yaml",
+  hazards: "../hazards/hazards.yaml",
   threatLevel: "threat_level.yaml"
 };
 
