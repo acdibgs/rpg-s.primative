@@ -1,5 +1,6 @@
 {
-  "$id": "tier.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "core/tier.schema.json",
 
   "type": "object",
 

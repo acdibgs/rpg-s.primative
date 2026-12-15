@@ -69,15 +69,15 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 ## Data notes
 
 - Creature YAML fields: id, name, size, tl, behavior {id,type}, traits[], health, armor, movement, damage, reach, skills{strike,dodge,...}, harvest{...}. A missing dodge means 0.
-- `traits.yaml` and `behaviors.yaml` are filled. Still placeholders: combat, recovery, advancement, encumbrance, recipes, utilities, resources, npc_templates, hazards, encounters, adventure.
-- Known schema issues to fix: empty armor/resource/toolkit schemas; `conditon.schema.json` filename typo; `character`/`creature`/`scene` schemas `$ref` files that do not exist; `harvest.schema.json` missing; creature schema does not list `waterMovement` or the new `tl` field (add `tl` as an integer, and check `additionalProperties`).
+- Still placeholders (one sample entry or empty): traits, behaviors, combat, recovery, advancement, encumbrance, recipes, utilities, resources, npc_templates, hazards, encounters, adventure.
+- Schemas (JSON Schema 2020-12) were fixed Dec 2026. Each `$id` is its path under `app/schemas/` (e.g. `actors/creature.schema.json`), so a relative `$ref` like `../core/behavior.schema.json` resolves. The creature schema is strict (`additionalProperties: false`, `tl` integer required, skill names limited to the 14 skills): add any new creature field to the schema. `skill.schema.json` covers both definitions and character values (`value` optional). All filled data (creatures, weapons, armor, toolkits, skills) validates with Ajv.
 - `src/index.html` and `.gitignore` are empty.
 
 ## Open items
 
 1. (Done) River crossings: calm or shallow = Minor Hazard (Difficult -20); swollen or fast = Major Hazard (Extreme -40, -1 tier). A crossing aid (log, rope, raft) lowers difficulty one step. The training adventure river is Difficult, or Normal with an aid.
 2. (Done in v0.56) The simulator counts stalemates (500-round cap) as draws.
-3. Fill the placeholder YAML files and fix the schemas, then build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
+3. Fill the placeholder YAML files (schemas are fixed), then build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
 4. Consider a script that recomputes TL for every creature YAML and checks it against the bestiary, so the docs cannot drift.
 
 ## Working rules for Claude in this repo

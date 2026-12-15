@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "actors/harvest.schema.json",
+
+  "description": "Resources gained from a creature: resource name -> amount (e.g. meat: 3).",
+
+  "type": "object",
+
+  "propertyNames": {
+    "pattern": "^[a-z][a-zA-Z0-9]*$"
+  },
+
+  "additionalProperties": {
+    "type": "integer",
+    "minimum": 0
+  }
+}

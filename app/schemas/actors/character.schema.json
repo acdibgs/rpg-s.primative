@@ -1,5 +1,6 @@
 {
-  "$id": "character.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "actors/character.schema.json",
 
   "type": "object",
 
@@ -28,7 +29,7 @@
     },
 
     "health": {
-      "$ref": "../common/health.schema.json"
+      "$ref": "../core/health.schema.json"
     },
 
     "movement": {

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "equipment/toolkit.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "type",
+    "slots",
+    "effect"
+  ],
+
+  "additionalProperties": false,
+
+  "properties": {
+
+    "id": {
+      "type": "string"
+    },
+
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+
+    "type": {
+      "const": "toolkit"
+    },
+
+    "slots": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "effect": {
+      "description": "Rules text, as in the equipment rules.",
+      "type": "string"
+    },
+
+    "effects": {
+      "description": "Optional machine-readable form of the effect, for the rules engine.",
+      "type": "array",
+      "items": {
+        "$ref": "../core/effect.schema.json"
+      }
+    }
+  }
+}

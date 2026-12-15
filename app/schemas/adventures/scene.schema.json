@@ -1,5 +1,6 @@
 {
-  "$id": "scene.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adventures/scene.schema.json",
 
   "type": "object",
 
@@ -38,7 +39,7 @@
     },
 
     "difficulty": {
-      "$ref": "../encounters/environment.schema.json#/defs/difficulty"
+      "$ref": "../encounters/environment.schema.json#/$defs/difficulty"
     },
 
     "successOutcome": {

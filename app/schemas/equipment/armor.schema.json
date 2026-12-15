@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "equipment/armor.schema.json",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "type",
+    "armor",
+    "slots"
+  ],
+
+  "additionalProperties": false,
+
+  "properties": {
+
+    "id": {
+      "type": "string"
+    },
+
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+
+    "type": {
+      "const": "armor"
+    },
+
+    "armor": {
+      "description": "Subtracted from each hit's damage (minimum 0).",
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "slots": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

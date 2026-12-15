@@ -1,5 +1,6 @@
 {
-  "$id": "item.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "equipment/item.schema.json",
 
   "type": "object",
 

@@ -1,5 +1,6 @@
 {
-  "$id": "rule.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "core/rule.schema.json",
 
   "type": "object",
 

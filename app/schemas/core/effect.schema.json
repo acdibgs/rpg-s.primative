@@ -1,5 +1,6 @@
 {
-  "$id": "effect.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "core/effect.schema.json",
 
   "type": "object",
 

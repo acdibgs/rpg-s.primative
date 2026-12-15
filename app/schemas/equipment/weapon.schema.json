@@ -1,5 +1,6 @@
 {
-  "$id": "weapon.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "equipment/weapon.schema.json",
 
   "type": "object",
 

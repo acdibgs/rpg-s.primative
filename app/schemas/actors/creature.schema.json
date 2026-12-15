@@ -1,5 +1,6 @@
 {
-  "$id": "creature.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "actors/creature.schema.json",
 
   "type": "object",
 
@@ -7,18 +8,28 @@
     "id",
     "name",
     "size",
+    "tl",
     "behavior",
     "health",
     "armor",
     "movement",
     "damage",
-    "reach"
+    "reach",
+    "skills"
   ],
+
+  "additionalProperties": false,
 
   "properties": {
 
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+
     "name": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
 
     "size": {
@@ -30,16 +41,83 @@
       ]
     },
 
+    "tl": {
+      "description": "Threat Level. Whole number. Baseline person = 10.",
+      "type": "integer",
+      "minimum": 0
+    },
+
     "behavior": {
       "$ref": "../core/behavior.schema.json"
     },
 
     "traits": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+
+    "health": {
+      "type": "integer",
+      "minimum": 1
+    },
+
+    "armor": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "movement": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "waterMovement": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "damage": {
+      "type": "integer",
+      "minimum": 0
+    },
+
+    "reach": {
+      "type": "integer",
+      "minimum": 0
     },
 
     "skills": {
-      "type": "object"
+      "description": "A missing dodge means 0.",
+      "type": "object",
+      "required": [
+        "strike"
+      ],
+      "propertyNames": {
+        "enum": [
+          "move",
+          "jump",
+          "climb",
+          "sneak",
+          "strike",
+          "throw",
+          "dodge",
+          "track",
+          "survival",
+          "craft",
+          "firstAid",
+          "persuade",
+          "intimidate",
+          "deceive"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      }
     },
 
     "harvest": {

@@ -1,5 +1,6 @@
 {
-  "$id": "adventure.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adventures/adventure.schema.json",
 
   "type": "object",
 

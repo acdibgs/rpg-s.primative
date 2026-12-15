@@ -1,5 +1,6 @@
 {
-  "$id": "health.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "core/health.schema.json",
 
   "type": "object",
 

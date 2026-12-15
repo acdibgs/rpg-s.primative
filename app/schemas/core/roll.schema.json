@@ -1,5 +1,6 @@
 {
-  "$id": "roll.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "core/roll.schema.json",
 
   "type": "object",
 

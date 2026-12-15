@@ -1,5 +1,6 @@
 {
-  "$id": "project.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "crafting/project.schema.json",
 
   "type": "object",
 
