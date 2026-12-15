@@ -89,7 +89,8 @@ Hazards use existing systems only. Pick a skill, set the difficulty, and use the
 | Steep slope or scree | Move or Climb | Difficult | Fall: injury |
 | Crevasse or hidden ice | Survival or Track | Difficult | Fall: injury, possible loss of a character |
 | Avalanche or rockfall | Move or Jump | Extreme (-40), -2 Tiers | Heavy injury |
-| Storm or whiteout | Survival | Extreme (-40), -1 Tier | Lost, cold, lost time |
+| Pasture storm | Survival | Difficult (-20) | Cold, lost time |
+| Storm or whiteout on Rock and Ice | Survival | Extreme (-40), -1 Tier | Lost, cold, lost time |
 | Cold night without shelter | Survival | Difficult | Injury, exhaustion |
 | Fire, smoke and embers | Survival | Normal | Lost equipment, burns |
 
@@ -165,7 +166,7 @@ Use TL as usual. One baseline person is TL 10, so a party of four is about TL 40
 | Name | Type | People | Notes |
 | --- | --- | --- | --- |
 | Riverfeld | Valley Village | About 60 | Fields and orchards by the river. Large herd. A skilled maker of copper tools |
-| Stone Ford | Hamlet | 6 | Guards the river crossing. Its crossing is Difficult in spring |
+| Stone Ford | Hamlet | 6 | Guards the river crossing. Its crossing is Difficult, and Extreme (-1 Tier) in the spring flood |
 | High Meadow | Summer Pasture Camp | 8 | Shared by three families. Wolves follow their sheep |
 | The Gate | Pass Camp | 5 to 20 in summer | Traders cross here. Closed in winter |
 | Ember Hollow | Metalworking Site | 4 | Smelting pit and charcoal burners. Hidden and valuable |
@@ -254,7 +255,7 @@ Roll d100 once per travel day, or once per scene, for the band the party is in. 
 | 36-55 | Ibex or Chamois (herd) |
 | 56-70 | Wolf pack |
 | 71-85 | Bear |
-| 86-100 | Storm (Survival, Difficult) |
+| 86-100 | Pasture storm (Survival, Difficult; milder than on Rock and Ice) |
 
 ### Rock and Ice
 
@@ -263,7 +264,7 @@ Roll d100 once per travel day, or once per scene, for the band the party is in. 
 | 01-40 | Nothing but wind and cold |
 | 41-65 | Ibex or Chamois |
 | 66-80 | Snake (sunny ledge, summer only) |
-| 81-90 | Storm (Survival, Extreme) |
+| 81-90 | Storm (Survival, Extreme, -1 Tier) |
 | 91-100 | A body, lost goods or old tracks |
 
 Winter: replace Snake with nothing, add 20 to storm results, and treat all Pasture, Rock and Ice travel as Extreme.

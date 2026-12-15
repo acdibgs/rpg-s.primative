@@ -5,6 +5,8 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-14 | U | CLAUDE.md | Added maps/ line to Layout, alpine world file and native fauna TLs, origin field note (adds only) | |
+| 2026-12-13 | U | rules/ beastiary, encounters, adventuring, training adventure; app/data/creatures/*.yaml (tl field); src/tools/sim4v0.55.html | Moved all TL values to the new formula (baseline person = TL 10) | RULES? (TL formula) |
 | 2026-12-14 | C | maps/alpine maps.html | Regional hex map, cross-section, Riverfeld village | |
 | 2026-12-14 | C | rules/rpg v0.4 alpine world.md | Copper Age Alps setting | RULES? (hazard difficulties corrected by rules session) |
 | 2026-12-14 | C | app/data/creatures/{chamois,ibex,lynx,red_deer,aurochs}.yaml | Native fauna, TL measured | |
