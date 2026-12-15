@@ -12,7 +12,7 @@ scales:
 
 results:
   criticalFailure: All project materials are lost.
-  majorFailure: Half the project materials are lost (round down, e.g. 3 Prepared Hides -> lose 1).
+  majorFailure: Half the project materials are lost (round down, but at least 1; e.g. 3 Prepared Hides -> lose 1, Rope -> lose its 1 Plant Fiber).
   failure: No progress is made.
   minorFailure: No progress is made.
   basicSuccess: Project completed successfully.
