@@ -12,7 +12,7 @@ app/
   data/    YAML game data (creatures, skills, weapons, armor, toolkits, resistance, traits, behaviors, ...)
   schemas/ JSON schemas for the data
 src/
-  tools/   Standalone HTML tools. Latest simulator: sim4v0.55.html (no build, no network needed)
+  tools/   Standalone HTML tools. Latest simulator: sim4v0.56.html (no build, no network needed)
 .github/workflows/
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
 ```
@@ -31,7 +31,7 @@ Key rules files in `rules/`: `rpg v0.3.3.md` (core), `rpg v0.4 beastiary.md` (fi
 
 - Initiative: each combatant rolls d100 once per encounter, lowest acts first, order fixed for the whole fight, random tie-break.
 - Each unit attacks a random living enemy. Units at 0 HP lose their turns.
-- 500-round cap. The simulator counts a stalemate as a B win (known; the calculator counts it as a draw = 0.5).
+- 500-round cap. If both sides still stand at the cap, it is a draw (simulator since v0.56; the calculator scores a draw as 0.5).
 - No movement, range, strategy or creature behavior in the simulator: a toe-to-toe slugfest only. That is deliberate.
 
 ## Threat Level (TL) - the important formula
@@ -60,7 +60,7 @@ Measured person-equivalents (5,000 sims): Wolf 1.96, Komodo 2.49, Moa 3.04, Bear
 
 Where TL appears (keep all in sync): the bestiary (each creature card and the list), encounters, adventuring, training adventure, the `tl:` field in each `app/data/creatures/*.yaml`, and `rpg v0.4 threat level.md`. Changing a creature stat means recomputing TL in the bestiary card, the list, and the YAML.
 
-## Simulator (src/tools/sim4v0.55.html)
+## Simulator (src/tools/sim4v0.56.html)
 
 Single self-contained HTML file (js-yaml embedded). Open it in a browser. Features: two sides, per-unit and per-side TL, live TL comparison and guide win chance, Monte Carlo runs, histogram, CSV export, "Add from YAML" (loads files from app/data/creatures), and "Humans for 50/50" calculator. Save new versions as `simN.NN.html` and never edit an old version in place. Version bump rules: increment the number in the title, the h1 and the file name.
 
@@ -76,7 +76,7 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 ## Open items
 
 1. `encounters.md` still lists river crossings as Extreme (-40) with a -1 tier for Major Hazards; the training adventure uses Difficult (-20) with no tier penalty. Decide and align.
-2. Make the simulator count stalemates (500-round cap) as draws.
+2. (Done in v0.56) The simulator counts stalemates (500-round cap) as draws.
 3. Fill the placeholder YAML files and fix the schemas, then build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
 4. Consider a script that recomputes TL for every creature YAML and checks it against the bestiary, so the docs cannot drift.
 
