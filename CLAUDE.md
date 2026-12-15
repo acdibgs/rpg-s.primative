@@ -1,0 +1,91 @@
+# CLAUDE.md - Primitive RPG (rpg-s)
+
+A simple tabletop-style RPG ("Primitive RPG"): skill-based, d100, primitive-era setting. The goal is to automate as much of it as possible: rules documents, structured data (YAML), a combat simulator, and eventually a rules engine.
+
+Owner: Ben. Windows. Project root is the folder holding this file.
+
+## Layout
+
+```
+rules/     Human-readable rules (markdown). Source of truth for design.
+app/
+  data/    YAML game data (creatures, skills, weapons, armor, toolkits, resistance, traits, behaviors, ...)
+  schemas/ JSON schemas for the data
+src/
+  tools/   Standalone HTML tools. Latest simulator: sim4v0.55.html (no build, no network needed)
+.github/workflows/
+Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
+```
+
+Key rules files in `rules/`: `rpg v0.3.3.md` (core), `rpg v0.4 beastiary.md` (filename spelling is intentional, do not rename), `encounters`, `adventuring`, `equipment`, `crafting`, `npcs`, `training adventure`, and `rpg v0.4 threat level.md` (TL plan).
+
+## Core mechanic
+
+- Roll d100. Roll <= skill is a success. Margin = |skill - roll|.
+- Success tier by margin: 0-9 Basic, 10-29 +1, 30-49 +2, 50+ +3. Failure tiers use the same bands.
+- Opposition: only the attacker rolls. The defender's skill gives Resistance: 0-24 = 0, 25-49 = 1, 50-74 = 2, 75+ = 3. Resistance lowers the attacker's success tier by that many steps; below Basic is a miss.
+- Damage = weapon damage + tier bonus (0/+1/+2/+3) - armor (minimum 0). Health 20 for a person. 0 HP = Incapacitated.
+- Creature stats in YAML and the bestiary already include their stat traits (Giant, Keen Tracker, Powerful, Reach Predator, Swift, Thick Hide, Tough). The engine must NOT apply those bonuses again.
+
+## Combat rules used by the simulator (keep simulator and rules in sync)
+
+- Initiative: each combatant rolls d100 once per encounter, lowest acts first, order fixed for the whole fight, random tie-break.
+- Each unit attacks a random living enemy. Units at 0 HP lose their turns.
+- 500-round cap. The simulator counts a stalemate as a B win (known; the calculator counts it as a draw = 0.5).
+- No movement, range, strategy or creature behavior in the simulator: a toe-to-toe slugfest only. That is deliberate.
+
+## Threat Level (TL) - the important formula
+
+Baseline person = HP 20, Strike 20, Dodge 20, Damage 6, Armor 1 = **TL 10**. Whole numbers only.
+
+```
+Offense    = max(Strike - 10, 0) * max(Damage - 2, 0)
+Durability = HP * DodgeMultiplier * (9 + Armor) / 10
+DodgeMultiplier: Dodge 0-24 x1, 25-49 x1.5, 50-74 x4, 75+ x8
+Unit TL    = round( sqrt(Offense * Durability / 8) )
+Side TL    = sum of unit TLs
+```
+
+Use the attack skill actually used (Strike or Throw) as Strike.
+
+Difficulty = Enemy TL / Party TL: <=75% Easy, 75-90% Easy to Fair, 90-110% Fair, 110-150% Dangerous, 150%+ Deadly. Simulated party win chances: about 93%+, 76%, 46%, 24% to 10%, under 2%.
+
+"Cannot hit": an attacker needs Strike above 10 / 30 / 50 to ever hurt a unit with Dodge 25-49 / 50-74 / 75+. If a party cannot hurt a creature, it is Deadly regardless of TL. Baseline humans cannot hurt Snake, Wild Cat, Cave Lion, Saber-Toothed Cat or Dire Wolf Alpha. Without strategy that is accepted.
+
+The formula is a quick estimate (about 7% mean error against measured values; worst about 18%). The authoritative value is the simulator's "Humans for 50/50" calculator: baseline humans needed to win 50% (interpolated), TL = humans x 10. When a creature or character is created or changed, run the calculator and prefer the measured TL if it differs from the formula.
+
+Current TLs: Snake 17, Wolf 19, Komodo Dragon 28, Moa 30, Boar 32, Alligator 35, Bear 36, Wild Cat 36, Giant Hyena 38, Cave Bear 54, Terror Bird 60, Cave Lion 61, Giant Crocodile 63, Terror Moa 64, Mammoth 67, Dire Wolf Alpha 70, Saber-Toothed Cat 73, Short-Faced Bear 78.
+
+Measured person-equivalents (5,000 sims): Wolf 1.96, Komodo 2.49, Moa 3.04, Bear 3.13, Alligator 3.31, Boar 3.41, Giant Hyena 3.91, Cave Bear 5.49, Terror Bird 6.27, Mammoth 6.33, Terror Moa 6.75, Giant Crocodile 7.11, Short-Faced Bear 9.51.
+
+Where TL appears (keep all in sync): the bestiary (each creature card and the list), encounters, adventuring, training adventure, the `tl:` field in each `app/data/creatures/*.yaml`, and `rpg v0.4 threat level.md`. Changing a creature stat means recomputing TL in the bestiary card, the list, and the YAML.
+
+## Simulator (src/tools/sim4v0.55.html)
+
+Single self-contained HTML file (js-yaml embedded). Open it in a browser. Features: two sides, per-unit and per-side TL, live TL comparison and guide win chance, Monte Carlo runs, histogram, CSV export, "Add from YAML" (loads files from app/data/creatures), and "Humans for 50/50" calculator. Save new versions as `simN.NN.html` and never edit an old version in place. Version bump rules: increment the number in the title, the h1 and the file name.
+
+YAML import maps: name, health (number or {max,current}/{value}), skills.strike, skills.dodge, damage (default 6), armor (number or {value}); type Creature if `behavior` is present.
+
+## Data notes
+
+- Creature YAML fields: id, name, size, tl, behavior {id,type}, traits[], health, armor, movement, damage, reach, skills{strike,dodge,...}, harvest{...}. A missing dodge means 0.
+- `traits.yaml` and `behaviors.yaml` are filled. Still placeholders: combat, recovery, advancement, encumbrance, recipes, utilities, resources, npc_templates, hazards, encounters, adventure.
+- Known schema issues to fix: empty armor/resource/toolkit schemas; `conditon.schema.json` filename typo; `character`/`creature`/`scene` schemas `$ref` files that do not exist; `harvest.schema.json` missing; creature schema does not list `waterMovement` or the new `tl` field (add `tl` as an integer, and check `additionalProperties`).
+- `src/index.html` and `.gitignore` are empty.
+
+## Open items
+
+1. `encounters.md` still lists river crossings as Extreme (-40) with a -1 tier for Major Hazards; the training adventure uses Difficult (-20) with no tier penalty. Decide and align.
+2. Make the simulator count stalemates (500-round cap) as draws.
+3. Fill the placeholder YAML files and fix the schemas, then build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
+4. Consider a script that recomputes TL for every creature YAML and checks it against the bestiary, so the docs cannot drift.
+
+## Working rules for Claude in this repo
+
+- Rules markdown is the design source of truth; YAML and code must match it. If they disagree, say so and ask rather than guessing.
+- Keep the math simple and explainable at the table. Ben dislikes decimals in TL and calculations that need a calculator; whole numbers only.
+- Do not add strategy, movement or range to the simulator unless asked.
+- Preserve existing file names and CRLF line endings in the markdown files (they are Windows files). Make small, targeted edits.
+- Verify numeric changes by running code (a quick script or the simulator), not by estimation.
+- Prefer creating new versioned files for tools over overwriting; this is a git repo, so commit changes with clear messages.
+- Keep the existing plain style in the rules text.

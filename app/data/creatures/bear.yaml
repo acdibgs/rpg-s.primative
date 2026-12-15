@@ -2,6 +2,7 @@
 id: bear
 name: Bear
 size: large
+tl: 36
 behavior:
   id: territorial
   type: territorial

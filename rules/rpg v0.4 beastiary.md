@@ -29,7 +29,7 @@ All creatures use the following format.
 ```text
 ## Creature Name
 
-Threat: X
+TL: X
 Size: Small | Medium | Large | Huge
 Behavior: Behavior Template
 
@@ -95,38 +95,54 @@ Examples:
 
 ---
 
-## Threat Rating
+## Threat Level (TL)
 
-Threat represents a creature's overall combat danger.
+TL represents a creature's overall combat danger.
 
 ### Formula
 
 ```text
-Threat = (Health ÷ 10) + Armor + Damage + Dodge Resistance + Attack Resistance
+Offense    = (Strike - 10) x (Damage - 2)          (neither part below 0)
+
+Durability = HP x Dodge Multiplier x (9 + Armor) / 10
+
+TL         = square root of (Offense x Durability / 8), rounded to a whole number
 ```
 
-Round Health down before calculating.
+| Dodge | Dodge Multiplier |
+| --- | --- |
+| 0-24 | x1 |
+| 25-49 | x1.5 |
+| 50-74 | x4 |
+| 75+ | x8 |
 
-Dodge Resistance uses Dodge. Attack Resistance uses the higher of Strike or Throw. A missing skill counts as 0.
+The baseline person (HP 20, Strike 20, Dodge 20, Damage 6, Armor 1) is **TL 10**. Use the attack skill the unit will actually use (Strike or Throw) as Strike. A unit's TL is a whole number; a side's TL is the sum of its units. Full details are in "rpg v0.4 threat level".
 
 ### Example
 
 ```text
-Bear
+Bear (HP 35, Strike 55, Dodge 20, Damage 8, Armor 2)
 
-Health 35  = 3
-Armor 2    = 2
-Damage 8   = 8
-Dodge 20   = 0
-Strike 55  = 2
-
-Threat = 15
+Offense    = (55 - 10) x (8 - 2)        = 270
+Durability = 35 x 1 x (9 + 2) / 10      = 38.5
+TL         = square root of (270 x 38.5 / 8) = 36
 ```
 
 ### Encounter Guidelines
 
-| Threat Difference | Difficulty |
-|------------------|------------|
+Compare Enemy TL to Party TL.
+
+| Enemy TL / Party TL | Difficulty |
+| --- | --- |
+| 75% or less | Easy |
+| 75% - 90% | Easy to Fair |
+| 90% - 110% | Fair |
+| 110% - 150% | Dangerous |
+| 150% or more | Deadly |
+
+A creature that the party cannot hurt (its Dodge is too high for their Strike: they need Strike above 10 against Dodge 25-49, above 30 against Dodge 50-74, above 50 against Dodge 75+) is Deadly whatever its TL says.
+
+------------------|------------|
 | -5 or less | Easy |
 | Equal | Fair |
 | +5 | Dangerous |
@@ -408,32 +424,32 @@ The foundation remains:
 
 # Bestiary
 
-*Creatures by Threat*
+*Creatures by TL*
 
 ```
-Snake             8
-Wolf              9
-Wild Cat          11
-Moa               12
-Komodo Dragon     12
-Boar              13
-Giant Hyena       14
-Cave Lion         15
-Bear              15
-Saber Cat         16
-Dire Wolf Alpha   16
-Alligator         16
-Terror Bird       18
-Terror Moa        19
-Cave Bear         19
-Short-Faced Bear  22
-Giant Crocodile   22
-Mammoth           23
+Snake              17
+Wolf               19
+Komodo Dragon      28
+Moa                30
+Boar               32
+Alligator          35
+Bear               36
+Wild Cat           36
+Giant Hyena        38
+Cave Bear          54
+Terror Bird        60
+Cave Lion          61
+Giant Crocodile    63
+Terror Moa         64
+Mammoth            67
+Dire Wolf Alpha    70
+Saber-Toothed Cat  73
+Short-Faced Bear   78
 ```
 
 ## Snake
 
-Threat: 8
+TL: 17
 Size: Small
 Behavior: Predator
 
@@ -475,7 +491,7 @@ Small predator that relies on stealth and venom.
 
 ## Wild Cat
 
-Threat: 11
+TL: 36
 Size: Medium
 Behavior: Predator
 
@@ -517,7 +533,7 @@ Fast solitary hunter.
 
 ## Wolf
 
-Threat: 9
+TL: 19
 Size: Medium
 Behavior: Pack Hunter
 
@@ -559,7 +575,7 @@ Dangerous in groups.
 
 ## Boar
 
-Threat: 13
+TL: 32
 Size: Medium
 Behavior: Territorial
 
@@ -600,7 +616,7 @@ Aggressive when threatened.
 
 ## Bear
 
-Threat: 15
+TL: 36
 Size: Large
 Behavior: Territorial
 
@@ -640,7 +656,7 @@ Large omnivore that dominates local territory.
 
 ## Cave Bear
 
-Threat: 19
+TL: 54
 Size: Huge
 Behavior: Apex Predator
 
@@ -681,7 +697,7 @@ Massive prehistoric bear adapted to harsh environments. Highly territorial and r
 
 ## Alligator
 
-Threat: 16
+TL: 35
 Size: Large
 Behavior: Predator
 
@@ -722,7 +738,7 @@ Deadly near water and often attacks from concealment.
 
 ## Komodo Dragon
 
-Threat: 12
+TL: 28
 
 Size: Large
 Behavior: Predator
@@ -760,7 +776,7 @@ Aggressive predator with a dangerous venomous bite.
 
 ## Mammoth
 
-Threat: 23
+TL: 67
 Size: Huge
 Behavior: Herd Animal
 
@@ -799,7 +815,7 @@ Enormous herd animal and major source of food and materials.
 
 ## Moa
 
-Threat: 12
+TL: 30
 Size: Large
 Behavior: Herd Animal
 
@@ -839,7 +855,7 @@ Large flightless bird. Usually flees danger but can deliver powerful kicks.
 
 ## Terror Moa
 
-Threat: 19
+TL: 64
 Size: Huge
 Behavior: Territorial
 
@@ -879,7 +895,7 @@ Rare giant moa. Aggressive, territorial, and capable of killing experienced hunt
 
 ## Saber-Toothed Cat
 
-Threat: 16
+TL: 73
 Size: Large
 Behavior: Predator
 
@@ -921,7 +937,7 @@ Powerful ambush predator that specializes in killing large prey with a single de
 
 ## Dire Wolf Alpha
 
-Threat: 16
+TL: 70
 Size: Large
 Behavior: Pack Hunter
 
@@ -962,7 +978,7 @@ Leader of a dire wolf pack. More dangerous than an individual wolf because it co
 
 ## Cave Lion
 
-Threat: 15
+TL: 61
 Size: Large
 Behavior: Predator
 
@@ -1002,7 +1018,7 @@ Fast and aggressive predator capable of bringing down very large prey.
 
 ## Giant Hyena
 
-Threat: 14
+TL: 38
 Size: Large
 Behavior: Scavenger
 
@@ -1042,7 +1058,7 @@ Often follows larger predators, but a hungry giant hyena is dangerous in its own
 
 ## Terror Bird
 
-Threat: 18
+TL: 60
 Size: Huge
 Behavior: Predator
 
@@ -1082,7 +1098,7 @@ A giant predatory flightless bird. Faster and more aggressive than a Terror Moa.
 
 ## Short-Faced Bear
 
-Threat: 22
+TL: 78
 Size: Huge
 Behavior: Apex Predator
 
@@ -1124,7 +1140,7 @@ One of the most terrifying land predators of the age. Hunters rarely challenge o
 
 ## Giant Crocodile
 
-Threat: 22
+TL: 63
 Size: Huge
 Behavior: Predator
 

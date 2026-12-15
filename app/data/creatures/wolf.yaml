@@ -2,6 +2,7 @@
 id: wolf
 name: Wolf
 size: medium
+tl: 19
 behavior:
   id: packHunter
   type: packHunter

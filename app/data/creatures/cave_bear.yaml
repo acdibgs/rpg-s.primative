@@ -2,6 +2,7 @@
 id: cave_bear
 name: Cave Bear
 size: huge
+tl: 54
 behavior:
   id: apexPredator
   type: apexPredator

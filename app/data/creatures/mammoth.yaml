@@ -2,6 +2,7 @@
 id: mammoth
 name: Mammoth
 size: huge
+tl: 67
 behavior:
   id: herdAnimal
   type: herdAnimal

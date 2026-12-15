@@ -2,6 +2,7 @@
 id: moa
 name: Moa
 size: large
+tl: 30
 behavior:
   id: herdAnimal
   type: herdAnimal

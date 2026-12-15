@@ -2,6 +2,7 @@
 id: dire_wolf_alpha
 name: Dire Wolf Alpha
 size: large
+tl: 70
 behavior:
   id: packHunter
   type: packHunter

@@ -2,6 +2,7 @@
 id: short_faced_bear
 name: Short-Faced Bear
 size: huge
+tl: 78
 behavior:
   id: apexPredator
   type: apexPredator

@@ -2,6 +2,7 @@
 id: snake
 name: Snake
 size: small
+tl: 17
 behavior:
   id: predator
   type: predator

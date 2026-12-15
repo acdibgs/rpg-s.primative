@@ -2,6 +2,7 @@
 id: wild_cat
 name: Wild Cat
 size: medium
+tl: 36
 behavior:
   id: predator
   type: predator

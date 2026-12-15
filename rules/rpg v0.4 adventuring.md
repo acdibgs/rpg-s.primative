@@ -271,8 +271,8 @@ NPC goals create future adventures naturally.
 |-----------|-----------|
 | Encounter Type | Solo / Group / Hazard / Social / Mixed |
 | Opposition | |
-| Encounter Threat | |
-| Party Threat | |
+| Encounter TL | |
+| Party TL | |
 | Difficulty | Easy / Fair / Dangerous / Deadly |
 | Creature Behavior | Predator / Apex Predator / Pack Hunter / Territorial / Herd Animal / Scavenger / Protector |
 | Important Traits | |
@@ -303,7 +303,7 @@ NPC goals create future adventures naturally.
 
 ### Key Creatures
 
-| Creature | Threat | Traits |
+| Creature | TL | Traits |
 |----------|----------|----------|
 | | | |
 | | | |
@@ -552,15 +552,15 @@ Examples:
 
 #### Opposition
 
-| Creature/NPC | Quantity | Threat |
+| Creature/NPC | Quantity | TL |
 |----------|----------|----------|
 | | | |
 | | | |
 | | | |
 
-Encounter Threat:
+Encounter TL:
 
-Party Threat:
+Party TL:
 
 #### Opposition Behavior
 
@@ -650,7 +650,7 @@ How may the characters:
 
 #### Creatures
 
-| Creature | Threat | Behavior | Traits |
+| Creature | TL | Behavior | Traits |
 |----------|----------|----------|----------|
 | | | | |
 | | | | |
@@ -676,81 +676,80 @@ Environmental Effects:
 
 ### Encounter Balancing
 
-Threat ratings are guidelines, not guarantees. Terrain, weather, preparation, equipment, surprise, and tactics frequently influence difficulty as much as raw statistics.
+TL values are guidelines, not guarantees. Terrain, weather, preparation, equipment, surprise, and tactics frequently influence difficulty as much as raw statistics.
 
 ---
 
-#### Step 1: Calculate Party Threat
+#### Step 1: Calculate Party TL
 
 For each character:
 
-Party Threat =
-(Health ÷ 10)
-+ Armor
-+ Weapon Damage
-+ Dodge Resistance
-+ Attack Resistance
+```text
+Offense    = (Strike - 10) x (Damage - 2)          (neither part below 0)
+
+Durability = HP x Dodge Multiplier x (9 + Armor) / 10
+
+TL         = square root of (Offense x Durability / 8), rounded to a whole number
+```
+
+| Dodge | Dodge Multiplier |
+| --- | --- |
+| 0-24 | x1 |
+| 25-49 | x1.5 |
+| 50-74 | x4 |
+| 75+ | x8 |
+
+The baseline person (HP 20, Strike 20, Dodge 20, Damage 6, Armor 1) is **TL 10**. Use the attack skill the unit will actually use (Strike or Throw) as Strike. A unit's TL is a whole number; a side's TL is the sum of its units. Full details are in "rpg v0.4 threat level".
 
 Add all characters together.
 
-Round Health down. Dodge Resistance uses Dodge. Attack Resistance uses the higher of Strike or Throw. A missing skill counts as 0.
-
 Example:
 
-Hunter:
-- Health 20 = 2
-- Hide Armor = 1
-- Spear Damage 5
-- Dodge 15 resistance = 0
-- Throw 25 resistance = 1
+Hunter (HP 20, Strike 25, Dodge 15, Spear Damage 5, Hide Armor 1):
+- Offense = 15 x 3 = 45
+- Durability = 20 x 1 x 10 / 10 = 20
 
-Threat = 9
+TL = 11
 
 Four Hunters:
 
-Party Threat = 36
+Party TL = 44
 
 ---
 
-#### Step 2: Calculate Encounter Threat
+#### Step 2: Calculate Encounter TL
 
-For creatures:
-
-Encounter Threat =
-(Health ÷ 10)
-+ Armor
-+ Damage
-+ Dodge Resistance
-+ Attack Resistance
-
-Add all creature and NPC Threat Ratings together.
+Calculate each creature's TL with the same formula (or take it from the Bestiary) and add all creature and NPC TL values together.
 
 ---
 
 ### Group Encounter Difficulty
 
 Encounter Ratio =
-Encounter Threat ÷ Party Threat
+Encounter TL / Party TL
 
-| Encounter Ratio | Difficulty |
-|----------|----------|
+| Enemy TL / Party TL | Difficulty |
+| --- | --- |
 | 75% or less | Easy |
-| Approximately Equal | Fair |
-| 125% | Dangerous |
-| 150%+ | Deadly |
+| 75% - 90% | Easy to Fair |
+| 90% - 110% | Fair |
+| 110% - 150% | Dangerous |
+| 150% or more | Deadly |
+
+A creature that the party cannot hurt (its Dodge is too high for their Strike: they need Strike above 10 against Dodge 25-49, above 30 against Dodge 50-74, above 50 against Dodge 75+) is Deadly whatever its TL says.
 
 Example:
 
-Party Threat = 40
+Party TL = 40
 
 Easy:
 30 or less
 
 Fair:
-35–45
+36-44
 
 Dangerous:
-50
+45-60
 
 Deadly:
 60+
@@ -759,32 +758,24 @@ Deadly:
 
 ### Solo Encounter Difficulty
 
-Threat Difference =
-Encounter Threat − Party Threat
-
-| Threat Difference | Difficulty |
-|----------|----------|
-| -5 or less | Easy |
-| Equal | Fair |
-| +5 | Dangerous |
-| +10 or greater | Deadly |
+Use the same ratio table: Creature TL / Party TL.
 
 Examples:
 
-Bear (15)
-vs Party Threat 15
+Bear (TL 36)
+vs Party TL 36
 
 Difficulty: Fair
 
-Cave Bear (19)
-vs Party Threat 14
+Cave Bear (TL 54)
+vs Party TL 40
 
-Difficulty: Dangerous
+Ratio 135%: Dangerous
 
-Mammoth (23)
-vs Party Threat 10
+Mammoth (TL 67)
+vs Party TL 30
 
-Difficulty: Deadly
+Ratio 223%: Deadly
 
 ---
 
@@ -821,7 +812,7 @@ Do not create additional balancing mechanics.
 
 ### Group Encounter Considerations
 
-Group encounters are often more dangerous than their Threat totals suggest.
+Group encounters are often more dangerous than their TL totals suggest.
 
 Increase practical difficulty when opponents:
 
@@ -838,7 +829,7 @@ Examples:
 - Rival Hunting Party
 - Settlement Defenders
 
-Behavior frequently matters more than raw Threat values.
+Behavior frequently matters more than raw TL values.
 
 ---
 
@@ -878,7 +869,7 @@ Behavior frequently matters more than raw Threat values.
 
 #### Difficulty
 
-✓ Threat evaluated
+✓ TL evaluated
 
 ✓ Terrain considered
 

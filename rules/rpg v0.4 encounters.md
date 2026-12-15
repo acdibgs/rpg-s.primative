@@ -14,62 +14,56 @@ The foundation remains:
 
 ---
 
-## Threat Rating
+## Threat Level (TL)
 
-Threat represents a creature's overall combat danger.
+TL represents a creature's overall combat danger in a toe-to-toe fight.
 
-Threat is a guideline rather than a guarantee. Terrain, preparation, equipment, surprise, and tactics frequently influence difficulty as much as raw statistics.
+TL is a guideline rather than a guarantee. Terrain, preparation, equipment, surprise, and tactics frequently influence difficulty as much as raw statistics.
 
-### Threat Formula
+### TL Formula
 
 ```text
-Threat = (Health ÷ 10) + Armor + Damage + Dodge Resistance + Attack Resistance
+Offense    = (Strike - 10) x (Damage - 2)          (neither part below 0)
+
+Durability = HP x Dodge Multiplier x (9 + Armor) / 10
+
+TL         = square root of (Offense x Durability / 8), rounded to a whole number
 ```
 
-Round Health down before calculating.
+| Dodge | Dodge Multiplier |
+| --- | --- |
+| 0-24 | x1 |
+| 25-49 | x1.5 |
+| 50-74 | x4 |
+| 75+ | x8 |
 
-Dodge Resistance uses Dodge. Attack Resistance uses the higher of Strike or Throw. A missing skill counts as 0.
+The baseline person (HP 20, Strike 20, Dodge 20, Damage 6, Armor 1) is **TL 10**. Use the attack skill the unit will actually use (Strike or Throw) as Strike. A unit's TL is a whole number; a side's TL is the sum of its units. Full details are in "rpg v0.4 threat level".
 
 #### Example
 
-Bear:
+Bear (HP 35, Strike 55, Dodge 20, Damage 8, Armor 2):
 
-- Health 35 = 3
-- Armor 2 = 2
-- Damage 8 = 8
-- Dodge 20 resistance = 0
-- Strike 55 resistance = 2
+- Offense = 45 x 6 = 270
+- Durability = 35 x 1 x 11 / 10 = 38.5
 
-**Threat 15**
+**TL 36**
 
 ---
 
-## Character Threat
+## Character TL
 
-The same formula may be used to estimate the threat level of player characters.
-
-```text
-Character Threat =
-(Health ÷ 10)
-+ Armor
-+ Weapon Damage
-+ Dodge Resistance
-+ Attack Resistance
-```
+The same formula is used for player characters.
 
 #### Example
 
-Hunter:
+Hunter (HP 20, Strike 25, Dodge 15, Spear Damage 5, Hide Armor 1):
 
-- Health 20 = 2
-- Hide Armor = 1
-- Spear Damage 5
-- Dodge 15 resistance = 0
-- Throw 25 resistance = 1
+- Offense = 15 x 3 = 45
+- Durability = 20 x 1 x 10 / 10 = 20
 
-**Threat 9**
+**TL 11**
 
-Party Threat equals the combined Threat Ratings of all participating characters.
+Party TL equals the combined TL of all participating characters.
 
 This allows Game Masters to evaluate characters and creatures using the same framework.
 
@@ -77,7 +71,7 @@ This allows Game Masters to evaluate characters and creatures using the same fra
 
 ## Encounter Difficulty
 
-Compare Encounter Threat to Party Threat.
+Compare Encounter TL to Party TL (Enemy TL / Party TL).
 
 | Encounter Ratio | Difficulty |
 | --- | --- |
@@ -118,8 +112,17 @@ A mammoth may be easier to kill than it is to locate. A cave bear may be more da
 
 ### Solo Encounter Guidelines
 
-| Threat Difference | Difficulty |
+| Enemy TL / Party TL | Difficulty |
 | --- | --- |
+| 75% or less | Easy |
+| 75% - 90% | Easy to Fair |
+| 90% - 110% | Fair |
+| 110% - 150% | Dangerous |
+| 150% or more | Deadly |
+
+A creature that the party cannot hurt (its Dodge is too high for their Strike: they need Strike above 10 against Dodge 25-49, above 30 against Dodge 50-74, above 50 against Dodge 75+) is Deadly whatever its TL says.
+
+--- | --- |
 | -5 or less | Easy |
 | Equal | Fair |
 | +5 | Dangerous |
@@ -139,15 +142,15 @@ Examples:
 - Predators competing over prey
 - Defenders guarding a settlement
 
-Calculate total Encounter Threat by adding the Threat Rating of all opponents.
+Calculate total Encounter TL by adding the TL of all opponents.
 
 #### Example
 
-- Wolf (9)
-- Wolf (9)
-- Wolf (9)
+- Wolf (19)
+- Wolf (19)
+- Wolf (19)
 
-Encounter Threat = **27**
+Encounter TL = **57**
 
 Group encounters are often more dangerous than their Threat totals suggest because multiple opponents can:
 
@@ -379,16 +382,15 @@ Examples:
 
 Four Hunters
 
-Party Threat: 32
+Party TL: 44 (four Hunters at TL 11)
 
 #### Opposition
 
-- Wolf (9)
-- Wolf (9)
-- Wolf (9)
-- Dire Wolf Alpha (16)
+- Wolf (19)
+- Wolf (19)
+- Wolf (19)
 
-Encounter Threat: 43
+Encounter TL: 57 (ratio 130%: Dangerous)
 
 #### Terrain
 
@@ -432,7 +434,7 @@ Characters rely on Move and Survival to continue safely.
 
 The hunters confront a Mammoth.
 
-Threat 23.
+TL 67.
 
 ### Stage Five: Harvest
 
@@ -472,9 +474,9 @@ ____________________________________
 
 ---
 
-### Step 2: Calculate Party Threat
+### Step 2: Calculate Party TL
 
-**Party Threat**
+**Party TL**
 
 ____________________________________
 
@@ -482,13 +484,13 @@ ____________________________________
 
 ### Step 3: Build Opposition
 
-| Creature | Quantity | Threat | Total |
+| Creature | Quantity | TL | Total |
 | --- | --- | --- | --- |
 | | | | |
 | | | | |
 | | | | |
 
-**Encounter Threat**
+**Encounter TL**
 
 ____________________________________
 

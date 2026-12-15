@@ -232,7 +232,7 @@ Failure:
 
 Creature:
 - Wolf
-- Threat 9
+- TL 19
 - Health 18
 - Damage 5
 - Dodge 40
@@ -457,7 +457,7 @@ A wolf circles below.
 
 ### Wolf
 
-Threat: 9
+TL: 19
 
 Health: 18
 

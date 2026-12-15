@@ -2,6 +2,7 @@
 id: alligator
 name: Alligator
 size: large
+tl: 35
 behavior:
   id: predator
   type: predator
