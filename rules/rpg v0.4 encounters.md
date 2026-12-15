@@ -225,6 +225,7 @@ Examples:
 - Light rain
 - Smoke
 - Mud
+- Calm or shallow river crossings
 
 Effect:
 
@@ -234,7 +235,7 @@ Effect:
 
 Examples:
 
-- River crossings
+- Swollen or fast river crossings
 - Blizzards
 - Cliffs
 - Swamps
@@ -279,6 +280,15 @@ Hazards are resolved using ordinary skill checks.
 Apply normal Success and Failure Tiers.
 
 #### Example: River Crossing
+
+A calm or shallow river is a Minor Hazard (Difficult -20). A swollen or fast river is a Major Hazard (Extreme -40, -1 Tier).
+
+A crossing aid (a log, rope or raft) lowers the difficulty by one step:
+
+- Extreme -> Difficult
+- Difficult -> Normal
+
+Without an aid, most characters will not make it across.
 
 **Basic Success**
 Cross safely.

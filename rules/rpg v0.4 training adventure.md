@@ -211,6 +211,7 @@ Move, Survival
 
 Difficulty:
 - Difficult (-20)
+- Normal with a crossing aid (log, rope or raft)
 
 Success:
 - Cross safely
@@ -416,7 +417,7 @@ Failure:
 
 ## Scene 3: River Crossing
 
-The trail leads to a swollen river.
+The trail leads to a cold, waist-deep river.
 
 Skills:
 
@@ -426,6 +427,9 @@ Skills:
 Difficulty:
 
 - Difficult (-20)
+- Normal with a crossing aid (log, rope or raft)
+
+Without an aid, the characters will most likely fail. A fallen log lies a short way upstream for those who look.
 
 Success:
 

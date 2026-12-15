@@ -75,7 +75,7 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 
 ## Open items
 
-1. `encounters.md` still lists river crossings as Extreme (-40) with a -1 tier for Major Hazards; the training adventure uses Difficult (-20) with no tier penalty. Decide and align.
+1. (Done) River crossings: calm or shallow = Minor Hazard (Difficult -20); swollen or fast = Major Hazard (Extreme -40, -1 tier). A crossing aid (log, rope, raft) lowers difficulty one step. The training adventure river is Difficult, or Normal with an aid.
 2. (Done in v0.56) The simulator counts stalemates (500-round cap) as draws.
 3. Fill the placeholder YAML files and fix the schemas, then build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
 4. Consider a script that recomputes TL for every creature YAML and checks it against the bestiary, so the docs cannot drift.
