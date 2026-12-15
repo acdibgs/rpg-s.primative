@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "core/trait.schema.json",
+
+  "description": "A creature trait (app/data/traits/traits.yaml). Stat traits are already included in creature stats and must not be applied again.",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "text"
+  ],
+
+  "additionalProperties": false,
+
+  "properties": {
+
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$"
+    },
+
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+
+    "kind": {
+      "enum": [
+        "stat",
+        "conditional",
+        "special"
+      ]
+    },
+
+    "stats": {
+      "description": "For kind stat: what the trait added. Reference only.",
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "health",
+          "armor",
+          "movement",
+          "damage",
+          "reach",
+          "track"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+
+    "when": {
+      "type": "string"
+    },
+
+    "appliesTo": {
+      "type": "string"
+    },
+
+    "effects": {
+      "type": "array",
+      "items": {
+        "$ref": "effect.schema.json"
+      }
+    },
+
+    "resolution": {
+      "description": "Follow-up roll, e.g. Venom at the end of the encounter.",
+      "type": "object"
+    },
+
+    "text": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+
+  "if": {
+    "properties": { "kind": { "const": "stat" } }
+  },
+  "then": {
+    "required": [ "stats" ]
+  },
+  "else": {
+    "not": { "required": [ "stats" ] }
+  }
+}

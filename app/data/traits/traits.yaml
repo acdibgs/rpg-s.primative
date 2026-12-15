@@ -1,2 +1,169 @@
-ambusher:
-  attackTierBonus: 1
+# Creature traits, from rules/rpg v0.4 beastiary.md (Creature Traits).
+#
+# kind: stat         The bonus is ALREADY INCLUDED in every creature's stats
+#                    (YAML and bestiary). The engine must NOT apply it again.
+#                    "stats" records what the trait added, for reference only.
+# kind: conditional  Applies only when "when" is true. "effects" use
+#                    app/schemas/core/effect.schema.json.
+# kind: special      Rule that needs its own handling (see text).
+#
+# "text" is the rules wording; if it and the structured fields disagree,
+# the rules text wins.
+traits:
+- id: ambusher
+  name: Ambusher
+  kind: conditional
+  when: attacksBeforeDetected
+  appliesTo: attack
+  effects:
+  - type: tierModifier
+    value: 1
+    target: self
+    duration: instant
+  text: "If the creature attacks before being detected: +1 Tier on the attack."
+
+- id: aquatic
+  name: Aquatic
+  kind: special
+  when: inWater
+  text: The creature ignores penalties while operating in water.
+
+- id: camouflaged
+  name: Camouflaged
+  kind: conditional
+  appliesTo: detect, identify, track or notice the creature
+  effects:
+  - type: difficultyModifier
+    value: difficult
+    target: enemy
+    duration: permanent
+  text: Attempts to detect, identify, track, or notice the creature are Difficult.
+
+- id: charger
+  name: Charger
+  kind: conditional
+  when: movedAtLeast2HexesBeforeAttack
+  appliesTo: attack
+  effects:
+  - type: tierModifier
+    value: 1
+    target: self
+    duration: instant
+  text: "If the creature moved at least 2 hexes before attacking: +1 Tier on that attack."
+
+- id: climber
+  name: Climber
+  kind: special
+  text: The creature treats vertical surfaces as Difficult terrain rather than Impassable terrain.
+
+- id: fearsome
+  name: Fearsome
+  kind: conditional
+  when: firstEngagedInCombat
+  appliesTo: next hostile action against the creature
+  effects:
+  - type: tierModifier
+    value: -1
+    target: enemy
+    duration: instant
+  text: "When first engaged in combat: opponents suffer -1 Tier on their next hostile action against the creature."
+
+- id: giant
+  name: Giant
+  kind: stat
+  stats:
+    health: 20
+    movement: -1
+  text: Health +20, Movement -1.
+
+- id: herdAnimal
+  name: Herd Animal
+  kind: conditional
+  when: within3HexesOfTwoOtherHerdAnimals
+  appliesTo: intimidation against the creature
+  effects:
+  - type: resistanceModifier
+    value: 1
+    target: self
+    duration: instant
+  text: "While within 3 hexes of at least two other Herd Animals: +1 Resistance against Intimidation."
+
+- id: keenTracker
+  name: Keen Tracker
+  kind: stat
+  stats:
+    track: 20
+  text: Track +20.
+
+- id: packHunter
+  name: Pack Hunter
+  kind: conditional
+  when: adjacentToAnotherPackHunter
+  effects:
+  - type: resistanceModifier
+    value: 1
+    target: self
+    duration: instant
+  text: "While adjacent to another Pack Hunter: +1 Resistance."
+
+- id: powerful
+  name: Powerful
+  kind: stat
+  stats:
+    damage: 2
+  text: Damage +2.
+
+- id: reachPredator
+  name: Reach Predator
+  kind: stat
+  stats:
+    reach: 1
+  text: Reach +1.
+
+- id: swift
+  name: Swift
+  kind: stat
+  stats:
+    movement: 1
+  text: Movement +1.
+
+- id: thickHide
+  name: Thick Hide
+  kind: stat
+  stats:
+    armor: 1
+  text: Armor +1.
+
+- id: tough
+  name: Tough
+  kind: stat
+  stats:
+    health: 10
+  text: Health +10.
+
+- id: venomous
+  name: Venomous
+  kind: conditional
+  when: attackSucceeds
+  appliesTo: attack
+  effects:
+  - type: condition
+    value: venom
+    target: enemy
+    duration: encounter
+  resolution:
+    timing: endOfEncounter
+    skills:
+    - survival
+    - firstAid
+    onSuccess: Negates all effects
+    failureTiers:
+      minorFailure: Lose 1 Health
+      failure: Lose 2 Health
+      majorFailure: Lose 4 Health
+      criticalFailure: Become Incapacitated if currently Critical
+  text: >-
+    Successful attacks inflict Venom. At the end of the encounter the victim
+    rolls Survival or First Aid. Apply the normal Failure Tier (Minor Failure:
+    lose 1 Health; Failure: lose 2; Major Failure: lose 4; Critical Failure:
+    Incapacitated if currently Critical). A successful roll negates all effects.

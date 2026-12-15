@@ -78,6 +78,10 @@ validate("equipment/weapon.schema.json", loadYaml("equipment/weapons.yaml").weap
 validate("equipment/armor.schema.json", loadYaml("equipment/armor.yaml").armor, "armor");
 validate("equipment/toolkit.schema.json", loadYaml("equipment/toolkits.yaml").toolkits, "toolkits");
 validate("core/skill.schema.json", loadYaml("skills/skills.yaml").skills, "skills");
+const traits = loadYaml("traits/traits.yaml").traits;
+const behaviors = loadYaml("behaviors/behaviors.yaml").behaviors;
+validate("core/trait.schema.json", traits, "traits");
+validate("core/behavior-template.schema.json", behaviors, "behaviors");
 
 // --------------------------------------------------------------- TL drift
 
@@ -180,6 +184,49 @@ for (const c of creatures) {
 for (const c of creatures) {
   if (seen.get(c.id) === 0) fail(`${c.name}: TL not found in any doc`);
 }
+
+// ------------------------------------------------- traits and behaviors
+
+console.log("Traits and behaviors");
+const traitById = new Map(traits.map(t => [t.id, t]));
+const behaviorById = new Map(behaviors.map(b => [b.id, b]));
+const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+
+// The YAML must hold exactly the traits and templates the bestiary defines.
+function headingsIn(section) {
+  const start = bestiary.lines.findIndex(l => l === "## " + section);
+  const end = bestiary.lines.findIndex((l, i) => i > start && l.startsWith("## "));
+  return bestiary.lines.slice(start, end).filter(l => l.startsWith("### ")).map(l => l.slice(4).trim());
+}
+const ruleTraits = headingsIn("Creature Traits"), ruleBehaviors = headingsIn("Behavior Templates");
+if (!sameSet(ruleTraits, traits.map(t => t.name)))
+  fail(`traits.yaml names [${traits.map(t => t.name)}] differ from bestiary [${ruleTraits}]`);
+if (!sameSet(ruleBehaviors, behaviors.map(b => b.name)))
+  fail(`behaviors.yaml names [${behaviors.map(b => b.name)}] differ from bestiary [${ruleBehaviors}]`);
+const behaviorTypes = ajv.getSchema("core/behavior.schema.json").schema.properties.type.enum;
+if (!sameSet(behaviorTypes, behaviors.map(b => b.id)))
+  fail(`behavior.schema.json types [${behaviorTypes}] differ from behaviors.yaml ids [${behaviors.map(b => b.id)}]`);
+
+// Each creature: traits and behavior exist, and match its bestiary card.
+for (const c of creatures) {
+  for (const t of c.traits || []) if (!traitById.has(t)) fail(`${c.name}: unknown trait "${t}"`);
+  if (!behaviorById.has(c.behavior.type)) fail(`${c.name}: unknown behavior "${c.behavior.type}"`);
+  if (c.behavior.id !== c.behavior.type) fail(`${c.name}: behavior id "${c.behavior.id}" differs from type "${c.behavior.type}"`);
+
+  const start = bestiary.lines.findIndex(l => l === "## " + c.name);
+  if (start < 0) continue;
+  const card = bestiary.lines.slice(start + 1, bestiary.lines.findIndex((l, i) => i > start && l === "---"));
+  const cardBehavior = (card.find(l => l.startsWith("Behavior: ")) || "").slice(10).trim();
+  const yamlBehavior = (behaviorById.get(c.behavior.type) || {}).name;
+  if (cardBehavior !== yamlBehavior) fail(`${c.name}: YAML behavior ${yamlBehavior}, bestiary card says ${cardBehavior || "nothing"}`);
+  const t0 = card.indexOf("Traits");
+  const cardTraits = [];
+  for (let i = t0 + 1; t0 >= 0 && i < card.length && !/^Stats/.test(card[i]); i++)
+    if (card[i].startsWith("- ")) cardTraits.push(card[i].slice(2).trim());
+  const yamlTraits = (c.traits || []).map(t => (traitById.get(t) || {}).name || t);
+  if (!sameSet(cardTraits, yamlTraits)) fail(`${c.name}: YAML traits [${yamlTraits}], bestiary card [${cardTraits}]`);
+}
+console.log(`  ${traits.length} traits, ${behaviors.length} behaviors, ${creatures.length} creatures cross-checked`);
 
 console.log("  Creature            YAML  Formula  Doc mentions");
 for (const c of [...creatures].sort((a, b) => a.tl - b.tl)) {

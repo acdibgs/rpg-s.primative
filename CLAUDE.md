@@ -70,7 +70,8 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 ## Data notes
 
 - Creature YAML fields: id, name, size, tl, behavior {id,type}, traits[], health, armor, movement, damage, reach, skills{strike,dodge,...}, harvest{...}. A missing dodge means 0.
-- Still placeholders (one sample entry or empty): traits, behaviors, combat, recovery, advancement, encumbrance, recipes, utilities, resources, npc_templates, hazards, encounters, adventure.
+- `traits.yaml` (16 traits) and `behaviors.yaml` (7 templates) are filled from the bestiary; stat traits are marked `kind: stat` (already in creature stats, never apply again). `npm run check` keeps them in step with the bestiary cards.
+- Still placeholders (one sample entry or empty): combat, recovery, advancement, encumbrance, recipes, utilities, resources, npc_templates, hazards, encounters, adventure.
 - Schemas (JSON Schema 2020-12) were fixed Dec 2026. Each `$id` is its path under `app/schemas/` (e.g. `actors/creature.schema.json`), so a relative `$ref` like `../core/behavior.schema.json` resolves. The creature schema is strict (`additionalProperties: false`, `tl` integer required, skill names limited to the 14 skills): add any new creature field to the schema. `skill.schema.json` covers both definitions and character values (`value` optional). All filled data (creatures, weapons, armor, toolkits, skills) validates with Ajv.
 - `src/index.html` and `.gitignore` are empty.
 

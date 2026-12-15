@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "core/behavior-template.schema.json",
+
+  "description": "A creature behavior template (app/data/behaviors/behaviors.yaml). Its id is a behavior type from behavior.schema.json.",
+
+  "type": "object",
+
+  "required": [
+    "id",
+    "name",
+    "text"
+  ],
+
+  "additionalProperties": false,
+
+  "$defs": {
+    "target": {
+      "enum": [
+        "isolated",
+        "wounded",
+        "incapacitated",
+        "closest",
+        "largestThreat"
+      ]
+    }
+  },
+
+  "properties": {
+
+    "id": {
+      "$ref": "behavior.schema.json#/properties/type"
+    },
+
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+
+    "targetPriority": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/target" }
+    },
+
+    "attackOnly": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/target" }
+    },
+
+    "tactics": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "stayAdjacentToPack",
+          "focusOneTarget",
+          "avoidCombat",
+          "fightAggressivelyInTerritory",
+          "noPursuitOutsideTerritory",
+          "avoidHealthyTargets"
+        ]
+      }
+    },
+
+    "retreatWhen": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "critical",
+          "aloneAndCritical",
+          "overHalfGroupIncapacitated",
+          "leaderDies",
+          "halfGroupInjured",
+          "firePresent"
+        ]
+      }
+    },
+
+    "noRetreatWhile": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "protectedThreatened"
+        ]
+      }
+    },
+
+    "defends": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "young",
+          "mate",
+          "nest",
+          "lair"
+        ]
+      }
+    },
+
+    "text": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

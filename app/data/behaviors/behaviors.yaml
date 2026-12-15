@@ -1,2 +1,78 @@
-predator:
-  retreatAt: critical
+# Creature behavior templates, from rules/rpg v0.4 beastiary.md
+# (Behavior Templates). A creature's behavior.type names one of these.
+#
+# targetPriority   Pick the first that applies, in order.
+# attackOnly       Only these targets may be attacked.
+# tactics          Standing orders.
+# retreatWhen      Retreat (or flee) as soon as any of these is true.
+# noRetreatWhile   Never retreat while this is true.
+# defends          What a Protector guards.
+#
+# "text" is the rules wording; if it and the structured fields disagree,
+# the rules text wins. The combat simulator ignores behavior on purpose.
+behaviors:
+- id: predator
+  name: Predator
+  targetPriority:
+  - isolated
+  - wounded
+  - closest
+  retreatWhen:
+  - critical
+  text: "Target Priority: 1. Isolated target, 2. Wounded target, 3. Closest target. Retreat at Critical Health."
+
+- id: apexPredator
+  name: Apex Predator
+  targetPriority:
+  - largestThreat
+  - closest
+  retreatWhen:
+  - aloneAndCritical
+  text: "Target Priority: 1. Largest threat, 2. Closest target. Never retreats unless alone and Critical."
+
+- id: packHunter
+  name: Pack Hunter
+  tactics:
+  - stayAdjacentToPack
+  - focusOneTarget
+  retreatWhen:
+  - overHalfGroupIncapacitated
+  text: Remain adjacent whenever possible. Focus attacks on a single target. Retreat when over half the pack is incapacitated.
+
+- id: herdAnimal
+  name: Herd Animal
+  tactics:
+  - avoidCombat
+  retreatWhen:
+  - leaderDies
+  - halfGroupInjured
+  - firePresent
+  text: "Avoid combat whenever possible. Flee if: Leader dies, Half the herd is injured, Fire is present."
+
+- id: territorial
+  name: Territorial
+  tactics:
+  - fightAggressivelyInTerritory
+  - noPursuitOutsideTerritory
+  text: Fight aggressively while inside territory. Will not pursue once intruders leave the territory.
+
+- id: scavenger
+  name: Scavenger
+  tactics:
+  - avoidHealthyTargets
+  attackOnly:
+  - wounded
+  - incapacitated
+  - isolated
+  text: "Avoid healthy targets. Attack only: Wounded prey, Incapacitated prey, Isolated prey."
+
+- id: protector
+  name: Protector
+  defends:
+  - young
+  - mate
+  - nest
+  - lair
+  noRetreatWhile:
+  - protectedThreatened
+  text: "Defends: Young, Mate, Nest, Lair. Will not retreat while what it protects remains threatened."
