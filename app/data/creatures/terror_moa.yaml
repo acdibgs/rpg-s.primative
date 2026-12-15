@@ -3,6 +3,7 @@ id: terror_moa
 name: Terror Moa
 size: huge
 tl: 64
+origin: exotic
 behavior:
   id: territorial
   type: territorial

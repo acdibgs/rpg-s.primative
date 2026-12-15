@@ -1,0 +1,302 @@
+# The Alpine World
+
+Status: Draft v0.4. Setting guide for adventures set in the Copper Age Alps, about 3300 BCE (the world of the "Iceman", Otzi, found in the South Tyrol).
+
+This chapter adds no new subsystems. It gives the Game Master places, seasons, people and hazards that use the existing rules:
+
+**Skill -> Roll -> Margin -> Tier -> Outcome**
+
+Anything marked *Game assumption* is invented for play and is not historical.
+
+---
+
+## 1. The Age
+
+The Chalcolithic, or Copper Age. People are moving from stone tools toward copper, but flint and polished stone are still the everyday tools. Copper is rare and valuable. There is no iron, no writing, no wheeled transport in the mountains and no magic.
+
+What the archaeology supports:
+
+- Small farming communities in the valleys, growing einkorn wheat, barley, peas, beans, flax and poppy.
+- Herds of sheep, goats, cattle and pigs, moved between valley and high pasture with the seasons.
+- Hunting of ibex, chamois, red deer and roe deer, and trapping of birds. Bears are hunted and their fur and hides are worn.
+- Gathering of berries, sloes, roots, fungi and herbs.
+- Long-distance contact. Flint came from south of the Alps. The copper of the Iceman's axe came from southern Tuscany. Amber, shells and other goods moved along the passes.
+- Early differences in status. Owning a metal axe meant access to skilled makers and trade routes.
+
+Everything else in this chapter is built on those facts.
+
+---
+
+## 2. The Land
+
+The setting is a mountain valley system. Rivers run through the valley floors. Above them lie forested slopes, alpine meadows, bare rock and ice. Life depends on moving up and down this slope. This is called **vertical migration**.
+
+### Altitude Bands
+
+| Band | Height | Terrain | Typical Use |
+| --- | --- | --- | --- |
+| Valley | Low | River plain, oak and ash woods, fields | Villages, farms, winter shelter |
+| Slope | Middle | Conifer forest, hazel, hop-hornbeam, steep ground | Hunting, wood, gathering, herd routes |
+| Pasture | High | Meadows above the tree line, streams | Summer herding, seasonal camps |
+| Rock | Very high | Cliffs, scree, narrow ledges | Ibex and chamois hunting, passes |
+| Ice | Highest | Glaciers, snowfields, crevasses, thin air | Pass crossings, lost travellers, danger |
+
+*Game assumption:* The Iceman was found at about 3,200 m near the Tisenjoch pass. Treat passes as lying between the Rock and Ice bands.
+
+### Movement
+
+Use the existing Move skill and difficulty modifiers.
+
+| Band | Normal Travel |
+| --- | --- |
+| Valley | Normal |
+| Slope | Normal, Difficult when steep or wet |
+| Pasture | Normal |
+| Rock | Difficult |
+| Ice | Difficult, Extreme in storm or deep snow |
+
+Difficulty modifiers are the standard ones: Easy (+20), Normal, Difficult (-20), Extreme (-40).
+
+---
+
+## 3. The Seasons
+
+The year has four seasons. The season sets where people are and how hard travel is.
+
+| Season | Where People Are | Travel Modifier | Notes |
+| --- | --- | --- | --- |
+| Spring | Valley, herds begin to climb | Slope Difficult, rivers in flood (Extreme, -1 Tier) | Thaw, avalanches, hunger at the end of winter stores |
+| Summer | Herders on the high pastures, farmers in the valley | Easy in Valley and Pasture, Normal on Slope | Best season for crossing passes. Storms are sudden |
+| Autumn | Herds return, harvest, hunting | Normal | Red deer rut: stags are dangerous. Good time to lay in meat |
+| Winter | Valley and low slopes only | Pasture and Rock Extreme, passes closed | Cold, short days, stored food decides who survives |
+
+*Game assumption:* the herds go up in late spring and come down in early autumn.
+
+### Cold
+
+Cold uses the existing environmental difficulty. In winter, or at night in the Rock and Ice bands, Survival and Move rolls are Difficult unless the character has warm clothing, shelter or a fire. In a storm they are Extreme.
+
+---
+
+## 4. Hazards
+
+Hazards use existing systems only. Pick a skill, set the difficulty, and use the normal success and failure tiers.
+
+| Hazard | Skill | Difficulty | Failure |
+| --- | --- | --- | --- |
+| Calm or shallow river crossing | Move or Survival | Difficult (-20) | Lost time, minor injury, lost equipment |
+| Swollen river crossing | Move or Survival | Extreme (-40), -1 Tier | Injury, lost equipment, lost time |
+| Steep slope or scree | Move or Climb | Difficult | Fall: injury |
+| Crevasse or hidden ice | Survival or Track | Difficult | Fall: injury, possible loss of a character |
+| Avalanche or rockfall | Move or Jump | Extreme (-40), -2 Tiers | Heavy injury |
+| Storm or whiteout | Survival | Extreme (-40), -1 Tier | Lost, cold, lost time |
+| Cold night without shelter | Survival | Difficult | Injury, exhaustion |
+| Fire, smoke and embers | Survival | Normal | Lost equipment, burns |
+
+Treat falls and cold as the same kinds of injury the core rules already use. Do not invent new damage rules.
+
+River crossings follow "rpg v0.4 encounters": a crossing aid (a log, rope or raft) lowers the difficulty one step (Extreme to Difficult, Difficult to Normal). The tier penalty stays.
+
+---
+
+## 5. Creatures of the Alps
+
+Only **Native** creatures belong in this setting. Creatures marked **Exotic** in the Bestiary (mammoths, cave lions, saber-toothed cats, terror birds, crocodiles and so on) do not live in the Alps. Use them only for legends or lands far away.
+
+| Creature | TL | Where Found | Notes |
+| --- | --- | --- | --- |
+| Snake | 17 | Valley, Slope, sunny Rock | The adder. Venomous. Ambushes |
+| Chamois | 11 | Rock, high Pasture | Flees first, fights only when trapped |
+| Ibex | 16 | Rock, high Pasture | Herd animal. Horns |
+| Lynx | 18 | Slope | Ambusher. Avoids people unless hungry |
+| Wolf | 19 | Slope, Pasture, winter Valley | Pack hunter. Follows herds |
+| Red Deer | 23 | Valley, Slope | Stags are dangerous in autumn |
+| Aurochs | 29 | Valley meadows, forest edge | Wild cattle. Charges |
+| Boar | 32 | Valley, Slope | Territorial. Charges |
+| Wild Cat | 36 | Slope forest | Ambusher. Cannot be hit by baseline people (high Dodge) |
+| Bear | 36 | Slope, Pasture | Brown bear. Territorial. Cannot be matched by one person |
+
+Domestic animals (sheep, goats, cattle, pigs, dogs) use ordinary creature cards with no combat role. They matter as wealth, food and work.
+
+Use TL as usual. One baseline person is TL 10, so a party of four is about TL 40. A single bear (TL 36) is a fair fight for four, and a Wild Cat is deadly for people who cannot hit its Dodge.
+
+---
+
+## 6. Settlements
+
+*Game assumption:* sizes and layouts are invented.
+
+### Valley Village
+
+- About 30 to 80 people in timber and wattle-and-daub houses near fields and a river.
+- Granaries, drying racks, a firepit area, animal pens, a flint-knapping place.
+- A headman or council of elders. A healer. A few skilled makers.
+- Hooks: stored food, a feud over pasture, a stranger with copper.
+
+### Hamlet or Farmstead
+
+- 3 to 8 people, one or two houses, a field and a pen.
+- Isolated and easy to threaten. Often the first to meet a stranger.
+
+### Summer Pasture Camp
+
+- 4 to 10 herders in stone-and-turf huts or lean-tos at the high meadows.
+- Cheese and meat are made here. Wolves and bears are the main worry.
+- Hooks: a lost herd, a missing herder, bear attacks.
+
+### Hunting Camp or Rock Shelter
+
+- 2 to 6 hunters under an overhang or in a hide.
+- Dried and smoked meat, hides, antlers and horn.
+
+### Pass Camp (Trading Post)
+
+- A few huts or tents near a pass, used in summer.
+- Traders swap copper, flint, amber and shells for hides, meat and grain.
+- Hooks: stolen goods, a trader who is late, a dead stranger on the ice.
+
+### Metalworking Site
+
+- A small smelting pit near wood and water, with charcoal, bellows or blowpipes and clay moulds.
+- Copper makes axes, awls and chisels. Skilled metalworkers are rare and valued.
+
+### Sample Settlements
+
+| Name | Type | People | Notes |
+| --- | --- | --- | --- |
+| Riverfeld | Valley Village | About 60 | Fields and orchards by the river. Large herd. A skilled maker of copper tools |
+| Stone Ford | Hamlet | 6 | Guards the river crossing. Its crossing is Difficult in spring |
+| High Meadow | Summer Pasture Camp | 8 | Shared by three families. Wolves follow their sheep |
+| The Gate | Pass Camp | 5 to 20 in summer | Traders cross here. Closed in winter |
+| Ember Hollow | Metalworking Site | 4 | Smelting pit and charcoal burners. Hidden and valuable |
+
+---
+
+## 7. People
+
+NPCs use the existing NPC rules (role, competence tier, equipment, motivation, relationships). The Alpine roles below are flavor for those same roles.
+
+| Alpine Role | NPC Role | Typical Skills | Typical Gear |
+| --- | --- | --- | --- |
+| Farmer | Commoner | Survival, Craft | Stone axe, sickle, hide clothes |
+| Herder | Hunter or Commoner | Survival, Track, Move | Staff, sling, dog |
+| Hunter | Hunter | Strike, Throw, Track, Sneak | Bow, flint knife, hide armor |
+| Maker (flint, bone, wood) | Specialist | Craft | Tools, spare points |
+| Metalworker | Specialist | Craft | Tongs, clay moulds, copper |
+| Healer | Healer | First Aid, Survival | Fungi, herbs, tattooing tools |
+| Headman or Elder | Leader | Persuade, Intimidate | Copper axe or fine cloak |
+| Trader | Merchant | Persuade, Move, Deceive | Packs, goods from far away |
+| Raider | Warrior | Strike, Throw, Sneak | Clubs, bows, hide armor |
+
+### Equipment of the Age
+
+Use the existing weapon and armor tables. Typical items:
+
+- **Weapons:** spear, bow, sling, club, staff, flint knife. A copper axe is a status item (see Proposals).
+- **Armor:** hide armor, thick hide armor. Bear-fur caps and hide shoes keep out the cold.
+- **Tools:** flint kit, antler tips, birch-bark containers, backpack frame, fire-making kit (flint, pyrite and tinder fungus), embers carried in bark.
+- **Clothing:** goat leather leggings, sheepskin coats, grass cloaks, hide shoes lined with grass.
+
+### Proposals (not yet in the equipment rules)
+
+| Item | Suggested Damage | Notes |
+| --- | --- | --- |
+| Copper Axe | 7 | Rare status item. Raises TL when carried |
+| Flint Dagger | 4 | Common, short reach |
+
+If you adopt these, recompute TL for the characters carrying them.
+
+### Sample Personas
+
+| Name | Role and Tier | Motivation | Notes |
+| --- | --- | --- | --- |
+| Ardin | Hunter, Veteran | Status | Carries a copper axe of unknown origin. Tattooed legs. Cautious about strangers |
+| Maro | Herder, Trained | Duty | Takes the village flock to High Meadow each summer. Fears the wolves |
+| Teva | Healer, Expert | Knowledge | Knows fungi and herbs. Marks the body with soot tattoos to ease pain |
+| Brus | Metalworker, Expert | Wealth | Runs the pit at Ember Hollow. Guards the secret of the ore |
+| Sunna | Trader, Trained | Wealth | Crosses The Gate every summer. Knows distant places and people |
+| Kor | Headman, Veteran | Duty | Leads Riverfeld. Faces a feud over pasture |
+
+---
+
+## 8. Encounters
+
+Roll d100 once per travel day, or once per scene, for the band the party is in. Adjust for season. If the result is a creature, use the card.
+
+### Valley (summer, autumn)
+
+| Roll | Encounter |
+| --- | --- |
+| 01-35 | Nothing, or travellers and farmers |
+| 36-55 | Red Deer (herd) |
+| 56-70 | Boar |
+| 71-80 | Aurochs |
+| 81-90 | Snake |
+| 91-100 | Wolf pack (autumn), or a raid (a rival group) |
+
+### Slope
+
+| Roll | Encounter |
+| --- | --- |
+| 01-30 | Nothing, or a hunter's trail |
+| 31-50 | Red Deer |
+| 51-65 | Boar |
+| 66-75 | Lynx |
+| 76-85 | Wolf pack |
+| 86-93 | Bear |
+| 94-100 | Wild Cat |
+
+### Pasture
+
+| Roll | Encounter |
+| --- | --- |
+| 01-35 | Herders and their flock |
+| 36-55 | Ibex or Chamois (herd) |
+| 56-70 | Wolf pack |
+| 71-85 | Bear |
+| 86-100 | Storm (Survival, Difficult) |
+
+### Rock and Ice
+
+| Roll | Encounter |
+| --- | --- |
+| 01-40 | Nothing but wind and cold |
+| 41-65 | Ibex or Chamois |
+| 66-80 | Snake (sunny ledge, summer only) |
+| 81-90 | Storm (Survival, Extreme) |
+| 91-100 | A body, lost goods or old tracks |
+
+Winter: replace Snake with nothing, add 20 to storm results, and treat all Pasture, Rock and Ice travel as Extreme.
+
+### Balancing
+
+Add the TL of the creatures encountered and compare with Party TL as in "rpg v0.4 threat level". Wolf packs and bears are the usual dangers. A single baseline person cannot meaningfully hurt a Wild Cat.
+
+---
+
+## 9. Adventure Seeds
+
+1. **The Body on the Ice.** Hunters find a dead stranger near the pass with a copper axe and an arrow wound. Who killed him, and who wants the axe back?
+2. **Wolves at High Meadow.** The herd is thinning and a herder is missing.
+3. **The Late Trader.** Sunna has not arrived at The Gate. The village needs her flint before winter.
+4. **The Feud.** Riverfeld and a neighbour both claim a pasture. A bear kill sets off a fight.
+5. **Ember Hollow.** Raiders learn where the copper is made.
+6. **The Early Snow.** A party is caught on the high pass at the end of autumn.
+
+---
+
+## 10. Sources and Accuracy
+
+The setting is based on the Iceman and the Copper Age Alps. The equipment, diet, clothing and animals follow published descriptions. Settlement sizes, names, TL values, encounter tables and the personas are game inventions.
+
+- [Otzi (Wikipedia)](https://en.wikipedia.org/wiki/Otzi)
+- [The Iceman's equipment (iceman.it)](https://www.iceman.it/en/oetzi/equipment)
+- [Life in the Copper Age (historyskills.com)](https://www.historyskills.com/classroom/ancient-history/copper-age-europe)
+
+---
+
+## Design Principle
+
+The world should feel real without adding new rules. Season, altitude and creatures set the pressure. The existing mechanic does the rest.
+
+**Skill -> Roll -> Margin -> Tier -> Outcome**

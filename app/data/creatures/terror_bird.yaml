@@ -3,6 +3,7 @@ id: terror_bird
 name: Terror Bird
 size: huge
 tl: 60
+origin: exotic
 behavior:
   id: predator
   type: predator

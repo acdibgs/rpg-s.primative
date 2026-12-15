@@ -3,6 +3,7 @@ id: alligator
 name: Alligator
 size: large
 tl: 35
+origin: exotic
 behavior:
   id: predator
   type: predator

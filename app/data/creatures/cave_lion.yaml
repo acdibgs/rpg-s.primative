@@ -3,6 +3,7 @@ id: cave_lion
 name: Cave Lion
 size: large
 tl: 61
+origin: exotic
 behavior:
   id: predator
   type: predator

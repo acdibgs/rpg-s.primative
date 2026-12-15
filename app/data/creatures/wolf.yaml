@@ -3,6 +3,7 @@ id: wolf
 name: Wolf
 size: medium
 tl: 19
+origin: native
 behavior:
   id: packHunter
   type: packHunter

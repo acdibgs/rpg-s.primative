@@ -1,0 +1,24 @@
+# Draft from the v0.4 alpine fauna. Review before use.
+id: lynx
+name: Lynx
+size: medium
+tl: 18
+origin: native
+behavior:
+  id: predator
+  type: predator
+traits:
+- ambusher
+health: 15
+armor: 0
+movement: 5
+damage: 4
+reach: 1
+skills:
+  strike: 55
+  dodge: 45
+  track: 50
+  sneak: 65
+harvest:
+  meat: 1
+  hide: 1

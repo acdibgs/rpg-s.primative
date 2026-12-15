@@ -1,0 +1,25 @@
+# Draft from the v0.4 alpine fauna. Review before use.
+id: ibex
+name: Ibex
+size: medium
+tl: 16
+origin: native
+behavior:
+  id: herdAnimal
+  type: herdAnimal
+traits:
+- herdAnimal
+- climber
+health: 22
+armor: 0
+movement: 4
+damage: 4
+reach: 1
+skills:
+  strike: 35
+  dodge: 40
+harvest:
+  meat: 2
+  hide: 1
+  horns: 1
+  bones: 1

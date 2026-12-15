@@ -3,6 +3,7 @@ id: giant_hyena
 name: Giant Hyena
 size: large
 tl: 38
+origin: exotic
 behavior:
   id: scavenger
   type: scavenger

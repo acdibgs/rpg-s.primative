@@ -3,6 +3,7 @@ id: snake
 name: Snake
 size: small
 tl: 17
+origin: native
 behavior:
   id: predator
   type: predator

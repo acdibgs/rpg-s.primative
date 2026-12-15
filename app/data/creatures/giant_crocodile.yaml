@@ -3,6 +3,7 @@ id: giant_crocodile
 name: Giant Crocodile
 size: huge
 tl: 63
+origin: exotic
 behavior:
   id: predator
   type: predator

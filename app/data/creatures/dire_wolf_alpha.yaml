@@ -3,6 +3,7 @@ id: dire_wolf_alpha
 name: Dire Wolf Alpha
 size: large
 tl: 70
+origin: exotic
 behavior:
   id: packHunter
   type: packHunter

@@ -30,6 +30,7 @@ All creatures use the following format.
 ## Creature Name
 
 TL: X
+Origin: Native | Exotic
 Size: Small | Medium | Large | Huge
 Behavior: Behavior Template
 
@@ -141,6 +142,15 @@ Compare Enemy TL to Party TL.
 | 150% or more | Deadly |
 
 A creature that the party cannot hurt (its Dodge is too high for their Strike: they need Strike above 10 against Dodge 25-49, above 30 against Dodge 50-74, above 50 against Dodge 75+) is Deadly whatever its TL says.
+
+---
+
+## Origin
+
+Each creature is marked **Native** or **Exotic**.
+
+- **Native** creatures live in the Alpine world of the Copper Age setting (see "rpg v0.4 alpine world").
+- **Exotic** creatures do not (they are Ice Age, tropical or distant animals). Use them only for legends, far-off lands, or settings outside the Alps.
 
 ---
 
@@ -425,29 +435,35 @@ The foundation remains:
 *Creatures by TL*
 
 ```
-Snake              17
-Wolf               19
-Komodo Dragon      28
-Moa                30
-Boar               32
-Alligator          35
-Bear               36
-Wild Cat           36
-Giant Hyena        38
-Cave Bear          54
-Terror Bird        60
-Cave Lion          61
-Giant Crocodile    63
-Terror Moa         64
-Mammoth            67
-Dire Wolf Alpha    70
-Saber-Toothed Cat  73
-Short-Faced Bear   78
+Chamois             11   Native
+Ibex                16   Native
+Snake               17   Native
+Lynx                18   Native
+Wolf                19   Native
+Red Deer            23   Native
+Komodo Dragon       28   Exotic
+Aurochs             29   Native
+Moa                 30   Exotic
+Boar                32   Native
+Alligator           35   Exotic
+Bear                36   Native
+Wild Cat            36   Native
+Giant Hyena         38   Exotic
+Cave Bear           54   Exotic
+Terror Bird         60   Exotic
+Cave Lion           61   Exotic
+Giant Crocodile     63   Exotic
+Terror Moa          64   Exotic
+Mammoth             67   Exotic
+Dire Wolf Alpha     70   Exotic
+Saber-Toothed Cat   73   Exotic
+Short-Faced Bear    78   Exotic
 ```
 
 ## Snake
 
 TL: 17
+Origin: Native
 Size: Small
 Behavior: Predator
 
@@ -490,6 +506,7 @@ Small predator that relies on stealth and venom.
 ## Wild Cat
 
 TL: 36
+Origin: Native
 Size: Medium
 Behavior: Predator
 
@@ -532,6 +549,7 @@ Fast solitary hunter.
 ## Wolf
 
 TL: 19
+Origin: Native
 Size: Medium
 Behavior: Pack Hunter
 
@@ -574,6 +592,7 @@ Dangerous in groups.
 ## Boar
 
 TL: 32
+Origin: Native
 Size: Medium
 Behavior: Territorial
 
@@ -615,6 +634,7 @@ Aggressive when threatened.
 ## Bear
 
 TL: 36
+Origin: Native
 Size: Large
 Behavior: Territorial
 
@@ -655,6 +675,7 @@ Large omnivore that dominates local territory.
 ## Cave Bear
 
 TL: 54
+Origin: Exotic
 Size: Huge
 Behavior: Apex Predator
 
@@ -696,6 +717,7 @@ Massive prehistoric bear adapted to harsh environments. Highly territorial and r
 ## Alligator
 
 TL: 35
+Origin: Exotic
 Size: Large
 Behavior: Predator
 
@@ -737,6 +759,7 @@ Deadly near water and often attacks from concealment.
 ## Komodo Dragon
 
 TL: 28
+Origin: Exotic
 
 Size: Large
 Behavior: Predator
@@ -775,6 +798,7 @@ Aggressive predator with a dangerous venomous bite.
 ## Mammoth
 
 TL: 67
+Origin: Exotic
 Size: Huge
 Behavior: Herd Animal
 
@@ -814,6 +838,7 @@ Enormous herd animal and major source of food and materials.
 ## Moa
 
 TL: 30
+Origin: Exotic
 Size: Large
 Behavior: Herd Animal
 
@@ -854,6 +879,7 @@ Large flightless bird. Usually flees danger but can deliver powerful kicks.
 ## Terror Moa
 
 TL: 64
+Origin: Exotic
 Size: Huge
 Behavior: Territorial
 
@@ -894,6 +920,7 @@ Rare giant moa. Aggressive, territorial, and capable of killing experienced hunt
 ## Saber-Toothed Cat
 
 TL: 73
+Origin: Exotic
 Size: Large
 Behavior: Predator
 
@@ -936,6 +963,7 @@ Powerful ambush predator that specializes in killing large prey with a single de
 ## Dire Wolf Alpha
 
 TL: 70
+Origin: Exotic
 Size: Large
 Behavior: Pack Hunter
 
@@ -977,6 +1005,7 @@ Leader of a dire wolf pack. More dangerous than an individual wolf because it co
 ## Cave Lion
 
 TL: 61
+Origin: Exotic
 Size: Large
 Behavior: Predator
 
@@ -1017,6 +1046,7 @@ Fast and aggressive predator capable of bringing down very large prey.
 ## Giant Hyena
 
 TL: 38
+Origin: Exotic
 Size: Large
 Behavior: Scavenger
 
@@ -1057,6 +1087,7 @@ Often follows larger predators, but a hungry giant hyena is dangerous in its own
 ## Terror Bird
 
 TL: 60
+Origin: Exotic
 Size: Huge
 Behavior: Predator
 
@@ -1097,6 +1128,7 @@ A giant predatory flightless bird. Faster and more aggressive than a Terror Moa.
 ## Short-Faced Bear
 
 TL: 78
+Origin: Exotic
 Size: Huge
 Behavior: Apex Predator
 
@@ -1139,6 +1171,7 @@ One of the most terrifying land predators of the age. Hunters rarely challenge o
 ## Giant Crocodile
 
 TL: 63
+Origin: Exotic
 Size: Huge
 Behavior: Predator
 
@@ -1174,3 +1207,206 @@ Bones: 2
 Notes
 
 Massive river predator capable of dragging even mammoths' calves into the water.
+
+---
+
+## Ibex
+
+TL: 16
+Origin: Native
+Size: Medium
+Behavior: Herd Animal
+
+Traits
+- Herd Animal
+- Climber
+
+Stats
+
+Health: 22
+Armor: 0
+Movement: 4
+Damage: 4
+Reach: 1
+
+Skills
+
+Strike: 35
+Dodge: 40
+
+Attack
+
+Horns
+
+Harvest
+
+Meat: 2
+Hide: 1
+Horns: 1
+Bones: 1
+
+Notes
+
+Wild mountain goat of the high rock. Defends itself with horns when cornered.
+
+---
+
+## Chamois
+
+TL: 11
+Origin: Native
+Size: Small
+Behavior: Herd Animal
+
+Traits
+- Herd Animal
+- Climber
+- Swift
+
+Stats
+
+Health: 14
+Armor: 0
+Movement: 5
+Damage: 3
+Reach: 1
+
+Skills
+
+Strike: 30
+Dodge: 45
+
+Attack
+
+Hooked Horns
+
+Harvest
+
+Meat: 1
+Hide: 1
+Horns: 1
+
+Notes
+
+Agile mountain antelope. Flees first and fights only when trapped.
+
+---
+
+## Red Deer
+
+TL: 23
+Origin: Native
+Size: Large
+Behavior: Herd Animal
+
+Traits
+- Herd Animal
+
+Stats
+
+Health: 30
+Armor: 0
+Movement: 5
+Damage: 5
+Reach: 1
+
+Skills
+
+Strike: 40
+Dodge: 35
+
+Attack
+
+Antlers
+
+Harvest
+
+Meat: 3
+Hide: 2
+Antlers: 1
+Bones: 1
+
+Notes
+
+Forest and meadow deer. Stags are dangerous in autumn.
+
+---
+
+## Aurochs
+
+TL: 29
+Origin: Native
+Size: Large
+Behavior: Territorial
+
+Traits
+- Charger
+- Powerful
+
+Stats
+
+Health: 45
+Armor: 1
+Movement: 3
+Damage: 9
+Reach: 1
+
+Skills
+
+Strike: 45
+Dodge: 15
+
+Attack
+
+Horns
+
+Harvest
+
+Meat: 5
+Hide: 3
+Horns: 1
+Bones: 2
+
+Notes
+
+Wild ancestor of cattle. Aggressive when threatened and hard to stop once it charges.
+
+---
+
+## Lynx
+
+TL: 18
+Origin: Native
+Size: Medium
+Behavior: Predator
+
+Traits
+- Ambusher
+
+Stats
+
+Health: 15
+Armor: 0
+Movement: 5
+Damage: 4
+Reach: 1
+
+Skills
+
+Strike: 55
+Dodge: 45
+Track: 50
+Sneak: 65
+
+Attack
+
+Claws and Bite
+
+Harvest
+
+Meat: 1
+Hide: 1
+
+Notes
+
+Solitary forest cat. Hunts from cover and avoids people unless hungry.

@@ -3,6 +3,7 @@ id: saber_toothed_cat
 name: Saber-Toothed Cat
 size: large
 tl: 73
+origin: exotic
 behavior:
   id: predator
   type: predator

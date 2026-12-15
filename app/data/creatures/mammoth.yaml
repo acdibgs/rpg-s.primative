@@ -3,6 +3,7 @@ id: mammoth
 name: Mammoth
 size: huge
 tl: 67
+origin: exotic
 behavior:
   id: herdAnimal
   type: herdAnimal

@@ -1,0 +1,25 @@
+# Draft from the v0.4 alpine fauna. Review before use.
+id: chamois
+name: Chamois
+size: small
+tl: 11
+origin: native
+behavior:
+  id: herdAnimal
+  type: herdAnimal
+traits:
+- herdAnimal
+- climber
+- swift
+health: 14
+armor: 0
+movement: 5
+damage: 3
+reach: 1
+skills:
+  strike: 30
+  dodge: 45
+harvest:
+  meat: 1
+  hide: 1
+  horns: 1

@@ -3,6 +3,7 @@ id: wild_cat
 name: Wild Cat
 size: medium
 tl: 36
+origin: native
 behavior:
   id: predator
   type: predator

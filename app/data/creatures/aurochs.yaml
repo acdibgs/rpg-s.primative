@@ -1,0 +1,25 @@
+# Draft from the v0.4 alpine fauna. Review before use.
+id: aurochs
+name: Aurochs
+size: large
+tl: 29
+origin: native
+behavior:
+  id: territorial
+  type: territorial
+traits:
+- charger
+- powerful
+health: 45
+armor: 1
+movement: 3
+damage: 9
+reach: 1
+skills:
+  strike: 45
+  dodge: 15
+harvest:
+  meat: 5
+  hide: 3
+  horns: 1
+  bones: 2

@@ -3,6 +3,7 @@ id: komodo_dragon
 name: Komodo Dragon
 size: large
 tl: 28
+origin: exotic
 behavior:
   id: predator
   type: predator

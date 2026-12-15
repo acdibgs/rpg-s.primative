@@ -3,6 +3,7 @@ id: cave_bear
 name: Cave Bear
 size: huge
 tl: 54
+origin: exotic
 behavior:
   id: apexPredator
   type: apexPredator

@@ -3,6 +3,7 @@ id: boar
 name: Boar
 size: medium
 tl: 32
+origin: native
 behavior:
   id: territorial
   type: territorial

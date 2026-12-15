@@ -3,6 +3,7 @@ id: moa
 name: Moa
 size: large
 tl: 30
+origin: exotic
 behavior:
   id: herdAnimal
   type: herdAnimal
