@@ -81,6 +81,9 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 2. (Done in v0.56) The simulator counts stalemates (500-round cap) as draws.
 3. Build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
 4. (Done) `npm run check` (scripts/check-data.js) validates all data against the schemas and checks TL drift.
+5. Slots: decide how slot counts are assigned (slots reflect size and weight together, subjectively; a large light item can take several slots, a small heavy one may not). Then resolve the Dart Bundle / Rock Pouch slot mismatch between equipment.md and weapons.yaml.
+6. Hide bundles: decide how many harvested Hides make one Hide Bundle (the crafting unit; equipment.md calls it Animal Hide Bundle).
+7. Chasm and "Tracking Through Storms" are in the Resolving Hazards table but have no severity, so they are not in hazards.yaml yet.
 
 ## Working rules for Claude in this repo
 

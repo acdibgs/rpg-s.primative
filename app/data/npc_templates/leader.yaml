@@ -15,5 +15,7 @@ skills:
   strike: 35
 otherSkills: 25
 equipment: [spear, hide_armor]
+# Ceremonial Items: any collection of artifacts of bone, teeth, carvings and
+# the like. The situation decides what they are.
 otherEquipment: [Ceremonial Items]
 notes: A leader's authority often comes from wisdom, reputation, survival skill, or proven accomplishments rather than physical strength alone.

@@ -142,12 +142,6 @@ Compare Enemy TL to Party TL.
 
 A creature that the party cannot hurt (its Dodge is too high for their Strike: they need Strike above 10 against Dodge 25-49, above 30 against Dodge 50-74, above 50 against Dodge 75+) is Deadly whatever its TL says.
 
-------------------|------------|
-| -5 or less | Easy |
-| Equal | Fair |
-| +5 | Dangerous |
-| +10 or more | Deadly |
-
 ---
 
 ## Creature Traits
@@ -407,6 +401,10 @@ Crafting and trade materials.
 Crafting and trade materials.
 
 #### Antlers
+
+Crafting and trade materials.
+
+#### Fangs
 
 Crafting and trade materials.
 

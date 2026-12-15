@@ -73,12 +73,13 @@ This allows Game Masters to evaluate characters and creatures using the same fra
 
 Compare Encounter TL to Party TL (Enemy TL / Party TL).
 
-| Encounter Ratio | Difficulty |
+| Enemy TL / Party TL | Difficulty |
 | --- | --- |
 | 75% or less | Easy |
-| Approximately Equal | Fair |
-| 125% | Dangerous |
-| 150%+ | Deadly |
+| 75% - 90% | Easy to Fair |
+| 90% - 110% | Fair |
+| 110% - 150% | Dangerous |
+| 150% or more | Deadly |
 
 These categories are guidelines.
 
@@ -121,12 +122,6 @@ A mammoth may be easier to kill than it is to locate. A cave bear may be more da
 | 150% or more | Deadly |
 
 A creature that the party cannot hurt (its Dodge is too high for their Strike: they need Strike above 10 against Dodge 25-49, above 30 against Dodge 50-74, above 50 against Dodge 75+) is Deadly whatever its TL says.
-
---- | --- |
-| -5 or less | Easy |
-| Equal | Fair |
-| +5 | Dangerous |
-| +10 or more | Deadly |
 
 ---
 

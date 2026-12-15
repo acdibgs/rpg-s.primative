@@ -15,5 +15,7 @@ skills:
   survival: 30
 otherSkills: 15
 equipment: [carry_sack, waterskin]
+# Trade Goods: any collection of raw materials, finished items, tools,
+# preserved foodstuffs, spices, cosmetic items and the like.
 otherEquipment: [Trade Goods]
 notes: Merchants are often well-traveled and possess information about distant groups and opportunities.
