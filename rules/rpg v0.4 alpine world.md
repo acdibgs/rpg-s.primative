@@ -171,6 +171,16 @@ Use TL as usual. One baseline person is TL 10, so a party of four is about TL 40
 | The Gate | Pass Camp | 5 to 20 in summer | Traders cross here. Closed in winter |
 | Ember Hollow | Metalworking Site | 4 | Smelting pit and charcoal burners. Hidden and valuable |
 
+### Building Traditions
+
+*Game assumption:* the building styles borrow from two later Bronze Age cultures. They are inspiration, not evidence for the Iceman's own time.
+
+- **Stone settlements (High Meadow, The Gate).** Su Nuraxi in Sardinia (about the 17th to 6th century BCE) has round huts of boulders and dry-stone walls with conical roofs of wood and branches, grouped around a stone tower, courtyard and well. High Meadow uses round dry-stone huts and a shared hearth. The Gate uses a dry-stone wall with one gap and a low round lookout.
+- **Wet-ground settlements (Ember Hollow).** The Polada culture (about 2200 to 1500 BCE, around Lake Garda) built stilt villages of layered timber platforms over water or wet ground. Ember Hollow is a tiny version: pile-built platforms over a peat hollow, with boardwalks to dry ground.
+- **Valley timber.** Riverfeld keeps timber and wattle-and-daub houses.
+
+Maps of Riverfeld, High Meadow, The Gate and Ember Hollow are in `maps/alpine maps.html`.
+
 ---
 
 ## 7. People
