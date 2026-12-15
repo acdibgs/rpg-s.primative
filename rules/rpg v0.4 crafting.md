@@ -120,7 +120,7 @@ Apply Success and Failure Tiers normally as described in the Core Resolution Sys
 |----------|----------|
 | Minor Failure | No progress is made. |
 | Failure | No progress is made. |
-| Major Failure | Half the project materials are lost. |
+| Major Failure | Half the project materials are lost (round down). |
 | Critical Failure | All project materials are lost. |
 | Basic Success | Project completed successfully. |
 | Good Success | Project completed efficiently. |
