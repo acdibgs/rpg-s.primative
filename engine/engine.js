@@ -14,6 +14,7 @@
  *   engine.check({ skill: 40, difficulty: "difficult" }, rng)
  *   engine.attack(attacker, defender, rng)
  *   engine.threatLevel(unit)
+ *   engine.firstAid(patient, { skill: 30, day: 1 }, rng)
  *
  * rng is a function returning a number in [0, 1), like Math.random.
  * Use PrimitiveEngine.seededRng(seed) for repeatable results.
@@ -164,6 +165,76 @@
       return band(H.healthStates, h, "min", "max").id;
     }
 
+    // ------------------------------------------------------ recovery
+    //
+    // A patient is { health, maxHealth?, dead?, firstAidDay? }. maxHealth
+    // defaults to the base Health (20). These functions never change the
+    // patient passed in; they return a new one.
+
+    const maxHealthOf = p => (Number.isFinite(p.maxHealth) ? p.maxHealth : H.baseHealth);
+
+    /** What a health value means at the table: state, movement change, limits. */
+    function healthEffects(health) {
+      const s = band(H.healthStates, Math.max(0, Math.min(H.baseHealth, Math.round(num(health)))), "min", "max");
+      return {
+        state: s.id,
+        movementModifier: s.movementModifier || 0,
+        oneActionOrMovement: !!s.oneActionOrMovement,
+        cannotAct: !!s.cannotAct
+      };
+    }
+
+    /**
+     * Apply damage. Health stops at 0 (Incapacitated). Any damage to a patient
+     * already at 0 kills. Returns { patient, died }.
+     */
+    function applyDamage(patient, amount) {
+      const dmg = Math.max(0, num(amount));
+      if (patient.dead) return { patient: { ...patient }, died: false };
+      if (dmg > 0 && num(patient.health) <= 0) return { patient: { ...patient, health: 0, dead: true }, died: true };
+      return { patient: { ...patient, health: Math.max(0, num(patient.health) - dmg) }, died: false };
+    }
+
+    /**
+     * Natural Recovery after a full rest: +5 Health, up to max. Does nothing
+     * for an Incapacitated (or dead) patient: First Aid must succeed first.
+     * Returns { patient, healed, reason? }.
+     */
+    function naturalRecovery(patient) {
+      if (patient.dead) return { patient: { ...patient }, healed: 0, reason: "dead" };
+      if (num(patient.health) <= 0 && !H.naturalRecovery.worksWhenIncapacitated)
+        return { patient: { ...patient }, healed: 0, reason: "incapacitated" };
+      const health = Math.min(maxHealthOf(patient), num(patient.health) + H.naturalRecovery.health);
+      return { patient: { ...patient, health }, healed: health - num(patient.health) };
+    }
+
+    /**
+     * First Aid on a patient, once per day per patient. Pass the roll
+     * (resolveFirstAid) or an rng (firstAid). Healing by success tier
+     * (+1..+4), up to max. Works on an Incapacitated patient.
+     *   skill          the healer's First Aid
+     *   day            the current day number (for once per day)
+     *   difficulty     default from recovery.yaml (normal)
+     *   tierModifier   e.g. +1 for a Medical Kit (success only)
+     * Returns { patient, healed, result, reason? }. result is the resolved roll.
+     */
+    function resolveFirstAid(patient, { skill, roll, day, difficulty, tierModifier = 0 }) {
+      if (patient.dead) return { patient: { ...patient }, healed: 0, result: null, reason: "dead" };
+      if (day !== undefined && patient.firstAidDay === day && H.firstAid.perDay <= 1)
+        return { patient: { ...patient }, healed: 0, result: null, reason: "alreadyToday" };
+      const result = resolve({ skill, roll, difficulty: difficulty || H.firstAid.difficulty || "normal", tierModifier });
+      const after = { ...patient };
+      if (day !== undefined) after.firstAidDay = day;
+      if (!result.success) return { patient: after, healed: 0, result };
+      const health = Math.min(maxHealthOf(patient), num(patient.health) + H.firstAid.healing[result.tier]);
+      after.health = health;
+      return { patient: after, healed: health - num(patient.health), result };
+    }
+
+    function firstAid(patient, options, rng) {
+      return resolveFirstAid(patient, { ...options, roll: d100(rng) });
+    }
+
     // ----------------------------------------------------------- TL
 
     /** Unit TL by the formula. Uses the better of Strike and Throw. */
@@ -204,10 +275,11 @@
     return {
       rules, d100, resistance, resolve, check, attackSkill, attack, damageFor,
       expectedDamage, canHurt, healthState,
+      healthEffects, applyDamage, naturalRecovery, resolveFirstAid, firstAid,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
       baseline: { ...T.baseline }
     };
   }
 
-  return { create, seededRng, version: "0.1.0" };
+  return { create, seededRng, version: "0.2.0" };
 });

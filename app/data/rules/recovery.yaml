@@ -21,10 +21,12 @@ healthStates:
   min: 1
   max: 5
   effect: Choose one each turn - one Action or one Movement
+  oneActionOrMovement: true
 - id: incapacitated
   min: 0
   max: 0
   effect: Cannot move, act, defend or perform skill checks. Any further damage causes death.
+  cannotAct: true
 
 naturalRecovery:
   health: 5
@@ -34,7 +36,8 @@ naturalRecovery:
 
 firstAid:
   skill: firstAid
-  perDay: 1
+  perDay: 1          # per patient
+  difficulty: normal # unless the GM sets another
   healing:
     basicSuccess: 1
     goodSuccess: 2
