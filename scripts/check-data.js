@@ -291,6 +291,7 @@ for (const pk of loadYaml("equipment/packages.yaml").packages) {
     if (sum !== pk.totalSlots) fail(`package ${pk.name}: items add up to ${sum} slots, but totalSlots says ${pk.totalSlots}`);
   } catch (e) { fail(`package ${pk.name}: ${e.message}`); }
 }
+for (const t of traits) skillsIn(t.against, `trait ${t.id}`);
 for (const h of hazardData.hazards) {
   skillsIn(h.suggestedSkills, `hazard ${h.id}`);
   const sev = hazardData.severities[h.severity];

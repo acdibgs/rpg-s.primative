@@ -7,6 +7,11 @@
 #                    app/schemas/core/effect.schema.json.
 # kind: special      Rule that needs its own handling (see text).
 #
+# when      the situation flag that switches the trait on (the engine is told
+#           which flags are true). No when: always on.
+# against   the trait only works against these skills (e.g. intimidate).
+# Tier modifiers from traits add up, within the usual +-2 cap.
+#
 # "text" is the rules wording; if it and the structured fields disagree,
 # the rules text wins.
 traits:
@@ -81,6 +86,7 @@ traits:
   kind: conditional
   when: within3HexesOfTwoOtherHerdAnimals
   appliesTo: intimidation against the creature
+  against: [intimidate]
   effects:
   - type: resistanceModifier
     value: 1
@@ -153,17 +159,19 @@ traits:
     duration: encounter
   resolution:
     timing: endOfEncounter
+    oncePerEncounter: true     # one roll however many bites
     skills:
     - survival
     - firstAid
     onSuccess: Negates all effects
     failureTiers:
-      minorFailure: Lose 1 Health
-      failure: Lose 2 Health
-      majorFailure: Lose 4 Health
-      criticalFailure: Become Incapacitated if currently Critical
+      minorFailure: {healthLost: 1, text: Lose 1 Health}
+      failure: {healthLost: 2, text: Lose 2 Health}
+      majorFailure: {healthLost: 4, text: Lose 4 Health}
+      criticalFailure: {healthLost: 4, incapacitatedIfCritical: true, text: Lose 4 Health; become Incapacitated if currently Critical}
   text: >-
     Successful attacks inflict Venom. At the end of the encounter the victim
-    rolls Survival or First Aid. Apply the normal Failure Tier (Minor Failure:
-    lose 1 Health; Failure: lose 2; Major Failure: lose 4; Critical Failure:
-    Incapacitated if currently Critical). A successful roll negates all effects.
+    rolls Survival or First Aid, once however many bites. Apply the normal
+    Failure Tier (Minor Failure: lose 1 Health; Failure: lose 2; Major Failure:
+    lose 4; Critical Failure: lose 4, and Incapacitated if currently Critical).
+    A successful roll negates all effects.

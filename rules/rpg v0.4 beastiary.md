@@ -158,6 +158,8 @@ Each creature is marked **Native** or **Exotic**.
 
 Traits modify existing mechanics rather than creating new subsystems.
 
+Tier modifiers from traits add up (Ambusher and Charger together give +2 Tiers), within the usual limit of +2 or -2.
+
 ### Ambusher
 
 If the creature attacks before being detected:
@@ -272,15 +274,19 @@ Apply the normal Failure Tier.
 | Minor Failure | Lose 1 Health |
 | Failure | Lose 2 Health |
 | Major Failure | Lose 4 Health |
-| Critical Failure | Become Incapacitated if currently Critical |
+| Critical Failure | Lose 4 Health; become Incapacitated if currently Critical |
 
 A successful roll negates all effects.
+
+Venom is one condition: the victim rolls once at the end of the encounter, however many times they were bitten.
 
 ---
 
 ## Behavior Templates
 
 Behavior templates guide creature tactics.
+
+Health words use the Health States (scaled to the creature's maximum Health): a **wounded** target is Wounded, Critical or Incapacitated; a **healthy** target is Healthy; **injured** means below maximum Health.
 
 ### Predator
 

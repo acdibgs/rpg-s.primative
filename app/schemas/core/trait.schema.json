@@ -61,6 +61,12 @@
       "type": "string"
     },
 
+    "against": {
+      "description": "The trait only works against these skills, e.g. [intimidate].",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+
     "effects": {
       "type": "array",
       "items": {

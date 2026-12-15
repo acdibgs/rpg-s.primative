@@ -473,6 +473,8 @@ Health = 20
 | 1–5 | Critical |
 | 0 | Incapacitated |
 
+The table is for 20 Health. With more or less Health (Tough, Giant, most creatures), scale it: multiply current Health by 20, divide by maximum Health, and round up. Example: a Bear with 50 Health at 12 counts as 5 (12 x 20 / 50 = 4.8): Critical.
+
 ---
 
 ## Healthy

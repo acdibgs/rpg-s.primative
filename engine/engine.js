@@ -137,7 +137,7 @@
         roll: d100(rng),
         difficulty: options.difficulty,
         tierModifier: options.tierModifier,
-        resistance: resistance(defender[C.defenseSkill])
+        resistance: resistance(defender[C.defenseSkill]) + num(options.resistanceModifier)
       });
       const damage = r.success ? damageFor(attacker, defender, r.step) : 0;
       return { roll: r.roll, hit: r.success, tier: r.tier, damage };
@@ -162,10 +162,20 @@
       return expectedDamage(attacker, defender, options) > 0;
     }
 
+    /**
+     * Health on the 20-point table. Health states scale to max Health:
+     * Health x 20 / max Health, rounded up (a 50-Health Bear at 12 reads 5,
+     * Critical). A person with 20 Health is unchanged.
+     */
+    function scaledHealth(health, maxHealth = H.baseHealth) {
+      const h = Math.round(num(health)), max = num(maxHealth) || H.baseHealth;
+      if (h <= 0) return 0;
+      return Math.min(H.baseHealth, Math.ceil(h * H.baseHealth / max));
+    }
+
     /** Health state id (healthy, hurt, wounded, critical, incapacitated). */
-    function healthState(health) {
-      const h = Math.max(0, Math.min(H.baseHealth, Math.round(num(health))));
-      return band(H.healthStates, h, "min", "max").id;
+    function healthState(health, maxHealth) {
+      return band(H.healthStates, scaledHealth(health, maxHealth), "min", "max").id;
     }
 
     // ------------------------------------------------------ recovery
@@ -177,8 +187,8 @@
     const maxHealthOf = p => (Number.isFinite(p.maxHealth) ? p.maxHealth : H.baseHealth);
 
     /** What a health value means at the table: state, movement change, limits. */
-    function healthEffects(health) {
-      const s = band(H.healthStates, Math.max(0, Math.min(H.baseHealth, Math.round(num(health)))), "min", "max");
+    function healthEffects(health, maxHealth) {
+      const s = band(H.healthStates, scaledHealth(health, maxHealth), "min", "max");
       return {
         state: s.id,
         movementModifier: s.movementModifier || 0,
@@ -358,8 +368,8 @@
      * Health and load penalties add up; never below the minimum (0).
      * Returns { movement, oneActionOrMovement, cannotAct, healthState, loadState }.
      */
-    function movementFor({ base = C.movement.base, health = H.baseHealth, slots = 0 } = {}) {
-      const h = healthEffects(health), l = loadState(slots);
+    function movementFor({ base = C.movement.base, health = H.baseHealth, maxHealth, slots = 0 } = {}) {
+      const h = healthEffects(health, maxHealth), l = loadState(slots);
       const penalty = E().movementPenaltiesAdd ? h.movementModifier + l.movementModifier
                                                : Math.min(h.movementModifier, l.movementModifier);
       const movement = h.cannotAct ? 0 : Math.max(E().minimumMovement, num(base) + penalty);
@@ -537,6 +547,182 @@
       return resolveHazard(h, { ...options, roll: d100(rng) });
     }
 
+    // -------------------------------------------------------- traits
+    //
+    // A unit lists trait ids (creature YAML traits:). Stat traits are already
+    // in the creature's stats: these functions never apply them. Situations
+    // are flags named like the trait's "when" (e.g. { attacksBeforeDetected:
+    // true }); the GM or caller says which are true.
+
+    const TR = () => required(rules, "traits");
+
+    function traitDef(id) {
+      const t = TR().traits.find(x => x.id === id);
+      if (!t) throw new Error("Unknown trait " + id);
+      return t;
+    }
+
+    const traitsOf = unit => (unit.traits || []).map(traitDef);
+
+    function hasTrait(unit, id) {
+      return (unit.traits || []).includes(id);
+    }
+
+    /** Conditional traits of a unit that are on in this situation. */
+    function activeTraits(unit, flags = {}) {
+      return traitsOf(unit).filter(t => t.kind === "conditional" && (!t.when || !!flags[t.when]));
+    }
+
+    const effectsOf = (traits, type, target) =>
+      traits.flatMap(t => (t.effects || []).filter(e => e.type === type && e.target === target)
+                                         .map(e => ({ trait: t, value: e.value })));
+
+    /**
+     * Trait modifiers for one attack.
+     *   attackerFlags   e.g. { attacksBeforeDetected, movedAtLeast2HexesBeforeAttack }
+     *   defenderFlags   e.g. { adjacentToAnotherPackHunter, firstEngagedInCombat }
+     * Returns { tierModifier, resistanceModifier, traits: [ids] } to pass to attack().
+     * Attacker tier bonuses (Ambusher, Charger) and the defender's penalty on
+     * its enemies (Fearsome) add up; resolve() caps the total at +-2.
+     */
+    function attackTraitModifiers(attacker, defender, { attackerFlags = {}, defenderFlags = {} } = {}) {
+      const atk = activeTraits(attacker, attackerFlags).filter(t => t.appliesTo === "attack");
+      const def = activeTraits(defender, defenderFlags);
+      const tiers = [...effectsOf(atk, "tierModifier", "self"), ...effectsOf(def, "tierModifier", "enemy")];
+      const res = effectsOf(def.filter(t => !t.against), "resistanceModifier", "self");
+      return {
+        tierModifier: tiers.reduce((a, e) => a + e.value, 0),
+        resistanceModifier: res.reduce((a, e) => a + e.value, 0),
+        traits: [...new Set([...tiers, ...res].map(e => e.trait.id))]
+      };
+    }
+
+    /** Extra Resistance a unit has against a skill used on it (e.g. intimidate: Herd Animal). */
+    function traitResistance(unit, skill, flags = {}) {
+      return effectsOf(activeTraits(unit, flags).filter(t => !t.against || t.against.includes(skill)),
+                       "resistanceModifier", "self")
+        .reduce((a, e) => a + e.value, 0);
+    }
+
+    /** Difficulty of detecting, identifying, tracking or noticing a unit (Camouflaged: difficult). */
+    function detectionDifficulty(unit) {
+      const ds = effectsOf(activeTraits(unit), "difficultyModifier", "enemy").map(e => e.value);
+      return ds.reduce((hard, d) => (R.difficultyModifiers[d] < R.difficultyModifiers[hard] ? d : hard), "normal");
+    }
+
+    /**
+     * Venom at the end of the encounter: one Survival or First Aid roll, however
+     * many bites. victim is a patient { health, maxHealth? }.
+     * Returns { result, patient, healthLost, incapacitated }.
+     */
+    function resolveVenom(victim, { skill, roll, difficulty = "normal", tierModifier = 0 } = {}) {
+      const V = traitDef("venomous").resolution;
+      const result = resolve({ skill, roll, difficulty, tierModifier });
+      if (result.success) return { result, patient: { ...victim }, healthLost: 0, incapacitated: false };
+      const effect = V.failureTiers[result.tier] || {};
+      const wasCritical = healthState(victim.health, maxHealthOf(victim)) === "critical";
+      if (effect.incapacitatedIfCritical && wasCritical) {
+        return { result, patient: { ...victim, health: 0 }, healthLost: num(victim.health), incapacitated: true };
+      }
+      const lost = Math.min(num(effect.healthLost), Math.max(0, num(victim.health)));
+      const after = applyDamage(victim, effect.healthLost || 0).patient;
+      return { result, patient: after, healthLost: lost, incapacitated: after.health <= 0 && !after.dead };
+    }
+
+    function venomCheck(victim, options, rng) {
+      return resolveVenom(victim, { ...options, roll: d100(rng) });
+    }
+
+    // ------------------------------------------------------ behavior
+    //
+    // A creature names a template in behavior.type. Units here are
+    // { id?, health, maxHealth?, isolated?, distance?, tl?, leader? } (plus
+    // stats if tl is not given). Health words use the scaled Health States:
+    // wounded = Wounded or worse, healthy = Healthy, injured = below max.
+
+    const BH = () => required(rules, "behaviors");
+
+    function behavior(b) {
+      const id = typeof b === "string" ? b : (b.behavior ? b.behavior.type : b.id);
+      const found = BH().behaviors.find(x => x.id === id);
+      if (!found) throw new Error("Unknown behavior " + id);
+      return found;
+    }
+
+    const stateOf = u => healthState(u.health, maxHealthOf(u));
+    const isDown = u => u.dead || num(u.health) <= 0;
+    const targetIs = {
+      isolated: u => !!u.isolated,
+      wounded: u => ["wounded", "critical", "incapacitated"].includes(stateOf(u)),
+      incapacitated: u => isDown(u)
+    };
+
+    /**
+     * Pick a target among enemies by the creature's behavior template.
+     * Scavengers attack only wounded, incapacitated or isolated targets;
+     * others skip enemies who are down. Pack Hunters keep the pack's target
+     * (packTarget id) while it is valid. Ties go to the first enemy listed.
+     * Returns the chosen enemy, or null if none may be attacked.
+     */
+    function chooseTarget(creature, enemies, { packTarget } = {}) {
+      const b = behavior(creature);
+      let pool = enemies.filter(e => !e.dead);
+      if (b.attackOnly) pool = pool.filter(e => b.attackOnly.some(k => targetIs[k](e)));
+      else pool = pool.filter(e => !isDown(e));
+      if (!pool.length) return null;
+      if ((b.tactics || []).includes("focusOneTarget") && packTarget !== undefined) {
+        const kept = pool.find(e => e.id === packTarget);
+        if (kept) return kept;
+      }
+      const threat = e => (Number.isFinite(e.tl) ? e.tl : threatLevel(e));
+      const dist = e => (Number.isFinite(e.distance) ? e.distance : Infinity);
+      const keys = {
+        isolated: e => (targetIs.isolated(e) ? 0 : 1),
+        wounded: e => (targetIs.wounded(e) ? 0 : 1),
+        closest: dist,
+        largestThreat: e => -threat(e)
+      };
+      const order = [...(b.targetPriority || []), "closest"];
+      const ranked = pool.map((e, i) => ({ e, i })).sort((x, y) => {
+        for (const k of order) {
+          const d = keys[k](x.e) - keys[k](y.e);
+          if (d) return d;
+        }
+        return x.i - y.i;
+      });
+      return ranked[0].e;
+    }
+
+    /**
+     * Should the creature retreat (or flee)?
+     *   group                 the creature's side, itself included
+     *   firePresent, leaderDead, protectedThreatened   situation flags
+     * Returns { retreat, reasons: [condition ids] }.
+     */
+    function shouldRetreat(creature, { group = [creature], firePresent = false, leaderDead, protectedThreatened = false } = {}) {
+      const b = behavior(creature);
+      if ((b.noRetreatWhile || []).includes("protectedThreatened") && protectedThreatened) {
+        return { retreat: false, reasons: [] };
+      }
+      const others = group.filter(u => u !== creature && !isDown(u));
+      const critical = stateOf(creature) === "critical";
+      const leader = group.find(u => u.leader);
+      const tests = {
+        critical: () => critical,
+        aloneAndCritical: () => critical && others.length === 0,
+        overHalfGroupIncapacitated: () => group.filter(isDown).length * 2 > group.length,
+        leaderDies: () => (leaderDead !== undefined ? leaderDead : !!leader && isDown(leader)),
+        halfGroupInjured: () => group.filter(u => num(u.health) < maxHealthOf(u)).length * 2 >= group.length,
+        firePresent: () => firePresent
+      };
+      if (isDown(creature)) return { retreat: false, reasons: [] };
+      const reasons = (b.retreatWhen || []).filter(c => {
+        if (!tests[c]) throw new Error("Unknown retreat condition " + c);
+        return tests[c]();
+      });
+      return { retreat: reasons.length > 0, reasons };
+    }
+
     // ----------------------------------------------------------- TL
 
     /** Unit TL by the formula. Uses the better of Strike and Throw. */
@@ -576,17 +762,19 @@
 
     return {
       rules, d100, resistance, resolve, check, attackSkill, attack, damageFor,
-      expectedDamage, canHurt, healthState,
+      expectedDamage, canHurt, healthState, scaledHealth,
       healthEffects, applyDamage, naturalRecovery, resolveFirstAid, firstAid,
       practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession,
       slotsCarried, loadState, movementFor,
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
+      traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
+      resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
       baseline: { ...T.baseline }
     };
   }
 
-  return { create, seededRng, version: "0.6.0" };
+  return { create, seededRng, version: "0.7.0" };
 });

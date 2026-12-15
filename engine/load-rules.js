@@ -14,6 +14,8 @@ const RULE_FILES = {
   harvesting: "harvesting.yaml",
   crafting: "../crafting/recipes.yaml",
   hazards: "../hazards/hazards.yaml",
+  traits: "../traits/traits.yaml",
+  behaviors: "../behaviors/behaviors.yaml",
   threatLevel: "threat_level.yaml"
 };
 

@@ -135,8 +135,16 @@ test("baseline people cannot hurt Snake, Wild Cat, Cave Lion, Saber-Toothed Cat 
 });
 
 test("health states (16-20 Healthy ... 0 Incapacitated)", () => {
-  assert.deepEqual([20, 16, 15, 11, 10, 6, 5, 1, 0, -3].map(engine.healthState),
+  assert.deepEqual([20, 16, 15, 11, 10, 6, 5, 1, 0, -3].map(h => engine.healthState(h)),
     ["healthy", "healthy", "hurt", "hurt", "wounded", "wounded", "critical", "critical", "incapacitated", "incapacitated"]);
+});
+
+test("health states scale to max Health (Health x 20 / max, rounded up)", () => {
+  // 50-Health Bear: 38 -> 15.2 -> 16 Healthy; 37 -> 15 Hurt; 13 -> 6 Wounded; 12 -> 5 Critical
+  assert.deepEqual([50, 38, 37, 13, 12, 1, 0].map(h => engine.healthState(h, 50)),
+    ["healthy", "healthy", "hurt", "wounded", "critical", "critical", "incapacitated"]);
+  assert.equal(engine.healthState(4, 8), "wounded");                  // Snake: 4 x 20 / 8 = 10
+  assert.equal(engine.movementFor({ health: 12, maxHealth: 50 }).healthState, "critical");
 });
 
 // --------------------------------------------------------------------- TL
