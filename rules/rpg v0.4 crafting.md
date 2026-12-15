@@ -92,9 +92,9 @@ Projects may be interrupted and completed later.
 | Tracking Kit | 1 Prepared Hide, Stone Materials | Crafting Kit | Difficult | Major |
 | Medical Kit | Herbs, 1 Prepared Hide | Crafting Kit | Difficult | Major |
 | Survival Kit | 1 Prepared Hide, Plant Fiber, Wood | Crafting Kit | Difficult | Major |
-| Hide Armor | 3 Prepared Hides | Crafting Kit | Difficult | Major |
-| Thick Hide Armor | 5 Prepared Hides | Crafting Kit | Extreme | Large |
-| Reinforced Hide Armor | 7 Prepared Hides, Stone Materials | Crafting Kit | Extreme | Large |
+| Hide Armor | 3 Prepared Hides, Plant Fiber | Crafting Kit | Difficult | Major |
+| Thick Hide Armor | 5 Prepared Hides, Plant Fiber | Crafting Kit | Extreme | Large |
+| Reinforced Hide Armor | 7 Prepared Hides, Plant Fiber, Stone Materials | Crafting Kit | Extreme | Large |
 | Canoe | Wood, Plant Fiber | Crafting Kit | Extreme | Large |
 
 The GM may create additional projects using these examples as guidelines.
@@ -155,6 +155,8 @@ Repairs follow the normal crafting procedure.
 | Minor Repair | None | Easy |
 | Significant Repair | Half original materials | Normal |
 | Major Repair | Half original materials | Difficult |
+
+Round half the materials up. Example: Hide Armor (3 Prepared Hides, Plant Fiber) needs 2 Prepared Hides and 1 Plant Fiber to repair.
 
 Destroyed items cannot be repaired and must be crafted again from scratch.
 

@@ -30,6 +30,8 @@ repair:
 - severity: major
   materials: half
   difficulty: difficult
+# "half" = half the original materials of each kind, rounded up
+# (e.g. Hide Armor: 2 Prepared Hides, 1 Plant Fiber).
 # Destroyed items cannot be repaired and must be crafted again.
 
 # itemId refers to weapons, armor, toolkits, utilities or resources.
@@ -145,19 +147,19 @@ recipes:
   scale: major
 - itemId: hide_armor
   name: Hide Armor
-  materials: [{resource: prepared_hide, quantity: 3}]
+  materials: [{resource: prepared_hide, quantity: 3}, {resource: plant_fiber, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: difficult
   scale: major
 - itemId: thick_hide_armor
   name: Thick Hide Armor
-  materials: [{resource: prepared_hide, quantity: 5}]
+  materials: [{resource: prepared_hide, quantity: 5}, {resource: plant_fiber, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: extreme
   scale: large
 - itemId: reinforced_hide_armor
   name: Reinforced Hide Armor
-  materials: [{resource: prepared_hide, quantity: 7}, {resource: stone_materials, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 7}, {resource: plant_fiber, quantity: 1}, {resource: stone_materials, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: extreme
   scale: large

@@ -82,7 +82,7 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 3. Build the rules engine (`engine/`, `tests/` are planned) so the engine, simulator and rules share one implementation of the mechanic.
 4. (Done) `npm run check` (scripts/check-data.js) validates all data against the schemas and checks TL drift.
 5. (Done) Slots: rate size and weight 0-4, the item uses the larger; tiny items come in 1-slot bundles (Dart Bundle, Rock Pouch); worn armor counts. See equipment.md "How Many Slots".
-6. (Done) Hides: 1 harvested Hide = one deer-sized raw hide (2 slots, spoils after 3 days unless preserved). Prepare Hide (Craft, Normal, one day, Crafting Kit) makes 1 Prepared Hide (1 slot). Recipes count Prepared Hides: small items 1, Hide Armor 3, Thick 5, Reinforced 7. "Hide Bundle" is gone.
+6. (Done) Hides: 1 harvested Hide = one deer-sized raw hide (2 slots, spoils after 3 days unless preserved). Prepare Hide (Craft, Normal, one day, Crafting Kit) makes 1 Prepared Hide (1 slot). Recipes count Prepared Hides: small items 1, Hide Armor 3, Thick 5, Reinforced 7; armor also needs 1 Plant Fiber for lacing. Repairs needing "half the materials" round up. "Hide Bundle" is gone.
 7. Chasm and "Tracking Through Storms" are in the Resolving Hazards table but have no severity, so they are not in hazards.yaml yet.
 
 ## Working rules for Claude in this repo
