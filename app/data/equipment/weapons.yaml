@@ -21,6 +21,7 @@ weapons:
   range: 3
   actions:
   - throw
+  slots: 1   # carried as a Rock Pouch
 - id: dart
   name: Dart
   type: weapon
@@ -28,6 +29,7 @@ weapons:
   range: 4
   actions:
   - throw
+  slots: 1   # carried as a Dart Bundle
 - id: staff
   name: Staff
   type: weapon

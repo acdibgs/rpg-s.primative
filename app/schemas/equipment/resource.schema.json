@@ -16,6 +16,7 @@
       "type": "integer",
       "minimum": 0
     },
+    "spoilsAfterDays": { "type": "integer", "minimum": 1 },
     "purpose": { "type": "string" }
   }
 }

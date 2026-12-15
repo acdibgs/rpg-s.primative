@@ -32,8 +32,15 @@ repair:
   difficulty: difficult
 # Destroyed items cannot be repaired and must be crafted again.
 
-# itemId refers to weapons, armor, toolkits or utilities.
+# itemId refers to weapons, armor, toolkits, utilities or resources.
+# Hides are counted one Prepared Hide at a time.
 recipes:
+- itemId: prepared_hide
+  name: Prepare Hide
+  materials: [{resource: hide, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: major
 - itemId: club
   name: Club
   materials: [{resource: wood, quantity: 1}]
@@ -54,7 +61,7 @@ recipes:
   scale: simple
 - itemId: rock
   name: Rock Pouch
-  materials: [{resource: hide_bundle, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: easy
   scale: simple
@@ -66,7 +73,7 @@ recipes:
   scale: standard
 - itemId: waterskin
   name: Waterskin
-  materials: [{resource: hide_bundle, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: normal
   scale: standard
@@ -78,7 +85,7 @@ recipes:
   scale: simple
 - itemId: carry_sack
   name: Carry Sack
-  materials: [{resource: hide_bundle, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: normal
   scale: standard
@@ -96,7 +103,7 @@ recipes:
   scale: major
 - itemId: sling
   name: Sling
-  materials: [{resource: hide_bundle, quantity: 1}, {resource: plant_fiber, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 1}, {resource: plant_fiber, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: normal
   scale: standard
@@ -114,43 +121,43 @@ recipes:
   scale: major
 - itemId: hunting_kit
   name: Hunting Kit
-  materials: [{resource: hide_bundle, quantity: 1}, {resource: stone_materials, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 1}, {resource: stone_materials, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: difficult
   scale: major
 - itemId: tracking_kit
   name: Tracking Kit
-  materials: [{resource: hide_bundle, quantity: 1}, {resource: stone_materials, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 1}, {resource: stone_materials, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: difficult
   scale: major
 - itemId: medical_kit
   name: Medical Kit
-  materials: [{resource: herbs, quantity: 1}, {resource: hide_bundle, quantity: 1}]
+  materials: [{resource: herbs, quantity: 1}, {resource: prepared_hide, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: difficult
   scale: major
 - itemId: survival_kit
   name: Survival Kit
-  materials: [{resource: hide_bundle, quantity: 1}, {resource: plant_fiber, quantity: 1}, {resource: wood, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 1}, {resource: plant_fiber, quantity: 1}, {resource: wood, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: difficult
   scale: major
 - itemId: hide_armor
   name: Hide Armor
-  materials: [{resource: hide_bundle, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 3}]
   requiredTools: [crafting_kit]
   difficulty: difficult
   scale: major
 - itemId: thick_hide_armor
   name: Thick Hide Armor
-  materials: [{resource: hide_bundle, quantity: 2}]
+  materials: [{resource: prepared_hide, quantity: 5}]
   requiredTools: [crafting_kit]
   difficulty: extreme
   scale: large
 - itemId: reinforced_hide_armor
   name: Reinforced Hide Armor
-  materials: [{resource: hide_bundle, quantity: 3}, {resource: stone_materials, quantity: 1}]
+  materials: [{resource: prepared_hide, quantity: 7}, {resource: stone_materials, quantity: 1}]
   requiredTools: [crafting_kit]
   difficulty: extreme
   scale: large

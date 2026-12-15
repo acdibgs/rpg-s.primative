@@ -33,17 +33,25 @@ Common primitive items may be crafted freely. Rare, unusual, or unfamiliar items
 
 Materials are intentionally abstract.
 
-A material unit represents enough resources for one standard crafting project.
+A material unit represents enough resources for one standard crafting project. Hides are the exception: they are counted one hide at a time.
 
 | Material | Description |
 |-----------|-------------|
 | Wood | Branches, timber, shafts, carved components |
 | Plant Fiber | Vines, grasses, cordage, woven materials |
 | Stone Materials | Flint, obsidian, shaping stone, knappable rock |
-| Hide Bundle | Processed animal hides and leather |
+| Prepared Hide | One deer-sized hide, scraped, soaked and smoked |
 | Herbs | Medicinal plants and treatment supplies |
 
 The GM may introduce additional materials when appropriate.
+
+### Hides
+
+Harvesting gives raw Hides. One Hide is the hide of a deer or wolf-sized animal; larger animals give several.
+
+A raw Hide cannot be used for crafting. It must first be prepared (scraped, soaked and smoked) with the Prepare Hide project. Preparing takes one day per Hide.
+
+A raw Hide spoils after 3 days unless it is prepared or preserved with salt or smoke.
 
 ---
 
@@ -66,26 +74,27 @@ Projects may be interrupted and completed later.
 
 | Project | Materials | Tools Required | Difficulty | Scale |
 |-----------|------------|------------|------------|------------|
+| Prepare Hide | 1 Hide (raw) | Crafting Kit | Normal | Major |
 | Club | Wood | None | Easy | Simple |
 | Staff | Wood | None | Easy | Simple |
 | Dart Bundle | Wood, Stone Materials | Crafting Kit | Easy | Simple |
-| Rock Pouch | Hide Bundle | Crafting Kit | Easy | Simple |
+| Rock Pouch | 1 Prepared Hide | Crafting Kit | Easy | Simple |
 | Rope | Plant Fiber | Crafting Kit | Normal | Standard |
-| Waterskin | Hide Bundle | Crafting Kit | Normal | Standard |
+| Waterskin | 1 Prepared Hide | Crafting Kit | Normal | Standard |
 | Torch Bundle | Wood, Plant Fiber | None | Easy | Simple |
-| Carry Sack | Hide Bundle | Crafting Kit | Normal | Standard |
+| Carry Sack | 1 Prepared Hide | Crafting Kit | Normal | Standard |
 | Fire-Making Tools | Stone Materials | Crafting Kit | Normal | Standard |
 | Fishing Net | Plant Fiber | Crafting Kit | Difficult | Major |
-| Sling | Hide Bundle, Plant Fiber | Crafting Kit | Normal | Standard |
+| Sling | 1 Prepared Hide, Plant Fiber | Crafting Kit | Normal | Standard |
 | Spear | Wood, Stone Materials, Plant Fiber | Crafting Kit | Normal | Standard |
 | Bow | Wood, Plant Fiber | Crafting Kit | Difficult | Major |
-| Hunting Kit | Hide Bundle, Stone Materials | Crafting Kit | Difficult | Major |
-| Tracking Kit | Hide Bundle, Stone Materials | Crafting Kit | Difficult | Major |
-| Medical Kit | Herbs, Hide Bundle | Crafting Kit | Difficult | Major |
-| Survival Kit | Hide Bundle, Plant Fiber, Wood | Crafting Kit | Difficult | Major |
-| Hide Armor | Hide Bundle | Crafting Kit | Difficult | Major |
-| Thick Hide Armor | 2 Hide Bundles | Crafting Kit | Extreme | Large |
-| Reinforced Hide Armor | 3 Hide Bundles, Stone Materials | Crafting Kit | Extreme | Large |
+| Hunting Kit | 1 Prepared Hide, Stone Materials | Crafting Kit | Difficult | Major |
+| Tracking Kit | 1 Prepared Hide, Stone Materials | Crafting Kit | Difficult | Major |
+| Medical Kit | Herbs, 1 Prepared Hide | Crafting Kit | Difficult | Major |
+| Survival Kit | 1 Prepared Hide, Plant Fiber, Wood | Crafting Kit | Difficult | Major |
+| Hide Armor | 3 Prepared Hides | Crafting Kit | Difficult | Major |
+| Thick Hide Armor | 5 Prepared Hides | Crafting Kit | Extreme | Large |
+| Reinforced Hide Armor | 7 Prepared Hides, Stone Materials | Crafting Kit | Extreme | Large |
 | Canoe | Wood, Plant Fiber | Crafting Kit | Extreme | Large |
 
 The GM may create additional projects using these examples as guidelines.

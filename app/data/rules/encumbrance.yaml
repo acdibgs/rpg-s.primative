@@ -3,6 +3,19 @@
 
 capacity: 10   # slots carried without penalty
 
+# How many slots an item uses (rules/rpg v0.4 equipment.md, How Many Slots):
+# rate size and weight 0-4 each; the item uses the larger. Tiny items
+# (rating 0) are carried in bundles of a handful = 1 slot. Worn armor counts.
+slotRatings:
+  0: {size: "Tiny: fits in a closed fist", weight: Negligible}
+  1: {size: Fits in one hand or a pouch, weight: Light}
+  2: {size: "Long, two-handed, or an armful", weight: Moderate}
+  3: {size: "Bulky: fills the back", weight: Heavy}
+  4: {size: "Very large: hard for one person to carry", weight: Very heavy}
+slotsUsed: larger of size and weight
+tinyItemBundle: 1
+wornArmorCounts: true
+
 states:
 - id: unburdened
   min: 0

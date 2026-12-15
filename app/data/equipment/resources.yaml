@@ -7,6 +7,7 @@
 # category harvest   Gained by harvesting creatures (creature harvest: keys).
 #
 # slots is given only where the rules state it.
+# spoilsAfterDays: lost after this many days unless prepared or preserved.
 resources:
 - id: wood
   name: Wood
@@ -24,12 +25,12 @@ resources:
   category: material
   slots: 2
   purpose: Flint, obsidian, shaping stone, knappable rock
-- id: hide_bundle
-  name: Hide Bundle
+- id: prepared_hide
+  name: Prepared Hide
   type: resource
   category: material
-  slots: 2
-  purpose: Processed animal hides and leather (equipment.md calls it Animal Hide Bundle)
+  slots: 1
+  purpose: One deer-sized hide, scraped, soaked and smoked. Counted one hide at a time.
 - id: herbs
   name: Herbs
   type: resource
@@ -48,10 +49,12 @@ resources:
   category: harvest
   purpose: Food, preservation, trade goods
 - id: hide
-  name: Hide
+  name: Hide (raw)
   type: resource
   category: harvest
-  purpose: Armor, leatherworking, shelter materials
+  slots: 2
+  spoilsAfterDays: 3   # unless prepared, or preserved with salt or smoke
+  purpose: One deer-sized raw hide. Must be prepared (Prepare Hide) before crafting. Armor, leatherworking, shelter materials.
 - id: bones
   name: Bones
   type: resource

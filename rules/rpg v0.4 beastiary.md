@@ -378,7 +378,7 @@ Food, preservation, trade goods.
 
 #### Hide
 
-Armor, leatherworking, shelter materials.
+Armor, leatherworking, shelter materials. One Hide is a deer-sized raw hide. It must be prepared before crafting and spoils after 3 days (see Crafting).
 
 #### Bones
 

@@ -274,7 +274,7 @@ const need = (set, id, what, where) => { refs++; if (!set.has(id)) fail(`${where
 const skillsIn = (list, where) => (list || []).forEach(s => need(skillIds, s, "skill", where));
 
 for (const r of crafting.recipes) {
-  need(itemIds, r.itemId, "item", `recipe ${r.name}`);
+  need(carryIds, r.itemId, "item or resource", `recipe ${r.name}`);
   r.materials.forEach(m => need(resourceIds, m.resource, "resource", `recipe ${r.name}`));
   r.requiredTools.forEach(t => need(toolkitIds, t, "toolkit", `recipe ${r.name}`));
   if (!(r.scale in crafting.scales)) fail(`recipe ${r.name}: scale ${r.scale} has no time in scales`);

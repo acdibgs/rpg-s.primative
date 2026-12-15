@@ -22,6 +22,24 @@ Characters may carry up to 10 Slots of equipment without penalty.
 
 Encumbrance effects are resolved using the normal encumbrance rules.
 
+### How Many Slots
+
+Slots measure size and weight together, without tracking either. Rate the item's size and its weight from 0 to 4. The item uses the larger of the two.
+
+| Rating | Size | Weight |
+|--------|--------|--------|
+| 0 | Tiny: fits in a closed fist | Negligible |
+| 1 | Fits in one hand or a pouch | Light |
+| 2 | Long, two-handed, or an armful | Moderate |
+| 3 | Bulky: fills the back | Heavy |
+| 4 | Very large: hard for one person to carry | Very heavy |
+
+A large but light item may use several slots. A small but heavy item may use only one.
+
+Tiny items (rating 0) are carried in bundles. A handful of them, such as a Dart Bundle or a Rock Pouch, uses 1 Slot.
+
+Worn armor counts against Slots in full.
+
 ---
 
 ## Tool Kits
@@ -139,7 +157,8 @@ The final effect of utility equipment is always determined by the circumstances 
 
 | Item | Slots | Purpose |
 |--------|--------|--------|
-| Animal Hide Bundle | 2 | Crafting material |
+| Hide (raw) | 2 | Must be prepared before crafting; spoils after 3 days |
+| Prepared Hide | 1 | Crafting material |
 | Stone Materials | 2 | Crafting material |
 | Food Rations | 1 | Stored food |
 
