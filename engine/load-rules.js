@@ -11,6 +11,8 @@ const RULE_FILES = {
   recovery: "recovery.yaml",
   advancement: "advancement.yaml",
   encumbrance: "encumbrance.yaml",
+  harvesting: "harvesting.yaml",
+  crafting: "../crafting/recipes.yaml",
   threatLevel: "threat_level.yaml"
 };
 

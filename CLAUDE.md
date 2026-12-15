@@ -66,7 +66,7 @@ Where TL appears (keep all in sync): the bestiary (each creature card and the li
 
 ## Rules engine (engine/)
 
-One implementation of the mechanic, shared by the simulator, `npm run check` and the tests. Plain JavaScript, no build tools. The engine holds no game numbers: it reads them from `app/data/rules/` (resolution, resistance, combat, recovery, threat_level). `PrimitiveEngine.create(rules)` gives: resolve/check (roll, margin, tier, difficulty, tier modifiers capped at +-2, Resistance), attack, expectedDamage, canHurt, healthState, healthEffects, applyDamage, naturalRecovery, firstAid/resolveFirstAid, practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession, slotsCarried, loadState, movementFor, threatLevel, sideThreatLevel, difficulty (TL bands), guideWinChance. Pass an rng (Math.random or `PrimitiveEngine.seededRng(seed)`).
+One implementation of the mechanic, shared by the simulator, `npm run check` and the tests. Plain JavaScript, no build tools. The engine holds no game numbers: it reads them from `app/data/rules/` (resolution, resistance, combat, recovery, advancement, encumbrance, harvesting, threat_level) and `app/data/crafting/recipes.yaml`. `PrimitiveEngine.create(rules)` gives: resolve/check (roll, margin, tier, difficulty, tier modifiers capped at +-2, Resistance), attack, expectedDamage, canHurt, healthState, healthEffects, applyDamage, naturalRecovery, firstAid/resolveFirstAid, practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession, slotsCarried, loadState, movementFor, recipeUnits, canCraft, craft/resolveCraft, repairNeeds, harvestCreature/resolveHarvest, isSpoiled, threatLevel, sideThreatLevel, difficulty (TL bands), guideWinChance. Pass an rng (Math.random or `PrimitiveEngine.seededRng(seed)`).
 
 Tier modifiers and Resistance move only successful rolls along the success ladder; a failed roll keeps its failure tier (Ben confirmed).
 
@@ -76,7 +76,9 @@ Advancement: a character is { skills, practice?, practiceEncounter?, failedThisS
 
 Encumbrance: `loadRules.loadCatalog()` maps item id -> item; every item has slots (the schema requires it). Health and load Movement penalties add up, never below 0. `app/data/equipment/packages.yaml` holds the starting packages; `npm run check` checks their slot totals.
 
-Covered so far: core resolution, combat, health states, recovery, advancement, encumbrance, TL. Not yet: crafting, hazards, harvesting, traits, behavior.
+Crafting: recipe `results` in recipes.yaml are structured (completed, materialsLost all/half/none, timeFactor, materialsRecovered, extraPractice). Major Failure loses half of all units together, rounded down, at least 1, crafter's choice; Good Success takes half the time; repairs need half of each kind, rounded up. Harvesting (`rules/harvesting.yaml`): failure yields nothing; Good/Great/Exceptional add +1 to 1/2/3 different resources (harvester's choice); a Hunting Kit adds +1 Tier to a success. Raw Hide harvested on day 1 is spoiled on day 4 (spoiled when today - harvestDay >= spoilsAfterDays).
+
+Covered so far: core resolution, combat, health states, recovery, advancement, encumbrance, crafting, harvesting, TL. Not yet: hazards, traits, behavior.
 
 `npm test` must pass after any engine or rules YAML change. The tests check the engine against simulator v0.56 roll by roll.
 
@@ -98,7 +100,7 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 
 1. (Done) River crossings: calm or shallow = Minor Hazard (Difficult -20); swollen or fast = Major Hazard (Extreme -40, -1 tier). A crossing aid (log, rope, raft) lowers difficulty one step. The training adventure river is Difficult, or Normal with an aid.
 2. (Done in v0.56) The simulator counts stalemates (500-round cap) as draws.
-3. Rules engine: started (core, combat, health states, recovery, advancement, encumbrance, TL; simulator v0.57 uses it). Next: crafting, hazards, harvesting, traits and behavior.
+3. Rules engine: started (core, combat, health states, recovery, advancement, encumbrance, crafting, harvesting, TL; simulator v0.57 uses it). Next: hazards, traits and behavior.
 4. (Done) `npm run check` (scripts/check-data.js) validates all data against the schemas and checks TL drift.
 5. (Done) Slots: rate size and weight 0-4, the item uses the larger; tiny items come in 1-slot bundles (Dart Bundle, Rock Pouch); worn armor counts. See equipment.md "How Many Slots".
 6. (Done) Hides: 1 harvested Hide = one deer-sized raw hide (2 slots, spoils after 3 days unless preserved). Prepare Hide (Craft, Normal, one day, Crafting Kit) makes 1 Prepared Hide (1 slot). Recipes count Prepared Hides: small items 1, Hide Armor 3, Thick 5, Reinforced 7; armor also needs 1 Plant Fiber for lacing. Repairs needing "half the materials" round up. "Hide Bundle" is gone.

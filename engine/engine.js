@@ -7,7 +7,8 @@
  *
  * The engine holds no game numbers. They come from app/data/rules/*.yaml,
  * passed in as a rules object:
- *   { resolution, resistance, combat, recovery, advancement, encumbrance, threatLevel }
+ *   { resolution, resistance, combat, recovery, advancement, encumbrance,
+ *     harvesting, crafting, threatLevel }
  * In Node, engine/load-rules.js builds it. The simulator build bakes it in.
  *
  *   const engine = PrimitiveEngine.create(rules);
@@ -371,6 +372,123 @@
       };
     }
 
+    // ------------------------------------------------------ crafting
+    //
+    // A recipe is an entry of app/data/crafting/recipes.yaml:
+    //   { itemId, name, materials: [{ resource, quantity }], requiredTools, difficulty, scale }
+    // inventory is { resourceId: count }; tools is a list of toolkit ids.
+
+    const CR = () => required(rules, "crafting");
+
+    /** Material units a recipe uses, all kinds together. */
+    function recipeUnits(recipe) {
+      return recipe.materials.reduce((n, m) => n + m.quantity, 0);
+    }
+
+    /** Can the project be attempted? Returns { ok, missingMaterials, missingTools }. */
+    function canCraft(recipe, { inventory = {}, tools = [] } = {}) {
+      const missingMaterials = {};
+      for (const m of recipe.materials) {
+        const short = m.quantity - num(inventory[m.resource]);
+        if (short > 0) missingMaterials[m.resource] = short;
+      }
+      const missingTools = (recipe.requiredTools || []).filter(t => !tools.includes(t));
+      return { ok: !Object.keys(missingMaterials).length && !missingTools.length, missingMaterials, missingTools };
+    }
+
+    /** Take n units from the recipe's materials, in the given order (default: recipe order). */
+    function pickUnits(recipe, n, order) {
+      const left = {};
+      recipe.materials.forEach(m => { left[m.resource] = (left[m.resource] || 0) + m.quantity; });
+      const ids = [...(order || []), ...recipe.materials.map(m => m.resource)];
+      const taken = {};
+      for (const id of ids) {
+        while (n > 0 && left[id] > 0) { left[id]--; taken[id] = (taken[id] || 0) + 1; n--; }
+      }
+      return taken;
+    }
+
+    /**
+     * Resolve a Craft roll for a recipe (difficulty defaults to the recipe's).
+     *   lossOrder  materials to lose first on a Major Failure (crafter's choice)
+     *   recover    material to get back on a Great or Exceptional Success
+     * Returns { result, completed, timeFactor, consumed, lost, recovered, extraPractice }.
+     * consumed: materials used up (on completion: all, minus any recovered unit).
+     * lost: materials lost on a failure. Both are { resourceId: count }.
+     */
+    function resolveCraft(recipe, { skill, roll, difficulty, tierModifier = 0, lossOrder, recover } = {}) {
+      const result = resolve({ skill, roll, difficulty: difficulty || recipe.difficulty, tierModifier });
+      const effect = CR().results[result.tier];
+      const out = { result, completed: !!effect.completed, timeFactor: effect.timeFactor || 1,
+                    consumed: {}, lost: {}, recovered: {}, extraPractice: effect.extraPractice || 0 };
+      if (!effect.completed) {
+        const units = recipeUnits(recipe);
+        if (effect.materialsLost === "all") out.lost = pickUnits(recipe, units);
+        if (effect.materialsLost === "half") out.lost = pickUnits(recipe, Math.max(1, Math.floor(units / 2)), lossOrder);
+        out.consumed = { ...out.lost };
+        return out;
+      }
+      recipe.materials.forEach(m => { out.consumed[m.resource] = (out.consumed[m.resource] || 0) + m.quantity; });
+      const back = effect.materialsRecovered || 0;
+      if (back > 0) {
+        out.recovered = pickUnits(recipe, back, recover ? [recover] : undefined);
+        for (const [id, n] of Object.entries(out.recovered)) {
+          out.consumed[id] -= n;
+          if (out.consumed[id] === 0) delete out.consumed[id];
+        }
+      }
+      return out;
+    }
+
+    function craft(recipe, options, rng) {
+      return resolveCraft(recipe, { ...options, roll: d100(rng) });
+    }
+
+    /**
+     * What a repair needs: minor | significant | major.
+     * Returns { difficulty, materials: [{ resource, quantity }] } (half of each kind, rounded up).
+     */
+    function repairNeeds(recipe, severity) {
+      const r = CR().repair.find(x => x.severity === severity);
+      if (!r) throw new Error("Unknown repair severity " + severity);
+      const materials = r.materials === "half"
+        ? recipe.materials.map(m => ({ resource: m.resource, quantity: Math.ceil(m.quantity / 2) }))
+        : [];
+      return { difficulty: r.difficulty, materials };
+    }
+
+    // ---------------------------------------------------- harvesting
+
+    const HV = () => required(rules, "harvesting");
+
+    /**
+     * Harvest a creature. harvest is the creature's harvest: block (normal yield).
+     *   skill        Track or Survival
+     *   huntingKit   true adds +1 Tier (success only)
+     *   bonusOrder   resources to increase first (harvester's choice; default: harvest order)
+     * Returns { result, yield: { resource: count }, bonus: [resources increased] }.
+     */
+    function resolveHarvest(harvest, { skill, roll, difficulty, tierModifier = 0, huntingKit = false, bonusOrder } = {}) {
+      const result = resolve({ skill, roll, difficulty: difficulty || HV().difficulty,
+                               tierModifier: tierModifier + (huntingKit ? HV().huntingKitTierBonus : 0) });
+      if (!result.success) return { result, yield: {}, bonus: [] };
+      const out = { ...harvest };
+      const order = [...new Set([...(bonusOrder || []), ...Object.keys(harvest)])].filter(id => id in harvest);
+      const bonus = order.slice(0, HV().extraResources[result.tier]);
+      bonus.forEach(id => { out[id] += 1; });
+      return { result, yield: out, bonus };
+    }
+
+    function harvestCreature(harvest, options, rng) {
+      return resolveHarvest(harvest, { ...options, roll: d100(rng) });
+    }
+
+    /** Is something harvested on harvestDay spoiled on today? (Raw Hides: 3 days.) */
+    function isSpoiled({ harvestDay, today, spoilsAfterDays }) {
+      if (!Number.isFinite(spoilsAfterDays)) return false;
+      return today - harvestDay >= spoilsAfterDays;
+    }
+
     // ----------------------------------------------------------- TL
 
     /** Unit TL by the formula. Uses the better of Strike and Throw. */
@@ -414,10 +532,12 @@
       healthEffects, applyDamage, naturalRecovery, resolveFirstAid, firstAid,
       practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession,
       slotsCarried, loadState, movementFor,
+      recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
+      resolveHarvest, harvestCreature, isSpoiled,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
       baseline: { ...T.baseline }
     };
   }
 
-  return { create, seededRng, version: "0.4.0" };
+  return { create, seededRng, version: "0.5.0" };
 });

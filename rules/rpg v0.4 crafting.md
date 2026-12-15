@@ -51,7 +51,7 @@ Harvesting gives raw Hides. One Hide is the hide of a deer or wolf-sized animal;
 
 A raw Hide cannot be used for crafting. It must first be prepared (scraped, soaked and smoked) with the Prepare Hide project. Preparing takes one day per Hide.
 
-A raw Hide spoils after 3 days unless it is prepared or preserved with salt or smoke.
+A raw Hide spoils after 3 days unless it is prepared or preserved with salt or smoke. Example: a Hide harvested on day 1 can be prepared on days 1, 2 or 3; on day 4 it is spoiled.
 
 ---
 
@@ -120,10 +120,10 @@ Apply Success and Failure Tiers normally as described in the Core Resolution Sys
 |----------|----------|
 | Minor Failure | No progress is made. |
 | Failure | No progress is made. |
-| Major Failure | Half the project materials are lost (round down, but at least 1). |
+| Major Failure | Half the project materials are lost (count all units together, round down, but at least 1; the crafter chooses which). |
 | Critical Failure | All project materials are lost. |
 | Basic Success | Project completed successfully. |
-| Good Success | Project completed efficiently. |
+| Good Success | Project completed efficiently: it takes half its usual time. |
 | Great Success | Project completed and recover one material unit used in the project. |
 | Exceptional Success | Project completed and recover one material unit used in the project. Gain 1 Practice Point in Craft even if one has already been earned during the current scene. |
 

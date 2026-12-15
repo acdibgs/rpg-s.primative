@@ -1,0 +1,19 @@
+# Harvesting, from rules/rpg v0.4 beastiary.md (Harvesting) and
+# rules/rpg v0.4 crafting.md (Hides).
+# Track or Survival -> Roll -> Margin -> Tier -> Outcome.
+# The creature's harvest: block is the normal yield.
+
+skills: [track, survival]
+difficulty: normal          # unless the GM sets another
+huntingKitTierBonus: 1      # +1 Tier on a successful harvest (toolkit)
+
+# Extra units on a success: +1 to this many different resources (the
+# harvester chooses which). Any failure tier: nothing useful recovered.
+extraResources:
+  basicSuccess: 0
+  goodSuccess: 1
+  greatSuccess: 2
+  exceptionalSuccess: 3
+
+# Raw hides spoil (resources.yaml spoilsAfterDays). Harvested on day D:
+# usable through day D + spoilsAfterDays - 1, spoiled from day D + spoilsAfterDays.
