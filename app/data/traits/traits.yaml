@@ -160,6 +160,7 @@ traits:
   resolution:
     timing: endOfEncounter
     oncePerEncounter: true     # one roll however many bites
+    incapacitatedVictimDies: true   # no roll: an Incapacitated victim dies
     skills:
     - survival
     - firstAid
@@ -174,4 +175,5 @@ traits:
     rolls Survival or First Aid, once however many bites. Apply the normal
     Failure Tier (Minor Failure: lose 1 Health; Failure: lose 2; Major Failure:
     lose 4; Critical Failure: lose 4, and Incapacitated if currently Critical).
-    A successful roll negates all effects.
+    A successful roll negates all effects. An Incapacitated victim does not
+    roll: the venom kills them.

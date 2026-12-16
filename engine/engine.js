@@ -612,24 +612,33 @@
 
     /**
      * Venom at the end of the encounter: one Survival or First Aid roll, however
-     * many bites. victim is a patient { health, maxHealth? }.
-     * Returns { result, patient, healthLost, incapacitated }.
+     * many bites. victim is a patient { health, maxHealth? }. An Incapacitated
+     * victim does not roll: the venom kills (result null, died true).
+     * Returns { result, patient, healthLost, incapacitated, died }.
      */
+    function venomKills(victim) {
+      return !victim.dead && num(victim.health) <= 0 && !!traitDef("venomous").resolution.incapacitatedVictimDies;
+    }
+
     function resolveVenom(victim, { skill, roll, difficulty = "normal", tierModifier = 0 } = {}) {
       const V = traitDef("venomous").resolution;
+      if (venomKills(victim)) {
+        return { result: null, patient: { ...victim, health: 0, dead: true }, healthLost: 0, incapacitated: false, died: true };
+      }
       const result = resolve({ skill, roll, difficulty, tierModifier });
-      if (result.success) return { result, patient: { ...victim }, healthLost: 0, incapacitated: false };
+      if (result.success) return { result, patient: { ...victim }, healthLost: 0, incapacitated: false, died: false };
       const effect = V.failureTiers[result.tier] || {};
       const wasCritical = healthState(victim.health, maxHealthOf(victim)) === "critical";
       if (effect.incapacitatedIfCritical && wasCritical) {
-        return { result, patient: { ...victim, health: 0 }, healthLost: num(victim.health), incapacitated: true };
+        return { result, patient: { ...victim, health: 0 }, healthLost: num(victim.health), incapacitated: true, died: false };
       }
       const lost = Math.min(num(effect.healthLost), Math.max(0, num(victim.health)));
       const after = applyDamage(victim, effect.healthLost || 0).patient;
-      return { result, patient: after, healthLost: lost, incapacitated: after.health <= 0 && !after.dead };
+      return { result, patient: after, healthLost: lost, incapacitated: after.health <= 0 && !after.dead, died: !!after.dead };
     }
 
     function venomCheck(victim, options, rng) {
+      if (venomKills(victim)) return resolveVenom(victim, options);   // no roll
       return resolveVenom(victim, { ...options, roll: d100(rng) });
     }
 
@@ -770,11 +779,11 @@
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
       traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
-      resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
+      venomKills, resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
       baseline: { ...T.baseline }
     };
   }
 
-  return { create, seededRng, version: "0.7.0" };
+  return { create, seededRng, version: "0.7.1" };
 });

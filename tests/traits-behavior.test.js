@@ -86,6 +86,18 @@ test("Venom Critical Failure: lose 4, or Incapacitated if already Critical", () 
   assert.deepEqual([m.patient.health, m.incapacitated, m.healthLost], [0, true, 3]);
 });
 
+test("Venom: an Incapacitated victim does not roll, the venom kills", () => {
+  const r = engine.resolveVenom({ health: 0, maxHealth: 20 }, { skill: 90, roll: 1 });
+  assert.equal(r.result, null);
+  assert.deepEqual([r.patient.dead, r.died, r.patient.health], [true, true, 0]);
+  let rolled = false;
+  const k = engine.venomCheck({ health: 0 }, { skill: 90 }, () => { rolled = true; return 0; });
+  assert.equal(rolled, false);
+  assert.equal(k.died, true);
+  assert.equal(engine.venomKills({ health: 0, dead: true }), false);   // already dead
+  assert.equal(engine.venomKills({ health: 1 }), false);
+});
+
 // -------------------------------------------------------------- behavior
 
 const enemies = [

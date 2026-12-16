@@ -13,7 +13,7 @@ app/
   schemas/ JSON schemas for the data
 maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
 src/
-  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.01.html. Both built from the engine; no network needed
+  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.02.html. Both built from the engine; no network needed
 engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js (reads app/data/rules/*.yaml), sim.template.html (simulator source), gm.template.html (GM tool source)
 tests/     Engine tests (node:test). Run `npm test`.
 .github/workflows/
@@ -84,7 +84,7 @@ Hazards: Minor = Difficult; Major = Extreme, -1 Tier; Severe = Extreme, -2 Tiers
 
 Health states scale to max Health: use Health x 20 / max Health, rounded up, on the 20-point table (a 50-Health Bear at 12 is Critical); people with 20 Health are unchanged. Pass maxHealth to healthState, healthEffects and movementFor.
 
-Traits and behavior: the caller passes situation flags named like the trait's `when` (attacksBeforeDetected, movedAtLeast2HexesBeforeAttack, firstEngagedInCombat, adjacentToAnotherPackHunter, within3HexesOfTwoOtherHerdAnimals); stat traits are never applied. Trait tier modifiers add up (Ambusher + Charger = +2), capped at +-2. `attack()` takes `resistanceModifier` (Pack Hunter). Venom: one roll per encounter however many bites; Critical Failure = lose 4, Incapacitated if already Critical. Behavior words: wounded = Wounded state or worse, healthy = Healthy state, injured = below max Health (all scaled). chooseTarget ranks by the template's targetPriority then closest; Scavengers attack only wounded/incapacitated/isolated; Pack Hunters keep the pack's target. shouldRetreat checks retreatWhen; a Protector never retreats while what it protects is threatened.
+Traits and behavior: the caller passes situation flags named like the trait's `when` (attacksBeforeDetected, movedAtLeast2HexesBeforeAttack, firstEngagedInCombat, adjacentToAnotherPackHunter, within3HexesOfTwoOtherHerdAnimals); stat traits are never applied. Trait tier modifiers add up (Ambusher + Charger = +2), capped at +-2. `attack()` takes `resistanceModifier` (Pack Hunter). Venom: one roll per encounter however many bites; Critical Failure = lose 4, Incapacitated if already Critical; an Incapacitated victim does not roll, the venom kills (Ben decided). Behavior words: wounded = Wounded state or worse, healthy = Healthy state, injured = below max Health (all scaled). chooseTarget ranks by the template's targetPriority then closest; Scavengers attack only wounded/incapacitated/isolated; Pack Hunters keep the pack's target. shouldRetreat checks retreatWhen; a Protector never retreats while what it protects is threatened.
 
 `npm test` must pass after any engine or rules YAML change. The tests check the engine against simulator v0.56 roll by roll.
 
@@ -94,7 +94,7 @@ Single self-contained HTML file (js-yaml embedded). Open it in a browser. Featur
 
 YAML import maps: name, health (number or {max,current}/{value}), skills.strike, skills.dodge, damage (default 6), armor (number or {value}); type Creature if `behavior` is present.
 
-## GM tool (src/tools/gmv0.01.html)
+## GM tool (src/tools/gmv0.02.html)
 
 A single HTML file for running a session at the table, built like the simulator: edit `engine/gm.template.html`, then `npm run build:gm -- N.NN` writes `src/tools/gmvN.NN.html` with the engine, rules and game data (creatures, equipment catalog, packages, NPC templates, skills) inlined. It refuses to overwrite a version. `tests/gm-tool.test.js` checks the build and that its scripts parse.
 

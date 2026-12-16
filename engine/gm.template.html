@@ -1039,9 +1039,13 @@ function endCombat() {
 function renderCombatEnd() {
   const c = C();
   const v = c.venom.map(unitOf).filter(u => !health(u).dead);
-  $("cbVenom").innerHTML = v.length ? `<h3>Venom</h3><p class="hint">One Survival or First Aid roll per victim. Success negates all effects.</p>` +
+  $("cbVenom").innerHTML = v.length ? `<h3>Venom</h3><p class="hint">One Survival or First Aid roll per victim. Success negates all effects. An Incapacitated victim does not roll: the venom kills.</p>` +
     v.map(u => {
       const sk = skillsOf(u);
+      if (E.venomKills(health(u))) {
+        return `<div class="form">${esc(u.name)} <span class="state-incapacitated">Incapacitated: no roll, the venom kills.</span>
+          <button class="red" onclick="doVenom('${u.id}')">Apply</button></div>`;
+      }
       const bestSkill = (sk.firstAid || 0) > (sk.survival || 0) ? "firstAid" : "survival";
       return `<div class="form" id="vn-${u.id}">${esc(u.name)}
         <select id="vnSkill-${u.id}"><option value="survival" ${bestSkill === "survival" ? "selected" : ""}>Survival ${sk.survival || 0}</option>
@@ -1058,12 +1062,22 @@ function renderCombatEnd() {
 }
 function doVenom(id) {
   try {
-    const u = unitOf(id), skill = $("vnSkill-" + id).value, sk = skillsOf(u), h = health(u);
+    const u = unitOf(id), sk = skillsOf(u), h = health(u);
+    C().venom = C().venom.filter(x => x !== id);
+    if (E.venomKills(h)) {
+      const r = E.resolveVenom(h, {});
+      setHealth(u, { ...h, health: r.patient.health, dead: true });
+      const text = `${u.name} is Incapacitated: no Venom roll, the venom kills.`;
+      clog(text);
+      commit();
+      show("vnResult", text, false);
+      return;
+    }
+    const skill = $("vnSkill-" + id).value;
     const r = E.resolveVenom({ health: h.health, maxHealth: h.maxHealth }, { skill: sk[skill] || 0, roll: takeRoll("vnRoll-" + id) });
     setHealth(u, { ...h, health: r.patient.health, dead: !!r.patient.dead });
-    C().venom = C().venom.filter(x => x !== id);
     const text = `${u.name} Venom (${skillName(skill)} ${sk[skill] || 0}): ${describe(r.result)}` +
-                 (r.result.success ? " - no effect." : r.patient.dead ? " - already at 0 Health: the venom kills." : ` - loses ${r.healthLost} Health${r.incapacitated ? ", Incapacitated" : ""}.`);
+                 (r.result.success ? " - no effect." : ` - loses ${r.healthLost} Health${r.incapacitated ? ", Incapacitated" : ""}.`);
     if (u.ref) afterRoll(charById(u.ref), skill, r.result, true);
     clog(text);
     commit();
@@ -1072,6 +1086,10 @@ function doVenom(id) {
 }
 function finishCombat() {
   const c = C();
+  const pending = c.venom.map(unitOf).filter(u => !health(u).dead);
+  const rollers = pending.filter(u => !E.venomKills(health(u)));
+  if (rollers.length && !confirm(`Venom not rolled yet for ${rollers.map(u => u.name).join(", ")}. Finish anyway (no effect)?`)) return;
+  pending.filter(u => E.venomKills(health(u))).forEach(u => doVenom(u.id));   // Incapacitated: the venom kills
   Object.values(c.units).filter(u => u.side === "enemy" && u.creatureId && (health(u).dead || health(u).health <= 0))
     .forEach(u => S.defeated.push({ id: newId("d"), name: u.name, creatureId: u.creatureId, day: S.day }));
   S.combat = null;

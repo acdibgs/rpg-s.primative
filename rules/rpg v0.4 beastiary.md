@@ -278,6 +278,8 @@ Apply the normal Failure Tier.
 
 A successful roll negates all effects.
 
+An Incapacitated victim does not roll: the venom kills them.
+
 Venom is one condition: the victim rolls once at the end of the encounter, however many times they were bitten.
 
 ---
