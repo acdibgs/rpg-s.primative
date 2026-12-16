@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="komodo_dragon">
+<title>Komodo Dragon</title>
+<desc>Primitive RPG bestiary art for creature id "komodo_dragon". Panels: #komodo_dragon-L1, #komodo_dragon-L2, #komodo_dragon-L3 (glyph alone: #komodo_dragon-glyph).</desc>
+<defs>
+  <filter id="komodo_dragon-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="249"/>
+    <feDisplacementMap in="SourceGraphic" scale="4"/>
+  </filter>
+  <filter id="komodo_dragon-pigment" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.08" numOctaves="3" seed="250" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="251" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.45" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in"/>
+  </filter>
+  <filter id="komodo_dragon-charcoal" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="252" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="253" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.5 2.1" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+  <linearGradient id="komodo_dragon-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a3a30"/><stop offset="1" stop-color="#2c221c"/>
+  </linearGradient>
+  <linearGradient id="komodo_dragon-fade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0.9"/>
+    <stop offset="0.95" stop-color="#fff" stop-opacity="0.25"/>
+  </linearGradient>
+  <mask id="komodo_dragon-fademask"><rect x="0" y="0" width="240" height="180" fill="url(#komodo_dragon-fade)"/></mask>
+</defs>
+<svg id="komodo_dragon-L1" x="0" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Komodo Dragon: anatomical reconstruction</title>
+  <g transform="translate(10,10)">
+    <line x1="0" y1="140" x2="220" y2="140" stroke="#b9a98f" stroke-width="1"/>
+    <path d="M112 120 L118 134 L126 138 L130 134 L122 120 Z" fill="#6b5a4e"/><path d="M176 120 L188 132 L196 132 L184 118 Z" fill="#6b5a4e"/>
+    <path d="M14 104 C18 98 28 94 40 94 C48 94 54 96 60 98 C80 94 110 92 140 96 C160 98 180 104 200 116 C208 122 214 128 218 134 C204 132 190 126 178 122 C176 126 174 130 176 134 L184 138 L186 140 L164 140 L162 134 L164 124 C140 122 120 122 100 120 C96 124 94 130 92 134 L98 140 L78 140 L80 132 L84 118 C74 114 64 112 54 112 C40 112 26 110 18 108 C15 107 14 106 14 104 Z" fill="url(#komodo_dragon-shade)"/>
+    
+    <path d="M14 105 L5 104 L1 101 M5 104 L1 107" fill="none" stroke="#2c221c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M84 98 C90 106 90 114 86 118" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <g transform="translate(0,152)" font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+      <line x1="0" y1="0" x2="78" y2="0" stroke="#5a4a3e" stroke-width="1.5"/>
+      <line x1="0" y1="-3" x2="0" y2="3" stroke="#5a4a3e"/><line x1="78" y1="-3" x2="78" y2="3" stroke="#5a4a3e"/>
+      <text x="39" y="12" text-anchor="middle">1 m</text>
+    </g>
+  </g>
+</svg>
+<svg id="komodo_dragon-L2" x="240" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Komodo Dragon: cave painting</title>
+  <g transform="translate(12,8) rotate(-2 110 75)">
+    <g filter="url(#komodo_dragon-pigment)" mask="url(#komodo_dragon-fademask)">
+      <path d="M112 120 L118 134 L126 138 L130 134 L122 120 Z" fill="#8B4513" opacity="0.8"/><path d="M176 120 L188 132 L196 132 L184 118 Z" fill="#8B4513" opacity="0.8"/>
+      <path d="M14 104 C18 98 28 94 40 94 C48 94 54 96 60 98 C80 94 110 92 140 96 C160 98 180 104 200 116 C208 122 214 128 218 134 C204 132 190 126 178 122 C176 126 174 130 176 134 L184 138 L186 140 L164 140 L162 134 L164 124 C140 122 120 122 100 120 C96 124 94 130 92 134 L98 140 L78 140 L80 132 L84 118 C74 114 64 112 54 112 C40 112 26 110 18 108 C15 107 14 106 14 104 Z" fill="#a54321"/>
+      <path d="M14 104 C18 98 28 94 40 94 C48 94 54 96 60 98 C80 94 110 92 140 96 C160 98 180 104 200 116 C208 122 214 128 218 134 C204 132 190 126 178 122 C176 126 174 130 176 134 L184 138 L186 140 L164 140 L162 134 L164 124 C140 122 120 122 100 120 C96 124 94 130 92 134 L98 140 L78 140 L80 132 L84 118 C74 114 64 112 54 112 C40 112 26 110 18 108 C15 107 14 106 14 104 Z" fill="#8B4513" opacity="0.55" transform="translate(0,-4) scale(1,0.97)" clip-path="none"/>
+    </g>
+    <g filter="url(#komodo_dragon-charcoal)" fill="none" stroke="#241611" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 104 C18 98 28 94 40 94 C48 94 54 96 60 98 C80 94 110 92 140 96 C160 98 180 104 200 116 C208 122 214 128 218 134 C204 132 190 126 178 122 C176 126 174 130 176 134 L184 138 L186 140 L164 140 L162 134 L164 124 C140 122 120 122 100 120 C96 124 94 130 92 134 L98 140 L78 140 L80 132 L84 118 C74 114 64 112 54 112 C40 112 26 110 18 108 C15 107 14 106 14 104 Z" stroke-width="3.2" stroke-dasharray="70 6 40 14 90 5 30 22"/>
+      <path d="M14 104 C18 98 28 94 40 94 C48 94 54 96 60 98 C80 94 110 92 140 96 C160 98 180 104 200 116 C208 122 214 128 218 134 C204 132 190 126 178 122 C176 126 174 130 176 134 L184 138 L186 140 L164 140 L162 134 L164 124 C140 122 120 122 100 120 C96 124 94 130 92 134 L98 140 L78 140 L80 132 L84 118 C74 114 64 112 54 112 C40 112 26 110 18 108 C15 107 14 106 14 104 Z" stroke-width="1.4" stroke-dasharray="25 9 60 4" transform="translate(0.8,0.6)"/>
+      <path d="M112 120 L118 134 L126 138 L130 134 L122 120 Z" stroke-width="2" stroke-dasharray="18 6"/><path d="M176 120 L188 132 L196 132 L184 118 Z" stroke-width="2" stroke-dasharray="18 6"/>
+      <path d="M86 124 L72 136" stroke-width="2.4" opacity="0.75"/><path d="M168 126 L154 136" stroke-width="2.4" opacity="0.75"/>
+    </g>
+    <g filter="url(#komodo_dragon-charcoal)">
+      
+      <path d="M14 105 L5 104 L1 101 M5 104 L1 107" fill="none" stroke="#241611" stroke-width="1.8199999999999998" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+<svg id="komodo_dragon-L3" x="480" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Komodo Dragon: game glyph</title>
+  <svg id="komodo_dragon-glyph" x="30" y="10" width="140" height="140" viewBox="-22 -52 264 264">
+    <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+    <g transform="translate(110 80) scale(0.820) translate(-109.5 -116.0)">
+      <path d="M14 104 C18 98 28 94 40 94 C48 94 54 96 60 98 C80 94 110 92 140 96 C160 98 180 104 200 116 C208 122 214 128 218 134 C204 132 190 126 178 122 C176 126 174 130 176 134 L184 138 L186 140 L164 140 L162 134 L164 124 C140 122 120 122 100 120 C96 124 94 130 92 134 L98 140 L78 140 L80 132 L84 118 C74 114 64 112 54 112 C40 112 26 110 18 108 C15 107 14 106 14 104 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      
+      <path d="M14 105 L5 104 L1 101 M5 104 L1 107" fill="none" stroke="#241611" stroke-width="3.08" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <g font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+    <svg x="190" y="40" width="32" height="32" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+      <g transform="translate(110 80) scale(0.820) translate(-109.5 -116.0)">
+      <path d="M14 104 C18 98 28 94 40 94 C48 94 54 96 60 98 C80 94 110 92 140 96 C160 98 180 104 200 116 C208 122 214 128 218 134 C204 132 190 126 178 122 C176 126 174 130 176 134 L184 138 L186 140 L164 140 L162 134 L164 124 C140 122 120 122 100 120 C96 124 94 130 92 134 L98 140 L78 140 L80 132 L84 118 C74 114 64 112 54 112 C40 112 26 110 18 108 C15 107 14 106 14 104 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      
+      <path d="M14 105 L5 104 L1 101 M5 104 L1 107" fill="none" stroke="#241611" stroke-width="3.08" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="84" text-anchor="middle">32px</text>
+    <svg x="198" y="100" width="16" height="16" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a"/>
+      <g transform="translate(110 80) scale(0.820) translate(-109.5 -116.0)">
+      <path d="M14 104 C18 98 28 94 40 94 C48 94 54 96 60 98 C80 94 110 92 140 96 C160 98 180 104 200 116 C208 122 214 128 218 134 C204 132 190 126 178 122 C176 126 174 130 176 134 L184 138 L186 140 L164 140 L162 134 L164 124 C140 122 120 122 100 120 C96 124 94 130 92 134 L98 140 L78 140 L80 132 L84 118 C74 114 64 112 54 112 C40 112 26 110 18 108 C15 107 14 106 14 104 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      
+      <path d="M14 105 L5 104 L1 101 M5 104 L1 107" fill="none" stroke="#241611" stroke-width="3.08" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="128" text-anchor="middle">16px</text>
+  </g>
+</svg>
+<g font-family="Georgia,serif" font-size="10" fill="#5a4a3e"><text x="120" y="195" text-anchor="middle">1 · Anatomical reconstruction</text><text x="360" y="195" text-anchor="middle">2 · Cave painting</text><text x="600" y="195" text-anchor="middle">3 · Game glyph</text></g>
+</svg>

@@ -11,6 +11,7 @@ rules/     Human-readable rules (markdown). Source of truth for design.
 app/
   data/    YAML game data (creatures, skills, weapons, armor, toolkits, resistance, traits, behaviors, ...)
   schemas/ JSON schemas for the data
+art/       Bestiary art: creatures/<creature id>.svg (anatomy, cave painting, glyph panels; transparent) and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
 maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
 src/
   tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.03.html. Both built from the engine; no network needed
@@ -108,6 +109,7 @@ Choices made in the tool (not rules): creature TL in encounters uses the measure
 - `traits.yaml` (16 traits) and `behaviors.yaml` (7 templates) are filled from the bestiary; stat traits are marked `kind: stat` (already in creature stats, never apply again). `npm run check` keeps them in step with the bestiary cards.
 - All data files are filled (Dec 2026). `rules/resolution.yaml` holds the success/failure tiers, difficulty and tier modifiers. Rules YAML keeps the rules wording where a value is GM judgment. `npm run check` validates every file and its cross-references (items, resources, skills, creatures, hazards, encounter TL sums and ratings, rules table bands).
 - Schemas (JSON Schema 2020-12) were fixed Dec 2026. Each `$id` is its path under `app/schemas/` (e.g. `actors/creature.schema.json`), so a relative `$ref` like `../core/behavior.schema.json` resolves. The creature schema is strict (`additionalProperties: false`, `tl` integer required, skill names limited to the 14 skills): add any new creature field to the schema. `skill.schema.json` covers both definitions and character values (`value` optional). All filled data (creatures, weapons, armor, toolkits, skills) validates with Ajv.
+- Art: one SVG per creature, named by the creature id (snake_case). `npm run check` fails if a creature has no art or an SVG is out of date with scripts/art. A new creature needs a drawing in scripts/art/creatures.js. No provenance stamps or other metadata in the SVGs: they must equal the build output.
 - `src/index.html` is empty (the GM tool lives in src/tools). `.gitignore` ignores `node_modules/`.
 
 ## Open items

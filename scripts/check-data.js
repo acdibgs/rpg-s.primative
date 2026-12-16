@@ -7,6 +7,8 @@
 //    and the bestiary card's stats must match the YAML stats.
 //    The formula TL is shown for information only: a measured TL from the
 //    simulator's "Humans for 50/50" calculator may differ on purpose.
+// 3. Art: every creature has art/creatures/<id>.svg, and every art SVG is
+//    up to date with its source in scripts/art (npm run build:art).
 //
 // Exit code 1 if anything fails.
 
@@ -360,6 +362,36 @@ if (!sameSet(Object.keys(crafting.results), [...successIds, ...resolution.failur
 const comp = loadYaml("npc_templates/competence.yaml").competence.map(c => c.primarySkill);
 if (comp.some((v, i) => i > 0 && v <= comp[i - 1])) fail("competence tiers are not in rising order");
 console.log("  tiers, resistance, health, encumbrance, TL dodge bands, competence checked");
+
+// ------------------------------------------------------------------- art
+
+console.log("Art");
+{
+  // One SVG per creature, named by its id, and every SVG up to date with
+  // scripts/art (the source). Rebuild with `npm run build:art`.
+  const { CREATURES } = require("./art/creatures");
+  const { build } = require("./art/build-svg");
+  const { bg, BACKGROUNDS } = require("./art/make-backgrounds");
+  const artDir = path.join(root, "art");
+  const ids = creatures.map(c => c.id);
+  const sourceIds = Object.keys(CREATURES);
+  for (const id of ids) if (!sourceIds.includes(id)) fail(`art: no drawing for creature "${id}" in scripts/art/creatures.js`);
+  for (const id of sourceIds) if (!ids.includes(id)) fail(`art: scripts/art/creatures.js has "${id}", which is not a creature id`);
+  const svgs = fs.readdirSync(path.join(artDir, "creatures")).filter(f => f.endsWith(".svg"));
+  for (const f of svgs) if (!ids.includes(f.replace(/\.svg$/, ""))) fail(`art/creatures/${f}: not named by a creature id`);
+  const stale = file => fail(`${file}: out of date with scripts/art (run npm run build:art)`);
+  Object.entries(CREATURES).forEach(([id, c], i) => {
+    const file = path.join(artDir, "creatures", id + ".svg");
+    if (!fs.existsSync(file)) return fail(`art/creatures/${id}.svg is missing`);
+    if (read(file).replace(/\r\n/g, "\n") !== build(id, c, 7 + i * 11)) stale(`art/creatures/${id}.svg`);
+  });
+  for (const [name, [base, f, tint, alpha, cracks, seed]] of Object.entries(BACKGROUNDS)) {
+    const file = path.join(artDir, "backgrounds", name + ".svg");
+    if (!fs.existsSync(file)) fail(`art/backgrounds/${name}.svg is missing`);
+    else if (read(file).replace(/\r\n/g, "\n") !== bg(name, base, f, tint, alpha, cracks, seed)) stale(`art/backgrounds/${name}.svg`);
+  }
+  console.log(`  ${svgs.length} creature SVGs, ${Object.keys(BACKGROUNDS).length} backgrounds checked`);
+}
 
 console.log(failures ? `\n${failures} problem(s)` : "\nAll OK");
 process.exitCode = failures ? 1 : 0;

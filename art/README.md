@@ -1,0 +1,20 @@
+# Bestiary art
+
+Layout:
+
+    art/creatures/<creature id>.svg   one file per creature, all three style-guide levels
+    scripts/art/creatures.js            silhouette path data (the source of truth for the art)
+    scripts/art/build-svg.js            renders creatures.js into the SVGs
+    art/backgrounds/<name>.svg        swappable backgrounds (cave-wall, limestone, ochre-rock, parchment)
+    scripts/art/make-backgrounds.js    renders the background samples
+
+- File name = the creature's id in app/data/creatures, exactly (snake_case: `cave_bear`, `dire_wolf_alpha`). The keys in creatures.js are the same ids.
+- Each SVG has panels with ids `<id>-L1` (anatomy), `<id>-L2` (cave painting), `<id>-L3` (glyph panel) and `<id>-glyph` (glyph alone), so a build step can pull one level out for a card, a map token or the rulebook.
+- Creature art has a transparent background. Layer any background underneath (CSS `background-image`, a stacked `<img>`, or `<image>` inside another SVG). Backgrounds stretch to fill any box.
+- Plan (not built yet): generate the bestiary cards from the YAML plus these SVGs instead of pasting art in by hand.
+
+Rebuild (Node, no dependencies):
+
+    npm run build:art
+
+The SVGs are generated: never edit them by hand, and do not add metadata to them. `npm run check` fails if a creature has no art or an SVG differs from the build output.

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="chamois">
+<title>Chamois</title>
+<desc>Primitive RPG bestiary art for creature id "chamois". Panels: #chamois-L1, #chamois-L2, #chamois-L3 (glyph alone: #chamois-glyph).</desc>
+<defs>
+  <filter id="chamois-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="40"/>
+    <feDisplacementMap in="SourceGraphic" scale="4"/>
+  </filter>
+  <filter id="chamois-pigment" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.08" numOctaves="3" seed="41" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="42" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.45" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in"/>
+  </filter>
+  <filter id="chamois-charcoal" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="43" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="44" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.5 2.1" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+  <linearGradient id="chamois-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a3a30"/><stop offset="1" stop-color="#2c221c"/>
+  </linearGradient>
+  <linearGradient id="chamois-fade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0.9"/>
+    <stop offset="0.95" stop-color="#fff" stop-opacity="0.25"/>
+  </linearGradient>
+  <mask id="chamois-fademask"><rect x="0" y="0" width="240" height="180" fill="url(#chamois-fade)"/></mask>
+</defs>
+<svg id="chamois-L1" x="0" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Chamois: anatomical reconstruction</title>
+  <g transform="translate(10,10)">
+    <line x1="0" y1="140" x2="220" y2="140" stroke="#b9a98f" stroke-width="1"/>
+    <path d="M 105.4 98.0 L 110.8 118.0 L 112.6 138.0 L 118.9 139.0 L 117.1 118.0 L 112.6 98.0 Z" fill="#6b5a4e"/><path d="M 161.2 96.0 L 157.6 116.0 L 152.2 137.0 L 158.5 139.0 L 164.8 118.0 L 168.4 98.0 Z" fill="#6b5a4e"/>
+    <path d="M 29.8 60.0 C 31.6 54.0 38.8 46.0 46.0 42.0 C 49.6 38.0 55.0 38.0 58.6 42.0 C 64.0 48.0 71.2 56.0 82.0 60.0 C 109.0 60.0 136.0 62.0 161.2 62.0 C 168.4 62.0 173.8 66.0 175.6 72.0 L 181.0 70.0 L 179.2 78.0 L 175.6 78.0 C 175.6 86.0 173.8 92.0 172.0 96.0 L 173.8 112.0 L 172.0 138.0 L 165.7 140.0 L 166.6 114.0 C 164.8 106.0 161.2 100.0 157.6 98.0 C 145.0 100.0 118.0 100.0 103.6 98.0 C 101.8 102.0 100.0 106.0 100.0 110.0 L 99.1 138.0 L 92.8 140.0 L 92.8 112.0 C 91.0 104.0 87.4 98.0 83.8 94.0 C 78.4 90.0 73.0 82.0 67.6 74.0 C 62.2 68.0 55.0 64.0 49.6 66.0 C 42.4 68.0 35.2 68.0 31.6 66.0 C 29.8 64.0 29.8 62.0 29.8 60.0 Z" fill="url(#chamois-shade)"/>
+    <path d="M 60.4 46.0 L 70.3 42.0 L 63.1 50.0 Z" fill="#2c221c" stroke="#2c221c" stroke-width="1"/>
+    <path d="M 49.6 42.0 C 47.8 32.0 48.7 24.0 53.2 20.0 C 56.8 18.0 59.5 22.0 56.8 26.0" fill="none" stroke="#2c221c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M 55.0 42.0 C 53.2 33.0 55.0 26.0 58.6 23.0 C 62.2 21.0 64.0 25.0 62.2 28.0" fill="none" stroke="#2c221c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M 33.4 60.0 C 38.8 52.0 46.0 48.0 51.4 46.0" fill="none" stroke="#2c221c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 85.6 64.0 C 91.0 74.0 91.0 86.0 87.4 94.0" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/><path d="M 159.4 66.0 C 166.6 76.0 166.6 88.0 161.2 96.0" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <g transform="translate(0,152)" font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+      <line x1="0" y1="0" x2="100" y2="0" stroke="#5a4a3e" stroke-width="1.5"/>
+      <line x1="0" y1="-3" x2="0" y2="3" stroke="#5a4a3e"/><line x1="100" y1="-3" x2="100" y2="3" stroke="#5a4a3e"/>
+      <text x="50" y="12" text-anchor="middle">1 m</text>
+    </g>
+  </g>
+</svg>
+<svg id="chamois-L2" x="240" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Chamois: cave painting</title>
+  <g transform="translate(12,8) rotate(-2 110 75)">
+    <g filter="url(#chamois-pigment)" mask="url(#chamois-fademask)">
+      <path d="M 105.4 98.0 L 110.8 118.0 L 112.6 138.0 L 118.9 139.0 L 117.1 118.0 L 112.6 98.0 Z" fill="#8B4513" opacity="0.8"/><path d="M 161.2 96.0 L 157.6 116.0 L 152.2 137.0 L 158.5 139.0 L 164.8 118.0 L 168.4 98.0 Z" fill="#8B4513" opacity="0.8"/>
+      <path d="M 29.8 60.0 C 31.6 54.0 38.8 46.0 46.0 42.0 C 49.6 38.0 55.0 38.0 58.6 42.0 C 64.0 48.0 71.2 56.0 82.0 60.0 C 109.0 60.0 136.0 62.0 161.2 62.0 C 168.4 62.0 173.8 66.0 175.6 72.0 L 181.0 70.0 L 179.2 78.0 L 175.6 78.0 C 175.6 86.0 173.8 92.0 172.0 96.0 L 173.8 112.0 L 172.0 138.0 L 165.7 140.0 L 166.6 114.0 C 164.8 106.0 161.2 100.0 157.6 98.0 C 145.0 100.0 118.0 100.0 103.6 98.0 C 101.8 102.0 100.0 106.0 100.0 110.0 L 99.1 138.0 L 92.8 140.0 L 92.8 112.0 C 91.0 104.0 87.4 98.0 83.8 94.0 C 78.4 90.0 73.0 82.0 67.6 74.0 C 62.2 68.0 55.0 64.0 49.6 66.0 C 42.4 68.0 35.2 68.0 31.6 66.0 C 29.8 64.0 29.8 62.0 29.8 60.0 Z" fill="#a54321"/>
+      <path d="M 29.8 60.0 C 31.6 54.0 38.8 46.0 46.0 42.0 C 49.6 38.0 55.0 38.0 58.6 42.0 C 64.0 48.0 71.2 56.0 82.0 60.0 C 109.0 60.0 136.0 62.0 161.2 62.0 C 168.4 62.0 173.8 66.0 175.6 72.0 L 181.0 70.0 L 179.2 78.0 L 175.6 78.0 C 175.6 86.0 173.8 92.0 172.0 96.0 L 173.8 112.0 L 172.0 138.0 L 165.7 140.0 L 166.6 114.0 C 164.8 106.0 161.2 100.0 157.6 98.0 C 145.0 100.0 118.0 100.0 103.6 98.0 C 101.8 102.0 100.0 106.0 100.0 110.0 L 99.1 138.0 L 92.8 140.0 L 92.8 112.0 C 91.0 104.0 87.4 98.0 83.8 94.0 C 78.4 90.0 73.0 82.0 67.6 74.0 C 62.2 68.0 55.0 64.0 49.6 66.0 C 42.4 68.0 35.2 68.0 31.6 66.0 C 29.8 64.0 29.8 62.0 29.8 60.0 Z" fill="#8B4513" opacity="0.55" transform="translate(0,-4) scale(1,0.97)" clip-path="none"/>
+    </g>
+    <g filter="url(#chamois-charcoal)" fill="none" stroke="#241611" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 29.8 60.0 C 31.6 54.0 38.8 46.0 46.0 42.0 C 49.6 38.0 55.0 38.0 58.6 42.0 C 64.0 48.0 71.2 56.0 82.0 60.0 C 109.0 60.0 136.0 62.0 161.2 62.0 C 168.4 62.0 173.8 66.0 175.6 72.0 L 181.0 70.0 L 179.2 78.0 L 175.6 78.0 C 175.6 86.0 173.8 92.0 172.0 96.0 L 173.8 112.0 L 172.0 138.0 L 165.7 140.0 L 166.6 114.0 C 164.8 106.0 161.2 100.0 157.6 98.0 C 145.0 100.0 118.0 100.0 103.6 98.0 C 101.8 102.0 100.0 106.0 100.0 110.0 L 99.1 138.0 L 92.8 140.0 L 92.8 112.0 C 91.0 104.0 87.4 98.0 83.8 94.0 C 78.4 90.0 73.0 82.0 67.6 74.0 C 62.2 68.0 55.0 64.0 49.6 66.0 C 42.4 68.0 35.2 68.0 31.6 66.0 C 29.8 64.0 29.8 62.0 29.8 60.0 Z" stroke-width="3.2" stroke-dasharray="70 6 40 14 90 5 30 22"/>
+      <path d="M 29.8 60.0 C 31.6 54.0 38.8 46.0 46.0 42.0 C 49.6 38.0 55.0 38.0 58.6 42.0 C 64.0 48.0 71.2 56.0 82.0 60.0 C 109.0 60.0 136.0 62.0 161.2 62.0 C 168.4 62.0 173.8 66.0 175.6 72.0 L 181.0 70.0 L 179.2 78.0 L 175.6 78.0 C 175.6 86.0 173.8 92.0 172.0 96.0 L 173.8 112.0 L 172.0 138.0 L 165.7 140.0 L 166.6 114.0 C 164.8 106.0 161.2 100.0 157.6 98.0 C 145.0 100.0 118.0 100.0 103.6 98.0 C 101.8 102.0 100.0 106.0 100.0 110.0 L 99.1 138.0 L 92.8 140.0 L 92.8 112.0 C 91.0 104.0 87.4 98.0 83.8 94.0 C 78.4 90.0 73.0 82.0 67.6 74.0 C 62.2 68.0 55.0 64.0 49.6 66.0 C 42.4 68.0 35.2 68.0 31.6 66.0 C 29.8 64.0 29.8 62.0 29.8 60.0 Z" stroke-width="1.4" stroke-dasharray="25 9 60 4" transform="translate(0.8,0.6)"/>
+      <path d="M 105.4 98.0 L 110.8 118.0 L 112.6 138.0 L 118.9 139.0 L 117.1 118.0 L 112.6 98.0 Z" stroke-width="2" stroke-dasharray="18 6"/><path d="M 161.2 96.0 L 157.6 116.0 L 152.2 137.0 L 158.5 139.0 L 164.8 118.0 L 168.4 98.0 Z" stroke-width="2" stroke-dasharray="18 6"/>
+      <path d="M 96.4 112.0 L 87.4 138.0" stroke-width="2.4" opacity="0.75"/><path d="M 170.2 112.0 L 181.0 136.0" stroke-width="2.4" opacity="0.75"/>
+    </g>
+    <g filter="url(#chamois-charcoal)">
+      <path d="M 60.4 46.0 L 70.3 42.0 L 63.1 50.0 Z" fill="#241611" stroke="#241611" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M 49.6 42.0 C 47.8 32.0 48.7 24.0 53.2 20.0 C 56.8 18.0 59.5 22.0 56.8 26.0" fill="none" stroke="#241611" stroke-width="3.9000000000000004" stroke-linecap="round" stroke-linejoin="round"/><path d="M 55.0 42.0 C 53.2 33.0 55.0 26.0 58.6 23.0 C 62.2 21.0 64.0 25.0 62.2 28.0" fill="none" stroke="#241611" stroke-width="3.12" stroke-linecap="round" stroke-linejoin="round"/><path d="M 33.4 60.0 C 38.8 52.0 46.0 48.0 51.4 46.0" fill="none" stroke="#241611" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+<svg id="chamois-L3" x="480" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Chamois: game glyph</title>
+  <svg id="chamois-glyph" x="30" y="10" width="140" height="140" viewBox="-22 -52 264 264">
+    <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+    <g transform="translate(110 80) scale(1.148) translate(-105.4 -79.0)">
+      <path d="M 29.8 60.0 C 31.6 54.0 38.8 46.0 46.0 42.0 C 49.6 38.0 55.0 38.0 58.6 42.0 C 64.0 48.0 71.2 56.0 82.0 60.0 C 109.0 60.0 136.0 62.0 161.2 62.0 C 168.4 62.0 173.8 66.0 175.6 72.0 L 181.0 70.0 L 179.2 78.0 L 175.6 78.0 C 175.6 86.0 173.8 92.0 172.0 96.0 L 173.8 112.0 L 172.0 138.0 L 165.7 140.0 L 166.6 114.0 C 164.8 106.0 161.2 100.0 157.6 98.0 C 145.0 100.0 118.0 100.0 103.6 98.0 C 101.8 102.0 100.0 106.0 100.0 110.0 L 99.1 138.0 L 92.8 140.0 L 92.8 112.0 C 91.0 104.0 87.4 98.0 83.8 94.0 C 78.4 90.0 73.0 82.0 67.6 74.0 C 62.2 68.0 55.0 64.0 49.6 66.0 C 42.4 68.0 35.2 68.0 31.6 66.0 C 29.8 64.0 29.8 62.0 29.8 60.0 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M 60.4 46.0 L 70.3 42.0 L 63.1 50.0 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 49.6 42.0 C 47.8 32.0 48.7 24.0 53.2 20.0 C 56.8 18.0 59.5 22.0 56.8 26.0" fill="none" stroke="#241611" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/><path d="M 55.0 42.0 C 53.2 33.0 55.0 26.0 58.6 23.0 C 62.2 21.0 64.0 25.0 62.2 28.0" fill="none" stroke="#241611" stroke-width="5.28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 33.4 60.0 C 38.8 52.0 46.0 48.0 51.4 46.0" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <g font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+    <svg x="190" y="40" width="32" height="32" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+      <g transform="translate(110 80) scale(1.148) translate(-105.4 -79.0)">
+      <path d="M 29.8 60.0 C 31.6 54.0 38.8 46.0 46.0 42.0 C 49.6 38.0 55.0 38.0 58.6 42.0 C 64.0 48.0 71.2 56.0 82.0 60.0 C 109.0 60.0 136.0 62.0 161.2 62.0 C 168.4 62.0 173.8 66.0 175.6 72.0 L 181.0 70.0 L 179.2 78.0 L 175.6 78.0 C 175.6 86.0 173.8 92.0 172.0 96.0 L 173.8 112.0 L 172.0 138.0 L 165.7 140.0 L 166.6 114.0 C 164.8 106.0 161.2 100.0 157.6 98.0 C 145.0 100.0 118.0 100.0 103.6 98.0 C 101.8 102.0 100.0 106.0 100.0 110.0 L 99.1 138.0 L 92.8 140.0 L 92.8 112.0 C 91.0 104.0 87.4 98.0 83.8 94.0 C 78.4 90.0 73.0 82.0 67.6 74.0 C 62.2 68.0 55.0 64.0 49.6 66.0 C 42.4 68.0 35.2 68.0 31.6 66.0 C 29.8 64.0 29.8 62.0 29.8 60.0 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M 60.4 46.0 L 70.3 42.0 L 63.1 50.0 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 49.6 42.0 C 47.8 32.0 48.7 24.0 53.2 20.0 C 56.8 18.0 59.5 22.0 56.8 26.0" fill="none" stroke="#241611" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/><path d="M 55.0 42.0 C 53.2 33.0 55.0 26.0 58.6 23.0 C 62.2 21.0 64.0 25.0 62.2 28.0" fill="none" stroke="#241611" stroke-width="5.28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 33.4 60.0 C 38.8 52.0 46.0 48.0 51.4 46.0" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="84" text-anchor="middle">32px</text>
+    <svg x="198" y="100" width="16" height="16" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a"/>
+      <g transform="translate(110 80) scale(1.148) translate(-105.4 -79.0)">
+      <path d="M 29.8 60.0 C 31.6 54.0 38.8 46.0 46.0 42.0 C 49.6 38.0 55.0 38.0 58.6 42.0 C 64.0 48.0 71.2 56.0 82.0 60.0 C 109.0 60.0 136.0 62.0 161.2 62.0 C 168.4 62.0 173.8 66.0 175.6 72.0 L 181.0 70.0 L 179.2 78.0 L 175.6 78.0 C 175.6 86.0 173.8 92.0 172.0 96.0 L 173.8 112.0 L 172.0 138.0 L 165.7 140.0 L 166.6 114.0 C 164.8 106.0 161.2 100.0 157.6 98.0 C 145.0 100.0 118.0 100.0 103.6 98.0 C 101.8 102.0 100.0 106.0 100.0 110.0 L 99.1 138.0 L 92.8 140.0 L 92.8 112.0 C 91.0 104.0 87.4 98.0 83.8 94.0 C 78.4 90.0 73.0 82.0 67.6 74.0 C 62.2 68.0 55.0 64.0 49.6 66.0 C 42.4 68.0 35.2 68.0 31.6 66.0 C 29.8 64.0 29.8 62.0 29.8 60.0 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M 60.4 46.0 L 70.3 42.0 L 63.1 50.0 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 49.6 42.0 C 47.8 32.0 48.7 24.0 53.2 20.0 C 56.8 18.0 59.5 22.0 56.8 26.0" fill="none" stroke="#241611" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/><path d="M 55.0 42.0 C 53.2 33.0 55.0 26.0 58.6 23.0 C 62.2 21.0 64.0 25.0 62.2 28.0" fill="none" stroke="#241611" stroke-width="5.28" stroke-linecap="round" stroke-linejoin="round"/><path d="M 33.4 60.0 C 38.8 52.0 46.0 48.0 51.4 46.0" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="128" text-anchor="middle">16px</text>
+  </g>
+</svg>
+<g font-family="Georgia,serif" font-size="10" fill="#5a4a3e"><text x="120" y="195" text-anchor="middle">1 · Anatomical reconstruction</text><text x="360" y="195" text-anchor="middle">2 · Cave painting</text><text x="600" y="195" text-anchor="middle">3 · Game glyph</text></g>
+</svg>
