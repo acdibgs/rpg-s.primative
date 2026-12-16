@@ -484,11 +484,11 @@ function charUnit(c, weapon) {
            health: c.health, maxHealth: c.maxHealth, dead: !!c.dead, traits: [] };
 }
 
-/** Best TL over the weapons the character carries (the attack skill that weapon uses). */
+/** Best TL over the weapons the character carries (the attack skill that weapon uses), at max Health. */
 function charTL(c) {
   let best = 0;
   for (const w of weaponOptions(c)) {
-    const u = charUnit(c, w);
+    const u = { ...charUnit(c, w), health: c.maxHealth };   // TL is at max Health, not current
     if (w.mode === "ranged") u.strike = 0; else u.throw = 0;
     best = Math.max(best, E.threatLevel(u));
   }
