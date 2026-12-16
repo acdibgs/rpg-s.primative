@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Primitive RPG GM Tool v{{VERSION}}</title>
+<style>
+body{ font-family:Arial,sans-serif; max-width:1400px; margin:auto; padding:16px; color:#222; }
+h1{ margin:0 0 6px; }
+h2{ margin:4px 0 8px; font-size:18px; }
+h3{ margin:4px 0 6px; font-size:15px; }
+.bar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px; background:#f1f1f1; border-radius:8px; margin-bottom:10px; }
+.bar b{ margin-right:4px; }
+nav button{ background:#e5e7eb; color:#222; }
+nav button.on{ background:#2563eb; color:white; }
+.tab{ display:none; }
+.tab.on{ display:block; }
+.grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.panel{ border:1px solid #ccc; border-radius:8px; padding:10px 12px; margin-bottom:12px; }
+.card{ border:1px solid #ddd; border-radius:6px; padding:8px; margin-bottom:8px; background:#f8f8f8; }
+.card.down{ background:#fde8e8; }
+.form{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin:4px 0; }
+.form label{ font-size:13px; }
+input[type=number]{ width:60px; }
+input.roll{ width:50px; }
+button{ padding:6px 12px; border:none; border-radius:6px; cursor:pointer; margin:2px; background:#3b82f6; color:white; }
+button.small{ padding:2px 8px; font-size:12px; }
+button.grey{ background:#9ca3af; }
+button.red{ background:#dc2626; }
+button.green{ background:#16a34a; }
+button.purple{ background:#7c3aed; }
+.result{ white-space:pre-wrap; font-family:Consolas,monospace; font-size:13px; background:#fafafa; border-left:4px solid #9ca3af; padding:6px 8px; margin-top:6px; min-height:1em; }
+.result.ok{ border-color:#16a34a; }
+.result.bad{ border-color:#dc2626; }
+.hint{ font-size:12px; color:#555; }
+.warn{ color:#b45309; font-size:13px; }
+table{ border-collapse:collapse; font-size:13px; }
+td,th{ border:1px solid #ddd; padding:3px 6px; text-align:left; }
+th{ background:#f1f1f1; }
+tr.current{ background:#fff7cc; }
+tr.out td{ color:#999; }
+.skills{ display:grid; grid-template-columns:repeat(7, auto); gap:2px 10px; font-size:13px; margin:4px 0; }
+.skills input{ width:46px; }
+.state-healthy{ color:#15803d; } .state-hurt{ color:#a16207; } .state-wounded{ color:#c2410c; }
+.state-critical{ color:#dc2626; font-weight:bold; } .state-incapacitated, .state-dead{ color:#7f1d1d; font-weight:bold; }
+#logList div{ font-size:13px; border-bottom:1px solid #eee; padding:2px 0; }
+</style>
+</head>
+<body>
+
+<h1>Primitive RPG GM Tool v{{VERSION}}</h1>
+<div class="bar">
+  <span><b>Day</b><span id="dayNo">1</span></span>
+  <button class="small" onclick="nextDay()">Next day</button>
+  <span style="margin-left:12px"><b>Scene</b><input id="sceneName" style="width:180px" onchange="setScene(this.value)"></span>
+  <button class="small" onclick="newScene()">New scene</button>
+  <span class="hint">Practice: at most 1 per skill per scene.</span>
+  <span style="flex:1"></span>
+  <button class="small green" onclick="exportState()">Save to file</button>
+  <label style="cursor:pointer;background:#16a34a;color:white;padding:2px 8px;border-radius:6px;font-size:12px;margin:2px">Load file
+    <input type="file" accept=".json" hidden onchange="importState(this)"></label>
+  <button class="small red" onclick="resetAll()">Reset</button>
+</div>
+
+<nav>
+  <button data-tab="party" class="on">Party</button>
+  <button data-tab="checks">Checks &amp; Hazards</button>
+  <button data-tab="combat">Combat</button>
+  <button data-tab="healing">Healing</button>
+  <button data-tab="craft">Crafting &amp; Harvest</button>
+  <button data-tab="session">Session</button>
+  <button data-tab="log">Log</button>
+</nav>
+<p class="hint">Every roll box: leave blank and the tool rolls d100; type a number to use a roll made at the table.</p>
+
+<!-- ================================================================ PARTY -->
+<section id="tab-party" class="tab on">
+<div class="grid">
+  <div>
+    <h2>Party</h2>
+    <div id="partyList"></div>
+  </div>
+  <div>
+    <div class="panel">
+      <h2>New player character</h2>
+      <div class="form">
+        <label>Name <input id="pcName"></label>
+        <label>Concept <input id="pcConcept"></label>
+      </div>
+      <div class="form">
+        <b style="font-size:13px">Affinities</b>
+        <label>Physical <select id="affPhysical" class="aff"></select></label>
+        <label>Mental <select id="affMental" class="aff"></select></label>
+        <label>Social <select id="affSocial" class="aff"></select></label>
+      </div>
+      <div class="hint">One +10, one +5, one +0. Then spend 15 skill points (each point is +1).</div>
+      <div id="pcPoints" class="skills"></div>
+      <div class="form"><span id="pcPointsLeft"></span></div>
+      <div class="form">
+        <label>Starting package <select id="pcPackage"></select></label>
+        <button onclick="createPC()">Create character</button>
+      </div>
+      <div id="pcMsg" class="warn"></div>
+    </div>
+    <div class="panel">
+      <h2>Add NPC</h2>
+      <div class="form">
+        <label>Role <select id="npcTemplate"></select></label>
+        <label>Name <input id="npcName"></label>
+        <button onclick="addNPC()">Add NPC</button>
+      </div>
+      <div class="hint">NPCs use the same rules as player characters (npcs.md). They join the party list.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================ CHECKS -->
+<section id="tab-checks" class="tab">
+<div class="grid">
+  <div class="panel">
+    <h2>Skill check</h2>
+    <div class="form">
+      <label>Who <select id="ckWho" onchange="renderChecks()"></select></label>
+      <label>Skill <select id="ckSkill" class="skillSel" onchange="renderChecks()"></select></label>
+      <label>Skill value <input id="ckValue" type="number" placeholder="char"></label>
+    </div>
+    <div class="form">
+      <label>Difficulty <select id="ckDiff" class="diffSel"></select></label>
+      <label>Tier modifier <select id="ckTier" class="tierSel"></select></label>
+      <label>Opposing skill <input id="ckOpp" type="number" placeholder="none"></label>
+    </div>
+    <div class="form">
+      <label>Roll <input id="ckRoll" class="roll" type="number"></label>
+      <label><input id="ckPractice" type="checkbox" checked> Meaningful use (Practice)</label>
+      <button onclick="doCheck()">Roll check</button>
+    </div>
+    <div class="hint">Opposing skill gives Resistance (0-24: 0, 25-49: 1, 50-74: 2, 75+: 3). Tier modifiers (capped at +-2) and Resistance only move successes.</div>
+    <div id="ckResult" class="result"></div>
+  </div>
+  <div class="panel">
+    <h2>Hazard</h2>
+    <div class="form">
+      <label>Hazard <select id="hzHazard" onchange="hazardChanged()"></select></label>
+    </div>
+    <div id="hzInfo" class="hint"></div>
+    <div class="form">
+      <label>Who <select id="hzWho" class="partySel"></select></label>
+      <label>Skill <select id="hzSkill" class="skillSel"></select></label>
+      <label><input id="hzAid" type="checkbox"> Has a suitable aid</label>
+      <label>Other tier modifier <select id="hzTier" class="tierSel"></select></label>
+    </div>
+    <div class="form">
+      <label>Roll <input id="hzRoll" class="roll" type="number"></label>
+      <label><input id="hzPractice" type="checkbox" checked> Meaningful use (Practice)</label>
+      <button onclick="doHazard()">Roll hazard</button>
+    </div>
+    <div class="hint">Consequences come from the failure tier: the GM's call.</div>
+    <div id="hzResult" class="result"></div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================ COMBAT -->
+<section id="tab-combat" class="tab">
+<div id="cbSetup">
+  <div class="grid">
+    <div class="panel">
+      <h2>Build the encounter</h2>
+      <div class="form"><label>Encounter name <input id="cbName" value="Fight"></label></div>
+      <h3>Party members taking part</h3>
+      <div id="cbParty"></div>
+      <h3>Enemies</h3>
+      <div class="form">
+        <select id="cbCreature"></select>
+        <label>Count <input id="cbCount" type="number" value="1" min="1"></label>
+        <button onclick="addEnemy()">Add</button>
+      </div>
+      <div class="form">
+        <select id="cbNpc"></select>
+        <button onclick="addEnemyNpc()">Add hostile NPC</button>
+      </div>
+      <div id="cbEnemies"></div>
+    </div>
+    <div class="panel">
+      <h2>Threat</h2>
+      <div id="cbSummary"></div>
+      <br>
+      <button class="green" onclick="startCombat()">Start combat (roll initiative)</button>
+    </div>
+  </div>
+</div>
+
+<div id="cbRun" style="display:none">
+  <div class="bar"><span id="cbHeader"></span><span style="flex:1"></span>
+    <button onclick="nextTurn()">Next turn</button>
+    <button class="grey" onclick="resortInitiative()">Re-sort initiative</button>
+    <button class="red" onclick="endCombat()">End combat</button>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>Initiative (lowest first)</h3>
+      <div id="cbOrder"></div>
+      <div class="hint">Edit an initiative number and press Re-sort to delay someone. Isolated is used by behavior targeting.</div>
+    </div>
+    <div class="panel">
+      <h3>Attack</h3>
+      <div class="form">
+        <label>Attacker <select id="atAttacker" onchange="attackerChanged()"></select></label>
+        <label>Target <select id="atTarget" onchange="renderAttack()"></select></label>
+        <label>Weapon <select id="atWeapon"></select></label>
+      </div>
+      <div id="atHint" class="hint"></div>
+      <div class="form">
+        <label>Difficulty <select id="atDiff" class="diffSel"></select></label>
+        <label>Other tier modifier <select id="atTier" class="tierSel"></select></label>
+      </div>
+      <div id="atFlags" class="form"></div>
+      <div class="form">
+        <label>Roll <input id="atRoll" class="roll" type="number"></label>
+        <label><input id="atPractice" type="checkbox" checked> Practice</label>
+        <button class="red" onclick="doAttack()">Attack</button>
+      </div>
+      <div class="hint">Ranged: Normal up to the weapon's range, Difficult to 2x, Extreme to 3x.</div>
+      <div id="atResult" class="result"></div>
+    </div>
+  </div>
+  <div class="panel"><h3>Combat log</h3><div id="cbLog" class="result"></div></div>
+</div>
+
+<div id="cbEnd" style="display:none">
+  <div class="panel">
+    <h2>After the fight</h2>
+    <div id="cbVenom"></div>
+    <div id="cbOutcome"></div>
+    <button class="green" onclick="finishCombat()">Done</button>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================ HEALING -->
+<section id="tab-healing" class="tab">
+<div class="grid">
+  <div class="panel">
+    <h2>Health</h2>
+    <div id="hlList"></div>
+    <button onclick="restAll()">Full rest for everyone (+5, not the Incapacitated)</button>
+  </div>
+  <div class="panel">
+    <h2>First Aid</h2>
+    <div class="form">
+      <label>Healer <select id="faHealer" class="partySel" onchange="renderHealing()"></select></label>
+      <label>Patient <select id="faPatient" class="partySel"></select></label>
+    </div>
+    <div class="form">
+      <label><input id="faKit" type="checkbox"> Medical Kit (+1 Tier on success)</label>
+      <label>Difficulty <select id="faDiff" class="diffSel"></select></label>
+      <label>Roll <input id="faRoll" class="roll" type="number"></label>
+      <label><input id="faPractice" type="checkbox" checked> Practice</label>
+      <button onclick="doFirstAid()">First Aid</button>
+    </div>
+    <div class="hint">Once per day per patient; a failed attempt uses the day. Works on the Incapacitated.</div>
+    <div id="faResult" class="result"></div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================ CRAFT -->
+<section id="tab-craft" class="tab">
+<div class="grid">
+  <div>
+    <div class="panel">
+      <h2>Party stores</h2>
+      <div id="stores"></div>
+      <div class="form">
+        <select id="stRes"></select>
+        <label>Qty <input id="stQty" type="number" value="1"></label>
+        <button class="small" onclick="addStore(+1)">Add</button>
+        <button class="small grey" onclick="addStore(-1)">Remove</button>
+      </div>
+      <div class="hint">Crafting materials come from the stores; tools must be carried by the crafter. Raw Hides spoil after 3 days unless prepared.</div>
+    </div>
+    <div class="panel">
+      <h2>Harvest</h2>
+      <div class="form">
+        <label>Creature <select id="hvSource"></select></label>
+        <label>Harvester <select id="hvWho" class="partySel" onchange="renderCraft()"></select></label>
+        <label>Skill <select id="hvSkill"><option value="track">Track</option><option value="survival">Survival</option></select></label>
+      </div>
+      <div class="form">
+        <label><input id="hvKit" type="checkbox"> Hunting Kit (+1 Tier)</label>
+        <label>Difficulty <select id="hvDiff" class="diffSel"></select></label>
+        <label>Roll <input id="hvRoll" class="roll" type="number"></label>
+        <label><input id="hvPractice" type="checkbox" checked> Practice</label>
+        <button onclick="doHarvest()">Harvest</button>
+      </div>
+      <div id="hvResult" class="result"></div>
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <h2>Craft</h2>
+      <div class="form">
+        <label>Crafter <select id="crCrafter" class="partySel" onchange="renderCraft()"></select></label>
+        <label>Project <select id="crRecipe" onchange="renderCraft()"></select></label>
+      </div>
+      <div id="crInfo" class="hint"></div>
+      <div class="form">
+        <label>Difficulty <select id="crDiff"></select></label>
+        <label>Tier modifier <select id="crTier" class="tierSel"></select></label>
+        <label>Roll <input id="crRoll" class="roll" type="number"></label>
+        <label><input id="crPractice" type="checkbox" checked> Practice</label>
+        <button onclick="doCraft()">Craft</button>
+      </div>
+      <div id="crResult" class="result"></div>
+    </div>
+    <div class="panel">
+      <h2>Repair</h2>
+      <div class="form">
+        <label>Item <select id="rpRecipe" onchange="renderCraft()"></select></label>
+        <label>Damage <select id="rpSev" onchange="renderCraft()"><option value="minor">Minor</option><option value="significant">Significant</option><option value="major">Major</option></select></label>
+        <label>Who <select id="rpWho" class="partySel"></select></label>
+      </div>
+      <div id="rpInfo" class="hint"></div>
+      <div class="form">
+        <label>Roll <input id="rpRoll" class="roll" type="number"></label>
+        <label><input id="rpPractice" type="checkbox" checked> Practice</label>
+        <button onclick="doRepair()">Repair</button>
+      </div>
+      <div id="rpResult" class="result"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================ SESSION -->
+<section id="tab-session" class="tab">
+<div class="panel">
+  <h2>Practice</h2>
+  <div class="form">
+    <label>Who <select id="apWho" class="partySel"></select></label>
+    <label>Skill <select id="apSkill" class="skillSel"></select></label>
+    <label><input id="apIgnore" type="checkbox"> Ignore the 1-per-scene limit</label>
+    <button onclick="manualPractice()">Award 1 Practice</button>
+    <button class="grey" onclick="manualFailure()">Note a failure</button>
+  </div>
+  <div id="ssTable"></div>
+  <div class="hint">Cell: skill value, then Practice / needed for the next level. * = failed this session (Learning From Failure roll at session end).</div>
+</div>
+<div class="panel">
+  <h2>End of session</h2>
+  <p class="hint">For every party member: roll each skill that failed this session (roll &lt;= skill gains 1 Practice), then raise every skill with enough Practice. Leftover Practice is kept.</p>
+  <button class="purple" onclick="endSession()">End session</button>
+  <div id="ssResult" class="result"></div>
+</div>
+</section>
+
+<!-- ================================================================ LOG -->
+<section id="tab-log" class="tab">
+<div class="panel">
+  <h2>Log</h2>
+  <button class="small grey" onclick="clearLog()">Clear log</button>
+  <div id="logList"></div>
+</div>
+</section>
+
+<script>
+/* Primitive RPG rules engine (engine/engine.js), inlined by scripts/build-gm.js. Do not edit here. */
+/*{{ENGINE}}*/
+</script>
+
+<script>
+/* Rules (app/data/rules etc.) and game data (creatures, equipment, NPCs, skills), inlined by scripts/build-gm.js. */
+const RULES = /*{{RULES}}*/null;
+const DATA = /*{{DATA}}*/null;
+const E = PrimitiveEngine.create(RULES);
+const CAT = DATA.catalog;
+const STORE_KEY = "primitive-rpg-gm-v1";
+const BASE_MOVE = RULES.combat.movement.base;
+
+// ------------------------------------------------------------ names and helpers
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SKILL_IDS = DATA.skills.map(s => s.id);
+const skillName = id => (DATA.skills.find(s => s.id === id) || { name: id }).name;
+const TIER_NAMES = {};
+[...RULES.resolution.successTiers, ...RULES.resolution.failureTiers].forEach(t => { TIER_NAMES[t.id] = t.name; });
+const DIFFS = Object.keys(RULES.resolution.difficultyModifiers)
+  .sort((a, b) => RULES.resolution.difficultyModifiers[b] - RULES.resolution.difficultyModifiers[a]);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const diffLabel = d => `${cap(d)} (${RULES.resolution.difficultyModifiers[d] >= 0 ? "+" : ""}${RULES.resolution.difficultyModifiers[d]})`;
+const itemName = id => (CAT[id] ? CAT[id].name : id);
+const creatureById = id => DATA.creatures.find(c => c.id === id);
+const signed = n => (n > 0 ? "+" + n : String(n));
+
+/** The typed roll (1-100), or a fresh d100 if the box is blank. Clears the box. */
+function takeRoll(inputId) {
+  const el = $(inputId), v = el.value.trim();
+  if (v === "") return E.d100(Math.random);
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 1 || n > RULES.resolution.die) throw new Error(`Roll must be a whole number 1-${RULES.resolution.die}`);
+  el.value = "";
+  return n;
+}
+
+function describe(r) {
+  const parts = [`Roll ${r.roll} vs ${r.effectiveSkill}`];
+  if (r.pushedDown) parts.push(`rolled a success (margin ${r.margin}) but Resistance/modifiers push it below Basic: FAILURE`);
+  else {
+    let rolled = "";
+    if (r.success) {
+      const t = RULES.resolution.successTiers.find(b => r.margin >= b.minMargin && (b.maxMargin === undefined || r.margin <= b.maxMargin));
+      if (t && t.id !== r.tier) rolled = `, rolled ${t.name}`;
+    }
+    parts.push(`${TIER_NAMES[r.tier].toUpperCase()} (margin ${r.margin}${rolled})`);
+  }
+  return parts.join(": ");
+}
+
+function show(id, text, ok) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "result" + (ok === true ? " ok" : ok === false ? " bad" : "");
+}
+
+function fillSelect(el, options, fallback) {
+  const old = el.options.length ? el.value : undefined;
+  el.innerHTML = options.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("");
+  if (options.some(o => String(o.value) === old)) el.value = old;
+  else if (fallback !== undefined && options.some(o => String(o.value) === String(fallback))) el.value = fallback;
+}
+
+// ------------------------------------------------------------ state
+let S;
+function freshState() {
+  return { day: 1, scene: "Scene 1", sceneNo: 1, nextId: 1, party: [], stores: { counts: {}, lots: [] },
+           setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
+}
+function load() {
+  try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || freshState(); } catch (e) { S = freshState(); }
+  S = { ...freshState(), ...S };
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* file:// may block storage */ } }
+const newId = p => p + (S.nextId++);
+
+function log(text) {
+  S.log.unshift({ day: S.day, scene: S.scene, text });
+  if (S.log.length > 2000) S.log.length = 2000;
+}
+
+function commit() { save(); renderAll(); }
+
+// ------------------------------------------------------------ characters
+const charById = id => S.party.find(c => c.id === id);
+
+function armorOf(c) {
+  return (c.items || []).reduce((a, it) => (CAT[it.id] && CAT[it.id].type === "armor" ? Math.max(a, CAT[it.id].armor) : a), 0);
+}
+function slotsOf(c) {
+  return E.slotsCarried((c.items || []).filter(it => CAT[it.id]).map(it => ({ id: it.id, quantity: it.qty })), CAT);
+}
+const has = (c, itemId) => (c.items || []).some(it => it.id === itemId && it.qty > 0);
+const stateOf = (health, max, dead) => (dead ? "dead" : E.healthState(health, max));
+
+/** Weapon choices: each carried weapon and action, plus Unarmed. */
+function weaponOptions(c) {
+  const ids = ["unarmed", ...new Set((c.items || []).map(it => it.id))];
+  const out = [];
+  for (const id of ids) {
+    const w = CAT[id];
+    if (!w || w.type !== "weapon") continue;
+    for (const a of w.actions || []) {
+      out.push({ value: id + ":" + a, label: `${w.name} (${skillName(a)}, dmg ${w.damage})`, damage: w.damage,
+                 mode: a === RULES.combat.attackSkills.ranged ? "ranged" : "melee" });
+    }
+  }
+  return out;
+}
+
+/** Engine unit for a party member with one weapon option. */
+function charUnit(c, weapon) {
+  return { id: c.id, strike: c.skills.strike, throw: c.skills.throw, dodge: c.skills.dodge,
+           damage: weapon ? weapon.damage : CAT.unarmed.damage, armor: armorOf(c),
+           health: c.health, maxHealth: c.maxHealth, dead: !!c.dead, traits: [] };
+}
+
+/** Best TL over the weapons the character carries (the attack skill that weapon uses). */
+function charTL(c) {
+  let best = 0;
+  for (const w of weaponOptions(c)) {
+    const u = charUnit(c, w);
+    if (w.mode === "ranged") u.strike = 0; else u.throw = 0;
+    best = Math.max(best, E.threatLevel(u));
+  }
+  return best;
+}
+
+function blankSkills(v) { const s = {}; SKILL_IDS.forEach(id => { s[id] = v; }); return s; }
+
+function newCharacter({ id, name, concept = "", kind, skills, items, health = RULES.recovery.baseHealth, movement = BASE_MOVE }) {
+  return { id: id || newId("c"), name, concept, kind, skills, practice: {}, practiceEncounter: {}, failedThisSession: [],
+           items: items.map(id => ({ id, qty: 1 })), health, maxHealth: health, movement, dead: false, firstAidDay: null };
+}
+
+// --------------------------------------- PC builder
+const AFFINITY = [10, 5, 0];
+function affinityValues() {
+  return { physical: Number($("affPhysical").value), mental: Number($("affMental").value), social: Number($("affSocial").value) };
+}
+function initBuilder() {
+  ["affPhysical", "affMental", "affSocial"].forEach((id, i) => {
+    fillSelect($(id), AFFINITY.map(v => ({ value: v, label: "+" + v })));
+    $(id).value = AFFINITY[i];
+    $(id).onchange = renderBuilder;
+  });
+  $("pcPoints").innerHTML = DATA.skills.map(s =>
+    `<label title="${esc(s.category)}">${esc(s.name)} <input type="number" min="0" value="0" data-skill="${s.id}" oninput="renderBuilder()"> <span id="pcv-${s.id}"></span></label>`).join("");
+  fillSelect($("pcPackage"), DATA.packages.map(p => ({ value: p.id, label: `${p.name}: ${p.items.map(itemName).join(", ")}` })));
+  fillSelect($("npcTemplate"), NPC_ROLES.map(r => ({ value: r.key, label: r.label })));
+  renderBuilder();
+}
+function builderPoints() {
+  const pts = {};
+  document.querySelectorAll("#pcPoints input").forEach(i => { pts[i.dataset.skill] = Math.max(0, Math.floor(Number(i.value) || 0)); });
+  return pts;
+}
+function renderBuilder() {
+  const aff = affinityValues(), pts = builderPoints();
+  let used = 0;
+  DATA.skills.forEach(s => { used += pts[s.id]; $("pcv-" + s.id).textContent = "= " + (aff[s.category] + pts[s.id]); });
+  const total = 15;
+  $("pcPointsLeft").innerHTML = `Points left: <b>${total - used}</b> of ${total}`;
+  return { aff, pts, left: total - used };
+}
+function createPC() {
+  const { aff, pts, left } = renderBuilder();
+  const name = $("pcName").value.trim();
+  const msg = [];
+  if (!name) msg.push("Give the character a name.");
+  if ([...new Set(Object.values(aff))].length !== 3) msg.push("Affinities must be one +10, one +5 and one +0.");
+  if (left !== 0) msg.push(`Spend exactly 15 skill points (${left} left).`);
+  $("pcMsg").textContent = msg.join(" ");
+  if (msg.length) return;
+  const skills = {};
+  DATA.skills.forEach(s => { skills[s.id] = aff[s.category] + pts[s.id]; });
+  const pkg = DATA.packages.find(p => p.id === $("pcPackage").value);
+  const c = newCharacter({ name, concept: $("pcConcept").value.trim(), kind: "pc", skills, items: pkg.items });
+  S.party.push(c);
+  log(`Created ${name} (${pkg.name} package).`);
+  $("pcName").value = ""; $("pcConcept").value = "";
+  document.querySelectorAll("#pcPoints input").forEach(i => { i.value = 0; });
+  commit();
+}
+/*
+ * NPC roles from app/data/npc_templates. A template with equipmentByProfession
+ * (Specialist) gives one role per profession: that equipment, every skill at
+ * skillStructure.other; the GM then sets the primary, secondary and supporting
+ * skills. Health and Movement default to the core values when a template has none.
+ */
+const NPC_ROLES = DATA.npcTemplates.flatMap(t => (t.equipmentByProfession
+  ? Object.keys(t.equipmentByProfession).map(prof => ({ key: t.id + ":" + prof, label: `${t.name} (${cap(prof)})`, t, prof }))
+  : [{ key: t.id, label: t.name, t }]));
+const npcRole = key => NPC_ROLES.find(r => r.key === key);
+function npcFromTemplate(key, name, id) {
+  const { t, prof, label } = npcRole(key);
+  const other = Number.isFinite(t.otherSkills) ? t.otherSkills : t.skillStructure ? t.skillStructure.other : 0;
+  const skills = blankSkills(other);
+  Object.assign(skills, t.skills || {});
+  const items = prof ? t.equipmentByProfession[prof] : t.equipment || [];
+  return newCharacter({ id, name: name || label, concept: label, kind: "npc", skills,
+                        items: items.filter(i => CAT[i]), health: t.health, movement: t.movement });
+}
+function addNPC() {
+  const role = npcRole($("npcTemplate").value);
+  const c = npcFromTemplate(role.key, $("npcName").value.trim());
+  S.party.push(c);
+  const ss = role.t.skillStructure;
+  log(`Added NPC ${c.name} (${role.label}).` + (ss ? ` Set skills on the Party tab: primary ${ss.primary}, secondary ${ss.secondary}, supporting ${ss.supporting}; the rest are ${ss.other}.` : ""));
+  $("npcName").value = "";
+  commit();
+}
+
+// --------------------------------------- party list
+function renderParty() {
+  const opts = Object.keys(CAT).sort((a, b) => itemName(a).localeCompare(itemName(b)))
+    .map(id => `<option value="${id}">${esc(itemName(id))} (${CAT[id].slots})</option>`).join("");
+  $("partyList").innerHTML = S.party.length ? S.party.map(c => {
+    const slots = slotsOf(c), mv = E.movementFor({ base: c.movement, health: c.health, maxHealth: c.maxHealth, slots });
+    const st = stateOf(c.health, c.maxHealth, c.dead);
+    const skills = SKILL_IDS.map(id =>
+      `<label>${esc(skillName(id))} <input type="number" value="${c.skills[id] || 0}" onchange="setSkill('${c.id}','${id}',this.value)"></label>`).join("");
+    const items = (c.items || []).map((it, i) =>
+      `${esc(itemName(it.id))}${it.qty > 1 ? " x" + it.qty : ""} <button class="small grey" onclick="removeItem('${c.id}',${i})">x</button>`).join(" &nbsp; ");
+    return `<div class="card${c.dead || c.health <= 0 ? " down" : ""}">
+      <b>${esc(c.name)}</b> <span class="hint">${esc(c.kind === "npc" ? "NPC" : "PC")}${c.concept ? " - " + esc(c.concept) : ""}</span>
+      <button class="small red" style="float:right" onclick="removeChar('${c.id}')">Remove</button><br>
+      Health <b>${c.health}</b>/${c.maxHealth} <span class="state-${st}">${cap(st)}</span>
+      &nbsp; Armor ${armorOf(c)} &nbsp; Movement ${mv.movement}${mv.oneActionOrMovement ? " (one Action or Movement)" : ""}
+      &nbsp; Slots ${slots} <span class="hint">(${cap(mv.loadState)})</span> &nbsp; TL ${charTL(c)}
+      <div class="skills">${skills}</div>
+      <div style="font-size:13px">${items || "<i>No equipment</i>"}</div>
+      <div class="form"><select id="add-${c.id}">${opts}</select>
+        <button class="small" onclick="addItem('${c.id}')">Add item</button></div>
+    </div>`;
+  }).join("") : "<p class='hint'>No one yet. Create a character or add an NPC.</p>";
+}
+function setSkill(id, skill, v) {
+  const c = charById(id), n = Math.max(0, Math.min(RULES.advancement.skillCap, Math.floor(Number(v) || 0)));
+  log(`${c.name}: ${skillName(skill)} ${c.skills[skill]} -> ${n} (GM edit).`);
+  c.skills[skill] = n;
+  commit();
+}
+function addItem(id) {
+  const c = charById(id), itemId = $("add-" + id).value;
+  const it = c.items.find(x => x.id === itemId);
+  if (it) it.qty++; else c.items.push({ id: itemId, qty: 1 });
+  log(`${c.name} takes ${itemName(itemId)}.`);
+  commit();
+}
+function removeItem(id, i) {
+  const c = charById(id), it = c.items[i];
+  if (it.qty > 1) it.qty--; else c.items.splice(i, 1);
+  log(`${c.name} drops ${itemName(it.id)}.`);
+  commit();
+}
+function removeChar(id) {
+  const c = charById(id);
+  if (!confirm(`Remove ${c.name} from the party?`)) return;
+  S.party = S.party.filter(x => x !== c);
+  log(`Removed ${c.name}.`);
+  commit();
+}
+
+// ------------------------------------------------------------ practice and failures
+/** Award Practice (1 per skill per scene) and note failures for Learning From Failure. */
+function afterRoll(c, skill, result, practice, ignoreLimit = false) {
+  if (!c) return "";
+  const notes = [];
+  if (practice) {
+    const r = E.awardPractice(c, skill, { encounter: S.scene, ignoreLimit });
+    Object.assign(c, r.character);
+    notes.push(r.awarded ? `+1 Practice in ${skillName(skill)} (${c.practice[skill]}/${E.practiceRequired(c.skills[skill])})`
+                         : `no Practice: already earned in ${skillName(skill)} this scene`);
+  }
+  if (result && !result.success && !c.failedThisSession.includes(skill)) {
+    Object.assign(c, E.recordFailure(c, skill));
+    notes.push(`${skillName(skill)} failure noted for end of session`);
+  }
+  return notes.length ? "\n" + notes.join("; ") : "";
+}
+
+// ------------------------------------------------------------ checks
+function partyOptions(extra) {
+  return [...(extra || []), ...S.party.map(c => ({ value: c.id, label: c.name + (c.dead ? " (dead)" : c.health <= 0 ? " (down)" : "") }))];
+}
+function renderChecks() {
+  fillSelect($("ckWho"), partyOptions([{ value: "", label: "(no one: type the skill value)" }]), S.party[0] ? S.party[0].id : "");
+  const c = charById($("ckWho").value);
+  $("ckValue").placeholder = c ? String(c.skills[$("ckSkill").value] || 0) : "value";
+}
+function doCheck() {
+  try {
+    const c = charById($("ckWho").value), skill = $("ckSkill").value;
+    const typed = $("ckValue").value.trim();
+    const value = typed !== "" ? Number(typed) : c ? c.skills[skill] || 0 : NaN;
+    if (!Number.isFinite(value)) throw new Error("Pick a character or type a skill value.");
+    if (c && (c.dead || c.health <= 0)) throw new Error(`${c.name} is ${c.dead ? "dead" : "Incapacitated"} and cannot act.`);
+    const opp = $("ckOpp").value.trim();
+    const res = opp === "" ? 0 : E.resistance(Number(opp));
+    const r = E.resolve({ skill: value, roll: takeRoll("ckRoll"), difficulty: $("ckDiff").value,
+                          tierModifier: Number($("ckTier").value), resistance: res });
+    const who = c ? c.name : "Check";
+    let text = `${who}: ${skillName(skill)} ${value}, ${diffLabel($("ckDiff").value)}` +
+               (Number($("ckTier").value) ? `, tier ${signed(Number($("ckTier").value))}` : "") +
+               (opp !== "" ? `, Resistance ${res}` : "") + "\n" + describe(r);
+    text += afterRoll(c, skill, r, $("ckPractice").checked && !!c);
+    show("ckResult", text, r.success);
+    log(text.replace(/\n/g, " | "));
+    commit();
+  } catch (e) { show("ckResult", e.message, false); }
+}
+
+function hazardChanged() {
+  const h = E.hazard($("hzHazard").value);
+  const d = E.hazardDifficulty(h), da = E.hazardDifficulty(h, { aid: true });
+  $("hzInfo").innerHTML = `${esc(cap(h.severity))} hazard: ${diffLabel(d.difficulty)}${d.tierModifier ? ", " + d.tierModifier + " Tier" : ""}.
+    With an aid: ${diffLabel(da.difficulty)}.` + (h.aids ? ` Aids: ${esc((h.aids.examples || []).join(", "))}.` : "") +
+    (h.suggestedSkills ? ` Suggested skill: ${h.suggestedSkills.map(skillName).join(", ")}.` : "");
+  if (h.suggestedSkills) $("hzSkill").value = h.suggestedSkills[0];
+}
+function doHazard() {
+  try {
+    const c = charById($("hzWho").value), skill = $("hzSkill").value;
+    if (!c) throw new Error("Pick who faces the hazard.");
+    if (c.dead || c.health <= 0) throw new Error(`${c.name} cannot act.`);
+    const h = E.hazard($("hzHazard").value);
+    const r = E.resolveHazard(h, { skill: c.skills[skill] || 0, roll: takeRoll("hzRoll"),
+                                   aid: $("hzAid").checked, tierModifier: Number($("hzTier").value) });
+    let text = `${c.name} vs ${h.name}: ${skillName(skill)} ${c.skills[skill] || 0}, ${diffLabel(r.difficulty)}` +
+               (r.tierModifier ? `, tier ${signed(r.tierModifier)}` : "") + ($("hzAid").checked ? ", with aid" : "") +
+               "\n" + describe(r.result);
+    text += afterRoll(c, skill, r.result, $("hzPractice").checked);
+    show("hzResult", text, r.result.success);
+    log(text.replace(/\n/g, " | "));
+    commit();
+  } catch (e) { show("hzResult", e.message, false); }
+}
+
+// ------------------------------------------------------------ combat setup
+function creatureLabel(cr) { return `${cr.name} (TL ${cr.tl}${cr.origin === "native" ? ", native" : ""})`; }
+
+function renderSetup() {
+  const setup = S.setup;
+  if (!Array.isArray(setup.out)) setup.out = [];
+  $("cbParty").innerHTML = S.party.map(c =>
+    `<label style="margin-right:12px"><input type="checkbox" ${!setup.out.includes(c.id) && !c.dead && c.health > 0 ? "checked" : ""}
+      ${c.dead || c.health <= 0 ? "disabled" : ""} onchange="toggleSetupParty('${c.id}',this.checked)"> ${esc(c.name)}</label>`).join("") ||
+    "<span class='hint'>No party yet.</span>";
+  const sorted = [...DATA.creatures].sort((a, b) => a.tl - b.tl);
+  fillSelect($("cbCreature"), [
+    ...sorted.filter(c => c.origin === "native").map(c => ({ value: c.id, label: creatureLabel(c) })),
+    ...sorted.filter(c => c.origin !== "native").map(c => ({ value: c.id, label: creatureLabel(c) + " exotic" }))]);
+  fillSelect($("cbNpc"), NPC_ROLES.map(r => ({ value: r.key, label: r.label })));
+  $("cbEnemies").innerHTML = setup.enemies.map((e, i) =>
+    `<div>${esc(e.name)} <span class="hint">TL ${enemyTL(e)}</span> <button class="small grey" onclick="removeEnemy(${i})">x</button></div>`).join("") ||
+    "<span class='hint'>No enemies yet.</span>";
+  renderThreat();
+}
+/** Party members taking part: everyone able to fight who is not unticked. */
+function setupParty() { return S.party.filter(c => !c.dead && c.health > 0 && !(S.setup.out || []).includes(c.id)); }
+function toggleSetupParty(id, on) {
+  S.setup.out = S.setup.out.filter(x => x !== id);
+  if (!on) S.setup.out.push(id);
+  commit();
+}
+function addEnemy() {
+  const cr = creatureById($("cbCreature").value), n = Math.max(1, Math.floor(Number($("cbCount").value) || 1));
+  for (let i = 0; i < n; i++) S.setup.enemies.push({ kind: "creature", creatureId: cr.id, name: cr.name });
+  numberEnemies();
+  commit();
+}
+function addEnemyNpc() {
+  const role = npcRole($("cbNpc").value);
+  S.setup.enemies.push({ kind: "npc", templateId: role.key, name: role.label });
+  numberEnemies();
+  commit();
+}
+function numberEnemies() {
+  const base = e => (e.kind === "creature" ? creatureById(e.creatureId).name : npcRole(e.templateId).label);
+  const counts = {};
+  S.setup.enemies.forEach(e => { counts[base(e)] = (counts[base(e)] || 0) + 1; });
+  const seen = {};
+  S.setup.enemies.forEach(e => { const b = base(e); seen[b] = (seen[b] || 0) + 1; e.name = counts[b] > 1 ? `${b} ${seen[b]}` : b; });
+}
+function removeEnemy(i) { S.setup.enemies.splice(i, 1); numberEnemies(); commit(); }
+
+function enemyTemplateUnit(e) {
+  if (e.kind === "creature") {
+    const cr = creatureById(e.creatureId);
+    return { strike: cr.skills.strike, throw: cr.skills.throw, dodge: cr.skills.dodge, damage: cr.damage, armor: cr.armor, health: cr.health };
+  }
+  return npcFromTemplate(e.templateId, e.name, "preview");
+}
+/** Creatures: the measured tl from the data (authoritative). NPCs: the formula with their best weapon. */
+function enemyTL(e) {
+  if (e.kind === "creature") return creatureById(e.creatureId).tl;
+  return charTL(enemyTemplateUnit(e));
+}
+
+function renderThreat() {
+  const party = setupParty();
+  const partyTL = party.reduce((a, c) => a + charTL(c), 0);
+  const enemyTLsum = S.setup.enemies.reduce((a, e) => a + enemyTL(e), 0);
+  let html = `Party TL <b>${partyTL}</b> (${party.map(c => `${esc(c.name)} ${charTL(c)}`).join(", ") || "none"})<br>Enemy TL <b>${enemyTLsum}</b>`;
+  if (partyTL > 0 && enemyTLsum > 0) {
+    const ratio = enemyTLsum / partyTL, band = E.difficulty(ratio);
+    html += `<br>Enemy / Party = <b>${Math.round(ratio * 100)}%</b>: <b>${esc(band.name)}</b>, about ${Math.round(E.guideWinChance(ratio))}% party win chance (simulated guide).`;
+  }
+  const warn = [];
+  const kinds = [...new Map(S.setup.enemies.filter(e => e.kind === "creature").map(e => [e.creatureId, e])).values()];
+  for (const e of kinds) {
+    const cr = creatureById(e.creatureId);
+    const def = { dodge: cr.skills.dodge, armor: cr.armor };
+    const anyone = party.some(c => weaponOptions(c).some(w => E.canHurt(charUnit(c, w), def, { mode: w.mode })));
+    if (party.length && !anyone) warn.push(`No one in the party can hurt the ${cr.name} (Dodge ${cr.skills.dodge || 0}, Armor ${cr.armor}): Deadly whatever the TL.`);
+  }
+  if (warn.length) html += `<div class="warn">${warn.map(esc).join("<br>")}</div>`;
+  html += `<p class="hint">Bands: up to 75% Easy, 90% Easy to Fair, 110% Fair, 150% Dangerous, above Deadly. Creature TLs are the measured values.</p>`;
+  $("cbSummary").innerHTML = html;
+}
+
+// ------------------------------------------------------------ combat
+/*
+ * S.combat = { name, round, turn (index in order), order: [unit ids],
+ *   units: { id: unit }, engaged: { "a>b": true }, packTarget: id, venom: [unit ids], log: [] }
+ * Party units point at a party member (ref) and read/write its Health there.
+ */
+const C = () => S.combat;
+const unitOf = id => C().units[id];
+function health(u) { if (u.ref) { const c = charById(u.ref); return { health: c.health, maxHealth: c.maxHealth, dead: !!c.dead }; }
+                     return { health: u.health, maxHealth: u.maxHealth, dead: !!u.dead }; }
+function setHealth(u, p) { if (u.ref) Object.assign(charById(u.ref), { health: p.health, dead: !!p.dead }); else Object.assign(u, { health: p.health, dead: !!p.dead }); }
+const isOut = u => { const h = health(u); return h.dead || h.health <= 0 || u.fled; };
+const skillsOf = u => (u.ref ? charById(u.ref).skills : u.skills);
+
+/** Engine unit for an attack or behavior decision. */
+function engineUnit(u, weapon) {
+  const h = health(u), sk = skillsOf(u);
+  const armor = u.ref ? armorOf(charById(u.ref)) : u.armor;
+  const damage = weapon && Number.isFinite(weapon.damage) ? weapon.damage : u.ref ? CAT.unarmed.damage : u.damage;
+  return { id: u.id, strike: sk.strike || 0, throw: sk.throw || 0, dodge: sk.dodge || 0, damage, armor,
+           traits: u.traits || [], behavior: u.behavior, health: h.health, maxHealth: h.maxHealth, dead: h.dead,
+           isolated: !!u.isolated, tl: u.tl, leader: !!u.leader };
+}
+
+function startCombat() {
+  const party = setupParty();
+  if (!party.length || !S.setup.enemies.length) { alert("Pick at least one party member and one enemy."); return; }
+  const units = {};
+  party.forEach(c => { const id = newId("u"); units[id] = { id, side: "party", ref: c.id, name: c.name }; });
+  S.setup.enemies.forEach(e => {
+    const id = newId("u");
+    if (e.kind === "creature") {
+      const cr = creatureById(e.creatureId);
+      units[id] = { id, side: "enemy", name: e.name, creatureId: cr.id, health: cr.health, maxHealth: cr.health,
+                    armor: cr.armor, damage: cr.damage, skills: { ...cr.skills }, traits: [...(cr.traits || [])],
+                    behavior: cr.behavior ? { ...cr.behavior } : null, tl: cr.tl };
+    } else {
+      const c = npcFromTemplate(e.templateId, e.name, "tmp");
+      const best = weaponOptions(c).sort((a, b) => b.damage - a.damage)[0];
+      units[id] = { id, side: "enemy", name: e.name, npc: true, health: c.health, maxHealth: c.maxHealth,
+                    armor: armorOf(c), damage: best.damage, weapons: weaponOptions(c), skills: c.skills, traits: [], items: c.items };
+    }
+  });
+  Object.values(units).forEach(u => { u.init = E.d100(Math.random); u.tie = Math.random(); });
+  S.combat = { name: $("cbName").value.trim() || "Fight", round: 1, turn: 0, order: [], units, engaged: {}, packTarget: null,
+               venom: [], log: [], ended: false };
+  sortOrder();
+  setScene(S.combat.name + " (day " + S.day + ")", true);
+  clog(`Initiative: ${S.combat.order.map(id => `${unitOf(id).name} ${unitOf(id).init}`).join(", ")}`);
+  S.setup.enemies = [];
+  selectTurnDefaults();
+  commit();
+}
+function sortOrder() {
+  const c = C();
+  c.order = Object.keys(c.units).sort((a, b) => (c.units[a].init - c.units[b].init) || (c.units[a].tie - c.units[b].tie));
+}
+function resortInitiative() {
+  const cur = C().order[C().turn];
+  document.querySelectorAll("#cbOrder input.init").forEach(i => { const n = Number(i.value); if (Number.isFinite(n)) unitOf(i.dataset.id).init = n; });
+  sortOrder();
+  C().turn = Math.max(0, C().order.indexOf(cur));
+  clog("Initiative re-sorted.");
+  commit();
+}
+function clog(text) { C().log.unshift(`R${C().round}: ${text}`); log(`[${C().name}] ${text}`); }
+
+function nextTurn() {
+  const c = C(), n = c.order.length;
+  if (c.order.every(id => isOut(unitOf(id)))) return;
+  for (let i = 0; i < n; i++) {
+    c.turn++;
+    if (c.turn >= n) { c.turn = 0; c.round++; }
+    if (!isOut(unitOf(c.order[c.turn]))) break;
+  }
+  selectTurnDefaults();
+  commit();
+}
+function enemiesOf(u) { return Object.values(C().units).filter(x => x.side !== u.side && !x.fled); }
+
+/** Behavior suggestion for a creature (target and retreat). */
+function behaviorAdvice(u) {
+  if (!u.behavior) return null;
+  const me = engineUnit(u);
+  const foes = enemiesOf(u).map(x => engineUnit(x));
+  const b = E.behavior(me);
+  const target = E.chooseTarget(me, foes, { packTarget: C().packTarget || undefined });
+  const group = Object.values(C().units).filter(x => x.side === u.side && !x.fled).map(x => (x === u ? me : engineUnit(x)));
+  const r = E.shouldRetreat(me, { group });
+  return { b, target, retreat: r };
+}
+
+function selectTurnDefaults() {
+  const c = C(), cur = unitOf(c.order[c.turn]);
+  if (!cur) return;
+  renderCombat();
+  $("atAttacker").value = cur.id;
+  attackerChanged(true);
+}
+function attackerChanged(noCommit) {
+  const u = unitOf($("atAttacker").value);
+  if (!u) return;
+  const advice = behaviorAdvice(u);
+  const foes = enemiesOf(u).filter(x => !health(x).dead);
+  const pick = advice && advice.target ? advice.target.id : (foes.find(x => !isOut(x)) || foes[0] || {}).id;
+  renderAttack();
+  if (pick) $("atTarget").value = pick;
+  renderAttack();
+}
+
+const FLAG_LABELS = {
+  attacksBeforeDetected: "Attacks before being detected (Ambusher)",
+  movedAtLeast2HexesBeforeAttack: "Moved 2+ hexes before attacking (Charger)",
+  firstEngagedInCombat: "Target first engaged (Fearsome: -1 Tier)",
+  adjacentToAnotherPackHunter: "Target adjacent to another Pack Hunter (+1 Resistance)"
+};
+function renderAttack() {
+  const c = C();
+  if (!c) return;
+  const all = c.order.map(unitOf);
+  fillSelect($("atAttacker"), all.map(u => ({ value: u.id, label: u.name + (isOut(u) ? " (out)" : "") })));
+  const a = unitOf($("atAttacker").value);
+  if (!a) return;
+  fillSelect($("atTarget"), enemiesOf(a).filter(x => !health(x).dead).map(u => ({ value: u.id, label: u.name + (health(u).health <= 0 ? " (down)" : "") })));
+  const weapons = a.ref ? weaponOptions(charById(a.ref)) : a.npc ? a.weapons : [{ value: "natural", label: `Natural attack (dmg ${a.damage})`, mode: "melee" }];
+  const best = [...weapons].sort((x, y) => y.damage - x.damage)[0];
+  fillSelect($("atWeapon"), weapons, best && best.value);
+  if ($("atWeapon").dataset.attacker !== a.id) {   // new attacker: start on their best weapon
+    if (best) $("atWeapon").value = best.value;
+    $("atWeapon").dataset.attacker = a.id;
+  }
+  const t = unitOf($("atTarget").value);
+  // Situation flags from conditional traits with a "when".
+  const flags = [];
+  for (const tid of a.traits || []) {
+    const td = E.traitDef(tid);
+    if (td.kind === "conditional" && td.when && td.appliesTo === "attack" && FLAG_LABELS[td.when]) flags.push({ side: "a", when: td.when, on: false });
+  }
+  if (t) {
+    for (const tid of t.traits || []) {
+      const td = E.traitDef(tid);
+      if (td.kind !== "conditional" || !td.when || !FLAG_LABELS[td.when] || td.against) continue;
+      let on = false;
+      if (td.when === "firstEngagedInCombat") on = !c.engaged[a.id + ">" + t.id];
+      if (td.when === "adjacentToAnotherPackHunter") on = Object.values(c.units).some(x => x !== t && x.side === t.side && !isOut(x) && (x.traits || []).includes(tid));
+      flags.push({ side: "d", when: td.when, on });
+    }
+  }
+  $("atFlags").innerHTML = flags.map(f =>
+    `<label><input type="checkbox" class="atFlag" data-side="${f.side}" data-when="${f.when}" ${f.on ? "checked" : ""}> ${esc(FLAG_LABELS[f.when])}</label>`).join("");
+  // Behavior hint for creatures.
+  const adv = behaviorAdvice(a);
+  let hint = "";
+  if (adv) {
+    hint = `<b>${esc(adv.b.name)}</b>: ${esc(adv.b.text || "")}<br>Suggested target: <b>${esc(adv.target ? unitOf(adv.target.id).name : "none allowed")}</b>.`;
+    if (adv.retreat.retreat) hint += ` <span class="warn">Retreats now (${esc(adv.retreat.reasons.join(", "))}).</span> <button class="small grey" onclick="flee('${a.id}')">Mark fled</button>`;
+  }
+  if (t) {
+    const w = weapons.find(x => x.value === $("atWeapon").value) || weapons[0];
+    const au = engineUnit(a, w), du = engineUnit(t);
+    const res = E.resistance(du.dodge);
+    hint += `<br>${esc(t.name)}: Dodge ${du.dodge} (Resistance ${res}), Armor ${du.armor}.` +
+            (E.canHurt(au, du, { mode: w && w.mode }) ? "" : ` <span class="warn">${esc(a.name)} cannot hurt ${esc(t.name)} with this attack.</span>`);
+  }
+  $("atHint").innerHTML = hint;
+}
+
+function doAttack() {
+  try {
+    const c = C(), a = unitOf($("atAttacker").value), t = unitOf($("atTarget").value);
+    if (!a || !t) throw new Error("Pick an attacker and a target.");
+    if (isOut(a)) throw new Error(`${a.name} cannot act.`);
+    const weapons = a.ref ? weaponOptions(charById(a.ref)) : a.npc ? a.weapons : [{ value: "natural", mode: "melee", damage: a.damage }];
+    const w = weapons.find(x => x.value === $("atWeapon").value) || weapons[0];
+    const au = engineUnit(a, w), du = engineUnit(t);
+    const attackerFlags = {}, defenderFlags = {};
+    document.querySelectorAll(".atFlag").forEach(f => { if (f.checked) (f.dataset.side === "a" ? attackerFlags : defenderFlags)[f.dataset.when] = true; });
+    const tm = E.attackTraitModifiers(au, du, { attackerFlags, defenderFlags });
+    const tierModifier = tm.tierModifier + Number($("atTier").value);
+    const roll = takeRoll("atRoll");
+    const skillVal = E.attackSkill(au, w.mode);
+    const r = E.resolve({ skill: skillVal, roll, difficulty: $("atDiff").value, tierModifier,
+                          resistance: E.resistance(du.dodge) + tm.resistanceModifier });
+    const damage = r.success ? E.damageFor(au, du, r.step) : 0;
+    const attackSkillId = RULES.combat.attackSkills[w.mode];
+    let text = `${a.name} attacks ${t.name} (${skillName(attackSkillId)} ${skillVal}, ${diffLabel($("atDiff").value)}` +
+               `, Resistance ${E.resistance(du.dodge) + tm.resistanceModifier}${tierModifier ? ", tier " + signed(tierModifier) : ""}` +
+               `${tm.traits.length ? ", traits: " + tm.traits.join(", ") : ""})\n${describe(r)}`;
+    c.engaged[a.id + ">" + t.id] = true;
+    if (r.success) {
+      const before = health(t);
+      const res = E.applyDamage({ health: before.health, maxHealth: before.maxHealth, dead: before.dead }, damage);
+      setHealth(t, res.patient);
+      text += `\n${damage} damage. ${t.name}: ${before.health} -> ${res.patient.health}/${before.maxHealth} ` +
+              `${cap(stateOf(res.patient.health, before.maxHealth, res.patient.dead))}` + (res.died ? " - DIES" : "");
+      if ((a.traits || []).includes("venomous") && !c.venom.includes(t.id) && !res.patient.dead) {
+        c.venom.push(t.id);
+        text += `\n${t.name} is envenomed (one Venom roll at the end of the encounter).`;
+      }
+    }
+    if ((a.traits || []).includes("packHunter")) c.packTarget = t.id;
+    if (a.ref) text += afterRoll(charById(a.ref), attackSkillId, r, $("atPractice").checked);
+    show("atResult", text, r.success);
+    clog(text.replace(/\n/g, " | "));
+    commit();
+  } catch (e) { show("atResult", e.message, false); }
+}
+function flee(id) { const u = unitOf(id); u.fled = true; clog(`${u.name} flees.`); commit(); }
+function setUnitFlag(id, key, on) { unitOf(id)[key] = on; commit(); }
+function adjustUnit(id, delta) {
+  const u = unitOf(id), h = health(u);
+  if (delta < 0) setHealth(u, E.applyDamage(h, -delta).patient);
+  else if (!h.dead) setHealth(u, { ...h, health: Math.min(h.maxHealth, h.health + delta) });
+  clog(`${u.name} Health ${h.health} -> ${health(u).health} (GM).`);
+  commit();
+}
+
+function renderCombat() {
+  const c = C();
+  $("cbSetup").style.display = c ? "none" : "";
+  $("cbRun").style.display = c && !c.ended ? "" : "none";
+  $("cbEnd").style.display = c && c.ended ? "" : "none";
+  if (!c) { renderSetup(); return; }
+  if (c.ended) { renderCombatEnd(); return; }
+  const cur = c.order[c.turn];
+  $("cbHeader").innerHTML = `<b>${esc(c.name)}</b> &nbsp; Round ${c.round} &nbsp; Turn: <b>${esc(unitOf(cur).name)}</b>`;
+  $("cbOrder").innerHTML = `<table><tr><th>Init</th><th>Name</th><th>Health</th><th>State</th><th>Isolated</th><th></th></tr>` +
+    c.order.map(id => {
+      const u = unitOf(id), h = health(u), st = u.fled ? "fled" : stateOf(h.health, h.maxHealth, h.dead);
+      return `<tr class="${id === cur ? "current" : ""} ${isOut(u) ? "out" : ""}">
+        <td><input class="init" data-id="${id}" type="number" value="${u.init}" style="width:46px"></td>
+        <td>${u.side === "party" ? "" : "&#9876; "}${esc(u.name)}</td>
+        <td>${h.health}/${h.maxHealth} <button class="small grey" onclick="adjustUnit('${id}',-1)">-1</button><button class="small grey" onclick="adjustUnit('${id}',1)">+1</button></td>
+        <td class="state-${st}">${cap(st)}${c.venom.includes(id) ? " (venom)" : ""}</td>
+        <td><input type="checkbox" ${u.isolated ? "checked" : ""} onchange="setUnitFlag('${id}','isolated',this.checked)"></td>
+        <td>${u.side === "enemy" && !u.fled ? `<button class="small grey" onclick="flee('${id}')">Fled</button>` : ""}</td></tr>`;
+    }).join("") + "</table>";
+  renderAttack();
+  $("cbLog").textContent = c.log.join("\n");
+}
+
+function endCombat() {
+  if (!confirm("End the combat?")) return;
+  C().ended = true;
+  clog("Combat ends.");
+  commit();
+}
+function renderCombatEnd() {
+  const c = C();
+  const v = c.venom.map(unitOf).filter(u => !health(u).dead);
+  $("cbVenom").innerHTML = v.length ? `<h3>Venom</h3><p class="hint">One Survival or First Aid roll per victim. Success negates all effects.</p>` +
+    v.map(u => {
+      const sk = skillsOf(u);
+      const bestSkill = (sk.firstAid || 0) > (sk.survival || 0) ? "firstAid" : "survival";
+      return `<div class="form" id="vn-${u.id}">${esc(u.name)}
+        <select id="vnSkill-${u.id}"><option value="survival" ${bestSkill === "survival" ? "selected" : ""}>Survival ${sk.survival || 0}</option>
+        <option value="firstAid" ${bestSkill === "firstAid" ? "selected" : ""}>First Aid ${sk.firstAid || 0}</option></select>
+        <label>Roll <input id="vnRoll-${u.id}" class="roll" type="number"></label>
+        <button onclick="doVenom('${u.id}')">Roll Venom</button></div>`;
+    }).join("") : "";
+  const down = Object.values(c.units).filter(u => u.side === "enemy" && u.creatureId && (health(u).dead || health(u).health <= 0));
+  $("cbOutcome").innerHTML = `<h3>Outcome</h3>` + Object.values(c.units).map(u => {
+    const h = health(u);
+    return `${esc(u.name)}: ${u.fled ? "fled" : cap(stateOf(h.health, h.maxHealth, h.dead)) + ` (${h.health}/${h.maxHealth})`}`;
+  }).join("<br>") + (down.length ? `<p>Defeated creatures (${down.map(u => esc(u.name)).join(", ")}) go to Harvest on the Crafting tab.</p>` : "") +
+    `<p class="hint">Creatures left at 0 Health are treated as killed for harvesting.</p><div class="result" id="vnResult"></div>`;
+}
+function doVenom(id) {
+  try {
+    const u = unitOf(id), skill = $("vnSkill-" + id).value, sk = skillsOf(u), h = health(u);
+    const r = E.resolveVenom({ health: h.health, maxHealth: h.maxHealth }, { skill: sk[skill] || 0, roll: takeRoll("vnRoll-" + id) });
+    setHealth(u, { ...h, health: r.patient.health, dead: !!r.patient.dead });
+    C().venom = C().venom.filter(x => x !== id);
+    const text = `${u.name} Venom (${skillName(skill)} ${sk[skill] || 0}): ${describe(r.result)}` +
+                 (r.result.success ? " - no effect." : r.patient.dead ? " - already at 0 Health: the venom kills." : ` - loses ${r.healthLost} Health${r.incapacitated ? ", Incapacitated" : ""}.`);
+    if (u.ref) afterRoll(charById(u.ref), skill, r.result, true);
+    clog(text);
+    commit();
+    show("vnResult", text, r.result.success);
+  } catch (e) { alert(e.message); }
+}
+function finishCombat() {
+  const c = C();
+  Object.values(c.units).filter(u => u.side === "enemy" && u.creatureId && (health(u).dead || health(u).health <= 0))
+    .forEach(u => S.defeated.push({ id: newId("d"), name: u.name, creatureId: u.creatureId, day: S.day }));
+  S.combat = null;
+  S.setup.out = [];
+  commit();
+}
+
+// ------------------------------------------------------------ healing
+function renderHealing() {
+  $("dayNo").textContent = S.day;
+  $("hlList").innerHTML = S.party.length ? `<table><tr><th>Name</th><th>Health</th><th>State</th><th>First Aid today</th><th>Rest</th><th>Damage / heal</th></tr>` +
+    S.party.map(c => {
+      const st = stateOf(c.health, c.maxHealth, c.dead);
+      return `<tr><td>${esc(c.name)}</td><td>${c.health}/${c.maxHealth}</td><td class="state-${st}">${cap(st)}</td>
+        <td>${c.firstAidDay === S.day ? "done" : ""}</td>
+        <td><button class="small" onclick="rest('${c.id}')">Full rest</button></td>
+        <td><input id="dmg-${c.id}" type="number" value="1" style="width:44px">
+          <button class="small red" onclick="hurt('${c.id}')">Damage</button>
+          <button class="small green" onclick="heal('${c.id}')">Heal</button></td></tr>`;
+    }).join("") + "</table>" : "<p class='hint'>No party.</p>";
+  const healer = charById($("faHealer").value);
+  if (healer && $("faHealer").dataset.last !== healer.id) { $("faKit").checked = has(healer, "medical_kit"); $("faHealer").dataset.last = healer.id; }
+}
+function rest(id, quiet) {
+  const c = charById(id), r = E.naturalRecovery({ health: c.health, maxHealth: c.maxHealth, dead: c.dead });
+  c.health = r.patient.health;
+  const text = r.reason === "incapacitated" ? `${c.name} rests but is Incapacitated: First Aid must succeed first.`
+             : r.reason === "dead" ? `${c.name} is dead.` : `${c.name} rests: +${r.healed} Health (${c.health}/${c.maxHealth}).`;
+  log(text);
+  if (!quiet) commit();
+}
+function restAll() { S.party.forEach(c => rest(c.id, true)); commit(); }
+function hurt(id) {
+  const c = charById(id), n = Math.max(0, Math.floor(Number($("dmg-" + id).value) || 0));
+  const r = E.applyDamage({ health: c.health, maxHealth: c.maxHealth, dead: c.dead }, n);
+  c.health = r.patient.health; c.dead = !!r.patient.dead;
+  log(`${c.name} takes ${n} damage (${c.health}/${c.maxHealth})${r.died ? " and DIES" : ""}.`);
+  commit();
+}
+function heal(id) {
+  const c = charById(id), n = Math.max(0, Math.floor(Number($("dmg-" + id).value) || 0));
+  if (c.dead) return;
+  c.health = Math.min(c.maxHealth, c.health + n);
+  log(`${c.name} healed ${n} (GM) (${c.health}/${c.maxHealth}).`);
+  commit();
+}
+function doFirstAid() {
+  try {
+    const healer = charById($("faHealer").value), p = charById($("faPatient").value);
+    if (!healer || !p) throw new Error("Pick a healer and a patient.");
+    if (healer.dead || healer.health <= 0) throw new Error(`${healer.name} cannot act.`);
+    const r = E.resolveFirstAid({ health: p.health, maxHealth: p.maxHealth, dead: p.dead, firstAidDay: p.firstAidDay },
+      { skill: healer.skills.firstAid || 0, roll: takeRoll("faRoll"), day: S.day, difficulty: $("faDiff").value,
+        tierModifier: $("faKit").checked ? 1 : 0 });
+    if (r.reason === "alreadyToday") throw new Error(`${p.name} has already had First Aid today (day ${S.day}).`);
+    if (r.reason === "dead") throw new Error(`${p.name} is dead.`);
+    p.health = r.patient.health; p.firstAidDay = r.patient.firstAidDay;
+    let text = `${healer.name} gives First Aid to ${p.name} (First Aid ${healer.skills.firstAid || 0}${$("faKit").checked ? ", Medical Kit" : ""})\n` +
+               describe(r.result) + (r.result.success ? `\n+${r.healed} Health (${p.health}/${p.maxHealth})` : "\nNo healing; the day's attempt is used.");
+    text += afterRoll(healer, "firstAid", r.result, $("faPractice").checked);
+    show("faResult", text, r.result.success);
+    log(text.replace(/\n/g, " | "));
+    commit();
+  } catch (e) { show("faResult", e.message, false); }
+}
+function nextDay() {
+  S.day++;
+  const spoiled = spoiledLots();
+  log(`Day ${S.day} begins.` + (spoiled.length ? ` Spoiled: ${spoiled.map(l => `${l.qty} ${itemName(l.resource)} (day ${l.day})`).join(", ")}.` : ""));
+  commit();
+}
+
+// ------------------------------------------------------------ stores, crafting, harvesting
+const spoils = id => CAT[id] && Number.isFinite(CAT[id].spoilsAfterDays);
+const isLotSpoiled = l => E.isSpoiled({ harvestDay: l.day, today: S.day, spoilsAfterDays: CAT[l.resource].spoilsAfterDays });
+const spoiledLots = () => S.stores.lots.filter(isLotSpoiled);
+/** Usable stock: plain counts plus unspoiled lots. */
+function inventory() {
+  const inv = { ...S.stores.counts };
+  S.stores.lots.filter(l => !isLotSpoiled(l)).forEach(l => { inv[l.resource] = (inv[l.resource] || 0) + l.qty; });
+  return inv;
+}
+function storeAdd(id, n) {
+  if (n <= 0) return;
+  if (spoils(id)) S.stores.lots.push({ resource: id, qty: n, day: S.day });
+  else S.stores.counts[id] = (S.stores.counts[id] || 0) + n;
+}
+/** Take n units, oldest unspoiled lots first. Returns how many were taken. */
+function storeTake(id, n) {
+  let left = n;
+  if (spoils(id)) {
+    const lots = S.stores.lots.filter(l => l.resource === id && !isLotSpoiled(l)).sort((a, b) => a.day - b.day);
+    for (const l of lots) { const k = Math.min(l.qty, left); l.qty -= k; left -= k; if (!left) break; }
+    S.stores.lots = S.stores.lots.filter(l => l.qty > 0);
+  } else {
+    const k = Math.min(S.stores.counts[id] || 0, left);
+    S.stores.counts[id] = (S.stores.counts[id] || 0) - k; left -= k;
+    if (!S.stores.counts[id]) delete S.stores.counts[id];
+  }
+  return n - left;
+}
+function addStore(sign) {
+  const id = $("stRes").value, n = Math.max(0, Math.floor(Number($("stQty").value) || 0));
+  if (sign > 0) { storeAdd(id, n); log(`Stores: +${n} ${itemName(id)}.`); }
+  else { const k = storeTake(id, n); log(`Stores: -${k} ${itemName(id)}.`); }
+  commit();
+}
+function dropSpoiled() {
+  const s = spoiledLots();
+  S.stores.lots = S.stores.lots.filter(l => !isLotSpoiled(l));
+  log(`Threw away spoiled: ${s.map(l => `${l.qty} ${itemName(l.resource)}`).join(", ")}.`);
+  commit();
+}
+
+const RECIPES = RULES.crafting.recipes;
+const recipeById = id => RECIPES.find(r => r.itemId === id);
+const matText = mats => mats.map(m => `${m.quantity} ${itemName(m.resource)}`).join(", ") || "nothing";
+
+function renderCraft() {
+  // Stores
+  const inv = inventory(), ids = Object.keys(inv).filter(id => inv[id] > 0).sort();
+  const spoiled = spoiledLots();
+  $("stores").innerHTML = (ids.length ? `<table><tr><th>Resource</th><th>Qty</th><th>Slots each</th></tr>` +
+    ids.map(id => `<tr><td>${esc(itemName(id))}</td><td>${inv[id]}</td><td>${CAT[id] ? CAT[id].slots : ""}</td></tr>`).join("") + "</table>"
+    : "<p class='hint'>Empty.</p>") +
+    S.stores.lots.filter(l => !isLotSpoiled(l)).map(l =>
+      `<div class="hint">${l.qty} ${esc(itemName(l.resource))} from day ${l.day}: spoils on day ${l.day + CAT[l.resource].spoilsAfterDays}.</div>`).join("") +
+    (spoiled.length ? `<div class="warn">Spoiled: ${spoiled.map(l => `${l.qty} ${esc(itemName(l.resource))} (day ${l.day})`).join(", ")}
+      <button class="small grey" onclick="dropSpoiled()">Throw away</button></div>` : "");
+  fillSelect($("stRes"), DATA_RESOURCES.map(r => ({ value: r.id, label: r.name })));
+  // Craft
+  fillSelect($("crRecipe"), RECIPES.map(r => ({ value: r.itemId, label: `${r.name} (${cap(r.difficulty)}, ${RULES.crafting.scales[r.scale]})` })));
+  fillSelect($("rpRecipe"), RECIPES.map(r => ({ value: r.itemId, label: r.name })));
+  const rec = recipeById($("crRecipe").value), crafter = charById($("crCrafter").value);
+  fillSelect($("crDiff"), [{ value: "", label: `Recipe (${cap(rec.difficulty)})` }, ...DIFFS.map(d => ({ value: d, label: diffLabel(d) }))]);
+  const tools = crafter ? crafter.items.map(it => it.id) : [];
+  const can = E.canCraft(rec, { inventory: inv, tools });
+  $("crInfo").innerHTML = `Needs ${esc(matText(rec.materials))}; tools: ${esc((rec.requiredTools || []).map(itemName).join(", ") || "none")}. ` +
+    `Time: ${esc(RULES.crafting.scales[rec.scale])}.` + (can.ok ? " <b>Ready.</b>" :
+    `<span class="warn"> Missing ${esc([...Object.entries(can.missingMaterials).map(([k, v]) => `${v} ${itemName(k)}`), ...can.missingTools.map(t => itemName(t) + " (crafter)")].join(", "))}.</span>`);
+  const rrec = recipeById($("rpRecipe").value), need = E.repairNeeds(rrec, $("rpSev").value);
+  $("rpInfo").textContent = `Repair: Craft, ${cap(need.difficulty)}; materials: ${matText(need.materials)}.`;
+  // Harvest
+  fillSelect($("hvSource"), [
+    ...S.defeated.map(d => ({ value: "d:" + d.id, label: `${d.name} (killed day ${d.day})` })),
+    ...DATA.creatures.filter(c => c.harvest).map(c => ({ value: "c:" + c.id, label: `${c.name} (any)` }))]);
+  const key = S.defeated.map(d => d.id).join(",");
+  if ($("hvSource").dataset.key !== key) {   // new kills: select the first one
+    if (S.defeated.length) $("hvSource").value = "d:" + S.defeated[0].id;
+    $("hvSource").dataset.key = key;
+  }
+  const hv = charById($("hvWho").value);
+  if (hv && $("hvWho").dataset.last !== hv.id) {
+    $("hvKit").checked = has(hv, "hunting_kit");
+    $("hvSkill").value = (hv.skills.track || 0) >= (hv.skills.survival || 0) ? "track" : "survival";
+    $("hvWho").dataset.last = hv.id;
+  }
+}
+const DATA_RESOURCES = Object.values(CAT).filter(i => i.type === "resource");
+
+function doCraft() {
+  try {
+    const c = charById($("crCrafter").value), rec = recipeById($("crRecipe").value);
+    if (!c) throw new Error("Pick a crafter.");
+    if (c.dead || c.health <= 0) throw new Error(`${c.name} cannot act.`);
+    const can = E.canCraft(rec, { inventory: inventory(), tools: c.items.map(it => it.id) });
+    if (!can.ok) throw new Error("Cannot start: missing materials or tools (see above).");
+    const r = E.resolveCraft(rec, { skill: c.skills.craft || 0, roll: takeRoll("crRoll"), difficulty: $("crDiff").value || undefined,
+                                    tierModifier: Number($("crTier").value) });
+    Object.entries(r.consumed).forEach(([id, n]) => storeTake(id, n));
+    const effect = RULES.crafting.results[r.result.tier];
+    let text = `${c.name} crafts ${rec.name} (Craft ${c.skills.craft || 0}, ${diffLabel($("crDiff").value || rec.difficulty)})\n${describe(r.result)}\n${effect.text}`;
+    if (r.completed) {
+      if (CAT[rec.itemId].type === "resource") storeAdd(rec.itemId, 1);
+      else { const it = c.items.find(x => x.id === rec.itemId); if (it) it.qty++; else c.items.push({ id: rec.itemId, qty: 1 }); }
+      text += `\nUsed ${matText(Object.entries(r.consumed).map(([resource, quantity]) => ({ resource, quantity })))}` +
+              (Object.keys(r.recovered).length ? `; recovered ${matText(Object.entries(r.recovered).map(([resource, quantity]) => ({ resource, quantity })))}` : "") +
+              `. Time: ${RULES.crafting.scales[rec.scale]}${r.timeFactor < 1 ? " x" + r.timeFactor : ""}.` +
+              `\n${itemName(rec.itemId)} goes to ${CAT[rec.itemId].type === "resource" ? "the stores" : c.name}.`;
+    } else if (Object.keys(r.lost).length) {
+      text += `\nLost ${matText(Object.entries(r.lost).map(([resource, quantity]) => ({ resource, quantity })))}.`;
+    }
+    text += afterRoll(c, "craft", r.result, $("crPractice").checked);
+    if (r.extraPractice) text += afterRoll(c, "craft", null, true, true);
+    show("crResult", text, r.result.success);
+    log(text.replace(/\n/g, " | "));
+    commit();
+  } catch (e) { show("crResult", e.message, false); }
+}
+function doRepair() {
+  try {
+    const c = charById($("rpWho").value), rec = recipeById($("rpRecipe").value), sev = $("rpSev").value;
+    if (!c) throw new Error("Pick who repairs.");
+    const need = E.repairNeeds(rec, sev), inv = inventory();
+    const short = need.materials.filter(m => (inv[m.resource] || 0) < m.quantity);
+    if (short.length) throw new Error(`Not enough in the stores: ${matText(short)}.`);
+    const r = E.resolve({ skill: c.skills.craft || 0, roll: takeRoll("rpRoll"), difficulty: need.difficulty });
+    let text = `${c.name} repairs ${rec.name} (${sev}, Craft ${c.skills.craft || 0}, ${diffLabel(need.difficulty)})\n${describe(r)}`;
+    if (r.success) { need.materials.forEach(m => storeTake(m.resource, m.quantity)); text += `\nRepaired. Used ${matText(need.materials)}.`; }
+    else text += "\nNot repaired (GM: failure tier consequences).";
+    text += afterRoll(c, "craft", r, $("rpPractice").checked);
+    show("rpResult", text, r.success);
+    log(text.replace(/\n/g, " | "));
+    commit();
+  } catch (e) { show("rpResult", e.message, false); }
+}
+function doHarvest() {
+  try {
+    const c = charById($("hvWho").value), src = $("hvSource").value, skill = $("hvSkill").value;
+    if (!c) throw new Error("Pick a harvester.");
+    if (c.dead || c.health <= 0) throw new Error(`${c.name} cannot act.`);
+    const [kind, id] = src.split(":");
+    const d = kind === "d" ? S.defeated.find(x => x.id === id) : null;
+    const cr = creatureById(d ? d.creatureId : id);
+    const r = E.resolveHarvest(cr.harvest, { skill: c.skills[skill] || 0, roll: takeRoll("hvRoll"), difficulty: $("hvDiff").value,
+                                             huntingKit: $("hvKit").checked });
+    let text = `${c.name} harvests ${d ? d.name : cr.name} (${skillName(skill)} ${c.skills[skill] || 0}${$("hvKit").checked ? ", Hunting Kit" : ""})\n${describe(r.result)}`;
+    if (r.result.success) {
+      Object.entries(r.yield).forEach(([res, n]) => storeAdd(res, n));
+      text += `\nYield: ${matText(Object.entries(r.yield).map(([resource, quantity]) => ({ resource, quantity })))}` +
+              (r.bonus.length ? ` (+1 ${r.bonus.map(itemName).join(", +1 ")})` : "") + ". Added to the stores.";
+    } else text += "\nNothing useful recovered.";
+    if (d) S.defeated = S.defeated.filter(x => x !== d);
+    text += afterRoll(c, skill, r.result, $("hvPractice").checked);
+    show("hvResult", text, r.result.success);
+    log(text.replace(/\n/g, " | "));
+    commit();
+  } catch (e) { show("hvResult", e.message, false); }
+}
+
+// ------------------------------------------------------------ session
+function renderSession() {
+  if (!S.party.length) { $("ssTable").innerHTML = "<p class='hint'>No party.</p>"; return; }
+  $("ssTable").innerHTML = `<table><tr><th>Name</th>${SKILL_IDS.map(id => `<th>${esc(skillName(id))}</th>`).join("")}</tr>` +
+    S.party.map(c => `<tr><td>${esc(c.name)}</td>${SKILL_IDS.map(id => {
+      const v = c.skills[id] || 0, p = c.practice[id] || 0;
+      return `<td>${v}${p ? ` <span class="hint">${p}/${E.practiceRequired(v)}</span>` : ""}${c.failedThisSession.includes(id) ? " *" : ""}</td>`;
+    }).join("")}</tr>`).join("") + "</table>";
+}
+function manualPractice() {
+  const c = charById($("apWho").value);
+  if (!c) return;
+  const note = afterRoll(c, $("apSkill").value, null, true, $("apIgnore").checked).trim();
+  log(`${c.name}: ${note} (GM award)`);
+  commit();
+}
+function manualFailure() {
+  const c = charById($("apWho").value);
+  if (!c) return;
+  Object.assign(c, E.recordFailure(c, $("apSkill").value));
+  log(`${c.name}: ${skillName($("apSkill").value)} failure noted (GM).`);
+  commit();
+}
+function endSession() {
+  if (!S.party.length || !confirm("End the session for the whole party?")) return;
+  const lines = [];
+  S.party.forEach(c => {
+    if (c.dead) return;
+    const r = E.endOfSession(c, Math.random);
+    Object.assign(c, r.character);
+    const learned = r.learned.map(l => `${skillName(l.skill)} roll ${l.roll}: ${l.gained ? "+1 Practice" : "nothing"}`);
+    const raised = r.raised.map(x => `${skillName(x.skill)} ${x.from} -> ${x.to}`);
+    lines.push(`${c.name}: ${learned.length ? "Learning From Failure: " + learned.join(", ") + ". " : ""}${raised.length ? "Raised: " + raised.join(", ") + "." : "No raises."}`);
+  });
+  const text = "End of session\n" + lines.join("\n");
+  show("ssResult", text, true);
+  log(text.replace(/\n/g, " | "));
+  newScene();
+}
+
+// ------------------------------------------------------------ scenes, files, log
+function setScene(name, quiet) { S.scene = name || ("Scene " + S.sceneNo); if (!quiet) { log(`Scene: ${S.scene}.`); commit(); } }
+function newScene() { S.sceneNo++; setScene("Scene " + S.sceneNo); }
+function exportState() {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `primitive-rpg-campaign-day${S.day}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importState(input) {
+  const f = input.files[0];
+  if (!f) return;
+  f.text().then(t => {
+    const data = JSON.parse(t);
+    if (!Array.isArray(data.party)) throw new Error("Not a GM tool save file.");
+    S = { ...freshState(), ...data };
+    log(`Loaded ${f.name}.`);
+    commit();
+  }).catch(e => alert("Could not load: " + e.message));
+  input.value = "";
+}
+function resetAll() {
+  if (!confirm("Erase the party, stores, combat and log? (Save to file first if you want to keep them.)")) return;
+  S = freshState();
+  commit();
+}
+function clearLog() { S.log = []; commit(); }
+function renderLog() {
+  $("logList").innerHTML = S.log.map(l => `<div><span class="hint">Day ${l.day} · ${esc(l.scene)}</span> ${esc(l.text)}</div>`).join("");
+}
+
+// ------------------------------------------------------------ render all
+function renderAll() {
+  $("dayNo").textContent = S.day;
+  if (document.activeElement !== $("sceneName")) $("sceneName").value = S.scene;
+  document.querySelectorAll(".partySel").forEach(el => fillSelect(el, partyOptions()));
+  renderParty();
+  renderChecks();
+  renderCombat();
+  renderHealing();
+  renderCraft();
+  renderSession();
+  renderLog();
+}
+
+function init() {
+  load();
+  document.querySelectorAll(".skillSel").forEach(el => fillSelect(el, DATA.skills.map(s => ({ value: s.id, label: s.name }))));
+  document.querySelectorAll(".diffSel").forEach(el => fillSelect(el, DIFFS.map(d => ({ value: d, label: diffLabel(d) })), "normal"));
+  document.querySelectorAll(".tierSel").forEach(el => fillSelect(el, [-2, -1, 0, 1, 2].map(n => ({ value: n, label: n ? signed(n) : "0" })), 0));
+  fillSelect($("hzHazard"), RULES.hazards.hazards.map(h => ({ value: h.id, label: `${h.name} (${h.severity})` })));
+  hazardChanged();
+  initBuilder();
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+  });
+  $("atWeapon").onchange = renderAttack;
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>

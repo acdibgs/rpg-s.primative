@@ -1,0 +1,67 @@
+// Build a new GM tool version from engine/gm.template.html.
+//   npm run build:gm -- 0.01
+// Inlines engine/engine.js, the rules YAML and the game data (creatures,
+// equipment, packages, NPC templates, skills) as JSON, so the result is one
+// self-contained HTML file that works offline. Writes src/tools/gmv<version>.html
+// and refuses to overwrite an existing version (old versions are never edited).
+const fs = require("fs");
+const path = require("path");
+const yaml = require("js-yaml");
+const loadRules = require("../engine/load-rules");
+
+const root = path.join(__dirname, "..");
+const dataDir = path.join(root, "app/data");
+const readYaml = file => yaml.load(fs.readFileSync(path.join(dataDir, file), "utf8"));
+
+/** Game data the GM tool needs besides the rules. */
+function loadGameData() {
+  const yamlFiles = dir => fs.readdirSync(path.join(dataDir, dir)).filter(f => /\.ya?ml$/.test(f)).sort();
+  const creatures = yamlFiles("creatures").map(f => readYaml("creatures/" + f));
+  const npcTemplates = yamlFiles("npc_templates")
+    .filter(f => f !== "competence.yaml")
+    .map(f => readYaml("npc_templates/" + f));
+  return {
+    creatures,
+    npcTemplates,
+    catalog: loadRules.loadCatalog(),
+    packages: readYaml("equipment/packages.yaml").packages,
+    skills: readYaml("skills/skills.yaml").skills
+  };
+}
+
+function build(version, outDir = path.join(root, "src/tools")) {
+  const out = path.join(outDir, `gmv${version}.html`);
+  if (fs.existsSync(out)) throw new Error(`${path.relative(root, out)} already exists. Pick a new version number.`);
+  const template = fs.readFileSync(path.join(root, "engine/gm.template.html"), "utf8");
+  const engine = fs.readFileSync(path.join(root, "engine/engine.js"), "utf8");
+  if (engine.includes("</script")) throw new Error("engine.js must not contain </script");
+  const json = v => JSON.stringify(v).replace(/<\//g, "<\\/");
+  const fill = (text, marker, value) => {
+    if (text.split(marker).length < 2) throw new Error("Template has no " + marker);
+    return text.split(marker).join(value);
+  };
+  let html = template;
+  html = fill(html, "{{VERSION}}", version);
+  html = fill(html, "/*{{ENGINE}}*/", engine);
+  html = fill(html, "/*{{RULES}}*/null", json(loadRules()));
+  html = fill(html, "/*{{DATA}}*/null", json(loadGameData()));
+  fs.writeFileSync(out, html);
+  return { out, bytes: html.length };
+}
+
+module.exports = { loadGameData, build };
+
+if (require.main === module) {
+  const version = process.argv[2];
+  if (!/^\d+\.\d+$/.test(version || "")) {
+    console.error("Usage: npm run build:gm -- <version>   e.g. 0.01");
+    process.exit(1);
+  }
+  try {
+    const { out, bytes } = build(version);
+    console.log(`Wrote ${path.relative(root, out)} (${bytes} bytes)`);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+}

@@ -13,11 +13,11 @@ app/
   schemas/ JSON schemas for the data
 maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
 src/
-  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html (built from the engine; no network needed)
-engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js (reads app/data/rules/*.yaml), sim.template.html (simulator source)
+  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.01.html. Both built from the engine; no network needed
+engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js (reads app/data/rules/*.yaml), sim.template.html (simulator source), gm.template.html (GM tool source)
 tests/     Engine tests (node:test). Run `npm test`.
 .github/workflows/
-scripts/   check-data.js: schema validation + TL drift check. build-sim.js: builds a new simulator version. Run `npm run check` (Node; ajv and js-yaml are dev dependencies).
+scripts/   check-data.js: schema validation + TL drift check. build-sim.js / build-gm.js: build a new simulator / GM tool version. Run `npm run check` (Node; ajv and js-yaml are dev dependencies).
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
 ```
 
@@ -94,13 +94,21 @@ Single self-contained HTML file (js-yaml embedded). Open it in a browser. Featur
 
 YAML import maps: name, health (number or {max,current}/{value}), skills.strike, skills.dodge, damage (default 6), armor (number or {value}); type Creature if `behavior` is present.
 
+## GM tool (src/tools/gmv0.01.html)
+
+A single HTML file for running a session at the table, built like the simulator: edit `engine/gm.template.html`, then `npm run build:gm -- N.NN` writes `src/tools/gmvN.NN.html` with the engine, rules and game data (creatures, equipment catalog, packages, NPC templates, skills) inlined. It refuses to overwrite a version. `tests/gm-tool.test.js` checks the build and that its scripts parse.
+
+Tabs: Party (character builder with affinities +10/+5/+0 and 15 points, starting packages, NPCs from templates, equipment, slots, Movement, TL), Checks & Hazards, Combat (encounter TL and difficulty band, cannot-hurt warning, initiative, attacks with trait situation flags, behavior target and retreat hints, Venom at the end), Healing (First Aid, full rest, day counter), Crafting & Harvest (party stores, raw Hide spoilage, craft, repair, harvest defeated creatures), Session (Practice table, end of session), Log. Every roll box takes a table roll or rolls d100 when blank. Practice is limited per skill per scene (the scene name is the engine's encounter id). Failures are noted automatically for Learning From Failure. State lives in the browser (localStorage) and can be saved to or loaded from a JSON file.
+
+Choices made in the tool (not rules): creature TL in encounters uses the measured `tl:` from the YAML; a character's TL uses current Health and the best weapon carried; a character's Armor is the best armor item carried; the Specialist template becomes one NPC role per profession (that equipment, skills at `skillStructure.other`; the GM sets the primary, secondary and supporting skills).
+
 ## Data notes
 
 - Every creature is `origin: native` (lives in the Alps in the setting) or `origin: exotic` (Ice Age or distant animals, legends only). Creature YAML fields: id, name, size, tl, origin, behavior {id,type}, traits[], health, armor, movement, damage, reach, skills{strike,dodge,...}, harvest{...}. A missing dodge means 0.
 - `traits.yaml` (16 traits) and `behaviors.yaml` (7 templates) are filled from the bestiary; stat traits are marked `kind: stat` (already in creature stats, never apply again). `npm run check` keeps them in step with the bestiary cards.
 - All data files are filled (Dec 2026). `rules/resolution.yaml` holds the success/failure tiers, difficulty and tier modifiers. Rules YAML keeps the rules wording where a value is GM judgment. `npm run check` validates every file and its cross-references (items, resources, skills, creatures, hazards, encounter TL sums and ratings, rules table bands).
 - Schemas (JSON Schema 2020-12) were fixed Dec 2026. Each `$id` is its path under `app/schemas/` (e.g. `actors/creature.schema.json`), so a relative `$ref` like `../core/behavior.schema.json` resolves. The creature schema is strict (`additionalProperties: false`, `tl` integer required, skill names limited to the 14 skills): add any new creature field to the schema. `skill.schema.json` covers both definitions and character values (`value` optional). All filled data (creatures, weapons, armor, toolkits, skills) validates with Ajv.
-- `src/index.html` is empty. `.gitignore` ignores `node_modules/`.
+- `src/index.html` is empty (the GM tool lives in src/tools). `.gitignore` ignores `node_modules/`.
 
 ## Open items
 
