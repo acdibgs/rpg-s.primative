@@ -20,6 +20,8 @@ tests/     Engine tests (node:test). Run `npm test`.
 .github/workflows/
 scripts/   check-data.js: schema validation + TL drift check. build-sim.js / build-gm.js: build a new simulator / GM tool version. Run `npm run check` (Node; ajv and js-yaml are dev dependencies).
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
+content-log.md   Content and art changes, one line each (newest first)
+proposals.md     Change requests (CR-nnn) from content and art; the rules side sets the status
 ```
 
 Key rules files in `rules/`: `rpg v0.3.3.md` (core), `rpg v0.4 beastiary.md` (filename spelling is intentional, do not rename), `encounters`, `adventuring`, `equipment`, `crafting`, `npcs`, `training adventure`, and `rpg v0.4 threat level.md` (TL plan), and `rpg v0.4 alpine world.md` (the setting: Copper Age Alps, about 3300 BCE, the Iceman's world; seasons, altitude bands, hazards, settlements, personas, encounter tables).
@@ -129,9 +131,9 @@ Two Claude sessions work in this repo. The **rules session** owns game rules and
 Rules for the content session:
 
 1. Re-read a file from disk right before you edit it, and make small targeted edits. Never save a whole file from an earlier copy: that silently reverts other work (this has happened to CLAUDE.md and the bestiary).
-2. Do not change game mechanics: core rules, difficulties, tiers, hazards, TL formula, crafting, slots, `app/data/rules/`, `app/schemas/`, `scripts/`, `engine/`, `tests/`, the simulator. Write proposals in a "Proposals" section of your content file instead, and say so in the log.
+2. Do not change game mechanics: core rules, difficulties, tiers, hazards, TL formula, crafting, slots, `app/data/rules/`, `app/schemas/`, `scripts/`, `engine/`, `tests/`, the simulator. Write a change request in `proposals.md` at the root instead (next CR number, date, what and why, Status Open); the rules side sets Accepted or Rejected. No Proposals sections in other files.
 3. In CLAUDE.md, only add lines (e.g. a new file in Layout or the TL list). Do not rewrite or remove existing lines.
-4. Log every create, update and delete in `content-log.md` (newest first): date, C/U/D, file, one-line summary, and "RULES?" if it touches or relies on a rule.
+4. Log every create, update and delete in `content-log.md` (newest first): date, C/U/D, file, one-line summary, and "RULES?" if it touches or relies on a rule. For a change request, one line pointing to it ("CR-002 in proposals.md").
 5. Run `npm run check` before you finish. A new data field needs a schema change: ask the rules session (log it as RULES?).
 6. Commit only your own files, with messages starting `content:`.
 
