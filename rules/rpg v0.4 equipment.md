@@ -114,6 +114,9 @@ The final effect of utility equipment is always determined by the circumstances 
 | Item | Slots | Notes |
 |--------|--------|--------|
 | Club | 2 | Primitive melee weapon |
+| Stone Axe | 2 | Hafted stone axe; tool and weapon |
+| Copper Axe | 2 | Rare. Same as a Stone Axe in a fight; status and trade. Made only by metalworkers |
+| Flint Knife | 1 | Small blade; tool and weapon |
 | Staff | 2 | Primitive reach weapon |
 | Spear | 2 | Melee or thrown weapon |
 | Bow | 2 | Ranged weapon |

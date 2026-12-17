@@ -20,7 +20,7 @@ test("slots carried: items, worn armor and quantities add up", () => {
 });
 
 test("unknown items are an error, not 0 slots", () => {
-  assert.throws(() => engine.slotsCarried(["copper_axe"], catalog), /Unknown item/);
+  assert.throws(() => engine.slotsCarried(["no_such_item"], catalog), /Unknown item/);
 });
 
 test("load states: 0-5 Unburdened, 6-10 Loaded, 11-15 Encumbered, 16+ Overloaded", () => {

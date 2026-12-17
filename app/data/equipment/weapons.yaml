@@ -24,6 +24,14 @@ weapons:
   actions:
   - throw
   slots: 1   # carried as a Rock Pouch
+- id: flint_knife
+  name: Flint Knife
+  type: weapon
+  damage: 4
+  reach: 1
+  actions:
+  - strike
+  slots: 1
 - id: dart
   name: Dart
   type: weapon
@@ -70,6 +78,22 @@ weapons:
   name: Club
   type: weapon
   damage: 6
+  reach: 1
+  actions:
+  - strike
+  slots: 2
+- id: stone_axe
+  name: Stone Axe
+  type: weapon
+  damage: 6
+  reach: 1
+  actions:
+  - strike
+  slots: 2
+- id: copper_axe
+  name: Copper Axe
+  type: weapon
+  damage: 6   # copper is no deadlier than stone; see crafting Repair: Copper
   reach: 1
   actions:
   - strike

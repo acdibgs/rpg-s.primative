@@ -150,7 +150,7 @@ A creature that the party cannot hurt (its Dodge is too high for their Strike: t
 Each creature is marked **Native** or **Exotic**.
 
 - **Native** creatures live in the Alpine world of the Copper Age setting (see "rpg v0.4 alpine world").
-- **Exotic** creatures do not (they are Ice Age, tropical or distant animals). Use them only for legends, far-off lands, or settings outside the Alps.
+- **Exotic** creatures do not (they are Ice Age, tropical or distant animals). Use them only for legends, far-off lands, or settings outside the Alps, or as animals brought in from outside (the Horse, led over the passes by raiders).
 
 ---
 
@@ -449,6 +449,7 @@ Snake               17   Native
 Lynx                18   Native
 Wolf                19   Native
 Red Deer            23   Native
+Horse               27   Exotic
 Komodo Dragon       28   Exotic
 Aurochs             29   Native
 Moa                 30   Exotic
@@ -1418,3 +1419,43 @@ Hide: 1
 Notes
 
 Solitary forest cat. Hunts from cover and avoids people unless hungry.
+
+---
+
+## Horse
+
+TL: 27
+Origin: Exotic
+Size: Large
+Behavior: Herd Animal
+
+Traits
+- Swift
+- Herd Animal
+
+Stats
+
+Health: 35
+Armor: 1
+Movement: 6
+Damage: 6
+Reach: 1
+
+Skills
+
+Strike: 35
+Dodge: 30
+
+Attack
+
+Kick and Bite
+
+Harvest
+
+Meat: 4
+Hide: 2
+Bones: 2
+
+Notes
+
+Not from the Alps. Raiders lead pack horses over the passes; to the valley folk it is a creature of legend. Pack animal only (no riding rules). Bolts from danger and kicks when cornered.

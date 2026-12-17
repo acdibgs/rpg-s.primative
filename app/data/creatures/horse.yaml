@@ -1,0 +1,24 @@
+# CR-001 (proposals.md). Pack animal brought over the passes; no riding rules.
+id: horse
+name: Horse
+size: large
+tl: 27
+origin: exotic
+behavior:
+  id: herdAnimal
+  type: herdAnimal
+traits:
+- swift
+- herdAnimal
+health: 35
+armor: 1
+movement: 6
+damage: 6
+reach: 1
+skills:
+  strike: 35
+  dodge: 30
+harvest:
+  meat: 4
+  hide: 2
+  bones: 2

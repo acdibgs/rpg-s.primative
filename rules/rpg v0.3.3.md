@@ -888,11 +888,16 @@ Equipment determines effectiveness.
 | Improvised Weapon | 2 | 1 | \- | Strike |
 | Rock (Thrown) | 3 | \- | 3 | Throw |
 | Dart | 2 | \- | 4 | Throw |
+| Flint Knife | 4 | 1 | \- | Strike |
 | Staff | 4 | 2 | \- | Strike |
 | Sling | 4 | \- | 8 | Throw |
 | Spear | 5 | 2 | 5 | Strike, Throw |
 | Bow | 5 | \- | 10 | Throw |
 | Club | 6 | 1 | \- | Strike |
+| Stone Axe | 6 | 1 | \- | Strike |
+| Copper Axe | 6 | 1 | \- | Strike |
+
+Copper is no sharper or deadlier than stone, so a copper weapon has the same numbers as its stone version. Copper holds its edge longer and can be mended or recast (see Repair in the crafting rules). Its real worth is status and trade.
 
 ---
 
@@ -906,6 +911,9 @@ Examples:
 
 ```PlainText
 Club
+Stone Axe
+Copper Axe
+Flint Knife
 Improvised Weapon
 Unarmed
 ```

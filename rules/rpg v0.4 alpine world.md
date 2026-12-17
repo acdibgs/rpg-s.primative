@@ -203,7 +203,7 @@ NPCs use the existing NPC rules (role, competence tier, equipment, motivation, r
 
 Use the existing weapon and armor tables. Typical items:
 
-- **Weapons:** spear, bow, sling, club, staff, flint knife. A copper axe is a status item (proposed: CR-002 in proposals.md).
+- **Weapons:** spear, bow, sling, club, staff, flint knife. A copper axe fights like a stone axe; it is a status item that holds its edge and can be recast (see the equipment and crafting rules).
 - **Armor:** hide armor, thick hide armor. Bear-fur caps and hide shoes keep out the cold.
 - **Tools:** flint kit, antler tips, birch-bark containers, backpack frame, fire-making kit (flint, pyrite and tinder fungus), embers carried in bark.
 - **Clothing:** goat leather leggings, sheepskin coats, grass cloaks, hide shoes lined with grass.

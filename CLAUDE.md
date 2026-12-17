@@ -14,7 +14,7 @@ app/
 art/       Bestiary art: creatures/<creature id>.svg (anatomy, cave painting, glyph panels; transparent) and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
 maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
 src/
-  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.03.html. Both built from the engine; no network needed
+  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.04.html. Both built from the engine; no network needed
 engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js (reads app/data/rules/*.yaml), sim.template.html (simulator source), gm.template.html (GM tool source)
 tests/     Engine tests (node:test). Run `npm test`.
 .github/workflows/
@@ -61,7 +61,7 @@ Difficulty = Enemy TL / Party TL: <=75% Easy, 75-90% Easy to Fair, 90-110% Fair,
 
 The formula is a quick estimate (about 7% mean error against measured values; worst about 18%). The authoritative value is the simulator's "Humans for 50/50" calculator: baseline humans needed to win 50% (interpolated), TL = humans x 10. When a creature or character is created or changed, run the calculator and prefer the measured TL if it differs from the formula.
 
-Current TLs (Native creatures marked N, others are Exotic): Snake 17 N, Wolf 19 N, Komodo Dragon 28, Moa 30, Boar 32 N, Alligator 35, Bear 36 N, Wild Cat 36 N, Giant Hyena 38, Cave Bear 54, Terror Bird 60, Cave Lion 61, Giant Crocodile 63, Terror Moa 64, Mammoth 67, Dire Wolf Alpha 70, Saber-Toothed Cat 73, Short-Faced Bear 78. New native fauna: Chamois 11, Ibex 16, Lynx 18, Red Deer 23, Aurochs 29 (TL measured with the calculator).
+Current TLs (Native creatures marked N, others are Exotic): Snake 17 N, Wolf 19 N, Komodo Dragon 28, Moa 30, Boar 32 N, Alligator 35, Bear 36 N, Wild Cat 36 N, Giant Hyena 38, Cave Bear 54, Terror Bird 60, Cave Lion 61, Giant Crocodile 63, Terror Moa 64, Mammoth 67, Dire Wolf Alpha 70, Saber-Toothed Cat 73, Short-Faced Bear 78. New native fauna: Chamois 11, Ibex 16, Lynx 18, Red Deer 23, Aurochs 29 (TL measured with the calculator). Exotic, brought in: Horse 27 (measured).
 
 Measured person-equivalents (5,000 sims): Wolf 1.96, Komodo 2.49, Moa 3.04, Bear 3.13, Alligator 3.31, Boar 3.41, Giant Hyena 3.91, Cave Bear 5.49, Terror Bird 6.27, Mammoth 6.33, Terror Moa 6.75, Giant Crocodile 7.11, Short-Faced Bear 9.51.
 
@@ -79,7 +79,7 @@ Advancement: a character is { skills, practice?, practiceEncounter?, failedThisS
 
 Encumbrance: `loadRules.loadCatalog()` maps item id -> item; every item has slots (the schema requires it). Health and load Movement penalties add up, never below 0. `app/data/equipment/packages.yaml` holds the starting packages; `npm run check` checks their slot totals.
 
-Crafting: recipe `results` in recipes.yaml are structured (completed, materialsLost all/half/none, timeFactor, materialsRecovered, extraPractice). Major Failure loses half of all units together, rounded down, at least 1, crafter's choice; Good, Great and Exceptional Success take half the time; repairs need half of each kind, rounded up. Harvesting (`rules/harvesting.yaml`): failure yields nothing; Good/Great/Exceptional add +1 to 1/2/3 different resources (harvester's choice); a Hunting Kit adds +1 Tier to a success. Raw Hide harvested on day 1 is spoiled on day 4 (spoiled when today - harvestDay >= spoilsAfterDays).
+Crafting: recipe `results` in recipes.yaml are structured (completed, materialsLost all/half/none, timeFactor, materialsRecovered, extraPractice). Major Failure loses half of all units together, rounded down, at least 1, crafter's choice; Good, Great and Exceptional Success take half the time; repairs need half of each kind, rounded up. Copper (Ben decided): a copper weapon has the same numbers as its stone version (Copper Axe = Stone Axe); a damaged copper item only needs a Minor Repair, a destroyed one is recast from its pieces as a Major Repair with no materials; no copper recipes (metalworkers only). The GM applies it with repairNeeds(recipe, "minor"/"major"); no engine change. Harvesting (`rules/harvesting.yaml`): failure yields nothing; Good/Great/Exceptional add +1 to 1/2/3 different resources (harvester's choice); a Hunting Kit adds +1 Tier to a success. Raw Hide harvested on day 1 is spoiled on day 4 (spoiled when today - harvestDay >= spoilsAfterDays).
 
 Covered so far: core resolution, combat, health states, recovery, advancement, encumbrance, crafting, harvesting, hazards, traits, behavior, TL. The engine now covers every rules area; the simulator still uses only combat (no traits or behavior, on purpose).
 
@@ -97,7 +97,7 @@ Single self-contained HTML file (js-yaml embedded). Open it in a browser. Featur
 
 YAML import maps: name, health (number or {max,current}/{value}), skills.strike, skills.dodge, damage (default 6), armor (number or {value}); type Creature if `behavior` is present.
 
-## GM tool (src/tools/gmv0.03.html)
+## GM tool (src/tools/gmv0.04.html)
 
 A single HTML file for running a session at the table, built like the simulator: edit `engine/gm.template.html`, then `npm run build:gm -- N.NN` writes `src/tools/gmvN.NN.html` with the engine, rules and game data (creatures, equipment catalog, packages, NPC templates, skills) inlined. It refuses to overwrite a version. `tests/gm-tool.test.js` checks the build and that its scripts parse.
 
@@ -107,7 +107,7 @@ Choices made in the tool (not rules): creature TL in encounters uses the measure
 
 ## Data notes
 
-- Every creature is `origin: native` (lives in the Alps in the setting) or `origin: exotic` (Ice Age or distant animals, legends only). Creature YAML fields: id, name, size, tl, origin, behavior {id,type}, traits[], health, armor, movement, damage, reach, skills{strike,dodge,...}, harvest{...}. A missing dodge means 0.
+- Every creature is `origin: native` (lives in the Alps in the setting) or `origin: exotic` (Ice Age or distant animals: legends, or brought in from outside, like the raiders' pack Horse). Creature YAML fields: id, name, size, tl, origin, behavior {id,type}, traits[], health, armor, movement, damage, reach, skills{strike,dodge,...}, harvest{...}. A missing dodge means 0.
 - `traits.yaml` (16 traits) and `behaviors.yaml` (7 templates) are filled from the bestiary; stat traits are marked `kind: stat` (already in creature stats, never apply again). `npm run check` keeps them in step with the bestiary cards.
 - All data files are filled (Dec 2026). `rules/resolution.yaml` holds the success/failure tiers, difficulty and tier modifiers. Rules YAML keeps the rules wording where a value is GM judgment. `npm run check` validates every file and its cross-references (items, resources, skills, creatures, hazards, encounter TL sums and ratings, rules table bands).
 - Schemas (JSON Schema 2020-12) were fixed Dec 2026. Each `$id` is its path under `app/schemas/` (e.g. `actors/creature.schema.json`), so a relative `$ref` like `../core/behavior.schema.json` resolves. The creature schema is strict (`additionalProperties: false`, `tl` integer required, skill names limited to the 14 skills): add any new creature field to the schema. `skill.schema.json` covers both definitions and character values (`value` optional). All filled data (creatures, weapons, armor, toolkits, skills) validates with Ajv.

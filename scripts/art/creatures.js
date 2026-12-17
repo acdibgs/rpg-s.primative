@@ -557,8 +557,43 @@ CREATURES["komodo_dragon"] = {
     "scale_m": 78,
 }
 
+// Add new creatures here, at the end: build-svg.js seeds each SVG's noise by
+// the order creatures are defined, so an entry placed earlier changes other art.
+
+// CR-004: wild horse of the period (Przewalski's / tarpan type). Upright mane,
+// no forelock, dorsal stripe, faint leg barring, long tail (no horns or antlers).
+CREATURES["horse"] = {
+    "name": "Horse",
+    "body": (
+        "M18 58 C18 62 22 66 28 66 C36 66 44 62 50 58 C58 62 66 70 72 78 " +
+        "C74 84 76 90 78 94 L80 118 L80 136 L84 140 L92 140 L90 136 L90 118 L90 98 " +
+        "C110 100 140 100 160 96 C164 104 168 110 170 116 L166 136 L168 140 L176 140 " +
+        "L176 134 L180 118 C182 110 184 100 186 90 C190 80 190 66 184 58 " +
+        "C176 52 150 54 130 54 C110 54 96 50 86 46 C76 40 64 30 56 26 " +
+        "C48 26 40 32 34 40 C28 48 22 54 18 58 Z"
+    ),
+    "far_legs": [
+        "M94 98 L98 118 L100 136 L104 139 L110 139 L106 134 L102 116 L100 98 Z",
+        "M156 98 L158 118 L152 136 L156 139 L162 139 L164 120 L166 104 Z",
+    ],
+    "features": [
+        "M58 26 L60 18 L66 22 L68 15 L73 25 L77 19 L80 30 L84 25 L86 38 L90 36 L88 46 C80 40 70 32 58 26 Z",
+        "M55 27 L52 16 L59 25 Z",
+        "M40 36 L46 34 L44 39 Z",
+    ],
+    "lines": [
+        {"d": "M186 62 C194 70 196 90 194 118", "w": 5},
+        {"d": "M188 66 C200 80 202 100 199 122", "w": 2.6},
+        {"d": "M92 50 C110 57 150 57 180 58", "w": 1.4},
+        {"d": "M80 124 L90 124 M80 129 L90 129 M168 124 L177 124 M167 129 L176 129", "w": 1},
+    ],
+    "ghost_legs": ["M86 104 L74 138", "M178 112 L192 136"],
+    "landmarks": ["M92 52 C100 66 98 84 92 96", "M168 58 C178 72 178 88 172 100"],
+    "scale_m": 70,
+}
+
 // bestiary order (by TL), used for contact sheets
-const ORDER = ["chamois", "ibex", "snake", "lynx", "wolf", "red_deer", "komodo_dragon", "aurochs", "moa",
+const ORDER = ["chamois", "ibex", "snake", "lynx", "wolf", "red_deer", "horse", "komodo_dragon", "aurochs", "moa",
          "boar", "alligator", "bear", "wild_cat", "giant_hyena", "cave_bear", "terror_bird", "cave_lion",
          "giant_crocodile", "terror_moa", "mammoth", "dire_wolf_alpha", "saber_toothed_cat", "short_faced_bear"]
 

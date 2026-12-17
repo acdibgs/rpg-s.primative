@@ -76,6 +76,8 @@ Projects may be interrupted and completed later.
 |-----------|------------|------------|------------|------------|
 | Prepare Hide | 1 Hide (raw) | Crafting Kit | Normal | Major |
 | Club | Wood | None | Easy | Simple |
+| Flint Knife | Wood, Stone Materials | Crafting Kit | Easy | Simple |
+| Stone Axe | Wood, Stone Materials, Plant Fiber | Crafting Kit | Normal | Standard |
 | Staff | Wood | None | Easy | Simple |
 | Dart Bundle | Wood, Stone Materials | Crafting Kit | Easy | Simple |
 | Rock Pouch | 1 Prepared Hide | Crafting Kit | Easy | Simple |
@@ -159,6 +161,15 @@ Repairs follow the normal crafting procedure.
 Round half the materials up. Example: Hide Armor (3 Prepared Hides, Plant Fiber) needs 2 Prepared Hides and 1 Plant Fiber to repair.
 
 Destroyed items cannot be repaired and must be crafted again from scratch.
+
+### Copper
+
+Copper is no sharper than stone, but it holds its edge longer and can be mended.
+
+- A damaged copper item only ever needs a Minor Repair (no materials, Easy).
+- A destroyed copper item is not lost. Someone with metalworking knowledge can recast it from the pieces: a Major Repair that needs no materials (Difficult).
+
+Copper items are made only by metalworkers (smelting and casting are outside these projects). Characters get them by trade or find them.
 
 ---
 

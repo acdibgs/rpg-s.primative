@@ -61,6 +61,9 @@ repair:
 # "half" = half the original materials of each kind, rounded up
 # (e.g. Hide Armor: 2 Prepared Hides, 1 Plant Fiber).
 # Destroyed items cannot be repaired and must be crafted again.
+# Copper (crafting.md, Repair: Copper): a damaged copper item only ever needs
+# a Minor Repair; a destroyed one can be recast from its pieces as a Major
+# Repair with no materials. Copper items have no recipe (metalworkers only).
 
 # itemId refers to weapons, armor, toolkits, utilities or resources.
 # Hides are counted one Prepared Hide at a time.
@@ -77,6 +80,18 @@ recipes:
   requiredTools: []
   difficulty: easy
   scale: simple
+- itemId: flint_knife
+  name: Flint Knife
+  materials: [{resource: wood, quantity: 1}, {resource: stone_materials, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: easy
+  scale: simple
+- itemId: stone_axe
+  name: Stone Axe
+  materials: [{resource: wood, quantity: 1}, {resource: stone_materials, quantity: 1}, {resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: standard
 - itemId: staff
   name: Staff
   materials: [{resource: wood, quantity: 1}]
