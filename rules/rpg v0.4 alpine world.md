@@ -104,7 +104,7 @@ River crossings follow "rpg v0.4 encounters": a crossing aid (a log, rope or raf
 
 Only **Native** creatures belong in this setting. Creatures marked **Exotic** in the Bestiary (mammoths, cave lions, saber-toothed cats, terror birds, crocodiles and so on) do not live in the Alps. Use them only for legends or lands far away.
 
-The one exception is the **Horse** (TL 27, Exotic). Raiders from beyond the mountains lead a few over the passes as pack animals. The folk have never seen a horse and tell of them as the Knockers' great beasts. *Game assumption:* horses are not native to these valleys.
+The one exception is the **Horse** (TL 27, Exotic). Raiders from beyond the mountains lead a few over the passes as pack animals. The folk have never seen a horse and call them the Knockers' great beasts (see Folk Beliefs). *Game assumption:* horses are not native to these valleys.
 
 | Creature | TL | Where Found | Notes |
 | --- | --- | --- | --- |
@@ -220,6 +220,31 @@ Use the existing weapon and armor tables. Typical items:
 | Brus | Metalworker, Expert | Wealth | Runs the pit at Ember Hollow. Guards the secret of the ore |
 | Sunna | Trader, Trained | Wealth | Crosses The Gate every summer. Knows distant places and people |
 | Kor | Headman, Veteran | Duty | Leads Riverfeld. Faces a feud over pasture |
+
+### Folk Beliefs: the Knockers
+
+*Game assumption:* the beliefs are invented for play.
+
+The valley folk believe in the **Knockers**, little people of mischief who live under the hills. The Knockers are not real. No one ever meets one, and no creature card exists for them. They are how the folk explain what they do not understand, and player characters raised in the valleys believe in them as much as anyone.
+
+What the folk say:
+
+- The Knockers come up at dusk and in fog.
+- They sour milk, lame animals, lead travellers astray and take people who wander.
+- A bowl of milk at the door keeps them away, and so do fire, flint and a copper blade. Never whistle after dark.
+
+Every sign the folk blame on the Knockers has a real cause:
+
+| Sign | What the folk say | Real cause (examples) |
+| --- | --- | --- |
+| Cattle found lamed overnight | The Knockers rode them | Wolves, a bear, thieves or raiders |
+| Lights moving in the hills at night | Knockers dancing | Campfires of hunters, traders or raiders |
+| Knots tied in grass by the path | Knocker marks | Trail markers left by travellers or raiders |
+| Unshod hoofprints | The Knockers' great beasts | Horses (Exotic), led over the passes by raiders |
+| People vanished, no bodies | The Knockers took them | Lost, drowned, fallen, or taken captive |
+| Milk soured, springs gone bad | Knocker spite | Heat, spoilage, thaw or flood |
+
+Reading a sign uses the Observation rule in the core rules: anyone notices the sign, and working out its real cause takes a roll, usually Track or Survival. On a failure the character keeps the folk belief. Never confirm or deny a Knocker. An elder's tale and a real clue should look the same at first.
 
 ---
 
