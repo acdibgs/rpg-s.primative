@@ -5,6 +5,8 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-16 | C | proposals.md | CR-004 in proposals.md (horse drawing) | RULES? |
+| 2026-12-16 | C | proposals.md | CR-001 in proposals.md (Horse, Exotic) | RULES? |
 | 2026-12-15 | C | art/creatures/*.svg, art/backgrounds/*.svg, art/README.md, scripts/art/*.js | Bestiary art (anatomy, cave painting, glyph) and backgrounds. Committed by the rules session: files renamed to creature ids, provenance stamps dropped, `npm run build:art` and an art check added (Ben decision) | |
 | 2026-12-15 | U | rules/rpg v0.4 alpine world.md | Hazards table: Fire, smoke and embers is Difficult (-20), matching Smoke as a Minor Hazard (rules session, Ben decision) | RULES? |
 | 2026-12-15 | U | maps/alpine maps.html | Added maps of High Meadow, The Gate, Ember Hollow and a Building Traditions section (Su Nuraxi, Polada as inspiration) | |
