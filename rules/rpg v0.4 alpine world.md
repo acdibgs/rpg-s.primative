@@ -104,6 +104,8 @@ River crossings follow "rpg v0.4 encounters": a crossing aid (a log, rope or raf
 
 Only **Native** creatures belong in this setting. Creatures marked **Exotic** in the Bestiary (mammoths, cave lions, saber-toothed cats, terror birds, crocodiles and so on) do not live in the Alps. Use them only for legends or lands far away.
 
+The one exception is the **Horse** (TL 27, Exotic). Raiders from beyond the mountains lead a few over the passes as pack animals. The folk have never seen a horse and tell of them as the Knockers' great beasts. *Game assumption:* horses are not native to these valleys.
+
 | Creature | TL | Where Found | Notes |
 | --- | --- | --- | --- |
 | Snake | 17 | Valley, Slope, sunny Rock | The adder. Venomous. Ambushes |
@@ -197,7 +199,7 @@ NPCs use the existing NPC rules (role, competence tier, equipment, motivation, r
 | Healer | Healer | First Aid, Survival | Fungi, herbs, tattooing tools |
 | Headman or Elder | Leader | Persuade, Intimidate | Copper axe or fine cloak |
 | Trader | Merchant | Persuade, Move, Deceive | Packs, goods from far away |
-| Raider | Warrior | Strike, Throw, Sneak | Clubs, bows, hide armor |
+| Raider | Warrior | Strike, Throw, Sneak | Clubs, bows, hide armor. Bands from beyond the passes lead pack horses |
 
 ### Equipment of the Age
 
@@ -234,7 +236,7 @@ Roll d100 once per travel day, or once per scene, for the band the party is in. 
 | 56-70 | Boar |
 | 71-80 | Aurochs |
 | 81-90 | Snake |
-| 91-100 | Wolf pack (autumn), or a raid (a rival group) |
+| 91-100 | Wolf pack (autumn), or a raid (a rival group, perhaps leading pack horses: Horse, TL 27) |
 
 ### Slope
 
@@ -266,7 +268,7 @@ Roll d100 once per travel day, or once per scene, for the band the party is in. 
 | 41-65 | Ibex or Chamois |
 | 66-80 | Snake (sunny ledge, summer only) |
 | 81-90 | Storm (Survival, Extreme, -1 Tier) |
-| 91-100 | A body, lost goods or old tracks |
+| 91-100 | A body, lost goods or old tracks (spring and summer: unshod hoofprints, or a lost pack Horse, TL 27) |
 
 Winter: replace Snake with nothing, add 20 to storm results, and treat all Pasture, Rock and Ice travel as Extreme.
 

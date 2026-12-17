@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-16 | U | rules/rpg v0.4 alpine world.md | Horse (Exotic, TL 27) added: note in Creatures of the Alps, Raider gear, Valley raid and Rock and Ice 91-100 entries (adds only) | RULES? (Horse TL, CR-001) |
 | 2026-12-16 | C | proposals.md | CR-004 in proposals.md (horse drawing) | RULES? |
 | 2026-12-16 | C | proposals.md | CR-001 in proposals.md (Horse, Exotic) | RULES? |
 | 2026-12-15 | C | art/creatures/*.svg, art/backgrounds/*.svg, art/README.md, scripts/art/*.js | Bestiary art (anatomy, cave painting, glyph) and backgrounds. Committed by the rules session: files renamed to creature ids, provenance stamps dropped, `npm run build:art` and an art check added (Ben decision) | |
