@@ -131,7 +131,7 @@ Two Claude sessions work in this repo. The **rules session** owns game rules and
 Rules for the content session:
 
 1. Re-read a file from disk right before you edit it, and make small targeted edits. Never save a whole file from an earlier copy: that silently reverts other work (this has happened to CLAUDE.md and the bestiary).
-2. Do not change game mechanics: core rules, difficulties, tiers, hazards, TL formula, crafting, slots, `app/data/rules/`, `app/schemas/`, `scripts/`, `engine/`, `tests/`, the simulator. Write a change request in `proposals.md` at the root instead (next CR number, date, what and why, Status Open); the rules side sets Accepted or Rejected. No Proposals sections in other files.
+2. Do not change game mechanics: core rules, difficulties, tiers, hazards, TL formula, crafting, slots, `app/data/rules/`, `app/schemas/`, `scripts/`, `engine/`, `tests/`, the simulator. Write a change request in `proposals.md` at the root instead (next CR number, date, what and why, Status Open); the rules side sets Accepted or Rejected. No Proposals sections in other files. This includes art: a new or changed drawing in `scripts/art/` is a CR, and the rules side makes the change (Ben decided: the rules side is the gatekeeper).
 3. In CLAUDE.md, only add lines (e.g. a new file in Layout or the TL list). Do not rewrite or remove existing lines.
 4. Log every create, update and delete in `content-log.md` (newest first): date, C/U/D, file, one-line summary, and "RULES?" if it touches or relies on a rule. For a change request, one line pointing to it ("CR-002 in proposals.md").
 5. Run `npm run check` before you finish. A new data field needs a schema change: ask the rules session (log it as RULES?).
