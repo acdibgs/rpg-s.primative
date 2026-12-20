@@ -191,7 +191,7 @@ threads:
       - { at: 1, text: Ushan waits in the village for an escort }
       - { at: 2, text: He leaves alone and meets the raiders }
       - { at: 3, text: Revealed selling captives at the lake landing }
-    npcs: [ushan, braided_man]
+    npcs: [ushan, braided_man, brus]
     locations: [home_village, lake_landing, ember_hollow]
 
   - id: herd_boy
@@ -385,12 +385,23 @@ npcs:
       the pass is open. Lives beyond The Gate.
     secret: Deals with Ushan; leaves Knockers' signs on purpose.
 
+  - id: brus
+    name: Brus
+    role: commoner
+    competence: veteran
+    status: unmet
+    primaryMotivation: wealth
+    location: ember_hollow
+    notes: >-
+      Copper smith who works the hidden smelting site at Ember Hollow.
+      Could cast the new token in copper, for a price.
+
 locations:
   - id: home_village
     name: Home village
     band: valley
     kind: Valley Village
-    visited: false
+    visited: true
     notes: >-
       On the piedmont, a day's walk above Stone Ford. The teens' home; wedding
       ground; feuding clans living side by side. Folk say: milk bowls at every
@@ -508,6 +519,7 @@ signs:
     folkSay: Knocker marks
     realCause: The raiders' trail markers
     thread: riders
+    location: high_meadow
 
   - id: unshod_hoofprints
     worldSign: unshod_hoofprints
