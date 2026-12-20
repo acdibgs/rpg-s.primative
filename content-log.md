@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 | C | proposals.md | CR-007 in proposals.md (NPC secret field) | RULES? |
 | 2026-12-20 | U | app/data/campaigns/the_crossing.yaml | NPC status and thread hook moved from notes into their new fields; Senna's patron target is party | CR-006 |
 | 2026-12-20 | C | proposals.md | CR-006 in proposals.md (NPC status and thread hook fields) | RULES? |
 | 2026-12-20 | C | app/data/campaigns/the_crossing.yaml | The Crossing and the Riders campaign from Ben's sheet: 9 threads with clocks, 8 NPCs, 11 locations, 6 signs | CR-005 |
