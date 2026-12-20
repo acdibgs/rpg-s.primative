@@ -24,11 +24,11 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-20
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: add an optional `secret` text field to NPCs in app/schemas/campaigns/campaign.schema.json: what the NPC hides, which only the GM should see. When the Campaign tab (CR-005 parts 2 to 4) shows NPCs, show the secret to the GM, and leave it out of any view or export meant for players.
 - Why: every NPC in the_crossing.yaml carries a "Secret: …" in its notes today (Ushan sells captives, Ilka is relieved the wedding was cursed, Bram found hoofprints and kept quiet). Mixed into notes, a secret can't be hidden while the rest of the NPC is shown. A field of its own lets the tool hide it. The idea came from the rules side's note on CR-006.
 - Touches: app/schemas/campaigns/campaign.schema.json, the `sample` in tests/world-campaign.test.js, the Campaign tab. Once accepted, content moves each "Secret: …" in app/data/campaigns/the_crossing.yaml out of notes into `secret`.
-- Decision:
+- Decision: 2026-12-20, Accepted (Ben). Optional NPC `secret` text in campaign.schema.json and the test sample. The GM tool has no players view or players export: it is one GM screen, and its JSON export is the GM's save file, which keeps secrets. So the Campaign tab hides each secret until the GM clicks to show it; any players view or handout built later must leave secrets out.
 
 ## CR-006: NPC status and thread hook in the campaign format
 

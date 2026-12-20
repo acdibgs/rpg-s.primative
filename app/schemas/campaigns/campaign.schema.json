@@ -108,7 +108,8 @@
             "items": { "$ref": "../actors/npc.schema.json#/$defs/relationship" }
           },
           "location": { "type": "string" },
-          "notes": { "type": "string" }
+          "notes": { "type": "string" },
+          "secret": { "description": "What the NPC hides; GM only (CR-007). The GM tool hides it until the GM shows it; any players view or handout leaves it out. The save file keeps it.", "type": "string" }
         }
       }
     },

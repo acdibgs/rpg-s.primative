@@ -45,7 +45,7 @@ const sample = {
   npcs: [
     { id: "kor", name: "Kor", role: "leader", competence: "veteran", status: "met", primaryMotivation: "duty",
       relationships: [{ type: "rival", target: "teva" }, { type: "ally", target: "party" }], location: "riverfeld" },
-    { id: "teva", name: "Teva", role: "specialist", profession: "healer", competence: "expert" }
+    { id: "teva", name: "Teva", role: "specialist", profession: "healer", competence: "expert", secret: "Knows who moved the flood stones." }
   ],
   locations: [{ id: "riverfeld", name: "Riverfeld", band: "valley", kind: "Valley Village", visited: true },
               { id: "stone_ford", name: "Stone Ford", band: "valley" }],
