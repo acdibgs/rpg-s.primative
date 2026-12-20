@@ -1,0 +1,148 @@
+// GM tool browser scenarios, run by scripts/ui-test.js (npm run test:ui).
+// Each scenario's code runs inside a freshly loaded GM tool (empty state) and
+// records checks with ok(name, pass). It can use anything the tool defines.
+// Add a scenario when a GM tool feature is added or a bug is fixed.
+"use strict";
+
+// Start The Crossing (optionally a changed copy, loaded as a campaign file).
+const START = `
+  const startCrossing = change => {
+    if (change) { const c = JSON.parse(JSON.stringify(DATA.campaigns.find(x => x.id === "the_crossing"))); change(c); S.loadedCampaigns = [c]; }
+    renderAll();
+    $("cpPick").value = "the_crossing"; startCampaign(); S.camp.autoRoll = false; commit();
+  };`;
+
+module.exports = [
+  {
+    name: "builder and party",
+    code: `
+      S.party.push(npcFromTemplate("warrior", "Brak", "p1", "expert"));
+      commit();
+      const b = charById("p1");
+      ok("an Expert Warrior has Strike 70, Dodge 65", b.skills.strike === 70 && b.skills.dodge === 65);
+      ok("the party list shows the NPC", $("partyList").innerHTML.includes("Brak"));`
+  },
+  {
+    name: "campaign start (CR-005, CR-008, CR-010)",
+    code: START + `
+      startCrossing();
+      ok("threads, NPCs and places are copied into the save", S.camp.threads.length > 5 && S.camp.npcs.length > 5 && S.camp.locations.length > 5);
+      ok("the party starts at the start location, marked visited", S.camp.at === "home_village" && campPlace("home_village").visited);
+      const d1 = S.log.find(l => l.text.startsWith("Planned for day 1"));
+      ok("the day 1 planned line has its thread note (CR-010)", d1 && /\\[thread /.test(d1.text));
+      ok("the planned table offers the day 1 buttons", $("cpCampaign").innerHTML.includes("Advance clock"));`
+  },
+  {
+    name: "planned days (CR-008, missed days)",
+    code: START + `
+      startCrossing();
+      const d1 = CAMPAIGN().days.find(d => d.day === 1), k = plannedKey(d1), t = threadById(d1.thread);
+      plannedDiscover(k); plannedAdvance(k); plannedAdvance(k);
+      ok("Mark discovered sets the thread discovered", t.status === "discovered");
+      ok("Advance clock moves the clock once per planned day", t.clock.now === 1);
+      nextDay(); nextDay(); nextDay();
+      const missed = missedPlanned();
+      ok("unhandled earlier planned days stay listed", missed.length >= 2 && !missed.some(d => d.day === 1));
+      ok("the Earlier days section is shown", $("cpCampaign").innerHTML.includes("Earlier days, thread not yet handled"));
+      const before = missed.length;
+      plannedDismiss(plannedKey(missed[0]));
+      ok("Dismiss removes a missed day without moving the clock", missedPlanned().length === before - 1);`
+  },
+  {
+    name: "calendar threads at session end (CR-009)",
+    code: START + `
+      startCrossing();
+      setThreadStatus("crossing", "discovered");
+      const box = id => document.querySelector("#ssThreads input[data-id=" + id + "]");
+      ok("a thread with a planned day ahead starts unticked", !box("crossing").checked);
+      ok("the calendar note is shown", $("ssThreads").innerHTML.includes("left unticked to keep to the calendar"));
+      advanceTicked();
+      ok("the end-of-session advance leaves it alone", threadById("crossing").clock.now === 0);`
+  },
+  {
+    name: "people, places, campaign files (CR-005 part 4)",
+    code: START + `
+      startCrossing();
+      const bm = campNpc("braided_man");
+      ok("an NPC card shows the secret folded", $("cpNpcs").innerHTML.includes("GM: secret"));
+      npcJoinParty("ushan");
+      ok("Join party builds the NPC at its competence", S.party.some(c => c.campaignNpc === "ushan" && c.skills.persuade === 40));
+      npcToCombat("braided_man");
+      ok("Enemy in Combat keeps the competence", S.setup.enemies[0].competence === bm.competence);
+      partyAt("stone_ford");
+      ok("Party here moves the party and marks the place visited", S.camp.at === "stone_ford" && campPlace("stone_ford").visited);
+      const c = campaignNow();
+      ok("the downloaded campaign passes the tool's checks", checkCampaign(c).length === 0);
+      const back = jsyaml.load(jsyaml.dump(c));
+      ok("it round-trips through YAML with today as the start", back.start.location === "stone_ford" && back.start.day === S.day);`
+  },
+  {
+    name: "creature attacks in combat (v0.09)",
+    code: `
+      S.party.push(npcFromTemplate("hunter", "Ash", "p1"));
+      commit();
+      $("cbCreature").value = "wolf"; $("cbCount").value = 2; addEnemy();
+      ok("the enemy list shows the attack", $("cbEnemies").innerHTML.includes("Bite"));
+      startCombat();
+      const w = Object.values(C().units).find(u => u.creatureId === "wolf");
+      $("atAttacker").value = w.id; renderAttack();
+      ok("the Weapon list names the attack", $("atWeapon").selectedOptions[0].text.startsWith("Bite"));
+      ok("the hint shows the notes", $("atHint").innerHTML.includes(creatureById("wolf").notes));
+      $("atRoll").value = 5; doAttack();
+      ok("the log says 'with Bite'", C().log.some(l => / attacks Ash with Bite/.test(l)));`
+  },
+  {
+    name: "players' view leaks nothing (CR-007)",
+    code: START + `
+      S.party.push(npcFromTemplate("hunter", "Ash", "p1"));
+      startCrossing();
+      setThreadStatus("penance", "discovered"); setNpc("tavo", "status", "missing");
+      signShown(S.camp.signs[0].id); signShown(S.camp.signs[1].id);
+      S.camp.signs[1].reads = [{ who: "Ash", success: true, day: 1 }];
+      partyAt("stone_ford");
+      const pv = playersViewHtml(), leaks = [];
+      for (const n of S.camp.npcs) {
+        if (n.secret && pv.includes(esc(n.secret))) leaks.push("secret " + n.id);
+        if (n.notes && pv.includes(esc(n.notes))) leaks.push("notes " + n.id);
+        if (n.status === "unmet" && pv.includes("<b>" + esc(n.name) + "</b>")) leaks.push("unmet " + n.id);
+      }
+      for (const l of S.camp.locations) {
+        if (l.notes && pv.includes(esc(l.notes))) leaks.push("place notes " + l.id);
+        if (!l.visited && pv.includes(esc(l.name))) leaks.push("unvisited place " + l.id);
+      }
+      S.camp.signs.forEach((sg, i) => {
+        if (i !== 1 && pv.includes(esc(sg.realCause))) leaks.push("real cause " + sg.id);
+        if (!sg.shown && pv.includes(esc(sg.text))) leaks.push("sign not shown " + sg.id);
+      });
+      for (const t of S.camp.threads) if (t.status === "unseen" && pv.includes("<b>" + esc(t.name.replace(/ \\(arc\\)$/, "")) + "</b>")) leaks.push("unseen thread " + t.id);
+      for (const d of CAMPAIGN().days) if (pv.includes(esc(d.text))) leaks.push("planned day " + d.day);
+      ok("no secrets, notes, causes, unvisited places, unseen threads or planned days" + (leaks.length ? ": " + leaks.join(", ") : ""), !leaks.length);
+      ok("a cause the party found is shown", pv.includes("Ash worked out: " + esc(S.camp.signs[1].realCause)));
+      ok("met people and the party are shown", pv.includes("<b>Tavo</b>") && pv.includes("<b>Ash</b>"));`
+  },
+  {
+    name: "encounter gates (CR-011)",
+    code: START + `
+      startCrossing(c => { c.encounterGates = [{ npcs: "Raiders", thread: "riders", minClock: 1, signs: ["unshod_hoofprints", "grass_knots", "hill_lights"] }]; });
+      const row = WORLD().encounterTables.flatMap(t => t.rows).find(r => r.results.spring && (r.results.spring.npcs || []).some(n => n.name === "Raiders"));
+      ok("the Valley table has a spring raid row", !!row);
+      $("cpRoll").value = row.from; rollEncounter();
+      const g = today().encounter.gated;
+      ok("a raid before riders clock 1 is held back with a gate sign", g && ["unshod_hoofprints", "grass_knots", "hill_lights"].includes(g.sign));
+      ok("no Send to Combat while held back", !$("cpEncounter").innerHTML.includes("Send to Combat"));
+      for (const id of ["unshod_hoofprints", "grass_knots", "hill_lights"]) signById(id).shown = true;
+      $("cpRoll").value = row.from; rollEncounter();
+      ok("with every gate sign shown, no encounter", today().encounter.gated && today().encounter.gated.sign === null);
+      moveClock("riders", 1);
+      $("cpRoll").value = row.from; rollEncounter();
+      ok("from clock 1 the raid works as before", !today().encounter.gated && $("cpEncounter").innerHTML.includes("Send to Combat"));`
+  },
+  {
+    name: "old save files load",
+    code: `
+      const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
+      S = { ...freshState(), ...old };
+      commit();
+      ok("a save from before the Campaign tab renders", $("dayNo").textContent === "3" && S.camp && S.days);`
+  }
+];

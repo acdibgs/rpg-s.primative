@@ -1,0 +1,101 @@
+// Browser tests for the GM tool: npm run test:ui
+// Builds the GM tool into a temporary folder, opens it in headless Edge (or
+// Chrome) and runs each scenario in tests/ui/gm-scenarios.js inside the page
+// through the DevTools protocol. Needs Edge or Chrome on this machine, so it
+// is separate from npm test. Set UI_BROWSER to a browser path to choose one.
+"use strict";
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { spawn } = require("child_process");
+const { pathToFileURL } = require("url");
+const { build } = require("./build-gm");
+const scenarios = require("../tests/ui/gm-scenarios");
+
+const CANDIDATES = [
+  process.env.UI_BROWSER,
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/microsoft-edge",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+].filter(Boolean);
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/** A minimal DevTools protocol client over one WebSocket. */
+function connect(wsUrl) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(wsUrl);
+    let id = 0;
+    const pending = new Map();
+    ws.onmessage = ev => {
+      const msg = JSON.parse(ev.data);
+      if (msg.id && pending.has(msg.id)) {
+        const { ok, fail } = pending.get(msg.id);
+        pending.delete(msg.id);
+        msg.error ? fail(new Error(msg.error.message)) : ok(msg.result);
+      }
+    };
+    ws.onerror = () => reject(new Error("cannot connect to the browser"));
+    ws.onopen = () => resolve({
+      send: (method, params = {}) => new Promise((ok, fail) => { pending.set(++id, { ok, fail }); ws.send(JSON.stringify({ id, method, params })); }),
+      close: () => ws.close()
+    });
+  });
+}
+
+async function main() {
+  const browser = CANDIDATES.find(p => fs.existsSync(p));
+  if (!browser) { console.log("No Edge or Chrome found: UI tests skipped (set UI_BROWSER to a browser path)."); return 0; }
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gm-ui-"));
+  const profile = path.join(dir, "profile");
+  const { out } = build("0.00", dir);
+  const url = pathToFileURL(out).href;
+  const proc = spawn(browser, ["--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+    "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+  let failed = 0;
+  try {
+    // The browser writes its port to DevToolsActivePort in the profile.
+    const portFile = path.join(profile, "DevToolsActivePort");
+    for (let i = 0; i < 150 && !fs.existsSync(portFile); i++) await sleep(100);
+    if (!fs.existsSync(portFile)) throw new Error("the browser did not start remote debugging");
+    await sleep(100);
+    const port = fs.readFileSync(portFile, "utf8").split("\n")[0].trim();
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    const page = targets.find(t => t.type === "page");
+    const cdp = await connect(page.webSocketDebuggerUrl);
+    await cdp.send("Runtime.enable");
+    const evaluate = async expr => {
+      const r = await cdp.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+      if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text);
+      return r.result.value;
+    };
+
+    for (const sc of scenarios) {
+      // A fresh tool for each scenario: empty storage, then load the page.
+      await cdp.send("Page.navigate", { url });
+      for (let i = 0; i < 100; i++) { if (await evaluate("typeof S !== 'undefined' && typeof renderAll === 'function' && document.readyState === 'complete'").catch(() => false)) break; await sleep(100); }
+      await evaluate("localStorage.clear(); S = freshState(); window.confirm = () => true; window.alert = m => { throw new Error('alert: ' + m); }; window.open = () => null; commit(); true");
+      let checks;
+      try {
+        checks = await evaluate(`(async () => { const checks = []; const ok = (name, pass) => checks.push([name, !!pass]); ${sc.code}\n return checks; })()`);
+      } catch (e) { checks = [["runs without error: " + e.message.split("\n")[0], false]]; }
+      for (const [name, pass] of checks) {
+        if (!pass) failed++;
+        console.log(`${pass ? "  ok  " : "  FAIL"} ${sc.name}: ${name}`);
+      }
+      if (!checks.length) { failed++; console.log(`  FAIL ${sc.name}: no checks ran`); }
+    }
+    cdp.close();
+  } finally {
+    proc.kill();
+    await sleep(500);
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* the browser may still hold the profile */ }
+  }
+  console.log(failed ? `\n${failed} UI check(s) failed` : `\nAll UI checks passed (${scenarios.length} scenarios)`);
+  return failed ? 1 : 0;
+}
+
+main().then(code => { process.exitCode = code; }, e => { console.error(e.message); process.exitCode = 1; });
