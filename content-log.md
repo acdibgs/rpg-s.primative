@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 | U | rules/rpg v0.4 alpine world.md | Section 8 group sizes as measured: Wolf pack (2) spring and summer, (3) autumn and winter; Raiders (2); pending note removed | RULES? CR-005 |
 | 2026-12-19 | U | rules/rpg v0.4 alpine world.md | Section 8 encounter tables rewritten for CR-005: one table per band with a column per season, every result explicit, Rock and Ice shared, plain Winter storm rule, proposed group sizes (pending TL check) | RULES? (CR-005) |
 | 2026-12-19 | C | proposals.md | CR-005 in proposals.md (campaign tools in the GM tool) | RULES? |
 | 2026-12-16 | U | rules/rpg v0.4 alpine world.md | Added Folk Beliefs: the Knockers (section 7): mythical little people, never met; signs and their real causes; reading a sign uses Observation (Ben decision) | RULES? (Observation) |

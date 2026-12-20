@@ -258,7 +258,7 @@ Reading a sign uses the Observation rule in the core rules: anyone notices the s
 
 Roll d100 once per travel day, or once per scene, for the band the party is in, and read the column for the season. Every result is stated outright. If the result is a creature, use its card.
 
-- **Numbers in brackets** are how many come: Wolf pack (3) is three Wolves. Add their TLs for the encounter TL. *Proposed group sizes, pending the rules side's TL check (CR-005).*
+- **Numbers in brackets** are how many come: Wolf pack (3) is three Wolves. Add their TLs for the encounter TL.
 - **Herds** use the Herd Animal behavior: they flee unless cornered. Their TL matters only if the party corners or attacks them.
 - **Raiders** are NPCs built with the Warrior role (section 7). Their pack Horses are led, not ridden.
 - **Hazards** named in a row use the hazard table in section 4.
@@ -275,7 +275,7 @@ Winter travel on Pasture, Rock and Ice is Extreme (see the travel rules).
 | 56-70 | Boar (1) | Boar (1) | Boar (1) | Boar (1) |
 | 71-80 | Aurochs (1) | Aurochs (1) | Aurochs (1) | Aurochs (1) |
 | 81-90 | River in flood: any crossing today is a Swollen river crossing | Snake (1) | Snake (1) | Winter storm |
-| 91-100 | Raid: Raiders (3) leading pack Horses (2) | Raid: Raiders (3) leading pack Horses (2) | Wolf pack (3) | Wolf pack (3) |
+| 91-100 | Raid: Raiders (2) leading pack Horses (2) | Raid: Raiders (2) leading pack Horses (2) | Wolf pack (3) | Wolf pack (3) |
 
 ### Slope
 
@@ -285,7 +285,7 @@ Winter travel on Pasture, Rock and Ice is Extreme (see the travel rules).
 | 31-50 | Red Deer herd (5) | Red Deer herd (5) | Red Deer herd (5) | Red Deer herd (5) |
 | 51-65 | Boar (1) | Boar (1) | Boar (1) | Boar (1) |
 | 66-75 | Lynx (1) | Lynx (1) | Lynx (1) | Lynx (1) |
-| 76-85 | Wolf pack (3) | Wolf pack (3) | Wolf pack (3) | Wolf pack (3) |
+| 76-85 | Wolf pack (2) | Wolf pack (2) | Wolf pack (3) | Wolf pack (3) |
 | 86-93 | Bear (1), hungry after winter | Bear (1) | Bear (1) | Winter storm |
 | 94-100 | Wild Cat (1) | Wild Cat (1) | Wild Cat (1) | Wild Cat (1) |
 
@@ -296,7 +296,7 @@ Winter travel on Pasture, Rock and Ice is Extreme (see the travel rules).
 | 01-35 | Snow still lying (no encounter) | Herders and their flock (no encounter) | Herders bringing the flock down (no encounter) | Deep snow (no encounter) |
 | 36-45 | Ibex herd (4) | Ibex herd (4) | Ibex herd (4) | Ibex herd (4) |
 | 46-55 | Chamois herd (5) | Chamois herd (5) | Chamois herd (5) | Chamois herd (5) |
-| 56-70 | Wolf pack (3) | Wolf pack (3) | Wolf pack (3) | Wolf pack (3) |
+| 56-70 | Wolf pack (2) | Wolf pack (2) | Wolf pack (3) | Wolf pack (3) |
 | 71-85 | Bear (1), hungry after winter | Bear (1) | Bear (1) | Avalanche or rockfall |
 | 86-100 | Pasture storm (Survival, Difficult) | Pasture storm (Survival, Difficult) | Pasture storm (Survival, Difficult) | Winter storm |
 
