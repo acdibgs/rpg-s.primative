@@ -59,7 +59,7 @@ Conditions:
 
 - Steep or wet slope, storm or deep snow (any band): one step harder, to at most Extreme.
 - Cold (see below): Move and Survival are Difficult. Use the harder of Cold and the travel difficulty; they do not add up.
-- Rivers are hazards, not travel (see Hazards). In spring a crossing counts as a swollen river.
+- Rivers are hazards, not travel (see Hazards). On a flood day (the spring Valley encounter roll) a crossing counts as a swollen river.
 
 Difficulty modifiers are the standard ones: Easy (+20), Normal, Difficult (-20), Extreme (-40).
 
