@@ -14,7 +14,7 @@ app/
 art/       Bestiary art: creatures/<creature id>.svg (anatomy, cave painting, glyph panels; transparent) and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
 maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
 src/
-  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.07.html. Both built from the engine; no network needed. Older versions and retired pages are in src/tools/archive (moved there by build:index, build:gm and build:sim; only the latest of each tool stays in src/tools)
+  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.08.html. Both built from the engine; no network needed. Older versions and retired pages are in src/tools/archive (moved there by build:index, build:gm and build:sim; only the latest of each tool stays in src/tools)
 engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js (reads app/data/rules/*.yaml), sim.template.html (simulator source), gm.template.html (GM tool source)
 tests/     Engine tests (node:test). Run `npm test`.
 .github/workflows/
@@ -97,7 +97,7 @@ Single self-contained HTML file (js-yaml embedded). Open it in a browser. Featur
 
 YAML import maps: name, health (number or {max,current}/{value}), skills.strike, skills.dodge, damage (default 6), armor (number or {value}); type Creature if `behavior` is present.
 
-## GM tool (src/tools/gmv0.07.html)
+## GM tool (src/tools/gmv0.08.html)
 
 A single HTML file for running a session at the table, built like the simulator: edit `engine/gm.template.html`, then `npm run build:gm -- N.NN` writes `src/tools/gmvN.NN.html` with the engine, rules and game data (creatures, equipment catalog, packages, NPC templates, skills) inlined. It refuses to overwrite a version. `tests/gm-tool.test.js` checks the build and that its scripts parse.
 
@@ -108,6 +108,8 @@ Campaign tab (CR-005 part 2, v0.05): start a campaign from app/data/campaigns (s
 Threads and signs (CR-005 part 3, v0.06): starting a campaign copies its threads and signs into the save (S.camp.threads, S.camp.signs), so status, clocks and sign reads are saved; a running campaign from an older save gets them on load. Thread cards: status, clock with - and +, hook, the step reached and the next one, steps, people, places, signs. Session tab, Thread clocks: unresolved threads listed, ignored/discovered/engaged ticked (unseen unticked: the GM ticks one that moves on unseen), one button advances the ticked clocks a step and logs the steps reached; a clock stops at its max. Folk signs: Show marks a sign shown (logs what the folk say); Read the sign is an ordinary check (world sign skills, GM difficulty, default Normal, with Practice): success reveals the real cause, failure keeps the folk belief; the real cause is behind a GM click.
 
 People, places and campaign files (CR-005 part 4, v0.07): starting a campaign also copies its NPCs and locations into the save (S.camp.npcs, S.camp.locations) and sets the party location (S.camp.at) from start.location. People: each NPC with role, competence, TL, status, where they are, motivations, ties, threads, notes, the secret folded under "GM: secret"; Join party, Enemy in Combat (at the NPC's competence). New NPC form with the npcs.md d10 motivation and d8 relationship rolls (app/data/generators/npc.yaml, checked against npcs.md by `npm run check`). Places: band, kind, visited, people, threads, signs; Party here sets the location and band and marks it visited. Campaign files: load a campaign YAML (js-yaml is inlined; basic checks only, `npm run check` is the full one; kept in S.loadedCampaigns and the save) and download the running campaign as campaign YAML (today becomes start; sign shown/read stay in the save). Party tab Add NPC takes a competence tier.
+
+Planned days and thread clocks (CR-008, v0.08): a planned day that names a thread shows, in the Planned table from its day on, Mark discovered (unseen -> discovered) and Advance clock (one step); nothing changes unless the GM presses one, and each planned entry can advance its clock only once (S.camp.plannedDone). The Next day log line names the thread and its clock. Starting a campaign marks the start location visited.
 
 NPC competence (Ben decided, written into npcs.md): a role template at a tier shifts its listed skills together so the best equals the tier's value (Novice 25, Trained 40, Veteran 55, Expert 70, Master 85); the gaps stay; "all other skills" stay. An Expert Warrior is Strike 70, Dodge 65, Move 60, Intimidate 55. The Specialist template has no listed skills, so a tier does not change it.
 

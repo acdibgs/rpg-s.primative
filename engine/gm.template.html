@@ -1332,13 +1332,13 @@ function startCampaign() {
   const id = $("cpPick").value, c = allCampaigns().find(x => x.id === id);
   if (c) {
     if (!confirm(`Start "${c.title}" on day ${c.start.day}? The day counter moves to ${c.start.day}.`)) return;
-    S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id, threads: null, signs: null, npcs: null, locations: null, at: null };
+    S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id, threads: null, signs: null, npcs: null, locations: null, at: null, plannedDone: {} };
     S.day = c.start.day;
     S.days[S.day] = { season: c.start.season, band: c.start.band, weather: "", harsh: false, cold: null, encounter: null, crossing: null };
     log(`Campaign "${c.title}" starts on day ${S.day}: ${seasonName(c.start.season)}, ${bandName(c.start.band)}.`);
-    for (const d of (c.days || []).filter(x => x.day === S.day)) log(`Planned for day ${S.day}: ${d.text}`);
+    for (const d of (c.days || []).filter(x => x.day === S.day)) log(`Planned for day ${S.day}: ${d.text}` + plannedThreadNote(d));
   } else {
-    S.camp = { ...S.camp, active: true, worldId: id.slice(6), campaignId: null, threads: null, signs: null, npcs: null, locations: null, at: null };
+    S.camp = { ...S.camp, active: true, worldId: id.slice(6), campaignId: null, threads: null, signs: null, npcs: null, locations: null, at: null, plannedDone: {} };
     log(`Tracking days in ${WORLD().name}.`);
   }
   today();
@@ -1373,7 +1373,7 @@ function nextDay() {
     const t = today();
     for (const d of plannedDays(S.day, S.day)) {
       if (d.season && d.season !== t.season) { log(`Day ${S.day}: the season turns to ${seasonName(d.season)}.`); t.season = d.season; }
-      log(`Planned for day ${S.day}: ${d.text}`);
+      log(`Planned for day ${S.day}: ${d.text}` + plannedThreadNote(d));
     }
     if (S.camp.autoRoll) rollEncounter(true);
   }
@@ -1430,7 +1430,7 @@ function renderCampaign() {
       <button class="small grey" onclick="stopCampaign()">Stop</button>
       ${c && c.summary ? `<p class="hint">${esc(c.summary)}</p>` : ""}
       <h3>Planned, next 7 days</h3>` +
-      (soon.length ? `<table>${soon.map(d => `<tr${d.day === S.day ? " class='current'" : ""}><td>Day ${d.day}</td><td>${d.season ? esc(seasonName(d.season)) + ": " : ""}${esc(d.text)}</td></tr>`).join("")}</table>`
+      (soon.length ? `<table>${soon.map(d => `<tr${d.day === S.day ? " class='current'" : ""}><td>Day ${d.day}</td><td>${d.season ? esc(seasonName(d.season)) + ": " : ""}${esc(d.text)}${plannedThreadControls(d)}</td></tr>`).join("")}</table>`
                    : "<p class='hint'>Nothing planned.</p>");
   }
   const on = S.camp.active;
@@ -1503,8 +1503,12 @@ function campaignCopy() {
   if (!S.camp.threads) S.camp.threads = JSON.parse(JSON.stringify(c.threads || []));
   if (!S.camp.signs) S.camp.signs = (c.signs || []).map(sg => ({ ...JSON.parse(JSON.stringify(sg)), shown: false, reads: [] }));
   if (!S.camp.npcs) S.camp.npcs = JSON.parse(JSON.stringify(c.npcs || []));
-  if (!S.camp.locations) S.camp.locations = JSON.parse(JSON.stringify(c.locations || []));
   if (S.camp.at === undefined || S.camp.at === null) S.camp.at = (c.start && c.start.location) || "";
+  if (!S.camp.locations) {
+    S.camp.locations = JSON.parse(JSON.stringify(c.locations || []));
+    const here = S.camp.locations.find(l => l.id === S.camp.at);
+    if (here) here.visited = true;   // the party starts there (CR-008)
+  }
 }
 const threadById = id => (S.camp.threads || []).find(t => t.id === id);
 const signById = id => (S.camp.signs || []).find(s => s.id === id);
@@ -1630,6 +1634,48 @@ function renderThreads() {
       return `<tr><td><input type="checkbox" data-id="${t.id}"${HALF_DONE.includes(t.status) && t.clock.now < t.clock.max ? " checked" : ""}${t.clock.now >= t.clock.max ? " disabled" : ""}></td>
         <td>${esc(t.name)}</td><td>${esc(t.status)}</td><td>${t.clock.now}/${t.clock.max}</td><td>${next ? esc(next.text) : "clock full"}</td></tr>`; }).join("") + "</table>"
     : "<p class='hint'>Every thread is resolved.</p>";
+}
+
+// ------------------------------------------------------------ planned days and thread clocks (CR-008)
+/*
+ * A planned day that names a thread offers Mark discovered and Advance clock
+ * from its day on. Nothing changes unless the GM presses one. What was pressed
+ * is kept per planned entry in S.camp.plannedDone[key] = { discovered, advanced },
+ * so one entry never advances a clock twice. key = day + ":" + index in the campaign days.
+ */
+function plannedKey(d) { const c = CAMPAIGN(); return d.day + ":" + (c ? (c.days || []).indexOf(d) : -1); }
+function plannedDone(d) { return ((S.camp.plannedDone || {})[plannedKey(d)]) || {}; }
+function plannedThreadNote(d) {
+  const t = d.thread && threadById(d.thread);
+  return t ? ` [thread ${t.name}: ${t.status}, clock ${t.clock.now}/${t.clock.max}; Campaign tab: Mark discovered or Advance clock]` : "";
+}
+function plannedThreadControls(d) {
+  campaignCopy();
+  const t = d.thread && threadById(d.thread);
+  if (!t) return "";
+  const done = plannedDone(d), key = plannedKey(d);
+  let h = `<div class="hint">Thread: ${esc(t.name)} (${esc(t.status)}, clock ${t.clock.now}/${t.clock.max})${d.location ? " · " + esc(locationName(d.location)) : ""}</div>`;
+  if (d.day > S.day) return h;
+  if (done.discovered) h += `<span class="hint">marked discovered</span> `;
+  else if (t.status === "unseen") h += `<button class="small" onclick="plannedDiscover('${key}')">Mark discovered</button> `;
+  if (done.advanced) h += `<span class="hint">clock advanced</span>`;
+  else if (t.clock.now < t.clock.max) h += `<button class="small" onclick="plannedAdvance('${key}')">Advance clock</button>`;
+  return h;
+}
+function plannedByKey(key) { const c = CAMPAIGN(), i = Number(key.split(":")[1]); return c && (c.days || [])[i]; }
+function markPlanned(key, what) { S.camp.plannedDone = S.camp.plannedDone || {}; (S.camp.plannedDone[key] = S.camp.plannedDone[key] || {})[what] = true; }
+function plannedDiscover(key) {
+  const d = plannedByKey(key), t = threadById(d.thread);
+  markPlanned(key, "discovered");
+  if (t.status === "unseen") { t.status = "discovered"; log(`Thread ${t.name}: unseen -> discovered (planned day ${d.day}).`); }
+  commit();
+}
+function plannedAdvance(key) {
+  const d = plannedByKey(key);
+  if (plannedDone(d).advanced) return;
+  markPlanned(key, "advanced");
+  moveClock(d.thread, +1, true);
+  commit();
 }
 
 // ------------------------------------------------------------ campaign: people, places, files (CR-005 part 4)
