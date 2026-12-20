@@ -20,6 +20,21 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-005: Campaign tools in the GM tool
+
+- Date: 2026-12-19
+- From: content
+- Status: Open
+- Asked: support running a campaign at the table, in four parts. They can land one at a time.
+  1. Campaign data. A YAML format and schema for a campaign (`app/data/campaigns/<id>.yaml`): days, threads with clocks, folk signs, NPCs and locations. Also a world file (`app/data/world/alpine.yaml`) with the alpine world tables as data: encounter tables by band and season, travel difficulty by band and season, and the Folk Beliefs signs. The markdown stays the source of truth; `npm run check` checks the YAML against it and checks every creature id and hazard in the tables.
+  2. Calendar and travel. A Campaign tab with one day counter (shared with the Healing tab's day). Each day records the party's band, the season and the weather front. A "Next day" button advances the day, rolls the encounter table for the party's band and season, shows the travel difficulty and hazards that apply, and sends a creature result to the Combat tab with its TL.
+  3. Threads and signs. Threads with a clock (now / max), their steps, a status (Unseen, Discovered, Engaged, Ignored, Resolved) and what each ties to. At end of session the tool lists the threads the players ignored or left half done, so the GM can advance each clock a step, and writes that to the Log. Folk signs: the GM marks a sign as shown, and a "Read the sign" button runs a Track or Survival check with the engine. Success reveals the real cause; failure keeps the folk belief. This uses the Observation rule as written.
+  4. People and places. NPCs from the existing NPC templates, plus motivation and relationships (the npcs.md d10 and d8 generators). Locations with band, threads and a visited flag. All of it saves in the GM tool's JSON file and loads from a campaign YAML.
+- Why: Ben's goal is for the GM to just play. Today the campaign calendar, thread clocks, NPCs and locations for "The Crossing and the Riders" live in a spreadsheet outside the repo, and the alpine world tables are rolled by hand from markdown. Tracking what happens to threads the players ignore is the core of the adventure design ("failure changes the situation", adventuring), and the GM tool already has a day counter, checks and a log to build on.
+- Rules: none new. Clocks are GM bookkeeping, weather and travel use the alpine world seasons, cold and hazards, and reading a sign is an ordinary check. If the rules side wants thread clocks written up as an optional GM technique in adventuring.md, content can draft that text.
+- Touches: `app/schemas/` (campaign and world schemas), `app/data/campaigns/`, `app/data/world/`, `scripts/check-data.js`, `scripts/build-gm.js` (inline the new data), `engine/gm.template.html`, `tests/gm-tool.test.js`, a new GM tool version. Once part 1 lands, content will write `app/data/campaigns/the_crossing.yaml` from the campaign sheet as the first example.
+- Decision:
+
 ## CR-004: Horse drawing
 
 - Date: 2026-12-16

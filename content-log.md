@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-19 | C | proposals.md | CR-005 in proposals.md (campaign tools in the GM tool) | RULES? |
 | 2026-12-16 | U | rules/rpg v0.4 alpine world.md | Added Folk Beliefs: the Knockers (section 7): mythical little people, never met; signs and their real causes; reading a sign uses Observation (Ben decision) | RULES? (Observation) |
 | 2026-12-16 | U | rules/rpg v0.4 alpine world.md | Horse (Exotic, TL 27) added: note in Creatures of the Alps, Raider gear, Valley raid and Rock and Ice 91-100 entries (adds only) | RULES? (Horse TL, CR-001) |
 | 2026-12-16 | C | proposals.md | CR-004 in proposals.md (horse drawing) | RULES? |
