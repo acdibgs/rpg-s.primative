@@ -1634,10 +1634,13 @@ function renderThreads() {
 
   // Session tab list
   const open = S.camp.threads.filter(t => t.status !== "resolved");
-  $("ssThreads").innerHTML = open.length ? `<table><tr><th></th><th>Thread</th><th>Status</th><th>Clock</th><th>Next step</th></tr>` +
+  $("ssThreads").innerHTML = open.length ? `<table><tr><th></th><th>Thread</th><th>Status</th><th>Clock</th><th>Next step</th><th>Calendar</th></tr>` +
     open.map(t => { const next = (t.steps || []).filter(s => s.at > t.clock.now).sort((a, b) => a.at - b.at)[0];
-      return `<tr><td><input type="checkbox" data-id="${t.id}"${HALF_DONE.includes(t.status) && t.clock.now < t.clock.max ? " checked" : ""}${t.clock.now >= t.clock.max ? " disabled" : ""}></td>
-        <td>${esc(t.name)}</td><td>${esc(t.status)}</td><td>${t.clock.now}/${t.clock.max}</td><td>${next ? esc(next.text) : "clock full"}</td></tr>`; }).join("") + "</table>"
+      const ahead = plannedAhead(t.id);   // CR-009: a thread with planned days ahead keeps to the calendar
+      const tick = HALF_DONE.includes(t.status) && t.clock.now < t.clock.max && !ahead;
+      return `<tr><td><input type="checkbox" data-id="${t.id}"${tick ? " checked" : ""}${t.clock.now >= t.clock.max ? " disabled" : ""}></td>
+        <td>${esc(t.name)}</td><td>${esc(t.status)}</td><td>${t.clock.now}/${t.clock.max}</td><td>${next ? esc(next.text) : "clock full"}</td>
+        <td class="hint">${ahead ? `planned on day ${ahead.day}: left unticked to keep to the calendar; tick it to advance anyway` : ""}</td></tr>`; }).join("") + "</table>"
     : "<p class='hint'>Every thread is resolved.</p>";
 }
 
@@ -1648,6 +1651,11 @@ function renderThreads() {
  * is kept per planned entry in S.camp.plannedDone[key] = { discovered, advanced },
  * so one entry never advances a clock twice. key = day + ":" + index in the campaign days.
  */
+/** The next planned day (after today) that names this thread, or null (CR-009). */
+function plannedAhead(threadId) {
+  const c = CAMPAIGN();
+  return c ? (c.days || []).filter(d => d.thread === threadId && d.day > S.day).sort((a, b) => a.day - b.day)[0] || null : null;
+}
 function plannedKey(d) { const c = CAMPAIGN(); return d.day + ":" + (c ? (c.days || []).indexOf(d) : -1); }
 function plannedDone(d) { return ((S.camp.plannedDone || {})[plannedKey(d)]) || {}; }
 function plannedThreadNote(d) {
