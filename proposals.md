@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-20
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: in the v0.10 dry run, the Valley encounter roll put Raiders (2) in front of the party on day 3, before The Crossing's planned rumors of raiders (day 7, Riders step 1). Ben finds that too early. The world table is right for the alpine world in general, so content asks for a campaign-level gate rather than a table change:
   1. An optional campaign field that ties an encounter result to a thread clock, e.g. `encounterGates: [{ result: raid, thread: riders, minClock: 1, otherwise: sign }]`.
   2. While the thread's clock is below `minClock`, Next day does not put that result into combat. It shows one of the thread's signs that hasn't been shown yet (for riders: unshod_hoofprints, grass_knots, hill_lights), logged as "Signs instead of a raid", with Show and Read the sign as usual. If none are left, it reads as no encounter.
@@ -34,6 +34,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: the arc's first contact should be rumor and signs, then burned hamlets, then raiders, so a raid roll doesn't skip the Riders clock. The rolled raid becomes a clue, so the roll still counts.
 - Rules: none (the world tables are unchanged; this is campaign pacing in the tool).
 - Touches: `app/schemas/campaigns/campaign.schema.json` (if the field is chosen), `scripts/world-check.js` (check `result`, `thread` and `minClock`), `engine/gm.template.html`, `tests/gm-tool.test.js`, the next GM tool version.
+- Decision: 2026-12-20, Accepted with changes (Ben). New optional campaign field `encounterGates`, matched on the NPC group as the world table writes it (encounter results have no id): `encounterGates: [{ npcs: Raiders, thread: riders, minClock: 1, signs: [unshod_hoofprints, grass_knots, hill_lights] }]`. While the thread's clock is below minClock, a rolled result that contains that NPC group is not sent to combat: the tool shows one of the gate's signs not yet shown (logged "Signs instead of a raid"; Show and Read the sign as usual); with none left, no encounter. `signs` is optional (default: the thread's signs not yet shown); content lists them so vanished_people, which belongs after the hamlets burn, is left out. No `otherwise` field: the sign fallback is the only behavior. Once the clock reaches minClock the result works as today. npm run check verifies that some world table result has that NPC group, that the thread exists, that minClock is between 1 and the clock's max, and that each listed sign exists in the campaign. Not chosen: the alternative without a field (the tool would have to guess which thread is about raiders from its words). Rules side adds the schema field, the check and the tool (GM tool v0.12, with CR-010); then content adds the gate to the_crossing.yaml.
 
 ---
 
@@ -41,11 +42,12 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-20
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: from a dry run of The Crossing in GM tool v0.10 (days 1 to 12). The "Planned for day 1" log line that Start writes has no "[thread …: status, clock …]" note, although day 1 names the penance thread. Lines written by Next day (days 2 to 12) all have it. Likely cause: `startCampaign()` writes the line before the campaign's threads are copied into the save, so `plannedThreadNote` finds no thread. The day 1 buttons in the planned table work, so this is cosmetic.
 - Why: the log should read the same on every planned day.
 - Rules: none.
 - Touches: `engine/gm.template.html`, `tests/gm-tool.test.js`, the next GM tool version.
+- Decision: 2026-12-20, Accepted (Ben). Start copies the campaign's threads into the save before it writes the day 1 planned line, so the line gets its thread note like every other day. GM tool v0.12.
 
 ---
 
