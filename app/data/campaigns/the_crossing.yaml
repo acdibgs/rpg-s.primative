@@ -136,7 +136,7 @@ days:
 
 threads:
   - id: crossing
-    name: The Crossing (arc)
+    name: The Crossing
     summary: >-
       Nature: the herds must cross Stone Ford before the spring thaw flood. Main
       arc.
@@ -154,7 +154,7 @@ threads:
     locations: [stone_ford, high_meadow, flood_stones]
 
   - id: riders
-    name: The Riders (arc)
+    name: The Riders
     summary: >-
       The Braided Man wants captives for the copper mines while the pass is
       barely open. Main arc.
@@ -179,8 +179,8 @@ threads:
       lifted. Leads to the copper trader and Ember Hollow; pushes the teens out
       into the hills.
     hook: >-
-      The teens topple the standing stone and shatter the fertility token (day
-      1).
+      At the wedding, the teens topple the standing stone and shatter the
+      fertility token. The village says the marriage is cursed.
     status: unseen
     clock: { now: 0, max: 4 }
     steps:
@@ -197,7 +197,8 @@ threads:
       Ushan wants an escort to the lake landing and secretly sells captives to
       the raiders. Riders: lead to the copper mines and the Braided Man.
     hook: >-
-      He offers to have the new token cast if the teens escort him.
+      Ushan, a copper trader, offers to have a new token cast if the teens
+      escort him to the lake landing.
     status: unseen
     clock: { now: 0, max: 3 }
     steps:
@@ -246,7 +247,8 @@ threads:
       Two clans want the hunting rights at the ford. Ties to Crossing step 3 and
       Riders step 4.
     hook: >-
-      It flares again after the cursed wedding.
+      The old quarrel over the ford's hunting rights flares again after the
+      cursed wedding.
     status: unseen
     clock: { now: 0, max: 3 }
     steps:
@@ -257,7 +259,7 @@ threads:
     locations: [stone_ford, home_village]
 
   - id: ford_wolves
-    name: Wolves at the ford
+    name: Lamed cattle at the ford
     summary: >-
       A wolf pack follows the herds through the valley. Ties to Crossing step 4.
     hook: >-
@@ -293,7 +295,7 @@ npcs:
     name: Tavo
     role: commoner
     competence: novice
-    status: missing
+    status: met
     primaryMotivation: status
     location: high_meadow
     notes: >-
