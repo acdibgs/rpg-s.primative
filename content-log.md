@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 | U | app/data/campaigns/the_crossing.yaml | NPC status and thread hook moved from notes into their new fields; Senna's patron target is party | CR-006 |
 | 2026-12-20 | C | proposals.md | CR-006 in proposals.md (NPC status and thread hook fields) | RULES? |
 | 2026-12-20 | C | app/data/campaigns/the_crossing.yaml | The Crossing and the Riders campaign from Ben's sheet: 9 threads with clocks, 8 NPCs, 11 locations, 6 signs | CR-005 |
 | 2026-12-20 | U | rules/rpg v0.4 alpine world.md | Section 8 group sizes as measured: Wolf pack (2) spring and summer, (3) autumn and winter; Raiders (2); pending note removed | RULES? CR-005 |

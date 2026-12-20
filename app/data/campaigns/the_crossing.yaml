@@ -32,9 +32,10 @@ threads:
   - id: crossing
     name: The Crossing (arc)
     summary: >-
-      Nature: the herds must cross Stone Ford before the spring thaw flood.
-      Hook: elders say the signs are wrong; the snow up high is melting early.
-      Main arc.
+      Nature: the herds must cross Stone Ford before the spring thaw flood. Main
+      arc.
+    hook: >-
+      Elders say the signs are wrong; the snow up high is melting early.
     status: unseen
     clock: { now: 0, max: 5 }
     steps:
@@ -50,8 +51,9 @@ threads:
     name: The Riders (arc)
     summary: >-
       The Braided Man wants captives for the copper mines while the pass is
-      barely open. Hook: traders' rumors of raiders leading strange beasts.
-      Main arc.
+      barely open. Main arc.
+    hook: >-
+      Traders' rumors of raiders leading strange beasts.
     status: unseen
     clock: { now: 0, max: 5 }
     steps:
@@ -68,9 +70,11 @@ threads:
     name: Wedding penance
     summary: >-
       Old Senna wants the token remade in copper; the village wants the curse
-      lifted. Hook: the teens topple the standing stone and shatter the
-      fertility token (day 1). Leads to the copper trader and Ember Hollow;
-      pushes the teens out into the hills.
+      lifted. Leads to the copper trader and Ember Hollow; pushes the teens out
+      into the hills.
+    hook: >-
+      The teens topple the standing stone and shatter the fertility token (day
+      1).
     status: unseen
     clock: { now: 0, max: 4 }
     steps:
@@ -85,8 +89,9 @@ threads:
     name: Copper trader
     summary: >-
       Ushan wants an escort to the lake landing and secretly sells captives to
-      the raiders. Hook: he offers to have the new token cast if the teens
-      escort him. Riders: lead to the copper mines and the Braided Man.
+      the raiders. Riders: lead to the copper mines and the Braided Man.
+    hook: >-
+      He offers to have the new token cast if the teens escort him.
     status: unseen
     clock: { now: 0, max: 3 }
     steps:
@@ -99,9 +104,10 @@ threads:
   - id: herd_boy
     name: Missing herd-boy
     summary: >-
-      Tavo wants to prove himself; his family wants him home. Hook: Tavo didn't
-      come back from watching the herds. Ties to Riders step 2 and Crossing
-      step 2.
+      Tavo wants to prove himself; his family wants him home. Ties to Riders
+      step 2 and Crossing step 2.
+    hook: >-
+      Tavo didn't come back from watching the herds.
     status: unseen
     clock: { now: 0, max: 3 }
     steps:
@@ -115,8 +121,10 @@ threads:
   - id: survivor
     name: The survivor
     summary: >-
-      Merra wants revenge on the raiders. Hook: a ragged woman stumbles in from
-      the burned hamlet. Riders step 3: she knows the next target.
+      Merra wants revenge on the raiders. Riders step 3: she knows the next
+      target.
+    hook: >-
+      A ragged woman stumbles in from the burned hamlet.
     status: unseen
     clock: { now: 0, max: 3 }
     steps:
@@ -129,8 +137,10 @@ threads:
   - id: ford_feud
     name: Ford feud
     summary: >-
-      Two clans want the hunting rights at the ford. Hook: it flares again after
-      the cursed wedding. Ties to Crossing step 3 and Riders step 4.
+      Two clans want the hunting rights at the ford. Ties to Crossing step 3 and
+      Riders step 4.
+    hook: >-
+      It flares again after the cursed wedding.
     status: unseen
     clock: { now: 0, max: 3 }
     steps:
@@ -143,8 +153,9 @@ threads:
   - id: ford_wolves
     name: Wolves at the ford
     summary: >-
-      A wolf pack follows the herds through the valley. Hook: cattle found
-      lamed overnight. Ties to Crossing step 4.
+      A wolf pack follows the herds through the valley. Ties to Crossing step 4.
+    hook: >-
+      Cattle found lamed overnight.
     status: unseen
     clock: { now: 0, max: 3 }
     steps:
@@ -158,8 +169,9 @@ threads:
   - id: flood_stones
     name: Flood stones
     summary: >-
-      Old Senna wants the markers and levee repaired. Hook: old flood marks
-      found on the toppled stone's base. Ties to Crossing step 5.
+      Old Senna wants the markers and levee repaired. Ties to Crossing step 5.
+    hook: >-
+      Old flood marks found on the toppled stone's base.
     status: unseen
     clock: { now: 0, max: 3 }
     steps:
@@ -175,71 +187,77 @@ npcs:
     name: Tavo
     role: commoner
     competence: novice
+    status: missing
     primaryMotivation: status
     location: high_meadow
     notes: >-
-      The missing herd-boy. Status: missing. Wants to prove he's a man by
+      The missing herd-boy. Wants to prove he's a man by
       watching the herds alone. Secret: saw raider scouts near the ford and hid.
 
   - id: ushan
     name: Ushan
     role: merchant
     competence: trained
+    status: unmet
     primaryMotivation: wealth
     relationships:
       - { type: ally, target: braided_man }
     location: home_village
     notes: >-
-      Copper trader. Status: unmet. Wants an escort to the lake landing. Secret:
+      Copper trader. Wants an escort to the lake landing. Secret:
       sells captives to the raiders in exchange for copper ore.
 
   - id: merra
     name: Merra
     role: commoner
     competence: trained
+    status: unmet
     primaryMotivation: revenge
     relationships:
       - { type: enemy, target: braided_man }
     location: far_hamlet
     notes: >-
-      Survivor of the far hamlet. Status: unmet. Secret: overheard which hamlet
+      Survivor of the far hamlet. Secret: overheard which hamlet
       the raiders will hit next.
 
   - id: ilka
     name: Ilka
     role: commoner
     competence: trained
+    status: met
     primaryMotivation: family
     relationships:
       - { type: family, target: dorran }
     location: home_village
     notes: >-
-      The bride, river clan. Status: met. Wants freedom from a marriage she
+      The bride, river clan. Wants freedom from a marriage she
       never wanted. Secret: quietly relieved the wedding was "cursed".
 
   - id: dorran
     name: Dorran
     role: hunter
     competence: trained
+    status: met
     primaryMotivation: duty
     relationships:
       - { type: family, target: ilka }
       - { type: rival, target: bram }
     location: home_village
     notes: >-
-      The groom, upland clan. Status: met. Wants the marriage to stand and the
+      The groom, upland clan. Wants the marriage to stand and the
       feud to end. Secret: blames the teens loudly but fears the curse is real.
 
   - id: old_senna
     name: Old Senna
     role: leader
     competence: veteran
+    status: met
     primaryMotivation: faith
     relationships:
-      - { type: patron, target: the party }
+      - { type: patron, target: party }
     location: home_village
     notes: >-
-      Elder and keeper of the stone. Status: met. Wants the curse lifted and
+      Elder and keeper of the stone. Wants the curse lifted and
       the token remade. Secret: recognizes the flood marks and fears what they
       mean.
 
@@ -247,24 +265,26 @@ npcs:
     name: Bram
     role: hunter
     competence: veteran
+    status: met
     primaryMotivation: status
     relationships:
       - { type: rival, target: dorran }
     location: stone_ford
     notes: >-
-      Hunter, the skeptic. Status: met. Wants the hunting rights at the ford
+      Hunter, the skeptic. Wants the hunting rights at the ford
       kept. Secret: found strange hoofprints and kept quiet to avoid panic.
 
   - id: braided_man
     name: The Braided Man
     role: warrior
     competence: expert
+    status: unmet
     primaryMotivation: power
     relationships:
       - { type: ally, target: ushan }
     location: the_gate
     notes: >-
-      Raider leader. Status: unmet. Wants captives for the copper mines while
+      Raider leader. Wants captives for the copper mines while
       the pass is open. Secret: deals with Ushan; leaves Knockers' signs on
       purpose. Lives beyond The Gate.
 
