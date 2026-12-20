@@ -559,3 +559,9 @@ signs:
     realCause: The early thaw shifting the groundwater before the flood
     thread: flood_stones
     location: home_village
+
+encounterGates:
+  - npcs: Raiders
+    thread: riders
+    minClock: 1
+    signs: [unshod_hoofprints, grass_knots, hill_lights]
