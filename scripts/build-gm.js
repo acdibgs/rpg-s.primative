@@ -36,7 +36,8 @@ function loadGameData() {
 
 function build(version, outDir = path.join(root, "src/tools")) {
   const out = path.join(outDir, `gmv${version}.html`);
-  if (fs.existsSync(out)) throw new Error(`${path.relative(root, out)} already exists. Pick a new version number.`);
+  const existing = [out, path.join(outDir, "archive", `gmv${version}.html`)].find(p => fs.existsSync(p));
+  if (existing) throw new Error(`${path.relative(root, existing)} already exists. Pick a new version number.`);
   const template = fs.readFileSync(path.join(root, "engine/gm.template.html"), "utf8");
   const engine = fs.readFileSync(path.join(root, "engine/engine.js"), "utf8");
   if (engine.includes("</script")) throw new Error("engine.js must not contain </script");

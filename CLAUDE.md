@@ -14,7 +14,7 @@ app/
 art/       Bestiary art: creatures/<creature id>.svg (anatomy, cave painting, glyph panels; transparent) and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
 maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
 src/
-  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.07.html. Both built from the engine; no network needed
+  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.07.html. Both built from the engine; no network needed. Older versions and retired pages are in src/tools/archive (moved there by build:index, build:gm and build:sim; only the latest of each tool stays in src/tools)
 engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js (reads app/data/rules/*.yaml), sim.template.html (simulator source), gm.template.html (GM tool source)
 tests/     Engine tests (node:test). Run `npm test`.
 .github/workflows/

@@ -14,8 +14,9 @@ if (!/^\d+\.\d+$/.test(version || "")) {
   process.exit(1);
 }
 const out = path.join(root, "src/tools", `sim4v${version}.html`);
-if (fs.existsSync(out)) {
-  console.error(`${path.relative(root, out)} already exists. Pick a new version number.`);
+const existing = require("./build-index").existingVersion(`sim4v${version}.html`);
+if (existing) {
+  console.error(`${path.relative(root, existing)} already exists. Pick a new version number.`);
   process.exit(1);
 }
 

@@ -79,7 +79,7 @@ test("d100 gives 1..100 and a seeded rng repeats", () => {
 
 // The attack from simulator v0.56, copied from the HTML, as the reference.
 function v056Functions() {
-  const html = fs.readFileSync(path.join(root, "src/tools/sim4v0.56.html"), "utf8");
+  const html = fs.readFileSync(path.join(root, "src/tools/archive/sim4v0.56.html"), "utf8");
   const grab = name => html.match(new RegExp("function " + name + "\\([\\s\\S]*?\\n}"))[0];
   return new Function("rollFn",
     "const d100 = rollFn;\n" + grab("resistanceTier") + "\n" + grab("successTier") + "\n" +

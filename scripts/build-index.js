@@ -1,7 +1,8 @@
 // Build src/index.html, the front page of the site (Azure deploys ./src).
 //   npm run build:index
 // Links the latest GM tool and simulator found in src/tools, and lists the
-// older versions. build-gm.js and build-sim.js run it after writing a new
+// older versions, which live in src/tools/archive (build() moves them there:
+// only the latest version of each tool stays in src/tools). build-gm.js and build-sim.js run it after writing a new
 // version, and a test fails if src/index.html is out of date.
 "use strict";
 const fs = require("fs");
@@ -9,6 +10,7 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const toolsDir = path.join(root, "src/tools");
+const ARCHIVE = "archive";
 const indexFile = path.join(root, "src/index.html");
 
 const TOOLS = [
@@ -28,13 +30,13 @@ const TOOLS = [
 // retired apply-threat-update.html) are left off the front page (Ben decided).
 
 const versionOf = (file, prefix) => {
-  const m = file.match(new RegExp("^" + prefix + "(\\d+)\\.(\\d+)\\.html$"));
+  const m = path.posix.basename(file).match(new RegExp("^" + prefix + "(\\d+)\\.(\\d+)\\.html$"));
   return m ? { n: [Number(m[1]), Number(m[2])], text: m[1] + "." + m[2] } : null;
 };
 const byVersionDesc = (a, b) => b.v.n[0] - a.v.n[0] || b.v.n[1] - a.v.n[1];
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** The page for the given list of file names in src/tools. */
+/** The page for the given list of files under src/tools (paths like "gmv0.07.html" or "archive/gmv0.06.html"). */
 function render(files) {
   const cards = [];
   const older = [];
@@ -88,19 +90,50 @@ ${older.join("\n")}
 </ul>
 </details>
 
-<footer>Old versions are kept unchanged for reference. Use the latest.</footer>
+<footer>Old versions are kept unchanged for reference in tools/archive. Use the latest.</footer>
 </body>
 </html>
 `;
 }
 
+/** The .html files under src/tools and src/tools/archive, as paths relative to src/tools. */
+function listTools(dir = toolsDir) {
+  const html = d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith(".html")) : [];
+  return [...html(dir), ...html(path.join(dir, ARCHIVE)).map(f => ARCHIVE + "/" + f)];
+}
+
+/**
+ * Move everything in src/tools except the latest version of each tool into
+ * src/tools/archive (old versions, and retired pages like apply-threat-update.html).
+ * Files are moved, never changed. Returns the moved names.
+ */
+function archiveOld(dir = toolsDir) {
+  const top = fs.readdirSync(dir).filter(f => f.endsWith(".html"));
+  const keep = new Set(TOOLS.map(t => top.map(f => ({ f, v: versionOf(f, t.prefix) })).filter(x => x.v).sort(byVersionDesc)[0])
+    .filter(Boolean).map(x => x.f));
+  const moved = top.filter(f => !keep.has(f));
+  if (moved.length) fs.mkdirSync(path.join(dir, ARCHIVE), { recursive: true });
+  for (const f of moved) {
+    const to = path.join(dir, ARCHIVE, f);
+    if (fs.existsSync(to)) throw new Error(`src/tools/${ARCHIVE}/${f} already exists`);
+    fs.renameSync(path.join(dir, f), to);
+  }
+  return moved;
+}
+
+/** The archived or current path of a tool version, if it exists (build scripts refuse to reuse a version). */
+function existingVersion(file, dir = toolsDir) {
+  return [path.join(dir, file), path.join(dir, ARCHIVE, file)].find(p => fs.existsSync(p)) || null;
+}
+
 function build() {
-  const html = render(fs.readdirSync(toolsDir));
+  archiveOld();
+  const html = render(listTools());
   fs.writeFileSync(indexFile, html);
   return { out: indexFile, bytes: html.length };
 }
 
-module.exports = { render, build, indexFile, toolsDir };
+module.exports = { render, build, listTools, archiveOld, existingVersion, indexFile, toolsDir };
 
 if (require.main === module) {
   const { out, bytes } = build();
