@@ -20,6 +20,18 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-010: Day 1 planned line has no thread note
+
+- Date: 2026-12-20
+- From: content
+- Status: Open
+- Asked: from a dry run of The Crossing in GM tool v0.10 (days 1 to 12). The "Planned for day 1" log line that Start writes has no "[thread …: status, clock …]" note, although day 1 names the penance thread. Lines written by Next day (days 2 to 12) all have it. Likely cause: `startCampaign()` writes the line before the campaign's threads are copied into the save, so `plannedThreadNote` finds no thread. The day 1 buttons in the planned table work, so this is cosmetic.
+- Why: the log should read the same on every planned day.
+- Rules: none.
+- Touches: `engine/gm.template.html`, `tests/gm-tool.test.js`, the next GM tool version.
+
+---
+
 ## CR-009: Calendar threads and the end-of-session advance
 
 - Date: 2026-12-20
