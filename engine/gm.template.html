@@ -43,6 +43,10 @@ tr.out td{ color:#999; }
 .skills input{ width:46px; }
 .state-healthy{ color:#15803d; } .state-hurt{ color:#a16207; } .state-wounded{ color:#c2410c; }
 .state-critical{ color:#dc2626; font-weight:bold; } .state-incapacitated, .state-dead{ color:#7f1d1d; font-weight:bold; }
+.card.done{ opacity:0.6; }
+#cpThreads .card{ font-size:14px; }
+.clock{ letter-spacing:2px; color:#b45309; }
+ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ color:#999; text-decoration:line-through; }
 #logList div{ font-size:13px; border-bottom:1px solid #eee; padding:2px 0; }
 </style>
 </head>
@@ -157,6 +161,28 @@ tr.out td{ color:#999; }
       <div id="cpDays"></div>
     </div>
   </div>
+</div>
+<div class="panel">
+  <h2>Threads</h2>
+  <div class="hint">Each thread runs on its own clock. Advance a clock when the players ignore a thread or leave it half done (at the end of a session, in the Session tab, or here).</div>
+  <div id="cpThreads"></div>
+</div>
+<div class="panel">
+  <h2>Folk signs</h2>
+  <div class="hint">Anyone notices a sign. Working out its real cause is a check (Observation rule): success reveals it, failure keeps the folk belief. Never confirm or deny a Knocker.</div>
+  <div class="form">
+    <label>Sign <select id="sgSign"></select></label>
+    <label>Who <select id="sgWho" class="partySel"></select></label>
+    <label>Skill <select id="sgSkill"></select></label>
+    <label>Difficulty <select id="sgDiff" class="diffSel"></select></label>
+  </div>
+  <div class="form">
+    <label>Roll <input id="sgRoll" class="roll" type="number"></label>
+    <label><input id="sgPractice" type="checkbox" checked> Practice</label>
+    <button onclick="readSign()">Read the sign</button>
+  </div>
+  <div id="sgResult" class="result"></div>
+  <div id="cpSigns"></div>
 </div>
 </section>
 
@@ -391,6 +417,13 @@ tr.out td{ color:#999; }
   </div>
   <div id="ssTable"></div>
   <div class="hint">Cell: skill value, then Practice / needed for the next level. * = failed this session (Learning From Failure roll at session end).</div>
+</div>
+<div class="panel" id="ssThreadsPanel">
+  <h2>Thread clocks</h2>
+  <p class="hint">Threads the players ignored or left half done move on by themselves. Ignored, discovered and engaged threads are ticked; tick an unseen one if it moves on unseen. Resolved threads are not listed.</p>
+  <div id="ssThreads"></div>
+  <button onclick="advanceTicked()">Advance ticked clocks one step</button>
+  <div id="ssThreadResult" class="result"></div>
 </div>
 <div class="panel">
   <h2>End of session</h2>
@@ -1239,12 +1272,13 @@ function startCampaign() {
   const id = $("cpPick").value, c = DATA.campaigns.find(x => x.id === id);
   if (c) {
     if (!confirm(`Start "${c.title}" on day ${c.start.day}? The day counter moves to ${c.start.day}.`)) return;
-    S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id };
+    S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id, threads: null, signs: null };
     S.day = c.start.day;
     S.days[S.day] = { season: c.start.season, band: c.start.band, weather: "", harsh: false, cold: null, encounter: null, crossing: null };
     log(`Campaign "${c.title}" starts on day ${S.day}: ${seasonName(c.start.season)}, ${bandName(c.start.band)}.`);
+    for (const d of (c.days || []).filter(x => x.day === S.day)) log(`Planned for day ${S.day}: ${d.text}`);
   } else {
-    S.camp = { ...S.camp, active: true, worldId: id.slice(6), campaignId: null };
+    S.camp = { ...S.camp, active: true, worldId: id.slice(6), campaignId: null, threads: null, signs: null };
     log(`Tracking days in ${WORLD().name}.`);
   }
   today();
@@ -1393,6 +1427,144 @@ function renderCampaign() {
   $("cpDays").innerHTML = `<table><tr><th>Day</th><th>Season</th><th>Band</th><th>Weather</th><th>Encounter</th></tr>` +
     days.map(d => { const x = S.days[d]; return `<tr${d === S.day ? " class='current'" : ""}><td>${d}</td><td>${esc(seasonName(x.season))}</td><td>${esc(bandName(x.band))}</td>
       <td>${esc(x.weather || "")}</td><td>${x.encounter ? esc(x.encounter.result.text) : ""}</td></tr>`; }).join("") + "</table>";
+}
+
+// ------------------------------------------------------------ campaign: threads and folk signs (CR-005 part 3)
+/*
+ * Copied from the campaign file into the save when the campaign starts:
+ *   S.camp.threads = [thread]  (status and clock.now change in play)
+ *   S.camp.signs   = [sign + { shown, reads: [{ who, success, day }] }]
+ */
+const THREAD_STATUS = ["unseen", "discovered", "engaged", "ignored", "resolved"];
+const HALF_DONE = ["ignored", "discovered", "engaged"];
+function campaignCopy() {
+  const c = CAMPAIGN();
+  if (!S.camp.active || !c) return;
+  if (!S.camp.threads) S.camp.threads = JSON.parse(JSON.stringify(c.threads || []));
+  if (!S.camp.signs) S.camp.signs = (c.signs || []).map(sg => ({ ...JSON.parse(JSON.stringify(sg)), shown: false, reads: [] }));
+}
+const threadById = id => (S.camp.threads || []).find(t => t.id === id);
+const signById = id => (S.camp.signs || []).find(s => s.id === id);
+const npcName = id => { const c = CAMPAIGN(); const n = c && (c.npcs || []).find(x => x.id === id); return n ? n.name : id; };
+const locationName = id => { const c = CAMPAIGN(); const l = c && (c.locations || []).find(x => x.id === id); return l ? l.name : id; };
+const worldSign = s => ((WORLD().signs || {}).list || []).find(w => w.id === s.worldSign) || {};
+const folkSay = s => s.folkSay || worldSign(s).folkSay || "";
+
+function stepAt(t, n) { return (t.steps || []).filter(s => s.at === n).map(s => s.text).join("; "); }
+function clockDots(t) { return "●".repeat(t.clock.now) + "○".repeat(Math.max(0, t.clock.max - t.clock.now)); }
+
+/** Move a thread's clock by delta (+1 or -1); logs the step reached. Returns a line of text. */
+function moveClock(id, delta, quiet) {
+  const t = threadById(id);
+  const to = Math.max(0, Math.min(t.clock.max, t.clock.now + delta));
+  if (to === t.clock.now) return `${t.name}: clock already ${to === t.clock.max ? "full" : "at 0"} (${t.clock.now}/${t.clock.max}).`;
+  t.clock.now = to;
+  const step = stepAt(t, to);
+  const line = `${t.name}: clock ${to}/${t.clock.max}` + (delta > 0 && step ? `: ${step}` : "") +
+               (to === t.clock.max && delta > 0 ? " (clock full)" : "") + ".";
+  log("Thread " + line);
+  if (!quiet) commit();
+  return line;
+}
+function setThreadStatus(id, status) {
+  const t = threadById(id), old = t.status;
+  t.status = status;
+  log(`Thread ${t.name}: ${old} -> ${status}.`);
+  commit();
+}
+function advanceTicked() {
+  const ids = [...document.querySelectorAll("#ssThreads input[type=checkbox]:checked")].map(i => i.dataset.id);
+  if (!ids.length) { show("ssThreadResult", "Nothing ticked.", false); return; }
+  const lines = ids.map(id => moveClock(id, +1, true));
+  show("ssThreadResult", lines.join("\n"), true);
+  commit();
+}
+
+function signShown(id) {
+  const sg = signById(id);
+  sg.shown = true;
+  log(`Sign shown: ${sg.text}. The folk say: ${folkSay(sg)}.`);
+  $("sgSign").value = id;
+  commit();
+}
+function readSign() {
+  try {
+    const sg = signById($("sgSign").value);
+    if (!sg) throw new Error("Show a sign first.");
+    const c = charById($("sgWho").value), skill = $("sgSkill").value, diff = $("sgDiff").value;
+    if (!c) throw new Error("Pick who reads the sign.");
+    if (c.dead || c.health <= 0) throw new Error(`${c.name} cannot act.`);
+    const r = E.resolve({ skill: c.skills[skill] || 0, roll: takeRoll("sgRoll"), difficulty: diff });
+    sg.reads = sg.reads || [];
+    sg.reads.push({ who: c.name, success: r.success, day: S.day });
+    let text = `${c.name} reads the sign "${sg.text}": ${skillName(skill)} ${c.skills[skill] || 0}, ${diffLabel(diff)}\n${describe(r)}\n` +
+               (r.success ? `Real cause: ${sg.realCause}.` : `${c.name} keeps the folk belief: ${folkSay(sg)}.`);
+    text += afterRoll(c, skill, r, $("sgPractice").checked);
+    show("sgResult", text, r.success);
+    log(text.replace(/\n/g, " | "));
+    commit();
+  } catch (e) { show("sgResult", e.message, false); }
+}
+
+function renderThreads() {
+  campaignCopy();
+  const on = S.camp.active && S.camp.threads;
+  const c = CAMPAIGN();
+  if (!on) {
+    $("cpThreads").innerHTML = $("cpSigns").innerHTML = "<p class='hint'>Start a campaign to track its threads and signs.</p>";
+    $("ssThreads").innerHTML = "<p class='hint'>No campaign running.</p>";
+    fillSelect($("sgSign"), []);
+    return;
+  }
+  // Thread cards
+  $("cpThreads").innerHTML = S.camp.threads.length ? S.camp.threads.map(t => {
+    const next = (t.steps || []).filter(s => s.at > t.clock.now).sort((a, b) => a.at - b.at)[0];
+    const reached = stepAt(t, t.clock.now);
+    const links = [
+      (t.npcs || []).length ? "People: " + t.npcs.map(npcName).join(", ") : "",
+      (t.locations || []).length ? "Places: " + t.locations.map(locationName).join(", ") : "",
+      (t.signs || []).length ? "Signs: " + t.signs.map(id => (signById(id) || { text: id }).text).join("; ") : "",
+      t.adventure ? "Adventure: " + t.adventure : ""
+    ].filter(Boolean);
+    return `<div class="card${t.status === "resolved" ? " done" : ""}">
+      <b>${esc(t.name)}</b>
+      <select onchange="setThreadStatus('${t.id}', this.value)">${THREAD_STATUS.map(s => `<option${s === t.status ? " selected" : ""}>${s}</option>`).join("")}</select>
+      <span class="clock" title="clock ${t.clock.now}/${t.clock.max}">${clockDots(t)}</span> ${t.clock.now}/${t.clock.max}
+      <button class="small grey" onclick="moveClock('${t.id}', -1)">-</button><button class="small" onclick="moveClock('${t.id}', 1)">+</button>
+      ${t.hook ? `<div><span class="hint">Hook:</span> ${esc(t.hook)}</div>` : ""}
+      ${reached ? `<div><span class="hint">Now:</span> ${esc(reached)}</div>` : ""}
+      ${next ? `<div><span class="hint">Next (at ${next.at}):</span> ${esc(next.text)}</div>` : `<div class="hint">Clock full.</div>`}
+      <details><summary class="hint">More</summary>
+        ${t.summary ? `<div>${esc(t.summary)}</div>` : ""}
+        ${(t.steps || []).length ? `<ol class="steps">${[...t.steps].sort((a, b) => a.at - b.at).map(s => `<li value="${s.at}"${s.at <= t.clock.now ? " class='past'" : ""}>${esc(s.text)}</li>`).join("")}</ol>` : ""}
+        ${links.map(l => `<div class="hint">${esc(l)}</div>`).join("")}
+        ${(t.scenes || []).length ? `<div class="hint">Scenes: ${t.scenes.map(sc => esc(sc.name)).join(", ")}</div>` : ""}
+      </details></div>`;
+  }).join("") : "<p class='hint'>This campaign has no threads.</p>";
+
+  // Signs
+  const signs = S.camp.signs || [];
+  fillSelect($("sgSign"), signs.filter(sg => sg.shown).map(sg => ({ value: sg.id, label: sg.text })));
+  const W = WORLD(), skills = ((W.signs || {}).skills || ["track", "survival"]);
+  const sel = signById($("sgSign").value);
+  fillSelect($("sgSkill"), skills.map(id => ({ value: id, label: skillName(id) })), sel && sel.skill);
+  if (sel && sel.difficulty && $("sgSign").dataset.last !== sel.id) { $("sgDiff").value = sel.difficulty; }
+  if (sel) $("sgSign").dataset.last = sel.id;
+  $("cpSigns").innerHTML = signs.length ? `<table><tr><th>Sign</th><th>Where</th><th>Thread</th><th>The folk say</th><th>Read</th><th></th></tr>` +
+    signs.map(sg => `<tr${sg.shown ? "" : " class='out'"}><td>${esc(sg.text)}</td><td>${esc(sg.location ? locationName(sg.location) : "")}</td>
+      <td>${esc(sg.thread ? (threadById(sg.thread) || { name: sg.thread }).name : "")}</td><td>${esc(folkSay(sg))}</td>
+      <td>${(sg.reads || []).map(r => `${esc(r.who)} ${r.success ? "found the cause" : "kept the belief"} (day ${r.day})`).join("<br>")}</td>
+      <td>${sg.shown ? "" : `<button class="small" onclick="signShown('${sg.id}')">Show</button>`}
+        <details><summary class="hint">GM: real cause</summary>${esc(sg.realCause)}</details></td></tr>`).join("") + "</table>"
+    : "<p class='hint'>This campaign has no signs.</p>";
+
+  // Session tab list
+  const open = S.camp.threads.filter(t => t.status !== "resolved");
+  $("ssThreads").innerHTML = open.length ? `<table><tr><th></th><th>Thread</th><th>Status</th><th>Clock</th><th>Next step</th></tr>` +
+    open.map(t => { const next = (t.steps || []).filter(s => s.at > t.clock.now).sort((a, b) => a.at - b.at)[0];
+      return `<tr><td><input type="checkbox" data-id="${t.id}"${HALF_DONE.includes(t.status) && t.clock.now < t.clock.max ? " checked" : ""}${t.clock.now >= t.clock.max ? " disabled" : ""}></td>
+        <td>${esc(t.name)}</td><td>${esc(t.status)}</td><td>${t.clock.now}/${t.clock.max}</td><td>${next ? esc(next.text) : "clock full"}</td></tr>`; }).join("") + "</table>"
+    : "<p class='hint'>Every thread is resolved.</p>";
 }
 
 // ------------------------------------------------------------ stores, crafting, harvesting
@@ -1633,6 +1805,7 @@ function renderAll() {
   document.querySelectorAll(".partySel").forEach(el => fillSelect(el, partyOptions()));
   renderParty();
   renderCampaign();
+  renderThreads();
   renderChecks();
   renderCombat();
   renderHealing();
