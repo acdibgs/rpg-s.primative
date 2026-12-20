@@ -43,17 +43,23 @@ The setting is a mountain valley system. Rivers run through the valley floors. A
 
 *Game assumption:* The Iceman was found at about 3,200 m near the Tisenjoch pass. Treat passes as lying between the Rock and Ice bands.
 
-### Movement
+### Travel
 
-Use the existing Move skill and difficulty modifiers.
+Use the existing Move skill. Find the difficulty for the band the party is in and the season.
 
-| Band | Normal Travel |
-| --- | --- |
-| Valley | Normal |
-| Slope | Normal, Difficult when steep or wet |
-| Pasture | Normal |
-| Rock | Difficult |
-| Ice | Difficult, Extreme in storm or deep snow |
+| Band | Spring | Summer | Autumn | Winter |
+| --- | --- | --- | --- | --- |
+| Valley | Normal | Easy | Normal | Normal |
+| Slope | Difficult | Normal | Normal | Difficult |
+| Pasture | Normal | Easy | Normal | Extreme |
+| Rock | Difficult | Difficult | Difficult | Extreme |
+| Ice | Difficult | Difficult | Difficult | Extreme, passes closed |
+
+Conditions:
+
+- Steep or wet slope, storm or deep snow (any band): one step harder, to at most Extreme.
+- Cold (see below): Move and Survival are Difficult. Use the harder of Cold and the travel difficulty; they do not add up.
+- Rivers are hazards, not travel (see Hazards). In spring a crossing counts as a swollen river.
 
 Difficulty modifiers are the standard ones: Easy (+20), Normal, Difficult (-20), Extreme (-40).
 
@@ -61,20 +67,20 @@ Difficulty modifiers are the standard ones: Easy (+20), Normal, Difficult (-20),
 
 ## 3. The Seasons
 
-The year has four seasons. The season sets where people are and how hard travel is.
+The year has four seasons. The season sets where people are and, with the band, how hard travel is (see Travel).
 
-| Season | Where People Are | Travel Modifier | Notes |
-| --- | --- | --- | --- |
-| Spring | Valley, herds begin to climb | Slope Difficult, rivers in flood (Extreme, -1 Tier) | Thaw, avalanches, hunger at the end of winter stores |
-| Summer | Herders on the high pastures, farmers in the valley | Easy in Valley and Pasture, Normal on Slope | Best season for crossing passes. Storms are sudden |
-| Autumn | Herds return, harvest, hunting | Normal | Red deer rut: stags are dangerous. Good time to lay in meat |
-| Winter | Valley and low slopes only | Pasture and Rock Extreme, passes closed | Cold, short days, stored food decides who survives |
+| Season | Where People Are | Notes |
+| --- | --- | --- |
+| Spring | Valley, herds begin to climb | Thaw, avalanches, rivers in flood, hunger at the end of winter stores |
+| Summer | Herders on the high pastures, farmers in the valley | Best season for crossing passes. Storms are sudden |
+| Autumn | Herds return, harvest, hunting | Red deer rut: stags are dangerous. Good time to lay in meat |
+| Winter | Valley and low slopes only | Passes closed. Cold, short days, stored food decides who survives |
 
 *Game assumption:* the herds go up in late spring and come down in early autumn.
 
 ### Cold
 
-Cold uses the existing environmental difficulty. In winter, or at night in the Rock and Ice bands, Survival and Move rolls are Difficult unless the character has warm clothing, shelter or a fire. In a storm they are Extreme.
+Cold uses the existing environmental difficulty. In winter, or at night in the Rock and Ice bands, Survival and Move rolls are Difficult unless the character has warm clothing, shelter or a fire. In a storm they are Extreme. Cold and the travel difficulty do not add up: use the harder.
 
 ---
 
