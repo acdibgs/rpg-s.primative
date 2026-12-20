@@ -198,9 +198,11 @@ function checkCampaign(c, ctx) {
     const where = `npc ${n.id}`;
     const tpl = ctx.npcRoles.get(n.role);
     if (!tpl) bad(`${where}: unknown role "${n.role}"`);
-    else if (n.profession !== undefined) {
+    else {
+      // A template with professions (Specialist) needs one: it sets the equipment and the GM tool role.
       const profs = Object.keys(tpl.equipmentByProfession || {});
-      if (!profs.includes(n.profession)) bad(`${where}: profession "${n.profession}" is not one of the ${n.role} template's (${profs.join(", ") || "none"})`);
+      if (n.profession !== undefined && !profs.includes(n.profession)) bad(`${where}: profession "${n.profession}" is not one of the ${n.role} template's (${profs.join(", ") || "none"})`);
+      if (n.profession === undefined && profs.length) bad(`${where}: a ${n.role} needs a profession (${profs.join(", ")})`);
     }
     need(locations, n.location, "location", where);
   }

@@ -859,7 +859,7 @@ function renderSetup() {
     ...sorted.filter(c => c.origin !== "native").map(c => ({ value: c.id, label: creatureLabel(c) + " exotic" }))]);
   fillSelect($("cbNpc"), NPC_ROLES.map(r => ({ value: r.key, label: r.label })));
   $("cbEnemies").innerHTML = setup.enemies.map((e, i) =>
-    `<div>${esc(e.name)} <span class="hint">TL ${enemyTL(e)}</span> <button class="small grey" onclick="removeEnemy(${i})">x</button></div>`).join("") ||
+    `<div>${esc(e.name)} <span class="hint">TL ${enemyTL(e)}${e.kind === "creature" && creatureById(e.creatureId).attack ? ", " + esc(creatureById(e.creatureId).attack) : ""}</span> <button class="small grey" onclick="removeEnemy(${i})">x</button></div>`).join("") ||
     "<span class='hint'>No enemies yet.</span>";
   renderThreat();
 }
@@ -1050,7 +1050,7 @@ function renderAttack() {
   const a = unitOf($("atAttacker").value);
   if (!a) return;
   fillSelect($("atTarget"), enemiesOf(a).filter(x => !health(x).dead).map(u => ({ value: u.id, label: u.name + (health(u).health <= 0 ? " (down)" : "") })));
-  const weapons = a.ref ? weaponOptions(charById(a.ref)) : a.npc ? a.weapons : [{ value: "natural", label: `Natural attack (dmg ${a.damage})`, mode: "melee" }];
+  const weapons = a.ref ? weaponOptions(charById(a.ref)) : a.npc ? a.weapons : [{ value: "natural", label: `${attackName(a)} (dmg ${a.damage})`, mode: "melee" }];
   const best = [...weapons].sort((x, y) => y.damage - x.damage)[0];
   fillSelect($("atWeapon"), weapons, best && best.value);
   if ($("atWeapon").dataset.attacker !== a.id) {   // new attacker: start on their best weapon
@@ -1078,9 +1078,9 @@ function renderAttack() {
     `<label><input type="checkbox" class="atFlag" data-side="${f.side}" data-when="${f.when}" ${f.on ? "checked" : ""}> ${esc(FLAG_LABELS[f.when])}</label>`).join("");
   // Behavior hint for creatures.
   const adv = behaviorAdvice(a);
-  let hint = "";
+  let hint = creatureOf(a) ? `<span class="hint">${esc(creatureOf(a).name)}: ${esc(creatureOf(a).attack || "")}. ${esc(creatureOf(a).notes || "")}</span><br>` : "";
   if (adv) {
-    hint = `<b>${esc(adv.b.name)}</b>: ${esc(adv.b.text || "")}<br>Suggested target: <b>${esc(adv.target ? unitOf(adv.target.id).name : "none allowed")}</b>.`;
+    hint += `<b>${esc(adv.b.name)}</b>: ${esc(adv.b.text || "")}<br>Suggested target: <b>${esc(adv.target ? unitOf(adv.target.id).name : "none allowed")}</b>.`;
     if (adv.retreat.retreat) hint += ` <span class="warn">Retreats now (${esc(adv.retreat.reasons.join(", "))}).</span> <button class="small grey" onclick="flee('${a.id}')">Mark fled</button>`;
   }
   if (t) {
@@ -1111,7 +1111,7 @@ function doAttack() {
                           resistance: E.resistance(du.dodge) + tm.resistanceModifier });
     const damage = r.success ? E.damageFor(au, du, r.step) : 0;
     const attackSkillId = RULES.combat.attackSkills[w.mode];
-    let text = `${a.name} attacks ${t.name} (${skillName(attackSkillId)} ${skillVal}, ${diffLabel($("atDiff").value)}` +
+    let text = `${a.name} attacks ${t.name}${w.value === "natural" ? " with " + attackName(a) : ""} (${skillName(attackSkillId)} ${skillVal}, ${diffLabel($("atDiff").value)}` +
                `, Resistance ${E.resistance(du.dodge) + tm.resistanceModifier}${tierModifier ? ", tier " + signed(tierModifier) : ""}` +
                `${tm.traits.length ? ", traits: " + tm.traits.join(", ") : ""})\n${describe(r)}`;
     c.engaged[a.id + ">" + t.id] = true;
@@ -1387,6 +1387,9 @@ function partyTLNow() { return S.party.filter(c => !c.dead && c.health > 0).redu
  * cornered, so when anyone else is there (Raiders leading pack Horses) only the
  * others fight; a herd on its own fights only if cornered.
  */
+/** A creature unit's attack and notes, from the bestiary data (also for units saved before v0.09). */
+const creatureOf = u => u && u.creatureId ? creatureById(u.creatureId) : null;
+const attackName = u => (creatureOf(u) && creatureOf(u).attack) || "Natural attack";
 function encounterUnits(result) {
   const units = [];
   for (const c of result.creatures || []) { const cr = creatureById(c.id); units.push({ kind: "creature", id: c.id, name: cr.name, count: c.count, tl: cr.tl, herd: !!(cr.behavior && cr.behavior.type === "herdAnimal") }); }
@@ -1473,6 +1476,8 @@ function renderCampaign() {
       e += `<div>${g.fighters.map(u => `${u.count} x ${esc(u.label || u.name)} (TL ${u.tl})`).join(", ")}: encounter TL <b>${tl}</b>`;
       if (party > 0) { const ratio = tl / party; e += `, party TL ${party}: <b>${Math.round(ratio * 100)}% ${esc(E.difficulty(ratio).name)}</b>`; }
       e += `</div>`;
+      const kinds = g.all.filter(u => u.kind === "creature").map(u => creatureById(u.id)).filter(cr => cr.attack || cr.notes);
+      if (kinds.length) e += kinds.map(cr => `<div class="hint">${esc(cr.name)}: ${esc(cr.attack || "")}. ${esc(cr.notes || "")}</div>`).join("");
       if (g.herdAside.length) e += `<div class="hint">${g.herdAside.map(u => `${u.count} x ${esc(u.name)}`).join(", ")}: led or herded, not fighting (they flee unless cornered). Not in the TL or sent to Combat.</div>`;
       if (g.herdOnly) e += `<div class="hint">A herd flees unless cornered: this TL counts only if the party corners or attacks it.</div>`;
       e += `<button class="small red" onclick="sendToCombat()">Send to Combat</button>`;

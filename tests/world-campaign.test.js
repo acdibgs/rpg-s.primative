@@ -140,4 +140,8 @@ test("broken campaign references are caught", () => {
   assert.match(msgs, /profession "potter" is not one of the specialist template's/);
   assert.match(msgs, /unknown world sign "dragon_tracks"/);
   assert.match(msgs, /duplicate location id\(s\): riverfeld/);
+
+  const e = copy(sample);
+  delete e.npcs[1].profession;
+  assert.match(checkCampaign(e, ctx).join("\n"), /npc teva: a specialist needs a profession \(healer, /);
 });
