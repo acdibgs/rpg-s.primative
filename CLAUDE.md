@@ -151,7 +151,8 @@ Rules for the content session:
 - Rules markdown is the design source of truth; YAML and code must match it. If they disagree, say so and ask rather than guessing.
 - Keep the math simple and explainable at the table. Ben dislikes decimals in TL and calculations that need a calculator; whole numbers only.
 - Do not add strategy, movement or range to the simulator unless asked.
-- Preserve existing file names and CRLF line endings in the markdown files (they are Windows files). Make small, targeted edits.
+- Preserve existing file names. Make small, targeted edits.
+- Text files are UTF-8 without a BOM (Ben decided; `.editorconfig` says so and `npm run check` fails on a BOM, non-UTF-8 bytes or mixed line endings). Line endings: keep each file's own. Some older Windows files are CRLF (most rules markdown except the core rules, threat level and alpine world, plus readme.md and some schemas); everything else, and every new file, is LF. Check a file before editing it (count `\r\n` with Node) and write back the same endings. In Windows PowerShell 5.1, `Set-Content` writes ANSI and `Out-File`/`-Encoding utf8` add a BOM: write files with the editor tools or Node, or `[IO.File]::WriteAllText(path, text)` (UTF-8, no BOM).
 - Verify numeric changes by running code (a quick script or the simulator), not by estimation.
 - After changing data, schemas, creature stats or any TL, run `npm run check` (first time: `npm install`). It must end with "All OK". After changing the engine or rules YAML, also run `npm test`.
 - Prefer creating new versioned files for tools over overwriting; this is a git repo, so commit changes with clear messages.

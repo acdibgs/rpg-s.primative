@@ -445,5 +445,13 @@ console.log("Art");
   console.log(`  ${svgs.length} creature SVGs, ${Object.keys(BACKGROUNDS).length} backgrounds checked`);
 }
 
+// Text files: UTF-8 without BOM, one kind of line ending per file.
+{
+  const { checkTextFiles } = require("./text-check");
+  const r = checkTextFiles(root);
+  r.problems.forEach(p => fail("text: " + p));
+  console.log(`  text files: ${r.files} checked (UTF-8, no BOM, one line ending each)`);
+}
+
 console.log(failures ? `\n${failures} problem(s)` : "\nAll OK");
 process.exitCode = failures ? 1 : 0;

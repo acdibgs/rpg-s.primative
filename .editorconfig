@@ -1,0 +1,6 @@
+# Text files are UTF-8 without a BOM (npm run check enforces it).
+# Line endings: keep each file's own; new files use LF.
+root = true
+
+[*]
+charset = utf-8
