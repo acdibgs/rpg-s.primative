@@ -20,6 +20,21 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-009: Calendar threads and the end-of-session advance
+
+- Date: 2026-12-20
+- From: content
+- Status: Open
+- Asked: from a dry run of The Crossing in GM tool v0.08 (days 1 to 7, buttons pressed as planned). Some threads are paced by the campaign's planned days (in The Crossing: crossing and riders). Once discovered, they are pre-ticked at end of session, so one advance after day 7 logged The Crossing 2/5 "Herds gather on the valley winter grounds" (planned for day 11) and The Riders 2/5 "Far hamlet burned, folk missing" (planned for day 12). When the GM then presses Advance clock on day 11 or 12, those threads run a further step ahead of the calendar.
+  Content's preferred fix: an optional thread field `calendar: true`. A calendar thread moves by its planned days' Advance clock (and the card's + and −), and is listed but not pre-ticked at end of session. Other threads work as today.
+  Lighter alternative: no new field; the Session tab notes beside a thread that has planned days still ahead ("planned on day N; untick to keep to the calendar").
+  Content will set the field on crossing and riders in the_crossing.yaml once it exists.
+- Why: the planned days and the end-of-session advance both move the same clocks, so the arcs run ahead of their own timeline unless the GM knows to untick them.
+- Rules: none (clocks are GM bookkeeping).
+- Touches: `app/schemas/campaigns/campaign.schema.json` (if the field is chosen), `engine/gm.template.html`, `tests/gm-tool.test.js`, a new GM tool version.
+
+---
+
 ## CR-008: Planned days and thread clocks in the Campaign tab
 
 - Date: 2026-12-20
