@@ -37,14 +37,14 @@ const sample = {
   days: [{ day: 3, text: "Traders arrive at the ford.", thread: "riders", location: "stone_ford" },
          { day: 40, season: "summer", text: "The herds go up." }],
   threads: [{
-    id: "riders", name: "The Riders", status: "unseen", clock: { now: 0, max: 4 },
+    id: "riders", name: "The Riders", hook: "Hoofprints no one can name.", status: "unseen", clock: { now: 0, max: 4 },
     steps: [{ at: 1, text: "Hoofprints near the pass." }, { at: 4, text: "The raid comes." }],
     scenes: [{ id: "tracks", name: "Strange tracks", type: "discovery", primarySkills: ["track"], hazardIds: ["steep_slope"] }],
     npcs: ["kor"], locations: ["stone_ford"], signs: ["hoofprints"]
   }],
   npcs: [
-    { id: "kor", name: "Kor", role: "leader", competence: "veteran", primaryMotivation: "duty",
-      relationships: [{ type: "rival", target: "teva" }], location: "riverfeld" },
+    { id: "kor", name: "Kor", role: "leader", competence: "veteran", status: "met", primaryMotivation: "duty",
+      relationships: [{ type: "rival", target: "teva" }, { type: "ally", target: "party" }], location: "riverfeld" },
     { id: "teva", name: "Teva", role: "specialist", profession: "healer", competence: "expert" }
   ],
   locations: [{ id: "riverfeld", name: "Riverfeld", band: "valley", kind: "Valley Village", visited: true },
@@ -108,6 +108,7 @@ test("the sample campaign is valid against the schema and its references", () =>
   const valid = ajv.getSchema("campaigns/campaign.schema.json");
   assert.ok(valid(sample), JSON.stringify(valid.errors));
   assert.ok(!valid({ ...sample, threads: [{ ...sample.threads[0], status: "lost" }] }), "unknown status is refused");
+  assert.ok(!valid({ ...sample, npcs: [{ ...sample.npcs[0], status: "ally" }] }), "ally is a relationship, not an NPC status");
   assert.deepEqual(checkCampaign(sample, ctx), []);
 });
 

@@ -24,11 +24,11 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-20
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: add two optional fields to app/schemas/campaigns/campaign.schema.json. (1) On an NPC, `status`: one of unmet, met, ally, enemy, missing, dead. (2) On a thread, `hook`: text, how the players first run into the thread. When part 2 or 3 of CR-005 builds the Campaign tab, show and edit both: NPC status beside each NPC, the hook on each thread card.
 - Why: Ben's campaign sheet tracks both, and the_crossing.yaml has to keep them in free-text notes today, where the GM tool cannot show or change them. NPC status changes in play (a missing herd-boy found, a trader revealed as an enemy), so the GM needs it as data, like a thread's status. The hook is the first thing a GM looks for when bringing a thread into play.
 - Touches: app/schemas/campaigns/campaign.schema.json, the `sample` in tests/world-campaign.test.js, the Campaign tab (CR-005 parts 2 and 3). Once accepted, content moves the status and hook text in app/data/campaigns/the_crossing.yaml out of notes and into the new fields.
-- Decision:
+- Decision: 2026-12-20, Accepted with a change (Ben). Thread `hook` as asked. NPC `status` is one of unmet, met, missing, dead: where the NPC stands in the story. Ally and enemy are attitudes, not story states (an NPC can be met and an enemy), so they stay relationships: {type: ally or enemy, target: party}. Both fields added to campaign.schema.json and the test sample; the Campaign tab will show and edit them (CR-005 parts 2 and 3).
 
 ## CR-005: Campaign tools in the GM tool
 

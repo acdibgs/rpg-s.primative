@@ -54,6 +54,7 @@
           "id": { "type": "string" },
           "name": { "type": "string" },
           "summary": { "type": "string" },
+          "hook": { "description": "How the players first run into the thread (CR-006).", "type": "string" },
           "status": { "enum": ["unseen", "discovered", "engaged", "ignored", "resolved"] },
           "clock": {
             "description": "GM bookkeeping: how far the thread has moved on its own. Advance it when the players ignore it or leave it half done.",
@@ -95,6 +96,10 @@
           "role": { "description": "An NPC template id (commoner, hunter, warrior, leader, merchant, specialist).", "type": "string" },
           "profession": { "description": "For the specialist role: a profession from the template.", "type": "string" },
           "competence": { "enum": ["novice", "trained", "veteran", "expert", "master"] },
+          "status": {
+            "description": "Where the NPC stands in the story (CR-006). How they feel about the party is a relationship: {type: ally or enemy, target: party}.",
+            "enum": ["unmet", "met", "missing", "dead"]
+          },
           "primaryMotivation": { "$ref": "../actors/npc.schema.json#/$defs/motivation" },
           "secondaryMotivation": { "$ref": "../actors/npc.schema.json#/$defs/motivation" },
           "relationships": {
