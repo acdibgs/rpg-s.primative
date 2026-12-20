@@ -365,6 +365,25 @@ console.log("World and campaigns");
   console.log(`  ${worlds.length} world(s) matched with the rules, ${campaigns.length} campaign(s) cross-checked`);
 }
 
+// NPC generators (app/data/generators/npc.yaml) must match the npcs.md tables.
+{
+  const { tableAfter } = require("./world-md");
+  const gen = loadYaml("generators/npc.yaml");
+  validate("generators/npc-generators.schema.json", [gen], "npc generators");
+  const lines = read(path.join(rulesDir, gen.source)).split(/\r?\n/);
+  for (const [key, heading] of [["relationship", "### Relationship Generator"], ["motivation", "### Motivation Generator"]]) {
+    const at = lines.findIndex(l => l.trim() === heading);
+    const t = at < 0 ? null : tableAfter(lines, at);
+    if (!t) { fail(`npc generators: no table under "${heading}" in ${gen.source}`); continue; }
+    const g = gen[key], rules = t.rows.map(r => r[1].toLowerCase());
+    if (t.header[0] !== "d" + g.die) fail(`npc generators ${key}: die ${g.die}, the rules table is ${t.header[0]}`);
+    if (g.results.length !== g.die) fail(`npc generators ${key}: ${g.results.length} results for a d${g.die}`);
+    t.rows.forEach((r, i) => { if (+r[0] !== i + 1) fail(`npc generators ${key}: rules row ${i + 1} is numbered ${r[0]}`); });
+    if (JSON.stringify(rules) !== JSON.stringify(g.results)) fail(`npc generators ${key}: [${g.results}] differ from the rules [${rules}]`);
+  }
+  console.log("  npc generators matched with the rules");
+}
+
 // ----------------------------------------------------------- rules tables
 
 console.log("Rules tables");

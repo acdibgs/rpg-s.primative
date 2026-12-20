@@ -19,7 +19,7 @@ test("index links the latest version of each tool, by number not by name", () =>
   assert.match(older, /sim4v0\.56\.html/);
   assert.match(html, /GM Tool <span class="ver">v0\.10</);
   assert.match(render(["gmv0.04.html"]), />v0\.04</);   // version shown as written
-  assert.match(older, /apply-threat-update\.html/);
+  assert.doesNotMatch(older, /apply-threat-update/, "the retired helper is not listed");
 });
 
 test("every link points to a file that exists", () => {

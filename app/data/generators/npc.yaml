@@ -1,0 +1,10 @@
+# NPC quick generators, from rules/rpg v0.4 npcs.md (Quick Generators).
+# The markdown is the source of truth: npm run check compares these lists
+# with its tables (results[0] is the result for a roll of 1).
+source: rpg v0.4 npcs.md
+relationship:
+  die: 8
+  results: [ally, friend, family, rival, enemy, dependent, patron, apprentice]
+motivation:
+  die: 10
+  results: [survival, survival, wealth, status, duty, knowledge, power, faith, revenge, family]

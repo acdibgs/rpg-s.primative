@@ -24,10 +24,8 @@ const TOOLS = [
   }
 ];
 
-// Pages in src/tools that are no longer used.
-const RETIRED = {
-  "apply-threat-update.html": "One-off helper for an old Threat formula (replaced by the TL formula)"
-};
+// Only the versioned tools above are listed; other pages in src/tools (such as the
+// retired apply-threat-update.html) are left off the front page (Ben decided).
 
 const versionOf = (file, prefix) => {
   const m = file.match(new RegExp("^" + prefix + "(\\d+)\\.(\\d+)\\.html$"));
@@ -54,9 +52,6 @@ function render(files) {
       `</a>`
     );
     for (const r of rest) older.push(`<li><a href="tools/${r.f}">${t.name} v${r.v.text}</a></li>`);
-  }
-  for (const [f, why] of Object.entries(RETIRED)) {
-    if (files.includes(f)) older.push(`<li><a href="tools/${f}">${f}</a>: ${esc(why)}</li>`);
   }
 
   return `<!DOCTYPE html>

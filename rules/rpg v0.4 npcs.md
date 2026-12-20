@@ -39,6 +39,8 @@ Competence represents an NPC's overall level of training and experience.
 
 Secondary skills are typically 10–20 points lower than primary skills.
 
+To give a role template (below) a tier, raise or lower all of the template's listed skills together so that its best listed skill equals the tier's value. The gaps between them stay. "All other skills" stay as the template says. Example: an Expert Warrior shifts the Warrior's skills by +25 (Strike 70, Dodge 65, Move 60, Intimidate 55).
+
 Because competence values align naturally with the Resistance system, an NPC's effectiveness can often be estimated at a glance.
 
 ---

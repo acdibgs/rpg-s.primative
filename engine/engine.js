@@ -603,6 +603,23 @@
       return { table: { id: t.id, name: t.name }, roll, from: row.from, to: row.to, result };
     }
 
+    // ------------------------------------------------------- NPC competence
+
+    /**
+     * Competence tier for a role template (npcs.md, Competence Tiers): shift the
+     * template's listed skills together so the best equals the tier's primary
+     * value (from app/data/npc_templates/competence.yaml, passed in). The gaps
+     * stay; skills not listed ("all other skills") are not changed. Never below 0.
+     */
+    function competenceSkills(skills, primary) {
+      const values = Object.values(skills || {}).filter(Number.isFinite);
+      if (!values.length) return { ...skills };
+      const shift = primary - Math.max(...values);
+      const out = {};
+      for (const [k, v] of Object.entries(skills)) out[k] = Math.max(0, v + shift);
+      return out;
+    }
+
     /** Is an encounter cell an actual encounter (creatures, people, a hazard, a check or a flood)? */
     function isEncounter(result) {
       return !!((result.creatures && result.creatures.length) || (result.npcs && result.npcs.length) ||
@@ -840,7 +857,7 @@
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
-      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter,
+      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills,
       traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
       venomKills, resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
@@ -848,5 +865,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.8.0" };
+  return { create, seededRng, version: "0.9.0" };
 });

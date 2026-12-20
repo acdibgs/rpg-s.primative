@@ -15,6 +15,8 @@ test("game data for the GM tool loads: creatures, NPC templates, catalog, packag
   assert.ok(!d.npcTemplates.some(t => t.id === "competence" || t.competence), "competence.yaml is not an NPC template");
   assert.equal(d.skills.length, 14);
   assert.ok(d.worlds.some(w => w.id === "alpine"), "the alpine world is inlined");
+  assert.equal(d.competence.length, 5);
+  assert.equal(d.generators.motivation.results.length, 10);
   for (const c of d.campaigns) assert.ok(d.worlds.some(w => w.id === c.world), `${c.id}: world ${c.world}`);
   for (const p of d.packages) for (const id of p.items) assert.ok(d.catalog[id], `${p.id}: ${id}`);
   for (const t of d.npcTemplates) {
@@ -34,6 +36,7 @@ test("the GM tool builds into one HTML file whose scripts parse", () => {
     const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
     assert.equal(scripts.length, 2);
     for (const s of scripts) new vm.Script(s);   // throws on a syntax error
+    assert.match(scripts[0], /js-yaml \d+\.\d+\.\d+, MIT License/, "js-yaml is inlined for campaign files");
     assert.throws(() => build("0.00", dir), /already exists/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

@@ -45,6 +45,8 @@ tr.out td{ color:#999; }
 .state-critical{ color:#dc2626; font-weight:bold; } .state-incapacitated, .state-dead{ color:#7f1d1d; font-weight:bold; }
 .card.done{ opacity:0.6; }
 #cpThreads .card{ font-size:14px; }
+#cpNpcs .card, #cpPlaces .card{font-size:14px}
+.card.here{border-left:4px solid #2f7a3e}
 .clock{ letter-spacing:2px; color:#b45309; }
 ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ color:#999; text-decoration:line-through; }
 #logList div{ font-size:13px; border-bottom:1px solid #eee; padding:2px 0; }
@@ -112,9 +114,10 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
       <div class="form">
         <label>Role <select id="npcTemplate"></select></label>
         <label>Name <input id="npcName"></label>
+        <label>Competence <select id="npcComp" class="compSel"></select></label>
         <button onclick="addNPC()">Add NPC</button>
       </div>
-      <div class="hint">NPCs use the same rules as player characters (npcs.md). They join the party list.</div>
+      <div class="hint">NPCs use the same rules as player characters (npcs.md). They join the party list. A competence tier shifts the role's listed skills together so the best equals the tier (Novice 25 to Master 85); the rest stay.</div>
     </div>
   </div>
 </div>
@@ -183,6 +186,55 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
   </div>
   <div id="sgResult" class="result"></div>
   <div id="cpSigns"></div>
+</div>
+<div class="grid">
+  <div class="panel">
+    <h2>People</h2>
+    <div class="hint">Campaign NPCs. Stats come from the role and competence tier. Secrets stay folded until you open them.</div>
+    <div id="cpNpcs"></div>
+    <h3>New NPC</h3>
+    <div class="form">
+      <label>Name <input id="nnName"></label>
+      <label>Role <select id="nnRole"></select></label>
+      <label>Competence <select id="nnComp"></select></label>
+      <label>Status <select id="nnStatus"></select></label>
+    </div>
+    <div class="form">
+      <label>Motivation <select id="nnMot"></select></label>
+      <button class="small" onclick="rollGenerator('motivation', 'nnMot')">Roll d10</button>
+      <label>Second <select id="nnMot2"></select></label>
+      <button class="small" onclick="rollGenerator('motivation', 'nnMot2')">Roll d10</button>
+    </div>
+    <div class="form">
+      <label>Relationship <select id="nnRel"></select></label>
+      <button class="small" onclick="rollGenerator('relationship', 'nnRel')">Roll d8</button>
+      <label>with <select id="nnRelTo"></select></label>
+      <label>Where <select id="nnWhere"></select></label>
+    </div>
+    <div class="form">
+      <label>Notes <input id="nnNotes" style="width:260px"></label>
+      <label>Secret <input id="nnSecret" style="width:200px"></label>
+      <button onclick="addCampaignNpc()">Add to campaign</button>
+    </div>
+    <div id="nnMsg" class="result"></div>
+  </div>
+  <div>
+    <div class="panel">
+      <h2>Places</h2>
+      <div id="cpPlaces"></div>
+    </div>
+    <div class="panel">
+      <h2>Campaign files</h2>
+      <div class="form">
+        <label>Load a campaign (.yaml) <input type="file" accept=".yaml,.yml" onchange="loadCampaignFile(this)"></label>
+      </div>
+      <div class="form">
+        <button onclick="downloadCampaign()">Download campaign YAML</button>
+      </div>
+      <div class="hint">A loaded campaign is kept in this browser and in the save file, and appears in the Start list. The download is the running campaign as it stands now (thread status and clocks, people, places, visited, today as the start), in the campaign file format, ready to load again or to put in app/data/campaigns. Shown and read signs are kept only in the save file.</div>
+      <div id="cfMsg" class="result"></div>
+    </div>
+  </div>
 </div>
 </section>
 
@@ -445,6 +497,8 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 <script>
 /* Primitive RPG rules engine (engine/engine.js), inlined by scripts/build-gm.js. Do not edit here. */
 /*{{ENGINE}}*/
+/* js-yaml, inlined by scripts/build-gm.js (window.jsyaml). */
+/*{{JSYAML}}*/
 </script>
 
 <script>
@@ -513,7 +567,7 @@ let S;
 function freshState() {
   return { day: 1, scene: "Scene 1", sceneNo: 1, nextId: 1, party: [], stores: { counts: {}, lots: [] },
            setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [],
-           camp: { active: false, worldId: null, campaignId: null, autoRoll: true }, days: {} };
+           camp: { active: false, worldId: null, campaignId: null, autoRoll: true }, days: {}, loadedCampaigns: [] };
 }
 function load() {
   try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || freshState(); } catch (e) { S = freshState(); }
@@ -640,21 +694,25 @@ const NPC_ROLES = DATA.npcTemplates.flatMap(t => (t.equipmentByProfession
   ? Object.keys(t.equipmentByProfession).map(prof => ({ key: t.id + ":" + prof, label: `${t.name} (${cap(prof)})`, t, prof }))
   : [{ key: t.id, label: t.name, t }]));
 const npcRole = key => NPC_ROLES.find(r => r.key === key);
-function npcFromTemplate(key, name, id) {
+const COMPETENCE = DATA.competence || [];
+const tierOf = id => COMPETENCE.find(c => c.id === id);
+/** A role template's skills at a competence tier (npcs.md): the listed skills shift so the best equals the tier. */
+function npcFromTemplate(key, name, id, competence) {
   const { t, prof, label } = npcRole(key);
   const other = Number.isFinite(t.otherSkills) ? t.otherSkills : t.skillStructure ? t.skillStructure.other : 0;
   const skills = blankSkills(other);
-  Object.assign(skills, t.skills || {});
+  const tier = tierOf(competence);
+  Object.assign(skills, tier && t.skills ? E.competenceSkills(t.skills, tier.primarySkill) : t.skills || {});
   const items = prof ? t.equipmentByProfession[prof] : t.equipment || [];
-  return newCharacter({ id, name: name || label, concept: label, kind: "npc", skills,
+  return newCharacter({ id, name: name || label, concept: label + (tier ? ", " + tier.name : ""), kind: "npc", skills,
                         items: items.filter(i => CAT[i]), health: t.health, movement: t.movement });
 }
 function addNPC() {
   const role = npcRole($("npcTemplate").value);
-  const c = npcFromTemplate(role.key, $("npcName").value.trim());
+  const c = npcFromTemplate(role.key, $("npcName").value.trim(), undefined, $("npcComp").value);
   S.party.push(c);
   const ss = role.t.skillStructure;
-  log(`Added NPC ${c.name} (${role.label}).` + (ss ? ` Set skills on the Party tab: primary ${ss.primary}, secondary ${ss.secondary}, supporting ${ss.supporting}; the rest are ${ss.other}.` : ""));
+  log(`Added NPC ${c.name} (${c.concept}).` + (ss ? ` Set skills on the Party tab: primary ${ss.primary}, secondary ${ss.secondary}, supporting ${ss.supporting}; the rest are ${ss.other}.` : ""));
   $("npcName").value = "";
   commit();
 }
@@ -838,7 +896,7 @@ function enemyTemplateUnit(e) {
     const cr = creatureById(e.creatureId);
     return { strike: cr.skills.strike, throw: cr.skills.throw, dodge: cr.skills.dodge, damage: cr.damage, armor: cr.armor, health: cr.health };
   }
-  return npcFromTemplate(e.templateId, e.name, "preview");
+  return npcFromTemplate(e.templateId, e.name, "preview", e.competence);
 }
 /** Creatures: the measured tl from the data (authoritative). NPCs: the formula with their best weapon. */
 function enemyTL(e) {
@@ -905,7 +963,7 @@ function startCombat() {
                     armor: cr.armor, damage: cr.damage, skills: { ...cr.skills }, traits: [...(cr.traits || [])],
                     behavior: cr.behavior ? { ...cr.behavior } : null, tl: cr.tl };
     } else {
-      const c = npcFromTemplate(e.templateId, e.name, "tmp");
+      const c = npcFromTemplate(e.templateId, e.name, "tmp", e.competence);
       const best = weaponOptions(c).sort((a, b) => b.damage - a.damage)[0];
       units[id] = { id, side: "enemy", name: e.name, npc: true, health: c.health, maxHealth: c.maxHealth,
                     armor: armorOf(c), damage: best.damage, weapons: weaponOptions(c), skills: c.skills, traits: [], items: c.items };
@@ -1244,7 +1302,9 @@ function doFirstAid() {
  */
 const worldOf = id => DATA.worlds.find(w => w.id === id);
 const WORLD = () => worldOf(S.camp.worldId) || DATA.worlds[0];
-const CAMPAIGN = () => DATA.campaigns.find(c => c.id === S.camp.campaignId) || null;
+/** Campaigns: those built into the tool, and those loaded from a file (a loaded one replaces a built-in with the same id). */
+const allCampaigns = () => { const loaded = S.loadedCampaigns || []; return [...loaded, ...DATA.campaigns.filter(c => !loaded.some(l => l.id === c.id))]; };
+const CAMPAIGN = () => allCampaigns().find(c => c.id === S.camp.campaignId) || null;
 const bandName = id => (WORLD().bands.find(b => b.id === id) || { name: id }).name;
 const seasonName = id => (WORLD().seasons.find(s => s.id === id) || { name: id }).name;
 
@@ -1269,16 +1329,16 @@ function plannedDays(from, to) {
   return c ? (c.days || []).filter(d => d.day >= from && d.day <= to).sort((a, b) => a.day - b.day) : [];
 }
 function startCampaign() {
-  const id = $("cpPick").value, c = DATA.campaigns.find(x => x.id === id);
+  const id = $("cpPick").value, c = allCampaigns().find(x => x.id === id);
   if (c) {
     if (!confirm(`Start "${c.title}" on day ${c.start.day}? The day counter moves to ${c.start.day}.`)) return;
-    S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id, threads: null, signs: null };
+    S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id, threads: null, signs: null, npcs: null, locations: null, at: null };
     S.day = c.start.day;
     S.days[S.day] = { season: c.start.season, band: c.start.band, weather: "", harsh: false, cold: null, encounter: null, crossing: null };
     log(`Campaign "${c.title}" starts on day ${S.day}: ${seasonName(c.start.season)}, ${bandName(c.start.band)}.`);
     for (const d of (c.days || []).filter(x => x.day === S.day)) log(`Planned for day ${S.day}: ${d.text}`);
   } else {
-    S.camp = { ...S.camp, active: true, worldId: id.slice(6), campaignId: null, threads: null, signs: null };
+    S.camp = { ...S.camp, active: true, worldId: id.slice(6), campaignId: null, threads: null, signs: null, npcs: null, locations: null, at: null };
     log(`Tracking days in ${WORLD().name}.`);
   }
   today();
@@ -1358,7 +1418,7 @@ function renderCampaign() {
   if (!W) { $("cpCampaign").innerHTML = "<p class='hint'>No world data in this build.</p>"; return; }
   // Campaign panel
   if (!S.camp.active) {
-    const opts = [...DATA.campaigns.map(c => ({ value: c.id, label: `${c.title} (starts day ${c.start.day})` })),
+    const opts = [...allCampaigns().map(c => ({ value: c.id, label: `${c.title} (starts day ${c.start.day})${(S.loadedCampaigns || []).includes(c) ? ", loaded" : ""}` })),
                   ...DATA.worlds.map(w => ({ value: "world:" + w.id, label: `No campaign: just ${w.name}` }))];
     $("cpCampaign").innerHTML = `<div class="form"><select id="cpPick">${opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select>
       <button class="green" onclick="startCampaign()">Start</button></div>
@@ -1442,11 +1502,16 @@ function campaignCopy() {
   if (!S.camp.active || !c) return;
   if (!S.camp.threads) S.camp.threads = JSON.parse(JSON.stringify(c.threads || []));
   if (!S.camp.signs) S.camp.signs = (c.signs || []).map(sg => ({ ...JSON.parse(JSON.stringify(sg)), shown: false, reads: [] }));
+  if (!S.camp.npcs) S.camp.npcs = JSON.parse(JSON.stringify(c.npcs || []));
+  if (!S.camp.locations) S.camp.locations = JSON.parse(JSON.stringify(c.locations || []));
+  if (S.camp.at === undefined || S.camp.at === null) S.camp.at = (c.start && c.start.location) || "";
 }
 const threadById = id => (S.camp.threads || []).find(t => t.id === id);
 const signById = id => (S.camp.signs || []).find(s => s.id === id);
-const npcName = id => { const c = CAMPAIGN(); const n = c && (c.npcs || []).find(x => x.id === id); return n ? n.name : id; };
-const locationName = id => { const c = CAMPAIGN(); const l = c && (c.locations || []).find(x => x.id === id); return l ? l.name : id; };
+const campNpc = id => (S.camp.npcs || []).find(x => x.id === id);
+const campPlace = id => (S.camp.locations || []).find(x => x.id === id);
+const npcName = id => (campNpc(id) || { name: id }).name;
+const locationName = id => (campPlace(id) || { name: id }).name;
 const worldSign = s => ((WORLD().signs || {}).list || []).find(w => w.id === s.worldSign) || {};
 const folkSay = s => s.folkSay || worldSign(s).folkSay || "";
 
@@ -1565,6 +1630,185 @@ function renderThreads() {
       return `<tr><td><input type="checkbox" data-id="${t.id}"${HALF_DONE.includes(t.status) && t.clock.now < t.clock.max ? " checked" : ""}${t.clock.now >= t.clock.max ? " disabled" : ""}></td>
         <td>${esc(t.name)}</td><td>${esc(t.status)}</td><td>${t.clock.now}/${t.clock.max}</td><td>${next ? esc(next.text) : "clock full"}</td></tr>`; }).join("") + "</table>"
     : "<p class='hint'>Every thread is resolved.</p>";
+}
+
+// ------------------------------------------------------------ campaign: people, places, files (CR-005 part 4)
+/*
+ * Copied from the campaign file into the save when the campaign starts:
+ *   S.camp.npcs      = [campaign npc]       (status, location, relationships change in play; new ones are added)
+ *   S.camp.locations = [campaign location]  (visited changes)
+ *   S.camp.at        = location id where the party is ("" if not set)
+ * Loaded campaign files are kept in S.loadedCampaigns.
+ */
+const NPC_STATUS = ["unmet", "met", "missing", "dead"];
+const GEN_LIST = key => ((DATA.generators || {})[key] || { results: [] }).results.filter((x, i, a) => a.indexOf(x) === i);
+const npcRoleKey = n => n.profession ? n.role + ":" + n.profession : n.role;
+const npcLabel = n => { const r = npcRole(npcRoleKey(n)), t = tierOf(n.competence); return `${r ? r.label : n.role}${t ? ", " + t.name : ""}`; };
+const relTarget = target => campNpc(target) ? campNpc(target).name : target;
+
+/** Roll on an npcs.md quick generator (d8 relationship, d10 motivation) into a select. */
+function rollGenerator(key, selectId) {
+  const g = DATA.generators[key], roll = 1 + Math.floor(Math.random() * g.die);
+  $(selectId).value = g.results[roll - 1];
+  show("nnMsg", `d${g.die} ${key}: ${roll} = ${g.results[roll - 1]}.`, true);
+}
+function setNpc(id, key, value) {
+  const n = campNpc(id), old = n[key];
+  n[key] = value;
+  log(`${n.name}: ${key} ${key === "location" ? locationName(old || "") || "-" : old || "-"} -> ${key === "location" ? locationName(value) || "-" : value}.`);
+  commit();
+}
+function npcJoinParty(id) {
+  const n = campNpc(id);
+  if (S.party.some(c => c.campaignNpc === id)) { alert(`${n.name} is already in the party list.`); return; }
+  const c = npcFromTemplate(npcRoleKey(n), n.name, undefined, n.competence);
+  c.campaignNpc = id;
+  S.party.push(c);
+  log(`${n.name} joins the party list (${c.concept}).`);
+  commit();
+}
+function npcToCombat(id) {
+  const n = campNpc(id);
+  S.setup.enemies.push({ kind: "npc", templateId: npcRoleKey(n), name: n.name, baseName: n.name, competence: n.competence });
+  numberEnemies();
+  log(`${n.name} added to the next fight as an enemy.`);
+  commit();
+  switchTab("combat");
+}
+function addCampaignNpc() {
+  try {
+    const name = $("nnName").value.trim();
+    if (!name) throw new Error("Give the NPC a name.");
+    const role = npcRole($("nnRole").value);
+    let id = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "npc";
+    for (let k = 2; campNpc(id); k++) id = id.replace(/_\d+$/, "") + "_" + k;
+    const n = { id, name, role: role.t.id, competence: $("nnComp").value, status: $("nnStatus").value };
+    if (role.prof) n.profession = role.prof;
+    if ($("nnMot").value) n.primaryMotivation = $("nnMot").value;
+    if ($("nnMot2").value) n.secondaryMotivation = $("nnMot2").value;
+    if ($("nnRel").value) n.relationships = [{ type: $("nnRel").value, target: $("nnRelTo").value }];
+    if ($("nnWhere").value) n.location = $("nnWhere").value;
+    if ($("nnNotes").value.trim()) n.notes = $("nnNotes").value.trim();
+    if ($("nnSecret").value.trim()) n.secret = $("nnSecret").value.trim();
+    S.camp.npcs.push(n);
+    log(`New NPC ${name} (${npcLabel(n)})${n.primaryMotivation ? ", wants " + n.primaryMotivation : ""}${n.relationships ? `, ${n.relationships[0].type} of ${relTarget(n.relationships[0].target)}` : ""}.`);
+    ["nnName", "nnNotes", "nnSecret"].forEach(x => { $(x).value = ""; });
+    ["nnMot", "nnMot2", "nnRel"].forEach(x => { $(x).value = ""; });
+    show("nnMsg", `Added ${name}.`, true);
+    commit();
+  } catch (e) { show("nnMsg", e.message, false); }
+}
+/** The party arrives at a place: party location, band, visited. */
+function partyAt(id) {
+  const l = campPlace(id), t = today();
+  S.camp.at = id;
+  const first = !l.visited;
+  l.visited = true;
+  if (t.band !== l.band) { log(`Day ${S.day}: band ${bandName(t.band)} -> ${bandName(l.band)}.`); t.band = l.band; }
+  log(`The party is at ${l.name}${first ? " (first visit)" : ""}.`);
+  commit();
+}
+function setVisited(id, on) { campPlace(id).visited = on; commit(); }
+
+function renderPeople() {
+  const on = S.camp.active && S.camp.npcs;
+  ["nnName", "nnRole", "nnComp", "nnStatus", "nnMot", "nnMot2", "nnRel", "nnRelTo", "nnWhere", "nnNotes", "nnSecret"].forEach(x => { $(x).disabled = !on; });
+  if (!on) { $("cpNpcs").innerHTML = $("cpPlaces").innerHTML = "<p class='hint'>Start a campaign to see its people and places.</p>"; return; }
+  const places = S.camp.locations, threads = S.camp.threads || [];
+  const placeOpts = sel => `<option value="">-</option>` + places.map(l => `<option value="${esc(l.id)}"${l.id === sel ? " selected" : ""}>${esc(l.name)}</option>`).join("");
+  const threadsOf = (key, id) => threads.filter(t => (t[key] || []).includes(id)).map(t => esc(t.name)).join(", ");
+  $("cpNpcs").innerHTML = S.camp.npcs.length ? S.camp.npcs.map(n => {
+    const role = npcRole(npcRoleKey(n));
+    const tl = role ? charTL(npcFromTemplate(npcRoleKey(n), n.name, "preview", n.competence)) : "?";
+    const mot = [n.primaryMotivation, n.secondaryMotivation].filter(Boolean).join(", then ");
+    const rels = (n.relationships || []).map(r => `${esc(r.type)} of ${esc(relTarget(r.target))}`).join("; ");
+    const th = threadsOf("npcs", n.id), inParty = S.party.some(c => c.campaignNpc === n.id);
+    return `<div class="card${n.status === "dead" ? " down" : ""}">
+      <b>${esc(n.name)}</b> <span class="hint">${esc(npcLabel(n))}, TL ${tl}${inParty ? ", in the party list" : ""}</span>
+      <select onchange="setNpc('${n.id}', 'status', this.value)">${NPC_STATUS.map(x => `<option${x === (n.status || "unmet") ? " selected" : ""}>${x}</option>`).join("")}</select>
+      <label class="hint">at <select onchange="setNpc('${n.id}', 'location', this.value)">${placeOpts(n.location)}</select></label>
+      ${mot ? `<div><span class="hint">Wants:</span> ${esc(mot)}</div>` : ""}
+      ${rels ? `<div><span class="hint">Ties:</span> ${rels}</div>` : ""}
+      ${th ? `<div><span class="hint">Threads:</span> ${th}</div>` : ""}
+      ${n.notes ? `<div style="font-size:13px">${esc(n.notes)}</div>` : ""}
+      ${n.secret ? `<details><summary class="hint">GM: secret</summary>${esc(n.secret)}</details>` : ""}
+      ${role ? `<button class="small" onclick="npcJoinParty('${n.id}')">Join party</button>
+      <button class="small red" onclick="npcToCombat('${n.id}')">Enemy in Combat</button>` : `<span class="warn">Unknown role ${esc(n.role)}</span>`}
+    </div>`;
+  }).join("") : "<p class='hint'>No people in this campaign yet.</p>";
+  fillSelect($("nnRelTo"), [{ value: "party", label: "the party" }, ...S.camp.npcs.map(n => ({ value: n.id, label: n.name }))]);
+  fillSelect($("nnWhere"), [{ value: "", label: "-" }, ...places.map(l => ({ value: l.id, label: l.name }))]);
+
+  $("cpPlaces").innerHTML = places.length ? places.map(l => {
+    const people = S.camp.npcs.filter(n => n.location === l.id).map(n => esc(n.name) + (n.status && n.status !== "met" ? ` (${n.status})` : "")).join(", ");
+    const th = threadsOf("locations", l.id), signs = (S.camp.signs || []).filter(sg => sg.location === l.id).map(sg => esc(sg.text)).join("; ");
+    const here = S.camp.at === l.id;
+    return `<div class="card${here ? " here" : ""}"><b>${esc(l.name)}</b> <span class="hint">${esc(l.kind || "")}, ${esc(bandName(l.band))}</span>
+      <label class="hint"><input type="checkbox"${l.visited ? " checked" : ""} onchange="setVisited('${l.id}', this.checked)"> visited</label>
+      ${here ? "<b>Party here</b>" : `<button class="small" onclick="partyAt('${l.id}')">Party here</button>`}
+      ${people ? `<div><span class="hint">People:</span> ${people}</div>` : ""}
+      ${th ? `<div><span class="hint">Threads:</span> ${th}</div>` : ""}
+      ${signs ? `<div><span class="hint">Signs:</span> ${signs}</div>` : ""}
+      ${l.notes ? `<details><summary class="hint">Notes</summary>${esc(l.notes)}</details>` : ""}</div>`;
+  }).join("") : "<p class='hint'>No places in this campaign.</p>";
+}
+
+/** Basic checks on a campaign read from a file (npm run check does the full schema check). */
+function checkCampaign(c) {
+  const bad = [];
+  if (!c || typeof c !== "object") return ["not a campaign"];
+  for (const k of ["id", "title", "world", "start"]) if (!c[k]) bad.push("missing " + k);
+  const W = worldOf(c.world);
+  if (c.world && !W) bad.push(`unknown world ${c.world}`);
+  if (W && c.start) {
+    if (!W.seasons.some(s => s.id === c.start.season)) bad.push(`start season ${c.start.season}`);
+    if (!W.bands.some(b => b.id === c.start.band)) bad.push(`start band ${c.start.band}`);
+    if (!Number.isInteger(c.start.day)) bad.push("start day");
+  }
+  (c.threads || []).forEach(t => { if (!t.id || !t.name || !t.clock || !Number.isInteger(t.clock.max)) bad.push(`thread ${t.id || "?"}`); });
+  (c.npcs || []).forEach(n => { if (!n.id || !n.name || !npcRole(npcRoleKey(n)) || !tierOf(n.competence)) bad.push(`npc ${n.id || "?"}: role or competence`); });
+  (c.locations || []).forEach(l => { if (!l.id || !l.name || (W && !W.bands.some(b => b.id === l.band))) bad.push(`location ${l.id || "?"}`); });
+  (c.signs || []).forEach(sg => { if (!sg.id || !sg.text || !sg.realCause) bad.push(`sign ${sg.id || "?"}`); });
+  return bad;
+}
+function loadCampaignFile(input) {
+  const f = input.files[0];
+  if (!f) return;
+  f.text().then(text => {
+    const c = jsyaml.load(text);
+    const bad = checkCampaign(c);
+    if (bad.length) throw new Error(bad.join("; "));
+    S.loadedCampaigns = (S.loadedCampaigns || []).filter(x => x.id !== c.id).concat([c]);
+    log(`Loaded campaign "${c.title}" from ${f.name}.`);
+    show("cfMsg", `Loaded "${c.title}". ${S.camp.active ? "Stop the running campaign to start it." : "Pick it in the Start list."}`, true);
+    commit();
+  }).catch(e => show("cfMsg", "Could not load: " + e.message, false));
+  input.value = "";
+}
+/** The running campaign as a campaign file: the file it came from, with the state of play written back. */
+function campaignNow() {
+  const c = CAMPAIGN(), t = today();
+  const strip = o => { const x = JSON.parse(JSON.stringify(o)); Object.keys(x).forEach(k => { if (x[k] === "" || x[k] === null || x[k] === undefined) delete x[k]; }); return x; };
+  const out = { ...JSON.parse(JSON.stringify(c)) };
+  out.start = strip({ day: S.day, season: t.season, band: t.band, location: S.camp.at || undefined });
+  out.threads = (S.camp.threads || []).map(strip);
+  out.npcs = (S.camp.npcs || []).map(strip);
+  out.locations = (S.camp.locations || []).map(strip);
+  out.signs = (S.camp.signs || []).map(sg => { const x = strip(sg); delete x.shown; delete x.reads; return x; });
+  ["threads", "npcs", "locations", "signs"].forEach(k => { if (!out[k].length && !(c[k] || []).length) delete out[k]; });
+  return out;
+}
+function downloadCampaign() {
+  if (!S.camp.active || !CAMPAIGN()) { show("cfMsg", "Start a campaign first.", false); return; }
+  const c = campaignNow();
+  const text = `# ${c.title}: saved from the GM tool on day ${S.day}.\n` + jsyaml.dump(c, { lineWidth: 100, noRefs: true });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/yaml" }));
+  a.download = `${c.id}-day${S.day}.yaml`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  log(`Downloaded campaign YAML (day ${S.day}).`);
+  commit();
 }
 
 // ------------------------------------------------------------ stores, crafting, harvesting
@@ -1806,6 +2050,7 @@ function renderAll() {
   renderParty();
   renderCampaign();
   renderThreads();
+  renderPeople();
   renderChecks();
   renderCombat();
   renderHealing();
@@ -1820,6 +2065,13 @@ function init() {
   document.querySelectorAll(".diffSel").forEach(el => fillSelect(el, DIFFS.map(d => ({ value: d, label: diffLabel(d) })), "normal"));
   document.querySelectorAll(".tierSel").forEach(el => fillSelect(el, [-2, -1, 0, 1, 2].map(n => ({ value: n, label: n ? signed(n) : "0" })), 0));
   fillSelect($("hzHazard"), RULES.hazards.hazards.map(h => ({ value: h.id, label: `${h.name} (${h.severity})` })));
+  fillSelect($("npcComp"), [{ value: "", label: "As the template" }, ...COMPETENCE.map(c => ({ value: c.id, label: `${c.name} (${c.primarySkill})` }))]);
+  fillSelect($("nnComp"), COMPETENCE.map(c => ({ value: c.id, label: `${c.name} (${c.primarySkill})` })), "trained");
+  fillSelect($("nnRole"), NPC_ROLES.map(r => ({ value: r.key, label: r.label })), "commoner");
+  fillSelect($("nnStatus"), NPC_STATUS.map(x => ({ value: x, label: x })), "unmet");
+  fillSelect($("nnMot"), [{ value: "", label: "-" }, ...GEN_LIST("motivation").map(x => ({ value: x, label: x }))]);
+  fillSelect($("nnMot2"), [{ value: "", label: "-" }, ...GEN_LIST("motivation").map(x => ({ value: x, label: x }))]);
+  fillSelect($("nnRel"), [{ value: "", label: "-" }, ...GEN_LIST("relationship").map(x => ({ value: x, label: x }))]);
   hazardChanged();
   initBuilder();
   document.querySelectorAll("nav button").forEach(b => b.onclick = () => {

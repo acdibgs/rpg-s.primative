@@ -26,6 +26,8 @@ function loadGameData() {
     npcTemplates,
     worlds: optionalDir("world"),          // setting tables (CR-005)
     campaigns: optionalDir("campaigns"),
+    competence: readYaml("npc_templates/competence.yaml").competence,   // NPC tiers (npcs.md)
+    generators: readYaml("generators/npc.yaml"),                        // d8 relationship, d10 motivation
     catalog: loadRules.loadCatalog(),
     packages: readYaml("equipment/packages.yaml").packages,
     skills: readYaml("skills/skills.yaml").skills
@@ -38,6 +40,11 @@ function build(version, outDir = path.join(root, "src/tools")) {
   const template = fs.readFileSync(path.join(root, "engine/gm.template.html"), "utf8");
   const engine = fs.readFileSync(path.join(root, "engine/engine.js"), "utf8");
   if (engine.includes("</script")) throw new Error("engine.js must not contain </script");
+  // js-yaml (MIT) for loading and saving campaign YAML files in the browser.
+  const jsyamlDir = path.dirname(require.resolve("js-yaml"));
+  const jsyamlPkg = JSON.parse(fs.readFileSync(path.join(jsyamlDir, "package.json"), "utf8"));
+  const jsyaml = fs.readFileSync(path.join(jsyamlDir, "dist/js-yaml.min.js"), "utf8");
+  if (jsyaml.includes("</script")) throw new Error("js-yaml must not contain </script");
   const json = v => JSON.stringify(v).replace(/<\//g, "<\\/");
   const fill = (text, marker, value) => {
     if (text.split(marker).length < 2) throw new Error("Template has no " + marker);
@@ -46,6 +53,7 @@ function build(version, outDir = path.join(root, "src/tools")) {
   let html = template;
   html = fill(html, "{{VERSION}}", version);
   html = fill(html, "/*{{ENGINE}}*/", engine);
+  html = fill(html, "/*{{JSYAML}}*/", `/*! js-yaml ${jsyamlPkg.version}, MIT License, https://github.com/nodeca/js-yaml */\n` + jsyaml);
   html = fill(html, "/*{{RULES}}*/null", json(loadRules()));
   html = fill(html, "/*{{DATA}}*/null", json(loadGameData()));
   fs.writeFileSync(out, html);
