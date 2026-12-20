@@ -192,7 +192,8 @@ npcs:
     location: high_meadow
     notes: >-
       The missing herd-boy. Wants to prove he's a man by
-      watching the herds alone. Secret: saw raider scouts near the ford and hid.
+      watching the herds alone.
+    secret: Saw raider scouts near the ford and hid.
 
   - id: ushan
     name: Ushan
@@ -204,8 +205,8 @@ npcs:
       - { type: ally, target: braided_man }
     location: home_village
     notes: >-
-      Copper trader. Wants an escort to the lake landing. Secret:
-      sells captives to the raiders in exchange for copper ore.
+      Copper trader. Wants an escort to the lake landing.
+    secret: Sells captives to the raiders in exchange for copper ore.
 
   - id: merra
     name: Merra
@@ -217,8 +218,8 @@ npcs:
       - { type: enemy, target: braided_man }
     location: far_hamlet
     notes: >-
-      Survivor of the far hamlet. Secret: overheard which hamlet
-      the raiders will hit next.
+      Survivor of the far hamlet.
+    secret: Overheard which hamlet the raiders will hit next.
 
   - id: ilka
     name: Ilka
@@ -231,7 +232,8 @@ npcs:
     location: home_village
     notes: >-
       The bride, river clan. Wants freedom from a marriage she
-      never wanted. Secret: quietly relieved the wedding was "cursed".
+      never wanted.
+    secret: Quietly relieved the wedding was "cursed".
 
   - id: dorran
     name: Dorran
@@ -245,7 +247,8 @@ npcs:
     location: home_village
     notes: >-
       The groom, upland clan. Wants the marriage to stand and the
-      feud to end. Secret: blames the teens loudly but fears the curse is real.
+      feud to end.
+    secret: Blames the teens loudly but fears the curse is real.
 
   - id: old_senna
     name: Old Senna
@@ -258,8 +261,8 @@ npcs:
     location: home_village
     notes: >-
       Elder and keeper of the stone. Wants the curse lifted and
-      the token remade. Secret: recognizes the flood marks and fears what they
-      mean.
+      the token remade.
+    secret: Recognizes the flood marks and fears what they mean.
 
   - id: bram
     name: Bram
@@ -272,7 +275,8 @@ npcs:
     location: stone_ford
     notes: >-
       Hunter, the skeptic. Wants the hunting rights at the ford
-      kept. Secret: found strange hoofprints and kept quiet to avoid panic.
+      kept.
+    secret: Found strange hoofprints and kept quiet to avoid panic.
 
   - id: braided_man
     name: The Braided Man
@@ -285,8 +289,8 @@ npcs:
     location: the_gate
     notes: >-
       Raider leader. Wants captives for the copper mines while
-      the pass is open. Secret: deals with Ushan; leaves Knockers' signs on
-      purpose. Lives beyond The Gate.
+      the pass is open. Lives beyond The Gate.
+    secret: Deals with Ushan; leaves Knockers' signs on purpose.
 
 locations:
   - id: home_village
