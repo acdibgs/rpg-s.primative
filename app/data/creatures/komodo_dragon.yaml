@@ -20,3 +20,5 @@ harvest:
   meat: 2
   hide: 2
   venom: 1
+attack: Bite
+notes: Aggressive predator with a dangerous venomous bite.

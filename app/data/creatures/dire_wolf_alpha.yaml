@@ -24,3 +24,7 @@ harvest:
   meat: 3
   hide: 2
   bones: 1
+attack: Bite
+notes: >-
+  Leader of a dire wolf pack. More dangerous than an individual wolf because
+  it coordinates the hunt.

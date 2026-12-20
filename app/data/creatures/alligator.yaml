@@ -24,3 +24,5 @@ harvest:
   meat: 3
   hide: 3
   bones: 1
+attack: Bite
+notes: Deadly near water and often attacks from concealment.

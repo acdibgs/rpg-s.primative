@@ -8,6 +8,7 @@
     "build:sim": "node scripts/build-sim.js",
     "build:gm": "node scripts/build-gm.js",
     "build:index": "node scripts/build-index.js",
+    "build:bestiary": "node scripts/build-bestiary.js",
     "build:art": "node scripts/art/build-svg.js art/creatures && node scripts/art/make-backgrounds.js art/backgrounds"
   },
   "devDependencies": {

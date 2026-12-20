@@ -24,7 +24,7 @@ The core process remains unchanged:
 
 ## Creature Card Format
 
-All creatures use the following format.
+All creatures use the following format. The cards in the Bestiary below are generated from the creature data (app/data/creatures, one YAML file per creature, including the attack and the notes): change a creature there, then run npm run build:bestiary. A card lists only the skills the creature has; a creature without Dodge has Dodge 0.
 
 ```text
 ## Creature Name
@@ -440,6 +440,8 @@ The foundation remains:
 
 # Bestiary
 
+<!-- BESTIARY START: generated from app/data/creatures by npm run build:bestiary. Edit the YAML, not these cards. -->
+
 *Creatures by TL*
 
 ```
@@ -469,6 +471,88 @@ Saber-Toothed Cat   73   Exotic
 Short-Faced Bear    78   Exotic
 ```
 
+## Chamois
+
+TL: 11
+Origin: Native
+Size: Small
+Behavior: Herd Animal
+
+Traits
+- Herd Animal
+- Climber
+- Swift
+
+Stats
+
+Health: 14
+Armor: 0
+Movement: 5
+Damage: 3
+Reach: 1
+
+Skills
+
+Strike: 30
+Dodge: 45
+
+Attack
+
+Hooked Horns
+
+Harvest
+
+Meat: 1
+Hide: 1
+Horns: 1
+
+Notes
+
+Agile mountain antelope. Flees first and fights only when trapped.
+
+---
+
+## Ibex
+
+TL: 16
+Origin: Native
+Size: Medium
+Behavior: Herd Animal
+
+Traits
+- Herd Animal
+- Climber
+
+Stats
+
+Health: 22
+Armor: 0
+Movement: 4
+Damage: 4
+Reach: 1
+
+Skills
+
+Strike: 35
+Dodge: 40
+
+Attack
+
+Horns
+
+Harvest
+
+Meat: 2
+Hide: 1
+Horns: 1
+Bones: 1
+
+Notes
+
+Wild mountain goat of the high rock. Defends itself with horns when cornered.
+
+---
+
 ## Snake
 
 TL: 17
@@ -492,9 +576,7 @@ Skills
 
 Strike: 50
 Dodge: 50
-Track: —
 Sneak: 60
-Survival: —
 
 Attack
 
@@ -512,46 +594,43 @@ Small predator that relies on stealth and venom.
 
 ---
 
-## Wild Cat
+## Lynx
 
-TL: 36
+TL: 18
 Origin: Native
 Size: Medium
 Behavior: Predator
 
 Traits
 - Ambusher
-- Swift
 
 Stats
 
-Health: 18
+Health: 15
 Armor: 0
-Movement: 4
-Damage: 6
+Movement: 5
+Damage: 4
 Reach: 1
 
 Skills
 
-Strike: 50
-Dodge: 60
-Track: —
-Sneak: 70
-Survival: —
+Strike: 55
+Dodge: 45
+Track: 50
+Sneak: 65
 
 Attack
 
-Claws
+Claws and Bite
 
 Harvest
 
 Meat: 1
 Hide: 1
-Bones: 1
 
 Notes
 
-Fast solitary hunter.
+Solitary forest cat. Hunts from cover and avoids people unless hungry.
 
 ---
 
@@ -579,8 +658,6 @@ Skills
 Strike: 50
 Dodge: 40
 Track: 60
-Sneak: —
-Survival: —
 
 Attack
 
@@ -595,6 +672,206 @@ Bones: 1
 Notes
 
 Dangerous in groups.
+
+---
+
+## Red Deer
+
+TL: 23
+Origin: Native
+Size: Large
+Behavior: Herd Animal
+
+Traits
+- Herd Animal
+
+Stats
+
+Health: 30
+Armor: 0
+Movement: 5
+Damage: 5
+Reach: 1
+
+Skills
+
+Strike: 40
+Dodge: 35
+
+Attack
+
+Antlers
+
+Harvest
+
+Meat: 3
+Hide: 2
+Antlers: 1
+Bones: 1
+
+Notes
+
+Forest and meadow deer. Stags are dangerous in autumn.
+
+---
+
+## Horse
+
+TL: 27
+Origin: Exotic
+Size: Large
+Behavior: Herd Animal
+
+Traits
+- Swift
+- Herd Animal
+
+Stats
+
+Health: 35
+Armor: 1
+Movement: 6
+Damage: 6
+Reach: 1
+
+Skills
+
+Strike: 35
+Dodge: 30
+
+Attack
+
+Kick and Bite
+
+Harvest
+
+Meat: 4
+Hide: 2
+Bones: 2
+
+Notes
+
+Not from the Alps. Raiders lead pack horses over the passes; to the valley folk it is a creature of legend. Pack animal only (no riding rules). Bolts from danger and kicks when cornered.
+
+---
+
+## Komodo Dragon
+
+TL: 28
+Origin: Exotic
+Size: Large
+Behavior: Predator
+
+Traits
+- Venomous
+
+Stats
+
+Health: 28
+Armor: 1
+Movement: 3
+Damage: 7
+Reach: 1
+
+Skills
+
+Strike: 55
+
+Attack
+
+Bite
+
+Harvest
+
+Meat: 2
+Hide: 2
+Venom: 1
+
+Notes
+
+Aggressive predator with a dangerous venomous bite.
+
+---
+
+## Aurochs
+
+TL: 29
+Origin: Native
+Size: Large
+Behavior: Territorial
+
+Traits
+- Charger
+- Powerful
+
+Stats
+
+Health: 45
+Armor: 1
+Movement: 3
+Damage: 9
+Reach: 1
+
+Skills
+
+Strike: 45
+Dodge: 15
+
+Attack
+
+Horns
+
+Harvest
+
+Meat: 5
+Hide: 3
+Horns: 1
+Bones: 2
+
+Notes
+
+Wild ancestor of cattle. Aggressive when threatened and hard to stop once it charges.
+
+---
+
+## Moa
+
+TL: 30
+Origin: Exotic
+Size: Large
+Behavior: Herd Animal
+
+Traits
+- Swift
+- Herd Animal
+
+Stats
+
+Health: 30
+Armor: 0
+Movement: 5
+Damage: 7
+Reach: 2
+
+Skills
+
+Strike: 45
+Dodge: 40
+Survival: 40
+
+Attack
+
+Kick
+
+Harvest
+
+Meat: 4
+Bones: 1
+Feathers: 2
+
+Notes
+
+Large flightless bird. Usually flees danger but can deliver powerful kicks.
 
 ---
 
@@ -620,9 +897,6 @@ Skills
 
 Strike: 55
 Dodge: 30
-Track: —
-Sneak: —
-Survival: —
 
 Attack
 
@@ -637,89 +911,6 @@ Tusks: 1
 Notes
 
 Aggressive when threatened.
-
----
-
-## Bear
-
-TL: 36
-Origin: Native
-Size: Large
-Behavior: Territorial
-
-Traits
-- Powerful
-
-Stats
-
-Health: 35
-Armor: 2
-Movement: 3
-Damage: 8
-Reach: 1
-
-Skills
-
-Strike: 55
-Dodge: 20
-Track: 35
-Survival: 60
-
-Attack
-
-Claws
-
-Harvest
-
-Meat: 3
-Hide: 2
-Bones: 1
-
-Notes
-
-Large omnivore that dominates local territory.
-
----
-
-## Cave Bear
-
-TL: 54
-Origin: Exotic
-Size: Huge
-Behavior: Apex Predator
-
-Traits
-- Tough
-- Powerful
-
-Stats
-
-Health: 45
-Armor: 3
-Movement: 3
-Damage: 10
-Reach: 1
-
-Skills
-
-Strike: 65
-Dodge: 20
-Track: 40
-Survival: 60
-
-Attack
-
-Claws
-
-Harvest
-
-Meat: 4
-Hide: 3
-Bones: 2
-
-Notes
-
-Massive prehistoric bear adapted to harsh environments. Highly territorial and rarely retreats once engaged. A single Cave Bear can threaten an entire hunting party.
 
 ---
 
@@ -765,20 +956,102 @@ Deadly near water and often attacks from concealment.
 
 ---
 
-## Komodo Dragon
+## Bear
 
-TL: 28
-Origin: Exotic
-
+TL: 36
+Origin: Native
 Size: Large
-Behavior: Predator
+Behavior: Territorial
 
 Traits
-- Venomous
+- Powerful
 
 Stats
 
-Health: 28
+Health: 35
+Armor: 2
+Movement: 3
+Damage: 8
+Reach: 1
+
+Skills
+
+Strike: 55
+Dodge: 20
+Track: 35
+Survival: 60
+
+Attack
+
+Claws
+
+Harvest
+
+Meat: 3
+Hide: 2
+Bones: 1
+
+Notes
+
+Large omnivore that dominates local territory.
+
+---
+
+## Wild Cat
+
+TL: 36
+Origin: Native
+Size: Medium
+Behavior: Predator
+
+Traits
+- Ambusher
+- Swift
+
+Stats
+
+Health: 18
+Armor: 0
+Movement: 4
+Damage: 6
+Reach: 1
+
+Skills
+
+Strike: 50
+Dodge: 60
+Sneak: 70
+
+Attack
+
+Claws
+
+Harvest
+
+Meat: 1
+Hide: 1
+Bones: 1
+
+Notes
+
+Fast solitary hunter.
+
+---
+
+## Giant Hyena
+
+TL: 38
+Origin: Exotic
+Size: Large
+Behavior: Scavenger
+
+Traits
+- Powerful
+- Keen Tracker
+
+Stats
+
+Health: 30
 Armor: 1
 Movement: 3
 Damage: 7
@@ -786,7 +1059,9 @@ Reach: 1
 
 Skills
 
-Strike: 55
+Strike: 60
+Dodge: 40
+Track: 70
 
 Attack
 
@@ -794,94 +1069,179 @@ Bite
 
 Harvest
 
-Meat: 2
+Meat: 3
 Hide: 2
-Venom: 1
+Bones: 1
 
 Notes
 
-Aggressive predator with a dangerous venomous bite.
+Often follows larger predators, but a hungry giant hyena is dangerous in its own right.
 
 ---
 
-## Mammoth
+## Cave Bear
 
-TL: 67
+TL: 54
 Origin: Exotic
 Size: Huge
-Behavior: Herd Animal
+Behavior: Apex Predator
 
 Traits
-- Giant
-- Herd Animal
+- Tough
+- Powerful
 
 Stats
 
-Health: 60
+Health: 45
 Armor: 3
-Movement: 2
-Damage: 12
-Reach: 2
+Movement: 3
+Damage: 10
+Reach: 1
 
 Skills
 
-Strike: 60
+Strike: 65
+Dodge: 20
+Track: 40
+Survival: 60
 
 Attack
 
-Tusks
-
-Harvest
-
-Meat: 10
-Hide: 5
-Bones: 5
-Tusks: 2
-
-Notes
-
-Enormous herd animal and major source of food and materials.
-
----
-
-## Moa
-
-TL: 30
-Origin: Exotic
-Size: Large
-Behavior: Herd Animal
-
-Traits
-- Swift
-- Herd Animal
-
-Stats
-
-Health: 30
-Armor: 0
-Movement: 5
-Damage: 7
-Reach: 2
-
-Skills
-
-Strike: 45
-Dodge: 40
-Survival: 40
-
-Attack
-
-Kick
+Claws
 
 Harvest
 
 Meat: 4
-Bones: 1
-Feathers: 2
+Hide: 3
+Bones: 2
 
 Notes
 
-Large flightless bird. Usually flees danger but can deliver powerful kicks.
+Massive prehistoric bear adapted to harsh environments. Highly territorial and rarely retreats once engaged. A single Cave Bear can threaten an entire hunting party.
+
+---
+
+## Terror Bird
+
+TL: 60
+Origin: Exotic
+Size: Huge
+Behavior: Predator
+
+Traits
+- Fearsome
+- Reach Predator
+- Powerful
+
+Stats
+
+Health: 40
+Armor: 1
+Movement: 5
+Damage: 10
+Reach: 2
+
+Skills
+
+Strike: 70
+Dodge: 40
+
+Attack
+
+Beak and Talons
+
+Harvest
+
+Meat: 5
+Bones: 2
+Feathers: 3
+
+Notes
+
+A giant predatory flightless bird. Faster and more aggressive than a Terror Moa.
+
+---
+
+## Cave Lion
+
+TL: 61
+Origin: Exotic
+Size: Large
+Behavior: Predator
+
+Traits
+- Ambusher
+- Swift
+
+Stats
+
+Health: 30
+Armor: 1
+Movement: 5
+Damage: 7
+Reach: 1
+
+Skills
+
+Strike: 60
+Dodge: 60
+Sneak: 70
+
+Attack
+
+Claws
+
+Harvest
+
+Meat: 3
+Hide: 2
+Bones: 1
+
+Notes
+
+Fast and aggressive predator capable of bringing down very large prey.
+
+---
+
+## Giant Crocodile
+
+TL: 63
+Origin: Exotic
+Size: Huge
+Behavior: Predator
+
+Traits
+- Aquatic
+- Ambusher
+- Thick Hide
+
+Stats
+
+Health: 50
+Armor: 4
+Movement: 2 (Land)
+Movement: 5 (Water)
+Damage: 11
+Reach: 2
+
+Skills
+
+Strike: 65
+Sneak: 60
+
+Attack
+
+Crushing Bite
+
+Harvest
+
+Meat: 5
+Hide: 4
+Bones: 2
+
+Notes
+
+Massive river predator capable of dragging even mammoths' calves into the water.
 
 ---
 
@@ -926,46 +1286,43 @@ Rare giant moa. Aggressive, territorial, and capable of killing experienced hunt
 
 ---
 
-## Saber-Toothed Cat
+## Mammoth
 
-TL: 73
+TL: 67
 Origin: Exotic
-Size: Large
-Behavior: Predator
+Size: Huge
+Behavior: Herd Animal
 
 Traits
-- Ambusher
-- Fearsome
+- Giant
+- Herd Animal
 
 Stats
 
-Health: 32
-Armor: 1
-Movement: 4
-Damage: 8
-Reach: 1
+Health: 60
+Armor: 3
+Movement: 2
+Damage: 12
+Reach: 2
 
 Skills
 
-Strike: 65
-Dodge: 60
-Sneak: 70
-Track: 50
+Strike: 60
 
 Attack
 
-Fangs
+Tusks
 
 Harvest
 
-Meat: 3
-Hide: 2
-Bones: 1
-Fangs: 2
+Meat: 10
+Hide: 5
+Bones: 5
+Tusks: 2
 
 Notes
 
-Powerful ambush predator that specializes in killing large prey with a single devastating strike.
+Enormous herd animal and major source of food and materials.
 
 ---
 
@@ -1011,126 +1368,46 @@ Leader of a dire wolf pack. More dangerous than an individual wolf because it co
 
 ---
 
-## Cave Lion
+## Saber-Toothed Cat
 
-TL: 61
+TL: 73
 Origin: Exotic
 Size: Large
 Behavior: Predator
 
 Traits
 - Ambusher
-- Swift
+- Fearsome
 
 Stats
 
-Health: 30
+Health: 32
 Armor: 1
-Movement: 5
-Damage: 7
+Movement: 4
+Damage: 8
 Reach: 1
 
 Skills
 
-Strike: 60
+Strike: 65
 Dodge: 60
+Track: 50
 Sneak: 70
 
 Attack
 
-Claws
+Fangs
 
 Harvest
 
 Meat: 3
 Hide: 2
 Bones: 1
+Fangs: 2
 
 Notes
 
-Fast and aggressive predator capable of bringing down very large prey.
-
----
-
-## Giant Hyena
-
-TL: 38
-Origin: Exotic
-Size: Large
-Behavior: Scavenger
-
-Traits
-- Powerful
-- Keen Tracker
-
-Stats
-
-Health: 30
-Armor: 1
-Movement: 3
-Damage: 7
-Reach: 1
-
-Skills
-
-Strike: 60
-Dodge: 40
-Track: 70
-
-Attack
-
-Bite
-
-Harvest
-
-Meat: 3
-Hide: 2
-Bones: 1
-
-Notes
-
-Often follows larger predators, but a hungry giant hyena is dangerous in its own right.
-
----
-
-## Terror Bird
-
-TL: 60
-Origin: Exotic
-Size: Huge
-Behavior: Predator
-
-Traits
-- Fearsome
-- Reach Predator
-- Powerful
-
-Stats
-
-Health: 40
-Armor: 1
-Movement: 5
-Damage: 10
-Reach: 2
-
-Skills
-
-Strike: 70
-Dodge: 40
-
-Attack
-
-Beak and Talons
-
-Harvest
-
-Meat: 5
-Bones: 2
-Feathers: 3
-
-Notes
-
-A giant predatory flightless bird. Faster and more aggressive than a Terror Moa.
+Powerful ambush predator that specializes in killing large prey with a single devastating strike.
 
 ---
 
@@ -1177,285 +1454,4 @@ One of the most terrifying land predators of the age. Hunters rarely challenge o
 
 ---
 
-## Giant Crocodile
-
-TL: 63
-Origin: Exotic
-Size: Huge
-Behavior: Predator
-
-Traits
-- Aquatic
-- Ambusher
-- Thick Hide
-
-Stats
-
-Health: 50
-Armor: 4
-Movement: 2 (Land)
-Movement: 5 (Water)
-Damage: 11
-Reach: 2
-
-Skills
-
-Strike: 65
-Sneak: 60
-
-Attack
-
-Crushing Bite
-
-Harvest
-
-Meat: 5
-Hide: 4
-Bones: 2
-
-Notes
-
-Massive river predator capable of dragging even mammoths' calves into the water.
-
----
-
-## Ibex
-
-TL: 16
-Origin: Native
-Size: Medium
-Behavior: Herd Animal
-
-Traits
-- Herd Animal
-- Climber
-
-Stats
-
-Health: 22
-Armor: 0
-Movement: 4
-Damage: 4
-Reach: 1
-
-Skills
-
-Strike: 35
-Dodge: 40
-
-Attack
-
-Horns
-
-Harvest
-
-Meat: 2
-Hide: 1
-Horns: 1
-Bones: 1
-
-Notes
-
-Wild mountain goat of the high rock. Defends itself with horns when cornered.
-
----
-
-## Chamois
-
-TL: 11
-Origin: Native
-Size: Small
-Behavior: Herd Animal
-
-Traits
-- Herd Animal
-- Climber
-- Swift
-
-Stats
-
-Health: 14
-Armor: 0
-Movement: 5
-Damage: 3
-Reach: 1
-
-Skills
-
-Strike: 30
-Dodge: 45
-
-Attack
-
-Hooked Horns
-
-Harvest
-
-Meat: 1
-Hide: 1
-Horns: 1
-
-Notes
-
-Agile mountain antelope. Flees first and fights only when trapped.
-
----
-
-## Red Deer
-
-TL: 23
-Origin: Native
-Size: Large
-Behavior: Herd Animal
-
-Traits
-- Herd Animal
-
-Stats
-
-Health: 30
-Armor: 0
-Movement: 5
-Damage: 5
-Reach: 1
-
-Skills
-
-Strike: 40
-Dodge: 35
-
-Attack
-
-Antlers
-
-Harvest
-
-Meat: 3
-Hide: 2
-Antlers: 1
-Bones: 1
-
-Notes
-
-Forest and meadow deer. Stags are dangerous in autumn.
-
----
-
-## Aurochs
-
-TL: 29
-Origin: Native
-Size: Large
-Behavior: Territorial
-
-Traits
-- Charger
-- Powerful
-
-Stats
-
-Health: 45
-Armor: 1
-Movement: 3
-Damage: 9
-Reach: 1
-
-Skills
-
-Strike: 45
-Dodge: 15
-
-Attack
-
-Horns
-
-Harvest
-
-Meat: 5
-Hide: 3
-Horns: 1
-Bones: 2
-
-Notes
-
-Wild ancestor of cattle. Aggressive when threatened and hard to stop once it charges.
-
----
-
-## Lynx
-
-TL: 18
-Origin: Native
-Size: Medium
-Behavior: Predator
-
-Traits
-- Ambusher
-
-Stats
-
-Health: 15
-Armor: 0
-Movement: 5
-Damage: 4
-Reach: 1
-
-Skills
-
-Strike: 55
-Dodge: 45
-Track: 50
-Sneak: 65
-
-Attack
-
-Claws and Bite
-
-Harvest
-
-Meat: 1
-Hide: 1
-
-Notes
-
-Solitary forest cat. Hunts from cover and avoids people unless hungry.
-
----
-
-## Horse
-
-TL: 27
-Origin: Exotic
-Size: Large
-Behavior: Herd Animal
-
-Traits
-- Swift
-- Herd Animal
-
-Stats
-
-Health: 35
-Armor: 1
-Movement: 6
-Damage: 6
-Reach: 1
-
-Skills
-
-Strike: 35
-Dodge: 30
-
-Attack
-
-Kick and Bite
-
-Harvest
-
-Meat: 4
-Hide: 2
-Bones: 2
-
-Notes
-
-Not from the Alps. Raiders lead pack horses over the passes; to the valley folk it is a creature of legend. Pack animal only (no riding rules). Bolts from danger and kicks when cornered.
+<!-- BESTIARY END -->

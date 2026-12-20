@@ -16,7 +16,9 @@
     "movement",
     "damage",
     "reach",
-    "skills"
+    "skills",
+    "attack",
+    "notes"
   ],
 
   "additionalProperties": false,
@@ -131,6 +133,18 @@
 
     "harvest": {
       "$ref": "harvest.schema.json"
+    },
+
+    "attack": {
+      "description": "The attack as named on the bestiary card, e.g. Bite, Claws and Bite.",
+      "type": "string",
+      "minLength": 1
+    },
+
+    "notes": {
+      "description": "The Notes paragraph of the bestiary card (the card is generated from this file: npm run build:bestiary).",
+      "type": "string",
+      "minLength": 1
     }
   }
 }

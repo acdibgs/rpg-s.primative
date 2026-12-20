@@ -23,3 +23,7 @@ harvest:
   meat: 3
   hide: 2
   bones: 1
+attack: Bite
+notes: >-
+  Often follows larger predators, but a hungry giant hyena is dangerous in its
+  own right.

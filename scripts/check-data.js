@@ -445,6 +445,17 @@ console.log("Art");
   console.log(`  ${svgs.length} creature SVGs, ${Object.keys(BACKGROUNDS).length} backgrounds checked`);
 }
 
+// Bestiary cards and src/bestiary.html are generated from the creature data.
+{
+  const B = require("./build-bestiary");
+  const b = B.loadBestiary();
+  const md = read(B.mdFile);
+  try { if (B.updateMarkdown(md, b) !== md) fail("bestiary cards are out of date with app/data/creatures: run npm run build:bestiary"); }
+  catch (e) { fail("bestiary: " + e.message); }
+  if (!fs.existsSync(B.htmlFile) || read(B.htmlFile) !== B.renderHtml(b)) fail("src/bestiary.html is out of date: run npm run build:bestiary");
+  console.log(`  bestiary: ${b.creatures.length} generated cards up to date`);
+}
+
 // Text files: UTF-8 without BOM, one kind of line ending per file.
 {
   const { checkTextFiles } = require("./text-check");

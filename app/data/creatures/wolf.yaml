@@ -23,3 +23,5 @@ harvest:
   meat: 1
   hide: 1
   bones: 1
+attack: Bite
+notes: Dangerous in groups.

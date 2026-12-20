@@ -23,3 +23,5 @@ harvest:
   meat: 1
   hide: 1
   venom: 1
+attack: Bite
+notes: Small predator that relies on stealth and venom.
