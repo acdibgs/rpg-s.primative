@@ -1,0 +1,417 @@
+# The Crossing and the Riders: a campaign for the Alpine world (CR-005).
+# Written from Ben's campaign sheet. Content side; see content-log.md.
+id: the_crossing
+title: The Crossing and the Riders
+world: alpine
+summary: >-
+  It starts at a wedding. Rowdy teens topple the sacred standing stone and
+  shatter the fertility token, and from then on the village blames them for
+  every bad sign. Two arcs run on their own clocks: the spring Crossing, as the
+  herds race the thaw flood over Stone Ford, and the Riders, raiders on foot who
+  lead pack horses over The Gate to take captives for the copper mines. The arcs
+  collide when the raiders strike home while the hunters are away at the ford.
+  Side threads feed one or both arcs; ignored threads advance on their own.
+  The Knockers are blamed for everything and never appear.
+
+start:
+  day: 1
+  season: spring
+  band: valley
+  location: home_village
+
+days:
+  - day: 1
+    text: >-
+      The wedding of Ilka and Dorran, meant to end the ford feud. The teens,
+      rowdy at the back of the crowd, knock over the standing stone; the
+      fertility token on it shatters.
+    thread: penance
+    location: standing_stone
+
+threads:
+  - id: crossing
+    name: The Crossing (arc)
+    summary: >-
+      Nature: the herds must cross Stone Ford before the spring thaw flood.
+      Hook: elders say the signs are wrong; the snow up high is melting early.
+      Main arc.
+    status: unseen
+    clock: { now: 0, max: 5 }
+    steps:
+      - { at: 1, text: Early thaw up high }
+      - { at: 2, text: Herds gather on the valley winter grounds }
+      - { at: 3, text: Herds reach the ford }
+      - { at: 4, text: "The crossing: hunters away at the ford" }
+      - { at: 5, text: The flood fills the valley }
+    npcs: [bram, old_senna]
+    locations: [stone_ford, high_meadow, flood_stones]
+
+  - id: riders
+    name: The Riders (arc)
+    summary: >-
+      The Braided Man wants captives for the copper mines while the pass is
+      barely open. Hook: traders' rumors of raiders leading strange beasts.
+      Main arc.
+    status: unseen
+    clock: { now: 0, max: 5 }
+    steps:
+      - { at: 1, text: Rumors of raiders with strange beasts }
+      - { at: 2, text: "Far hamlet burned, folk missing" }
+      - { at: 3, text: Near hamlet burned }
+      - { at: 4, text: Raid on home during the crossing }
+      - { at: 5, text: Escape over The Gate with captives }
+    npcs: [braided_man, ushan, merra]
+    locations: [far_hamlet, near_hamlet, hill_camp, the_gate, home_village]
+    signs: [hill_lights, grass_knots, unshod_hoofprints, vanished_people]
+
+  - id: penance
+    name: Wedding penance
+    summary: >-
+      Old Senna wants the token remade in copper; the village wants the curse
+      lifted. Hook: the teens topple the standing stone and shatter the
+      fertility token (day 1). Leads to the copper trader and Ember Hollow;
+      pushes the teens out into the hills.
+    status: unseen
+    clock: { now: 0, max: 4 }
+    steps:
+      - { at: 1, text: Teens blamed and sent to make offerings }
+      - { at: 2, text: Every bad sign pinned on them }
+      - { at: 3, text: "Village shuns them; food withheld" }
+      - { at: 4, text: Teens cast out of the village }
+    npcs: [old_senna, ilka, dorran]
+    locations: [standing_stone, home_village, ember_hollow]
+
+  - id: copper_trader
+    name: Copper trader
+    summary: >-
+      Ushan wants an escort to the lake landing and secretly sells captives to
+      the raiders. Hook: he offers to have the new token cast if the teens
+      escort him. Riders: lead to the copper mines and the Braided Man.
+    status: unseen
+    clock: { now: 0, max: 3 }
+    steps:
+      - { at: 1, text: Ushan waits in the village for an escort }
+      - { at: 2, text: He leaves alone and meets the raiders }
+      - { at: 3, text: Revealed selling captives at the lake landing }
+    npcs: [ushan, braided_man]
+    locations: [home_village, lake_landing, ember_hollow]
+
+  - id: herd_boy
+    name: Missing herd-boy
+    summary: >-
+      Tavo wants to prove himself; his family wants him home. Hook: Tavo didn't
+      come back from watching the herds. Ties to Riders step 2 and Crossing
+      step 2.
+    status: unseen
+    clock: { now: 0, max: 3 }
+    steps:
+      - { at: 1, text: "Tavo hiding in the hills, hungry" }
+      - { at: 2, text: Village says the Knockers took him }
+      - { at: 3, text: Tavo captured by the raiders }
+    npcs: [tavo]
+    locations: [high_meadow, hill_camp]
+    signs: [vanished_people]
+
+  - id: survivor
+    name: The survivor
+    summary: >-
+      Merra wants revenge on the raiders. Hook: a ragged woman stumbles in from
+      the burned hamlet. Riders step 3: she knows the next target.
+    status: unseen
+    clock: { now: 0, max: 3 }
+    steps:
+      - { at: 1, text: Merra begs for help }
+      - { at: 2, text: She sets out alone }
+      - { at: 3, text: "She's taken and becomes the raiders' guide" }
+    npcs: [merra, braided_man]
+    locations: [far_hamlet, near_hamlet]
+
+  - id: ford_feud
+    name: Ford feud
+    summary: >-
+      Two clans want the hunting rights at the ford. Hook: it flares again after
+      the cursed wedding. Ties to Crossing step 3 and Riders step 4.
+    status: unseen
+    clock: { now: 0, max: 3 }
+    steps:
+      - { at: 1, text: Insults and broken bargains }
+      - { at: 2, text: "A fight at the ford; someone hurt" }
+      - { at: 3, text: "Clans split; village slow when the raid comes" }
+    npcs: [ilka, dorran, bram]
+    locations: [stone_ford, home_village]
+
+  - id: ford_wolves
+    name: Wolves at the ford
+    summary: >-
+      A wolf pack follows the herds through the valley. Hook: cattle found
+      lamed overnight. Ties to Crossing step 4.
+    status: unseen
+    clock: { now: 0, max: 3 }
+    steps:
+      - { at: 1, text: Cattle lamed and killed }
+      - { at: 2, text: A herder killed }
+      - { at: 3, text: Hunters abandon the ford early }
+    npcs: [bram]
+    locations: [stone_ford]
+    signs: [lamed_cattle]
+
+  - id: flood_stones
+    name: Flood stones
+    summary: >-
+      Old Senna wants the markers and levee repaired. Hook: old flood marks
+      found on the toppled stone's base. Ties to Crossing step 5.
+    status: unseen
+    clock: { now: 0, max: 3 }
+    steps:
+      - { at: 1, text: Levee crumbling }
+      - { at: 2, text: Spring rains weaken it further }
+      - { at: 3, text: Flood hits harder and farther }
+    npcs: [old_senna]
+    locations: [flood_stones, standing_stone]
+    signs: [bad_springs]
+
+npcs:
+  - id: tavo
+    name: Tavo
+    role: commoner
+    competence: novice
+    primaryMotivation: status
+    location: high_meadow
+    notes: >-
+      The missing herd-boy. Status: missing. Wants to prove he's a man by
+      watching the herds alone. Secret: saw raider scouts near the ford and hid.
+
+  - id: ushan
+    name: Ushan
+    role: merchant
+    competence: trained
+    primaryMotivation: wealth
+    relationships:
+      - { type: ally, target: braided_man }
+    location: home_village
+    notes: >-
+      Copper trader. Status: unmet. Wants an escort to the lake landing. Secret:
+      sells captives to the raiders in exchange for copper ore.
+
+  - id: merra
+    name: Merra
+    role: commoner
+    competence: trained
+    primaryMotivation: revenge
+    relationships:
+      - { type: enemy, target: braided_man }
+    location: far_hamlet
+    notes: >-
+      Survivor of the far hamlet. Status: unmet. Secret: overheard which hamlet
+      the raiders will hit next.
+
+  - id: ilka
+    name: Ilka
+    role: commoner
+    competence: trained
+    primaryMotivation: family
+    relationships:
+      - { type: family, target: dorran }
+    location: home_village
+    notes: >-
+      The bride, river clan. Status: met. Wants freedom from a marriage she
+      never wanted. Secret: quietly relieved the wedding was "cursed".
+
+  - id: dorran
+    name: Dorran
+    role: hunter
+    competence: trained
+    primaryMotivation: duty
+    relationships:
+      - { type: family, target: ilka }
+      - { type: rival, target: bram }
+    location: home_village
+    notes: >-
+      The groom, upland clan. Status: met. Wants the marriage to stand and the
+      feud to end. Secret: blames the teens loudly but fears the curse is real.
+
+  - id: old_senna
+    name: Old Senna
+    role: leader
+    competence: veteran
+    primaryMotivation: faith
+    relationships:
+      - { type: patron, target: the party }
+    location: home_village
+    notes: >-
+      Elder and keeper of the stone. Status: met. Wants the curse lifted and
+      the token remade. Secret: recognizes the flood marks and fears what they
+      mean.
+
+  - id: bram
+    name: Bram
+    role: hunter
+    competence: veteran
+    primaryMotivation: status
+    relationships:
+      - { type: rival, target: dorran }
+    location: stone_ford
+    notes: >-
+      Hunter, the skeptic. Status: met. Wants the hunting rights at the ford
+      kept. Secret: found strange hoofprints and kept quiet to avoid panic.
+
+  - id: braided_man
+    name: The Braided Man
+    role: warrior
+    competence: expert
+    primaryMotivation: power
+    relationships:
+      - { type: ally, target: ushan }
+    location: the_gate
+    notes: >-
+      Raider leader. Status: unmet. Wants captives for the copper mines while
+      the pass is open. Secret: deals with Ushan; leaves Knockers' signs on
+      purpose. Lives beyond The Gate.
+
+locations:
+  - id: home_village
+    name: Home village
+    band: valley
+    kind: Valley Village
+    visited: false
+    notes: >-
+      On the piedmont, a day's walk above Stone Ford. The teens' home; wedding
+      ground; feuding clans living side by side. Folk say: milk bowls at every
+      door; no whistling after dark.
+
+  - id: standing_stone
+    name: Standing stone
+    band: valley
+    kind: Sacred site
+    visited: false
+    notes: >-
+      Toppled stone, shattered fertility token, old flood marks carved on its
+      base. Folk say: where the Knockers come up from under the hill.
+
+  - id: stone_ford
+    name: Stone Ford
+    band: valley
+    kind: Hamlet
+    visited: false
+    notes: >-
+      Herd crossing, hunting camps, the wolves' ground. Folk say: the Knockers
+      drown the careless at dusk.
+
+  - id: flood_stones
+    name: Flood stones
+    band: valley
+    kind: Markers and levee
+    visited: false
+    notes: >-
+      Old markers and a crumbling levee. Folk say: moving them angers the hill
+      folk.
+
+  - id: high_meadow
+    name: High Meadow
+    band: pasture
+    kind: Summer Pasture Camp
+    visited: false
+    notes: >-
+      The herds go up after the crossing; snow melting early this year. Folk
+      say: the Knockers spook the herds.
+
+  - id: the_gate
+    name: The Gate
+    band: rock
+    kind: Pass Camp
+    visited: false
+    notes: >-
+      Only way to the copper mines; closed in winter, barely open in spring.
+      Folk say: a gate to the Knockers' halls.
+
+  - id: far_hamlet
+    name: Far hamlet
+    band: slope
+    kind: Hamlet
+    visited: false
+    notes: >-
+      Burned and empty; no bodies. Folk say: "The Knockers took them all."
+
+  - id: near_hamlet
+    name: Near hamlet
+    band: valley
+    kind: Hamlet
+    visited: false
+    notes: >-
+      On the piedmont: the raiders' next target. Folk say: lights seen in the
+      hills nearby.
+
+  - id: lake_landing
+    name: Lake landing
+    band: valley
+    kind: Trading landing
+    visited: false
+    notes: >-
+      On the lakeshore. Boats, traders, copper and amber changing hands. Folk
+      say: the Knockers can't cross open water.
+
+  - id: hill_camp
+    name: Hill camp
+    band: slope
+    kind: Raider camp
+    visited: false
+    notes: >-
+      The raiders' hidden camp; the "lights in the hills". Folk say: where the
+      Knockers dance at night.
+
+  - id: ember_hollow
+    name: Ember Hollow
+    band: slope
+    kind: Metalworking Site
+    visited: false
+    notes: >-
+      Hidden smelting site; Brus could cast the new token in copper. Folk say:
+      smoke in the hollow is the Knockers' forge.
+
+signs:
+  - id: lamed_cattle
+    worldSign: lamed_cattle
+    text: Cattle found lamed overnight near the ford
+    folkSay: The Knockers rode them
+    realCause: The wolf pack following the herds, and raider scouts testing the herds
+    thread: ford_wolves
+    location: stone_ford
+
+  - id: hill_lights
+    worldSign: hill_lights
+    text: Lights moving in the hills at night
+    folkSay: Knockers dancing
+    realCause: The raiders' campfires at the hill camp
+    thread: riders
+    location: hill_camp
+
+  - id: grass_knots
+    worldSign: grass_knots
+    text: Knots tied in grass by the paths
+    folkSay: Knocker marks
+    realCause: The raiders' trail markers
+    thread: riders
+
+  - id: unshod_hoofprints
+    worldSign: unshod_hoofprints
+    text: Strange round hoofprints beside human tracks, leading toward the pass
+    folkSay: The Knockers' great beasts
+    realCause: The raiders' pack horses
+    thread: riders
+    location: stone_ford
+
+  - id: vanished_people
+    worldSign: vanished_people
+    text: People gone from a burned hamlet, and no bodies
+    folkSay: The Knockers took them
+    realCause: Taken captive by the raiders for the copper mines
+    thread: riders
+    location: far_hamlet
+
+  - id: bad_springs
+    worldSign: soured_milk
+    text: Wells and springs going bad
+    folkSay: Knocker spite
+    realCause: The early thaw shifting the groundwater before the flood
+    thread: flood_stones
+    location: home_village
