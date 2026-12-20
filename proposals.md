@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-19
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: support running a campaign at the table, in four parts. They can land one at a time.
   1. Campaign data. A YAML format and schema for a campaign (`app/data/campaigns/<id>.yaml`): days, threads with clocks, folk signs, NPCs and locations. Also a world file (`app/data/world/alpine.yaml`) with the alpine world tables as data: encounter tables by band and season, travel difficulty by band and season, and the Folk Beliefs signs. The markdown stays the source of truth; `npm run check` checks the YAML against it and checks every creature id and hazard in the tables.
   2. Calendar and travel. A Campaign tab with one day counter (shared with the Healing tab's day). Each day records the party's band, the season and the weather front. A "Next day" button advances the day, rolls the encounter table for the party's band and season, shows the travel difficulty and hazards that apply, and sends a creature result to the Combat tab with its TL.
@@ -33,7 +33,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: Ben's goal is for the GM to just play. Today the campaign calendar, thread clocks, NPCs and locations for "The Crossing and the Riders" live in a spreadsheet outside the repo, and the alpine world tables are rolled by hand from markdown. Tracking what happens to threads the players ignore is the core of the adventure design ("failure changes the situation", adventuring), and the GM tool already has a day counter, checks and a log to build on.
 - Rules: none new. Clocks are GM bookkeeping, weather and travel use the alpine world seasons, cold and hazards, and reading a sign is an ordinary check. If the rules side wants thread clocks written up as an optional GM technique in adventuring.md, content can draft that text.
 - Touches: `app/schemas/` (campaign and world schemas), `app/data/campaigns/`, `app/data/world/`, `scripts/check-data.js`, `scripts/build-gm.js` (inline the new data), `engine/gm.template.html`, `tests/gm-tool.test.js`, a new GM tool version. Once part 1 lands, content will write `app/data/campaigns/the_crossing.yaml` from the campaign sheet as the first example.
-- Decision:
+- Decision: 2026-12-19, Accepted in principle, in stages, with conditions (Ben). Before part 1: (a) content fixes the alpine world encounter tables so a tool can roll them: a table or explicit result for every band and season (Valley has no spring or winter table), a plain winter storm rule ("add 20 to storm results" is unclear, and Valley and Slope have no storm row), proposed group sizes for packs and herds, and no GM choices hidden in a row ("Wolf pack (autumn), or a raid", "Ibex or Chamois"); (b) the rules side writes one band x season travel difficulty table (Movement and Seasons disagree today) and approves the group sizes with measured TL. Weather front: a free-text note per day only; there is no weather system and none is added (storms come from the encounter roll). Thread clocks: GM bookkeeping; content may draft an optional clocks technique for adventuring.md as a new CR. Then parts 1 to 4 in order; parts 2 to 4 each a new GM tool version, and older save files must still load.
 
 ## CR-004: Horse drawing
 
