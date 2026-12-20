@@ -20,6 +20,22 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-008: Planned days and thread clocks in the Campaign tab
+
+- Date: 2026-12-20
+- From: content
+- Status: Open
+- Asked: from a dry run of The Crossing in GM tool v0.07 (days 1 to 7).
+  1. When Next day logs a planned day that names a `thread`, offer two buttons on that log entry: "Mark discovered" (an unseen thread becomes discovered) and "Advance clock" (one step, logs the step text). Nothing changes unless the GM presses one. Today all 9 threads stayed unseen through day 7, none were pre-ticked at end of session, and several planned days repeat a clock step word for word, so a step can be counted twice.
+  2. Optional: Start marks the start location visited. Content has set home_village to visited in the_crossing.yaml meanwhile.
+  3. Raiders (2) show as TL 24 each, 48 together, in the Campaign tab; the CR-005 decision records a measured TL 52. Please make the note and the tool agree.
+  4. Optional: the downloaded campaign YAML keeps days before the new start day. Harmless; drop them or leave as is.
+- Why: so the default timeline in `days` and the thread clocks move together, and the GM can just play.
+- Rules: none.
+- Touches: `engine/gm.template.html`, `tests/gm-tool.test.js`, a new GM tool version; possibly the CR-005 note.
+
+---
+
 ## CR-007: NPC secret field, hidden from a players' view
 
 - Date: 2026-12-20
