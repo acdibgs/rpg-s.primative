@@ -24,7 +24,7 @@ content-log.md   Content and art changes, one line each (newest first)
 proposals.md     Change requests (CR-nnn) from content and art; the rules side sets the status
 ```
 
-Key rules files in `rules/`: `rpg v0.3.3.md` (core), `rpg v0.4 beastiary.md` (filename spelling is intentional, do not rename), `encounters`, `adventuring`, `equipment`, `crafting`, `npcs`, `training adventure`, and `rpg v0.4 threat level.md` (TL plan), and `rpg v0.4 alpine world.md` (the setting: Copper Age Alps, about 3300 BCE, the Iceman's world; seasons, altitude bands, hazards, settlements, personas, encounter tables).
+Key rules files in `rules/`: `rpg v0.4 core.md` (core rules; was rpg v0.3.3.md, renamed Dec 2026), `rpg v0.4 beastiary.md` (filename spelling is intentional, do not rename), `encounters`, `adventuring`, `equipment`, `crafting`, `npcs`, `training adventure`, and `rpg v0.4 threat level.md` (TL plan), and `rpg v0.4 alpine world.md` (the setting: Copper Age Alps, about 3300 BCE, the Iceman's world; seasons, altitude bands, hazards, settlements, personas, encounter tables).
 
 ## Core mechanic
 

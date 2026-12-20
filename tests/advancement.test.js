@@ -1,4 +1,4 @@
-// Advancement tests (rules/rpg v0.3.3.md: Skill Advancement). Run: npm test
+// Advancement tests (rules/rpg v0.4 core.md: Skill Advancement). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const PrimitiveEngine = require("../engine/engine");

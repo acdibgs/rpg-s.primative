@@ -1,4 +1,4 @@
-# Combat, from rules/rpg v0.3.3.md (Combat, Armor, Initiative and Action
+# Combat, from rules/rpg v0.4 core.md (Combat, Armor, Initiative and Action
 # Economy, Movement and Terrain, Reach, Range, Ammunition).
 # Combat uses the normal resolution (resolution.yaml); there is no separate
 # combat subsystem. Opposition: only the attacker rolls; the defender's
@@ -29,7 +29,7 @@ initiative:
   roll: d100
   order: lowestFirst
   fixedForEncounter: true
-  # The rules do not cover tied rolls. The simulator breaks ties at random.
+  ties: random   # the tied characters roll again
 
 turn:
   movement: 1

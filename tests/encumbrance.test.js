@@ -1,4 +1,4 @@
-// Encumbrance tests (rules/rpg v0.3.3.md: Encumbrance; rules/rpg v0.4
+// Encumbrance tests (rules/rpg v0.4 core.md: Encumbrance; rules/rpg v0.4
 // equipment.md: How Many Slots). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");

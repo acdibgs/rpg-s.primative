@@ -1,12 +1,14 @@
 # Primitive RPG Core System
 
-## Canonical Edition v0.3.1
+## Core Rules v0.4
 
-**Status:** Canonical Playtest Edition
+**Status:** Playtest Edition. Consolidates v0.3.1 to v0.3.3 and the rules settled since.
 
-**Setting:** Primitive Era (Clubs & Rocks)
+**Setting:** Primitive era. The campaign setting is the Copper Age Alps, about 3300 BCE (rpg v0.4 alpine world.md).
 
-**Purpose:** Master reference for future v0.4 development.
+**Purpose:** The core mechanic. The v0.4 companion rules (listed under Companion Rules) build on it.
+
+**Data:** The numbers here are also in app/data/rules (resolution, resistance, combat, recovery, advancement, encumbrance), read by the rules engine and the tools. This file is the source of truth: change it first, then the data.
 
 ---
 
@@ -37,7 +39,7 @@
 23. Ammunition
 24. Character Sheet
 25. Creature Design
-26. Bestiary Appendix
+26. Companion Rules
 27. Playtest Guidance
 28. Version History
 
@@ -85,6 +87,8 @@ Characters are created in five steps.
 4. Select Starting Equipment
 5. Begin Play
 ```
+
+Starting equipment comes from the starting packages in the equipment rules.
 
 ---
 
@@ -499,7 +503,7 @@ Lose 1 Movement
 
 ## Critical
 
-Choose one:
+Choose one each turn:
 
 ```PlainText
 One Action
@@ -522,6 +526,8 @@ after a full rest.
 ---
 
 ## First Aid
+
+Roll First Aid at Normal difficulty unless the GM sets another. A Medical Kit adds +1 Tier to a success.
 
 Once per day for each patient. A failed attempt uses that patient's First Aid for the day.
 
@@ -690,6 +696,8 @@ Only the most severe difficulty applies.
 
 Difficulty modifiers do not stack.
 
+Hazards (river crossings, rockfall, storms and the like) use these difficulties and tier modifiers. They are listed in the encounters rules.
+
 ---
 
 ## Tier Modifiers
@@ -721,7 +729,9 @@ Roll d100
 
 Lowest acts first.
 
-The order remains fixed.
+Break ties at random (the tied characters roll again).
+
+The order remains fixed for the whole encounter.
 
 ---
 
@@ -788,6 +798,8 @@ All characters have:
 Movement = 3
 ```
 
+Creatures have their own Movement (bestiary). Health and load can lower it (see Health States and Encumbrance).
+
 ---
 
 ## Terrain
@@ -827,7 +839,7 @@ Only the most severe terrain applies.
 
 # Encumbrance
 
-Items occupy Slots.
+Items occupy Slots. Rate an item's size and weight from 0 to 4; it uses the larger. Tiny items come in bundles of a handful that use 1 Slot. Worn armor counts. The ratings and every item's Slots are in the equipment rules (How Many Slots).
 
 ---
 
@@ -861,6 +873,8 @@ Lose 1 Movement
 ```
 
 ### Overloaded
+
+Choose one each turn:
 
 ```PlainText
 One Action
@@ -1032,6 +1046,8 @@ Notes:
 
 Creatures use the same rules as characters.
 
+The full creature rules (card format, traits, behavior templates, harvesting, Threat Level) are in the bestiary. A creature's stats already include its stat traits (Giant, Keen Tracker, Powerful, Reach Predator, Swift, Thick Hide, Tough); never apply them again.
+
 ---
 
 ## Creature Template
@@ -1052,6 +1068,24 @@ Range
 
 Traits
 ```
+---
+
+# Companion Rules
+
+These v0.4 files build on the core rules:
+
+| File | Covers |
+| --- | --- |
+| rpg v0.4 equipment.md | Items, Slots, armor, kits, starting packages |
+| rpg v0.4 crafting.md | Recipes, crafting results, repair, copper |
+| rpg v0.4 encounters.md | Encounter design, difficulty, creature behavior, hazards, river crossings |
+| rpg v0.4 adventuring.md | Building adventures: generation formula, adventure sheet |
+| rpg v0.4 npcs.md | NPC templates, competence tiers, generators |
+| rpg v0.4 beastiary.md | Creatures, traits, behavior, harvesting |
+| rpg v0.4 threat level.md | Threat Level (TL) and encounter difficulty |
+| rpg v0.4 alpine world.md | The setting: seasons, bands, travel, encounter tables, folk signs |
+| rpg v0.4 training adventure.md | A first adventure |
+
 ---
 
 # Playtest Guidance
@@ -1088,4 +1122,12 @@ Character creation, affinities, observation, weapons, creatures.
 ## v0.3.1
 
 First Canonical Edition. Intended as the master reference for future v0.4 development.
+
+## v0.3.2 and v0.3.3
+
+Health states scale to maximum Health. Tier modifiers move only successful rolls. First Aid once per day per patient. Raising a skill keeps leftover Practice. Health and load Movement penalties add up. Stone Axe, Copper Axe and Flint Knife.
+
+## v0.4
+
+Core rules renamed to v0.4 to match the companion rules, with a list of them. Initiative ties broken at random. First Aid at Normal difficulty by default; Medical Kit noted. Critical and Overloaded choose each turn. Slot ratings summarized. Pointers to hazards, creature Movement and stat traits.
 
