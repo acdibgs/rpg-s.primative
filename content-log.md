@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 | U | app/data/campaigns/the_crossing.yaml | Planned days reworded as events, so they no longer repeat the thread step text | |
 | 2026-12-20 | C | proposals.md | CR-008 in proposals.md (planned days and thread clocks in the Campaign tab) | |
 | 2026-12-20 | U | app/data/campaigns/the_crossing.yaml | Dry-run fixes: grass_knots sign at High Meadow; Home village visited at start; Brus added as an NPC at Ember Hollow | |
 | 2026-12-20 | U | app/data/campaigns/the_crossing.yaml | Default timeline added to days: thread steps by day if the party doesn't step in | |

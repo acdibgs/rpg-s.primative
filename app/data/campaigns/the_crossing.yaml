@@ -29,95 +29,108 @@ days:
     location: standing_stone
   - day: 2
     text: >-
-      By default: the teens are blamed for the curse and sent to make
-      offerings at the stone.
+      By default: the elders gather at the broken stone and name the
+      teens to blame.
     thread: penance
     location: standing_stone
   - day: 3
     text: >-
-      By default: Tavo does not come back from watching the herds.
+      By default: Tavo's family comes looking for him; his place at the
+      herds has been empty since last night.
     thread: herd_boy
     location: high_meadow
   - day: 4
     text: >-
-      By default: Ushan offers to cast a new token in copper if the
-      teens escort him to the lake landing.
+      By default: Ushan, a copper trader, walks in with his pack and
+      asks who will see him to the lake landing.
     thread: copper_trader
     location: home_village
   - day: 5
     text: >-
-      By default: cattle are found lamed overnight near the ford.
+      By default: herders at the ford wake to two cows hamstrung and
+      bleeding.
     thread: ford_wolves
     location: stone_ford
   - day: 6
     text: >-
-      By default: the snow up high melts early; the thaw has begun.
+      By default: the streams run high and brown with meltwater from the
+      peaks.
     thread: crossing
     location: the_gate
   - day: 7
     text: >-
-      By default: traders bring rumors of raiders leading strange beasts.
+      By default: a salt trader passing through tells of men on foot
+      leading great maned beasts over the pass.
     thread: riders
     location: home_village
   - day: 9
     text: >-
-      By default: the ford feud flares again; insults and broken bargains.
+      By default: at the ford, an upland hunter and a river man come to
+      blows over a snare line.
     thread: ford_feud
     location: stone_ford
   - day: 10
     text: >-
-      By default: old flood marks are found on the toppled stone's base.
+      By default: righting the stone, the village finds old lines cut
+      into its base, far above any flood anyone remembers.
     thread: flood_stones
     location: standing_stone
   - day: 11
     text: >-
-      By default: the herds gather on the valley winter grounds.
+      By default: the herders drive the cattle down from the high
+      meadow, and the winter grounds fill.
     thread: crossing
     location: home_village
   - day: 12
     text: >-
-      By default: the far hamlet is burned and its folk are missing.
+      By default: smoke rises over the far hamlet.
     thread: riders
     location: far_hamlet
   - day: 13
     text: >-
-      By default: Merra, a ragged survivor, stumbles in from the burned
+      By default: Merra, ragged and burned, stumbles in from the far
       hamlet.
     thread: survivor
     location: home_village
   - day: 15
     text: >-
-      By default: the levee at the flood stones is crumbling.
+      By default: after a night of rain, a stretch of the old levee by
+      the flood stones slumps into the river.
     thread: flood_stones
     location: flood_stones
   - day: 16
     text: >-
-      By default: the herds reach the ford.
+      By default: the first herds bunch on the bank at Stone Ford,
+      lowing at the cold water.
     thread: crossing
     location: stone_ford
   - day: 18
     text: >-
-      By default: the near hamlet is burned.
+      By default: folk from the near hamlet arrive with only what they
+      can carry; their homes are ash.
     thread: riders
     location: near_hamlet
   - day: 20
     text: >-
-      By default: the crossing; the hunters are away at the ford.
+      By default: the hunters go down to the ford to drive the herds
+      across.
     thread: crossing
     location: stone_ford
   - day: 20
     text: >-
-      By default: the raiders strike home while the hunters are at the ford.
+      By default: while the hunters are away, the raiders come out of
+      the trees above the village.
     thread: riders
     location: home_village
   - day: 22
     text: >-
-      By default: the raiders escape over The Gate with their captives.
+      By default: a line of captives is seen winding up toward The Gate.
     thread: riders
     location: the_gate
   - day: 25
     text: >-
-      By default: the thaw flood fills the valley.
+      By default: a roar in the night, and by morning brown water fills
+      the valley floor.
     thread: crossing
     location: flood_stones
 
