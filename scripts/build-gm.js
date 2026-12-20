@@ -60,6 +60,8 @@ if (require.main === module) {
   try {
     const { out, bytes } = build(version);
     console.log(`Wrote ${path.relative(root, out)} (${bytes} bytes)`);
+    const index = require("./build-index").build();
+    console.log(`Wrote ${path.relative(root, index.out)} (links the latest tools)`);
   } catch (e) {
     console.error(e.message);
     process.exit(1);

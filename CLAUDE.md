@@ -18,7 +18,7 @@ src/
 engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js (reads app/data/rules/*.yaml), sim.template.html (simulator source), gm.template.html (GM tool source)
 tests/     Engine tests (node:test). Run `npm test`.
 .github/workflows/
-scripts/   check-data.js: schema validation + TL drift check. build-sim.js / build-gm.js: build a new simulator / GM tool version. Run `npm run check` (Node; ajv and js-yaml are dev dependencies).
+scripts/   check-data.js: schema validation + TL drift check. build-sim.js / build-gm.js: build a new simulator / GM tool version. build-index.js: writes src/index.html. Run `npm run check` (Node; ajv and js-yaml are dev dependencies).
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
 content-log.md   Content and art changes, one line each (newest first)
 proposals.md     Change requests (CR-nnn) from content and art; the rules side sets the status
@@ -112,7 +112,7 @@ Choices made in the tool (not rules): creature TL in encounters uses the measure
 - All data files are filled (Dec 2026). `rules/resolution.yaml` holds the success/failure tiers, difficulty and tier modifiers. Rules YAML keeps the rules wording where a value is GM judgment. `npm run check` validates every file and its cross-references (items, resources, skills, creatures, hazards, encounter TL sums and ratings, rules table bands).
 - Schemas (JSON Schema 2020-12) were fixed Dec 2026. Each `$id` is its path under `app/schemas/` (e.g. `actors/creature.schema.json`), so a relative `$ref` like `../core/behavior.schema.json` resolves. The creature schema is strict (`additionalProperties: false`, `tl` integer required, skill names limited to the 14 skills): add any new creature field to the schema. `skill.schema.json` covers both definitions and character values (`value` optional). All filled data (creatures, weapons, armor, toolkits, skills) validates with Ajv.
 - Art: one SVG per creature, named by the creature id (snake_case). `npm run check` fails if a creature has no art or an SVG is out of date with scripts/art. A new creature needs a drawing in scripts/art/creatures.js. No provenance stamps or other metadata in the SVGs: they must equal the build output.
-- `src/index.html` is empty (the GM tool lives in src/tools). `.gitignore` ignores `node_modules/`.
+- `src/index.html` is the site front page (Azure Static Web Apps deploys `./src` on every push to main, so a push publishes the tools). It is generated: `npm run build:index` links the latest GM tool and simulator and lists older versions; build:gm and build:sim rerun it, and a test fails if it is stale. Never edit it by hand. `.gitignore` ignores `node_modules/`.
 
 ## Open items
 

@@ -1,0 +1,30 @@
+// src/index.html is the site's front page; it must match scripts/build-index.js.
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const { render, indexFile, toolsDir } = require("../scripts/build-index");
+
+test("src/index.html is up to date (run npm run build:index)", () => {
+  assert.equal(fs.readFileSync(indexFile, "utf8"), render(fs.readdirSync(toolsDir)));
+});
+
+test("index links the latest version of each tool, by number not by name", () => {
+  const html = render(["gmv0.9.html", "gmv0.10.html", "sim4v0.57.html", "sim4v0.56.html", "apply-threat-update.html"]);
+  const cards = html.split("<details>")[0];
+  assert.match(cards, /href="tools\/gmv0\.10\.html"/);
+  assert.match(cards, /href="tools\/sim4v0\.57\.html"/);
+  assert.doesNotMatch(cards, /gmv0\.9\.html|sim4v0\.56\.html|apply-threat-update/);
+  const older = html.split("<details>")[1];
+  assert.match(older, /gmv0\.9\.html/);
+  assert.match(older, /sim4v0\.56\.html/);
+  assert.match(html, /GM Tool <span class="ver">v0\.10</);
+  assert.match(render(["gmv0.04.html"]), />v0\.04</);   // version shown as written
+  assert.match(older, /apply-threat-update\.html/);
+});
+
+test("every link points to a file that exists", () => {
+  const html = fs.readFileSync(indexFile, "utf8");
+  for (const [, f] of html.matchAll(/href="tools\/([^"]+)"/g)) {
+    assert.ok(fs.existsSync(require("path").join(toolsDir, f)), f + " is missing");
+  }
+});

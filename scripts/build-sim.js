@@ -34,3 +34,5 @@ html = fill(html, "/*{{ENGINE}}*/", engine);
 html = fill(html, "/*{{RULES}}*/null", rules);
 fs.writeFileSync(out, html);
 console.log(`Wrote ${path.relative(root, out)} (${html.length} bytes)`);
+const index = require("./build-index").build();
+console.log(`Wrote ${path.relative(root, index.out)} (links the latest tools)`);
