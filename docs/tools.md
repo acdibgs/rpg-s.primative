@@ -18,7 +18,7 @@ YAML import maps: name, health (number or {max,current}/{value}), skills.strike,
 
 Combat in the simulator: initiative d100 once, lowest first, random tie-break, fixed order; each unit attacks a random living enemy; units at 0 HP lose their turns; 500-round cap, a draw if both sides stand (since v0.56; the calculator scores a draw as 0.5). No movement, range, strategy or behavior, on purpose.
 
-## GM tool (src/tools/gmv0.11.html)
+## GM tool (src/tools/gmv0.12.html)
 
 For running a session at the table. The build inlines the engine, rules, js-yaml and game data (creatures, equipment catalog, packages, NPC templates, competence tiers, NPC generators, skills, worlds, campaigns). `tests/gm-tool.test.js` checks the build and that its scripts parse. UI changes are verified with a scripted session in headless Edge (build into a scratch folder with `build("0.00", dir)`, inject a script, take a screenshot).
 
@@ -35,6 +35,7 @@ Creatures (v0.09): the creature's `attack` names its natural attack in the Weapo
 - Calendar threads (CR-009, v0.10): in the Session tab's Thread clocks list, a thread with a planned day still ahead (after today) starts unticked, with the note "planned on day N: left unticked to keep to the calendar; tick it to advance anyway", so the end-of-session advance does not run it ahead of its planned days. Other threads are ticked as before. No campaign field (Ben chose the lighter way).
 - Missed planned days (v0.11): planned days before today that name a thread and were not handled stay listed under "Earlier days, thread not yet handled" with Mark discovered, Advance clock and Dismiss (S.camp.plannedDone[key].dismissed), until one is pressed.
 - Players' view (CR-007, v0.11): Campaign files panel, Players' view (opens a page to show or print) and Download players' view. It shows only what the party knows: day, season, band, weather note, where the party is; the party with health states; NPCs whose status is not unmet (name, role, status, where last seen if the party has been there); visited places (name, kind, band); threads not unseen (name and hook); shown signs (text, place if visited, what the folk say, the real cause only if someone in the party found it). Never: secrets, notes, competence, TL, ties, clocks, steps, planned days, unvisited places. tests/gm-tool.test.js checks that the function never reads those fields.
+- Encounter gates (CR-011, v0.12): a campaign `encounterGates` entry { npcs, thread, minClock, signs? } holds back a rolled result containing that NPC group (as the world table names it) while the thread clock is below minClock: the encounter panel and log say "Signs instead of the Raiders" and offer one gate sign not yet shown, picked at random (default: the thread's signs), with Show; none left = no encounter. From minClock on the result works as before. Start now copies the threads before the day 1 planned line (CR-010).
 
 ### Choices made in the tool (not rules)
 

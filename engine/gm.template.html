@@ -1341,6 +1341,7 @@ function startCampaign() {
     S.day = c.start.day;
     S.days[S.day] = { season: c.start.season, band: c.start.band, weather: "", harsh: false, cold: null, encounter: null, crossing: null };
     log(`Campaign "${c.title}" starts on day ${S.day}: ${seasonName(c.start.season)}, ${bandName(c.start.band)}.`);
+    campaignCopy();   // threads first, so the day 1 planned line gets its thread note (CR-010)
     for (const d of (c.days || []).filter(x => x.day === S.day)) log(`Planned for day ${S.day}: ${d.text}` + plannedThreadNote(d));
   } else {
     S.camp = { ...S.camp, active: true, worldId: id.slice(6), campaignId: null, threads: null, signs: null, npcs: null, locations: null, at: null, plannedDone: {} };
@@ -1366,6 +1367,12 @@ function rollEncounter(auto) {
     t.encounter = { roll, table: e.table.name, from: e.from, to: e.to, result: e.result };
     if (e.result.crossing) t.crossing = e.result.crossing;
     log(`Day ${S.day} encounter (${e.table.name}, ${seasonName(t.season)}), roll ${roll}: ${e.result.text}.`);
+    const held = gateFor(e.result);
+    if (held) {
+      t.encounter.gated = held;
+      const sg = held.sign && signById(held.sign);
+      log(`Signs instead of the ${held.npcs} (${held.threadName} clock ${held.clock}/${held.minClock} needed): ` + (sg ? sg.text + "." : "no signs left, no encounter."));
+    }
     if (!auto) commit();
   } catch (e) { alert(e.message); }
 }
@@ -1395,6 +1402,26 @@ function partyTLNow() { return S.party.filter(c => !c.dead && c.health > 0).redu
 /** A creature unit's attack and notes, from the bestiary data (also for units saved before v0.09). */
 const creatureOf = u => u && u.creatureId ? creatureById(u.creatureId) : null;
 const attackName = u => (creatureOf(u) && creatureOf(u).attack) || "Natural attack";
+/**
+ * Campaign encounter gates (CR-011): if the result has an NPC group whose gate
+ * thread is below minClock, return what to show instead: a gate sign not yet
+ * shown (random), or none. Null when no gate holds the result back.
+ */
+function gateFor(result) {
+  const c = CAMPAIGN();
+  if (!S.camp.active || !c) return null;
+  campaignCopy();
+  for (const gate of c.encounterGates || []) {
+    if (!(result.npcs || []).some(n => n.name === gate.npcs)) continue;
+    const t = threadById(gate.thread);
+    if (!t || t.clock.now >= gate.minClock) continue;
+    const ids = gate.signs || (S.camp.signs || []).filter(sg => sg.thread === gate.thread).map(sg => sg.id);
+    const left = ids.map(signById).filter(sg => sg && !sg.shown);
+    const pick = left.length ? left[Math.floor(Math.random() * left.length)] : null;
+    return { npcs: gate.npcs, thread: t.id, threadName: t.name, clock: t.clock.now, minClock: gate.minClock, sign: pick ? pick.id : null };
+  }
+  return null;
+}
 function encounterUnits(result) {
   const units = [];
   for (const c of result.creatures || []) { const cr = creatureById(c.id); units.push({ kind: "creature", id: c.id, name: cr.name, count: c.count, tl: cr.tl, herd: !!(cr.behavior && cr.behavior.type === "herdAnimal") }); }
@@ -1476,7 +1503,13 @@ function renderCampaign() {
   else {
     const r = enc.result;
     let e = `<div class="result${E.isEncounter(r) ? " ok" : ""}">Roll ${enc.roll} (${enc.from}-${enc.to}): ${esc(r.text)}${E.isEncounter(r) ? "" : "\nNo encounter."}</div>`;
-    const g = encounterUnits(r);
+    const g = enc.gated ? { all: [] } : encounterUnits(r);
+    if (enc.gated) {
+      const sg = enc.gated.sign && signById(enc.gated.sign);
+      e += `<div class="warn">Held back by the campaign: the ${esc(enc.gated.npcs)} wait for ${esc(enc.gated.threadName)} (clock ${enc.gated.clock}, needs ${enc.gated.minClock}). ` +
+           (sg ? `Signs instead: <b>${esc(sg.text)}</b>.` : "No signs left: no encounter.") + `</div>` +
+           (sg ? (sg.shown ? `<span class="hint">Shown. Read it in Folk signs.</span>` : `<button class="small" onclick="signShown('${sg.id}')">Show</button>`) : "");
+    }
     if (g.all.length) {
       const tl = g.fighters.reduce((a, u) => a + u.tl * u.count, 0), party = partyTLNow();
       e += `<div>${g.fighters.map(u => `${u.count} x ${esc(u.label || u.name)} (TL ${u.tl})`).join(", ")}: encounter TL <b>${tl}</b>`;
@@ -1497,7 +1530,7 @@ function renderCampaign() {
   const days = Object.keys(S.days).map(Number).sort((a, b) => b - a).slice(0, 30);
   $("cpDays").innerHTML = `<table><tr><th>Day</th><th>Season</th><th>Band</th><th>Weather</th><th>Encounter</th></tr>` +
     days.map(d => { const x = S.days[d]; return `<tr${d === S.day ? " class='current'" : ""}><td>${d}</td><td>${esc(seasonName(x.season))}</td><td>${esc(bandName(x.band))}</td>
-      <td>${esc(x.weather || "")}</td><td>${x.encounter ? esc(x.encounter.result.text) : ""}</td></tr>`; }).join("") + "</table>";
+      <td>${esc(x.weather || "")}</td><td>${x.encounter ? (x.encounter.gated ? `Signs instead of the ${esc(x.encounter.gated.npcs)}` : esc(x.encounter.result.text)) : ""}</td></tr>`; }).join("") + "</table>";
 }
 
 // ------------------------------------------------------------ campaign: threads and folk signs (CR-005 part 3)

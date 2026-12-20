@@ -131,6 +131,22 @@
       }
     },
 
+    "encounterGates": {
+      "description": "Campaign pacing (CR-011): an NPC group from the world encounter tables waits for a thread's clock. Until the clock reaches minClock, a rolled result with that group shows one of the gate's signs not yet shown instead (none left: no encounter).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["npcs", "thread", "minClock"],
+        "additionalProperties": false,
+        "properties": {
+          "npcs": { "description": "The NPC group name as the world table writes it, e.g. Raiders.", "type": "string" },
+          "thread": { "type": "string" },
+          "minClock": { "type": "integer", "minimum": 1 },
+          "signs": { "description": "Campaign sign ids to show instead; default: the thread's signs.", "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
     "signs": {
       "description": "Folk signs the GM can show. Reading one is an ordinary check (Observation rule): success reveals realCause, failure keeps the folk belief.",
       "type": "array",

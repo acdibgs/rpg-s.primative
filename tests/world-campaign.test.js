@@ -141,6 +141,15 @@ test("broken campaign references are caught", () => {
   assert.match(msgs, /unknown world sign "dragon_tracks"/);
   assert.match(msgs, /duplicate location id\(s\): riverfeld/);
 
+  const g = copy(sample);
+  g.encounterGates = [{ npcs: "Raiders", thread: g.threads[0].id, minClock: 1, signs: [g.signs[0].id] }];
+  assert.deepEqual(checkCampaign(g, ctx), []);
+  g.encounterGates.push({ npcs: "Dragons", thread: "nope", minClock: 99, signs: ["no_sign"] });
+  const gm = checkCampaign(g, ctx).join("\n");
+  assert.match(gm, /encounter gate Dragons: no result in the alpine encounter tables has the NPC group "Dragons"/);
+  assert.match(gm, /encounter gate Dragons: unknown thread "nope"/);
+  assert.match(gm, /encounter gate Dragons: unknown sign "no_sign"/);
+
   const e = copy(sample);
   delete e.npcs[1].profession;
   assert.match(checkCampaign(e, ctx).join("\n"), /npc teva: a specialist needs a profession \(healer, /);

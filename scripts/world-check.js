@@ -214,6 +214,17 @@ function checkCampaign(c, ctx) {
     need(threads, s.thread, "thread", where);
     need(locations, s.location, "location", where);
   }
+  // Encounter gates (CR-011): the NPC group must appear in the world's encounter tables.
+  const groups = new Set();
+  for (const t of w.encounterTables || []) for (const r of t.rows) for (const res of Object.values(r.results)) for (const n of res.npcs || []) groups.add(n.name);
+  for (const g of c.encounterGates || []) {
+    const where = `encounter gate ${g.npcs}`;
+    if (!groups.has(g.npcs)) bad(`${where}: no result in the ${w.id} encounter tables has the NPC group "${g.npcs}" (${[...groups].join(", ") || "none"})`);
+    need(threads, g.thread, "thread", where);
+    const th = (c.threads || []).find(t => t.id === g.thread);
+    if (th && (g.minClock < 1 || g.minClock > th.clock.max)) bad(`${where}: minClock ${g.minClock} is not between 1 and the ${th.id} clock max ${th.clock.max}`);
+    (g.signs || []).forEach(x => need(signs, x, "sign", where));
+  }
   return out;
 }
 
