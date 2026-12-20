@@ -231,6 +231,11 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
       <div class="form">
         <button onclick="downloadCampaign()">Download campaign YAML</button>
       </div>
+      <div class="form">
+        <button onclick="openPlayersView()">Players' view</button>
+        <button class="grey" onclick="downloadPlayersView()">Download players' view</button>
+      </div>
+      <div class="hint">The players' view is a page to show or print for the players: what the party knows. No secrets, real causes not yet found, GM notes, unseen threads, clocks or planned days.</div>
       <div class="hint">A loaded campaign is kept in this browser and in the save file, and appears in the Start list. The download is the running campaign as it stands now (thread status and clocks, people, places, visited, today as the start), in the campaign file format, ready to load again or to put in app/data/campaigns. Shown and read signs are kept only in the save file.</div>
       <div id="cfMsg" class="result"></div>
     </div>
@@ -1432,6 +1437,7 @@ function renderCampaign() {
     $("cpCampaign").innerHTML = `<b>${esc(c ? c.title : W.name)}</b> <span class="hint">${esc(W.name)}</span>
       <button class="small grey" onclick="stopCampaign()">Stop</button>
       ${c && c.summary ? `<p class="hint">${esc(c.summary)}</p>` : ""}
+      ${missedPlannedHtml()}
       <h3>Planned, next 7 days</h3>` +
       (soon.length ? `<table>${soon.map(d => `<tr${d.day === S.day ? " class='current'" : ""}><td>Day ${d.day}</td><td>${d.season ? esc(seasonName(d.season)) + ": " : ""}${esc(d.text)}${plannedThreadControls(d)}</td></tr>`).join("")}</table>`
                    : "<p class='hint'>Nothing planned.</p>");
@@ -1662,6 +1668,27 @@ function plannedThreadNote(d) {
   const t = d.thread && threadById(d.thread);
   return t ? ` [thread ${t.name}: ${t.status}, clock ${t.clock.now}/${t.clock.max}; Campaign tab: Mark discovered or Advance clock]` : "";
 }
+/** Planned days before today that name a thread and were not handled (no button pressed, not dismissed). */
+function missedPlanned() {
+  const c = CAMPAIGN();
+  if (!c) return [];
+  return (c.days || []).filter(d => d.day < S.day && d.thread && threadById(d.thread)).filter(d => {
+    const done = plannedDone(d), t = threadById(d.thread);
+    return !done.discovered && !done.advanced && !done.dismissed && t.status !== "resolved";
+  }).sort((a, b) => a.day - b.day);
+}
+function missedPlannedHtml() {
+  const m = missedPlanned();
+  if (!m.length) return "";
+  return `<h3>Earlier days, thread not yet handled</h3><p class="hint">Planned days that have passed without Mark discovered or Advance clock. Press one, or Dismiss if the thread should not move for it.</p>
+    <table>${m.map(d => `<tr><td>Day ${d.day}</td><td>${esc(d.text)}${plannedThreadControls(d)} <button class="small grey" onclick="plannedDismiss('${plannedKey(d)}')">Dismiss</button></td></tr>`).join("")}</table>`;
+}
+function plannedDismiss(key) {
+  const d = plannedByKey(key);
+  markPlanned(key, "dismissed");
+  log(`Planned day ${d.day} (${threadById(d.thread).name}): dismissed, the clock does not move for it.`);
+  commit();
+}
 function plannedThreadControls(d) {
   campaignCopy();
   const t = d.thread && threadById(d.thread);
@@ -1689,6 +1716,58 @@ function plannedAdvance(key) {
   markPlanned(key, "advanced");
   moveClock(d.thread, +1, true);
   commit();
+}
+
+// ------------------------------------------------------------ players' view (CR-007)
+/*
+ * A page for the players: only what the party knows. Left out on purpose:
+ * NPC secrets, notes, competence, TL and ties; unmet NPCs; place notes and
+ * unvisited places; unseen threads, clocks and steps; signs not shown; the
+ * real cause of a sign unless someone in the party found it; planned days.
+ */
+function playersViewHtml() {
+  const c = CAMPAIGN(), W = WORLD(), t = today();
+  const here = S.camp.at ? locationName(S.camp.at) : "";
+  const people = (S.camp.npcs || []).filter(n => n.status && n.status !== "unmet");
+  const places = (S.camp.locations || []).filter(l => l.visited);
+  const threads = (S.camp.threads || []).filter(x => x.status !== "unseen");
+  const signs = (S.camp.signs || []).filter(sg => sg.shown);
+  const roleLabel = n => { const r = npcRole(npcRoleKey(n)); return r ? r.t.name : ""; };
+  const sec = (title, rows) => rows.length ? `<h2>${title}</h2>${rows.join("")}` : "";
+  const body = [
+    `<h1>${esc(c ? c.title : W.name)}</h1>`,
+    `<p class="sub">Day ${S.day} · ${esc(seasonName(t.season))} · ${esc(bandName(t.band))}${t.weather ? " · " + esc(t.weather) : ""}${here ? " · The party is at " + esc(here) : ""}</p>`,
+    sec("The party", S.party.map(p => `<div class="row"><b>${esc(p.name)}</b> <span>${esc(cap(stateOf(p.health, p.maxHealth, p.dead)))}</span></div>`)),
+    sec("People you have met", people.map(n => `<div class="row"><b>${esc(n.name)}</b> <span>${esc(roleLabel(n))}${n.status !== "met" ? ", " + esc(n.status) : ""}${n.location && places.some(l => l.id === n.location) ? ", last seen at " + esc(locationName(n.location)) : ""}</span></div>`)),
+    sec("Places you have been", places.map(l => `<div class="row"><b>${esc(l.name)}</b> <span>${esc(l.kind || "")}${l.kind ? ", " : ""}${esc(bandName(l.band))}</span></div>`)),
+    sec("What is going on", threads.map(x => `<div class="row"><b>${esc(x.name.replace(/ \(arc\)$/, ""))}</b>${x.status === "resolved" ? " <span>(over)</span>" : ""}${x.hook ? `<div>${esc(x.hook)}</div>` : ""}</div>`)),
+    sec("Signs", signs.map(sg => { const found = (sg.reads || []).find(r => r.success);
+      return `<div class="row"><b>${esc(sg.text)}</b>${sg.location && places.some(l => l.id === sg.location) ? ` <span>at ${esc(locationName(sg.location))}</span>` : ""}<div>The folk say: ${esc(folkSay(sg))}</div>${found ? `<div>${esc(found.who)} worked out: ${esc(sg.realCause)}</div>` : ""}</div>`; }))
+  ].join("\n");
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>${esc(c ? c.title : W.name)}: day ${S.day}</title>
+<style>body{ font-family:Georgia,serif; max-width:720px; margin:auto; padding:24px; color:#222; background:#faf7f0; }
+h1{ margin:0 0 4px; } h2{ margin:22px 0 6px; font-size:18px; border-bottom:1px solid #d6cfc0; }
+.sub{ color:#555; margin:0 0 10px; } .row{ margin:6px 0; } .row span{ color:#555; } .row div{ margin-left:14px; }
+@media print{ body{ background:none; } }<\/style><\/head>
+<body>
+${body}
+<\/body><\/html>
+`;
+}
+function openPlayersView() {
+  if (!S.camp.active) { show("cfMsg", "Start a campaign first.", false); return; }
+  const url = URL.createObjectURL(new Blob([playersViewHtml()], { type: "text/html" }));
+  window.open(url, "_blank");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function downloadPlayersView() {
+  if (!S.camp.active) { show("cfMsg", "Start a campaign first.", false); return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([playersViewHtml()], { type: "text/html" }));
+  a.download = `players-day${S.day}.html`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
 // ------------------------------------------------------------ campaign: people, places, files (CR-005 part 4)

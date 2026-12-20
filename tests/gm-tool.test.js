@@ -42,3 +42,15 @@ test("the GM tool builds into one HTML file whose scripts parse", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the players' view never reads GM-only fields (CR-007)", () => {
+  const src = fs.readFileSync(path.join(__dirname, "../engine/gm.template.html"), "utf8");
+  const start = src.indexOf("function playersViewHtml()");
+  const fn = src.slice(start, src.indexOf("\nfunction ", start + 1));
+  assert.ok(start > 0 && fn.length > 500, "playersViewHtml is in the template");
+  for (const gmOnly of [".secret", ".notes", ".clock", ".steps", ".competence", ".relationships", "plannedDays", ".days"]) {
+    assert.ok(!fn.includes(gmOnly), `the players' view must not use ${gmOnly}`);
+  }
+  // A sign's real cause only when someone in the party found it.
+  assert.match(fn, /found \? `[^`]*sg\.realCause/);
+});
