@@ -1,7 +1,7 @@
 // Build a new GM tool version from engine/gm.template.html.
 //   npm run build:gm -- 0.01
 // Inlines engine/engine.js, the rules YAML and the game data (creatures,
-// equipment, packages, NPC templates, skills) as JSON, so the result is one
+// equipment, packages, NPC templates, skills, worlds, campaigns) as JSON, so the result is one
 // self-contained HTML file that works offline. Writes src/tools/gmv<version>.html
 // and refuses to overwrite an existing version (old versions are never edited).
 const fs = require("fs");
@@ -20,9 +20,12 @@ function loadGameData() {
   const npcTemplates = yamlFiles("npc_templates")
     .filter(f => f !== "competence.yaml")
     .map(f => readYaml("npc_templates/" + f));
+  const optionalDir = dir => fs.existsSync(path.join(dataDir, dir)) ? yamlFiles(dir).map(f => readYaml(dir + "/" + f)) : [];
   return {
     creatures,
     npcTemplates,
+    worlds: optionalDir("world"),          // setting tables (CR-005)
+    campaigns: optionalDir("campaigns"),
     catalog: loadRules.loadCatalog(),
     packages: readYaml("equipment/packages.yaml").packages,
     skills: readYaml("skills/skills.yaml").skills

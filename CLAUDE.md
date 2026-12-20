@@ -14,7 +14,7 @@ app/
 art/       Bestiary art: creatures/<creature id>.svg (anatomy, cave painting, glyph panels; transparent) and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
 maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
 src/
-  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.04.html. Both built from the engine; no network needed
+  tools/   Standalone HTML tools. Latest simulator: sim4v0.57.html. GM tool: gmv0.05.html. Both built from the engine; no network needed
 engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js (reads app/data/rules/*.yaml), sim.template.html (simulator source), gm.template.html (GM tool source)
 tests/     Engine tests (node:test). Run `npm test`.
 .github/workflows/
@@ -69,7 +69,7 @@ Where TL appears (keep all in sync): the bestiary (each creature card and the li
 
 ## Rules engine (engine/)
 
-One implementation of the mechanic, shared by the simulator, `npm run check` and the tests. Plain JavaScript, no build tools. The engine holds no game numbers: it reads them from `app/data/rules/` (resolution, resistance, combat, recovery, advancement, encumbrance, harvesting, threat_level), `app/data/crafting/recipes.yaml`, `hazards/hazards.yaml`, `traits/traits.yaml` and `behaviors/behaviors.yaml`. `PrimitiveEngine.create(rules)` gives: resolve/check (roll, margin, tier, difficulty, tier modifiers capped at +-2, Resistance), attack, expectedDamage, canHurt, healthState/scaledHealth, healthEffects, applyDamage, naturalRecovery, firstAid/resolveFirstAid, practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession, slotsCarried, loadState, movementFor, recipeUnits, canCraft, craft/resolveCraft, repairNeeds, harvestCreature/resolveHarvest, isSpoiled, hazard, hazardDifficulty, hazardCheck/resolveHazard, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty, venomCheck/resolveVenom, behavior, chooseTarget, shouldRetreat, threatLevel, sideThreatLevel, difficulty (TL bands), guideWinChance. Pass an rng (Math.random or `PrimitiveEngine.seededRng(seed)`).
+One implementation of the mechanic, shared by the simulator, `npm run check` and the tests. Plain JavaScript, no build tools. The engine holds no game numbers: it reads them from `app/data/rules/` (resolution, resistance, combat, recovery, advancement, encumbrance, harvesting, threat_level), `app/data/crafting/recipes.yaml`, `hazards/hazards.yaml`, `traits/traits.yaml` and `behaviors/behaviors.yaml`. `PrimitiveEngine.create(rules)` gives: resolve/check (roll, margin, tier, difficulty, tier modifiers capped at +-2, Resistance), attack, expectedDamage, canHurt, healthState/scaledHealth, healthEffects, applyDamage, naturalRecovery, firstAid/resolveFirstAid, practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession, slotsCarried, loadState, movementFor, recipeUnits, canCraft, craft/resolveCraft, repairNeeds, harvestCreature/resolveHarvest, isSpoiled, hazard, hazardDifficulty, hazardCheck/resolveHazard, travelDifficulty/encounterFor/encounterTable/isEncounter (a world from app/data/world is passed in), activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty, venomCheck/resolveVenom, behavior, chooseTarget, shouldRetreat, threatLevel, sideThreatLevel, difficulty (TL bands), guideWinChance. Pass an rng (Math.random or `PrimitiveEngine.seededRng(seed)`).
 
 Tier modifiers and Resistance move only successful rolls along the success ladder; a failed roll keeps its failure tier (Ben confirmed).
 
@@ -97,11 +97,13 @@ Single self-contained HTML file (js-yaml embedded). Open it in a browser. Featur
 
 YAML import maps: name, health (number or {max,current}/{value}), skills.strike, skills.dodge, damage (default 6), armor (number or {value}); type Creature if `behavior` is present.
 
-## GM tool (src/tools/gmv0.04.html)
+## GM tool (src/tools/gmv0.05.html)
 
 A single HTML file for running a session at the table, built like the simulator: edit `engine/gm.template.html`, then `npm run build:gm -- N.NN` writes `src/tools/gmvN.NN.html` with the engine, rules and game data (creatures, equipment catalog, packages, NPC templates, skills) inlined. It refuses to overwrite a version. `tests/gm-tool.test.js` checks the build and that its scripts parse.
 
 Tabs: Party (character builder with affinities +10/+5/+0 and 15 points, starting packages, NPCs from templates, equipment, slots, Movement, TL), Checks & Hazards, Combat (encounter TL and difficulty band, cannot-hurt warning, initiative, attacks with trait situation flags, behavior target and retreat hints, Venom at the end), Healing (First Aid, full rest, day counter), Crafting & Harvest (party stores, raw Hide spoilage, craft, repair, harvest defeated creatures), Session (Practice table, end of session), Log. Every roll box takes a table roll or rolls d100 when blank. Practice is limited per skill per scene (the scene name is the engine's encounter id). Failures are noted automatically for Learning From Failure. State lives in the browser (localStorage) and can be saved to or loaded from a JSON file.
+
+Campaign tab (CR-005 part 2, v0.05): start a campaign from app/data/campaigns (sets day, season, band) or just a world. Each day keeps season, band, a free weather-front note, harsh and cold flags. Travel shows the Move difficulty (band x season table; a harsh condition one step harder; Cold: the harder of cold and travel; passes closed). Next day carries the day forward, applies planned season changes and planned events from the campaign `days`, and rolls an encounter (optional). An encounter shows its TL against the party; herd animals with others (pack Horses led by Raiders) are not fighters, a herd alone counts only if cornered. Buttons send creatures and NPCs to Combat, hazards, flood-day crossings and checks to the Checks tab. Older save files load (camp and days default).
 
 Choices made in the tool (not rules): creature TL in encounters uses the measured `tl:` from the YAML; a character's TL uses max Health and the best weapon carried (Ben decided); a character's Armor is the best armor item carried; the Specialist template becomes one NPC role per profession (that equipment, skills at `skillStructure.other`; the GM sets the primary, secondary and supporting skills; Ben confirmed).
 

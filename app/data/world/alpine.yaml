@@ -84,6 +84,11 @@ travel:
     - 'Steep or wet slope, storm or deep snow (any band): one step harder, to at most Extreme.'
     - 'Cold (see below): Move and Survival are Difficult. Use the harder of Cold and the travel difficulty; they do not add up.'
     - Rivers are hazards, not travel (see Hazards). On a flood day (the spring Valley encounter roll) a crossing counts as a swollen river.
+  harshSteps: 1
+  cold:
+    text: "Cold uses the existing environmental difficulty. In winter, or at night in the Rock and Ice bands, Survival and Move rolls are Difficult unless the character has warm clothing, shelter or a fire. In a storm they are Extreme. Cold and the travel difficulty do not add up: use the harder."
+    difficulty: difficult
+    storm: extreme
 encounterTables:
   - id: valley
     name: Valley

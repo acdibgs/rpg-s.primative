@@ -547,6 +547,68 @@
       return resolveHazard(h, { ...options, roll: d100(rng) });
     }
 
+    // ------------------------------------------------------- world: travel and encounters
+    // The world (app/data/world/<id>.yaml) is passed in, like a creature: the
+    // engine holds no setting numbers.
+
+    /** Difficulties from easiest to hardest: easy, normal, difficult, extreme. */
+    function difficultySteps() {
+      return Object.keys(R.difficultyModifiers).sort((a, b) => R.difficultyModifiers[b] - R.difficultyModifiers[a]);
+    }
+
+    /**
+     * Travel difficulty (Move) for a band and season.
+     *   harsh   true for a steep or wet slope, storm or deep snow: world.travel.harshSteps
+     *           harder, to at most the hardest difficulty
+     *   cold    null, "cold" or "storm" (the Cold rule): Move is at least
+     *           world.travel.cold.difficulty, or .storm in a storm. The harder of
+     *           cold and travel counts; they do not add up.
+     * Returns { base, difficulty, closed (text or null), cold (difficulty or null) }.
+     */
+    function travelDifficulty(world, band, season, { harsh = false, cold = null } = {}) {
+      const T = world.travel;
+      const base = (T.difficulty[band] || {})[season];
+      if (!base) throw new Error(`No travel difficulty for ${band} in ${season}`);
+      const steps = difficultySteps();
+      let i = steps.indexOf(base);
+      if (harsh) i = Math.min(steps.length - 1, i + T.harshSteps);
+      let coldDiff = null;
+      if (cold) {
+        if (!T.cold) throw new Error(`World ${world.id} has no cold rule`);
+        coldDiff = cold === "storm" ? T.cold.storm : T.cold.difficulty;
+        i = Math.max(i, steps.indexOf(coldDiff));
+      }
+      const closed = (T.closed || []).find(c => c.band === band && c.season === season);
+      return { base, difficulty: steps[i], closed: closed ? closed.text : null, cold: coldDiff };
+    }
+
+    /** The encounter table for a band. */
+    function encounterTable(world, band) {
+      const t = world.encounterTables.find(x => x.bands.includes(band));
+      if (!t) throw new Error(`No encounter table for band ${band}`);
+      return t;
+    }
+
+    /**
+     * Read the encounter table for a band and season with a roll (1-100).
+     * Returns { table: {id, name}, roll, from, to, result } where result is the
+     * cell: { text, creatures?, npcs?, hazard?, crossing?, check? }.
+     */
+    function encounterFor(world, band, season, roll) {
+      const t = encounterTable(world, band);
+      const row = t.rows.find(r => roll >= r.from && roll <= r.to);
+      if (!row) throw new Error(`Roll ${roll} is not on the ${t.name} table`);
+      const result = row.results[season];
+      if (!result) throw new Error(`No ${season} result on the ${t.name} table`);
+      return { table: { id: t.id, name: t.name }, roll, from: row.from, to: row.to, result };
+    }
+
+    /** Is an encounter cell an actual encounter (creatures, people, a hazard, a check or a flood)? */
+    function isEncounter(result) {
+      return !!((result.creatures && result.creatures.length) || (result.npcs && result.npcs.length) ||
+                result.hazard || result.crossing || result.check);
+    }
+
     // -------------------------------------------------------- traits
     //
     // A unit lists trait ids (creature YAML traits:). Stat traits are already
@@ -778,6 +840,7 @@
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
+      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter,
       traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
       venomKills, resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
@@ -785,5 +848,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.7.1" };
+  return { create, seededRng, version: "0.8.0" };
 });

@@ -14,6 +14,8 @@ test("game data for the GM tool loads: creatures, NPC templates, catalog, packag
   assert.ok(d.npcTemplates.length >= 5);
   assert.ok(!d.npcTemplates.some(t => t.id === "competence" || t.competence), "competence.yaml is not an NPC template");
   assert.equal(d.skills.length, 14);
+  assert.ok(d.worlds.some(w => w.id === "alpine"), "the alpine world is inlined");
+  for (const c of d.campaigns) assert.ok(d.worlds.some(w => w.id === c.world), `${c.id}: world ${c.world}`);
   for (const p of d.packages) for (const id of p.items) assert.ok(d.catalog[id], `${p.id}: ${id}`);
   for (const t of d.npcTemplates) {
     // Health is optional (Specialist uses the core default); skills or a skill structure are not.

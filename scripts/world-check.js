@@ -44,6 +44,17 @@ function checkWorld(w, markdown, ctx) {
   }
   for (const b of Object.keys(w.travel.difficulty)) if (!bandIds.has(b)) bad(`travel: unknown band "${b}"`);
   for (const c of w.travel.conditions || []) if (!md.lines.includes("- " + c)) bad(`travel condition not in the rules: "${c}"`);
+  // "one step harder" in the conditions must match harshSteps.
+  const WORDS = ["zero", "one", "two", "three"];
+  if (!(w.travel.conditions || []).some(c => c.includes(`${WORDS[w.travel.harshSteps]} step`)))
+    bad(`travel: harshSteps ${w.travel.harshSteps}, but no condition says "${WORDS[w.travel.harshSteps]} step"`);
+  // Cold: the paragraph as written, and the difficulties it names.
+  if (w.travel.cold) {
+    const cold = w.travel.cold, Cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    if (!md.lines.includes(cold.text)) bad("travel cold: text is not a paragraph of the rules");
+    if (!cold.text.includes(`rolls are ${Cap(cold.difficulty)}`)) bad(`travel cold: the rules text does not say "rolls are ${Cap(cold.difficulty)}"`);
+    if (!cold.text.includes(`In a storm they are ${Cap(cold.storm)}`)) bad(`travel cold: the rules text does not say "In a storm they are ${Cap(cold.storm)}"`);
+  }
 
   // Encounter tables: same tables and cells as the rules; each band in one table.
   if (w.encounterTables.length !== md.encounterTables.length)

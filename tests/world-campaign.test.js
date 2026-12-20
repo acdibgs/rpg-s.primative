@@ -99,6 +99,15 @@ test("travel cells, closed passes and row ranges are checked", () => {
   assert.match(checkWorld(w, markdown, ctx).join("\n"), /without gaps or overlaps/);
 });
 
+test("the cold rule and harsh steps must match the rules text", () => {
+  let w = copy(world);
+  w.travel.cold.difficulty = "normal";
+  assert.match(checkWorld(w, markdown, ctx).join("\n"), /does not say "rolls are Normal"/);
+  w = copy(world);
+  w.travel.harshSteps = 2;
+  assert.match(checkWorld(w, markdown, ctx).join("\n"), /harshSteps 2, but no condition says "two step"/);
+});
+
 test("the sample campaign is valid against the schema and its references", () => {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   const schemaDir = path.join(root, "app/schemas");

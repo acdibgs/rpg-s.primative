@@ -64,6 +64,7 @@ tr.out td{ color:#999; }
 
 <nav>
   <button data-tab="party" class="on">Party</button>
+  <button data-tab="campaign">Campaign</button>
   <button data-tab="checks">Checks &amp; Hazards</button>
   <button data-tab="combat">Combat</button>
   <button data-tab="healing">Healing</button>
@@ -110,6 +111,50 @@ tr.out td{ color:#999; }
         <button onclick="addNPC()">Add NPC</button>
       </div>
       <div class="hint">NPCs use the same rules as player characters (npcs.md). They join the party list.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================ CAMPAIGN -->
+<section id="tab-campaign" class="tab">
+<div class="grid">
+  <div>
+    <div class="panel">
+      <h2>Campaign</h2>
+      <div id="cpCampaign"></div>
+    </div>
+    <div class="panel">
+      <h2 id="cpTodayTitle">Today</h2>
+      <div class="form">
+        <label>Season <select id="cpSeason" onchange="setToday('season', this.value)"></select></label>
+        <label>Party's band <select id="cpBand" onchange="setToday('band', this.value)"></select></label>
+      </div>
+      <div class="form">
+        <label>Weather front <input id="cpWeather" style="width:260px" placeholder="free note, e.g. warm wind, rain coming" onchange="setToday('weather', this.value)"></label>
+      </div>
+      <div class="form">
+        <label><input id="cpHarsh" type="checkbox" onchange="setToday('harsh', this.checked)"> Steep or wet slope, storm or deep snow</label>
+        <label>Cold <select id="cpCold" onchange="setToday('cold', this.value || null)">
+          <option value="">No</option><option value="cold">Cold</option><option value="storm">Cold, in a storm</option></select></label>
+      </div>
+      <div id="cpTravel"></div>
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <h2>Encounter</h2>
+      <div id="cpTable" class="hint"></div>
+      <div class="form">
+        <label>Roll <input id="cpRoll" class="roll" type="number"></label>
+        <button onclick="rollEncounter()">Roll encounter</button>
+        <label><input id="cpAuto" type="checkbox" onchange="S.camp.autoRoll = this.checked; commit()"> Roll one each Next day</label>
+      </div>
+      <div id="cpEncounter"></div>
+    </div>
+    <div class="panel">
+      <h2>Days</h2>
+      <div id="cpDays"></div>
     </div>
   </div>
 </div>
@@ -434,7 +479,8 @@ function fillSelect(el, options, fallback) {
 let S;
 function freshState() {
   return { day: 1, scene: "Scene 1", sceneNo: 1, nextId: 1, party: [], stores: { counts: {}, lots: [] },
-           setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
+           setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [],
+           camp: { active: false, worldId: null, campaignId: null, autoRoll: true }, days: {} };
 }
 function load() {
   try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || freshState(); } catch (e) { S = freshState(); }
@@ -746,7 +792,7 @@ function addEnemyNpc() {
   commit();
 }
 function numberEnemies() {
-  const base = e => (e.kind === "creature" ? creatureById(e.creatureId).name : npcRole(e.templateId).label);
+  const base = e => e.baseName || (e.kind === "creature" ? creatureById(e.creatureId).name : npcRole(e.templateId).label);
   const counts = {};
   S.setup.enemies.forEach(e => { counts[base(e)] = (counts[base(e)] || 0) + 1; });
   const seen = {};
@@ -1155,11 +1201,198 @@ function doFirstAid() {
     commit();
   } catch (e) { show("faResult", e.message, false); }
 }
+
+// ------------------------------------------------------------ campaign: calendar, travel, encounters (CR-005 part 2)
+/*
+ * S.camp = { active, worldId, campaignId, autoRoll }
+ * S.days = { [day]: { season, band, weather, harsh, cold, encounter, crossing } }
+ *   encounter = { roll, table, from, to, result } (result: the world table cell)
+ *   crossing  = a hazard id every river crossing uses today (a flood day)
+ */
+const worldOf = id => DATA.worlds.find(w => w.id === id);
+const WORLD = () => worldOf(S.camp.worldId) || DATA.worlds[0];
+const CAMPAIGN = () => DATA.campaigns.find(c => c.id === S.camp.campaignId) || null;
+const bandName = id => (WORLD().bands.find(b => b.id === id) || { name: id }).name;
+const seasonName = id => (WORLD().seasons.find(s => s.id === id) || { name: id }).name;
+
+/** Today's record; a new day copies the latest earlier day (band, season, weather, cold). */
+function today() {
+  if (!S.days[S.day]) {
+    const prev = Object.keys(S.days).map(Number).filter(d => d < S.day).sort((a, b) => b - a)[0];
+    const p = prev ? S.days[prev] : { season: WORLD().seasons[0].id, band: WORLD().bands[0].id, weather: "", cold: null };
+    S.days[S.day] = { season: p.season, band: p.band, weather: p.weather || "", harsh: false, cold: p.cold || null,
+                      encounter: null, crossing: null };
+  }
+  return S.days[S.day];
+}
+function setToday(key, value) {
+  const t = today(), old = t[key];
+  t[key] = value;
+  if (key === "season" || key === "band") log(`Day ${S.day}: ${key} ${key === "season" ? seasonName(old) : bandName(old)} -> ${key === "season" ? seasonName(value) : bandName(value)}.`);
+  commit();
+}
+function plannedDays(from, to) {
+  const c = CAMPAIGN();
+  return c ? (c.days || []).filter(d => d.day >= from && d.day <= to).sort((a, b) => a.day - b.day) : [];
+}
+function startCampaign() {
+  const id = $("cpPick").value, c = DATA.campaigns.find(x => x.id === id);
+  if (c) {
+    if (!confirm(`Start "${c.title}" on day ${c.start.day}? The day counter moves to ${c.start.day}.`)) return;
+    S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id };
+    S.day = c.start.day;
+    S.days[S.day] = { season: c.start.season, band: c.start.band, weather: "", harsh: false, cold: null, encounter: null, crossing: null };
+    log(`Campaign "${c.title}" starts on day ${S.day}: ${seasonName(c.start.season)}, ${bandName(c.start.band)}.`);
+  } else {
+    S.camp = { ...S.camp, active: true, worldId: id.slice(6), campaignId: null };
+    log(`Tracking days in ${WORLD().name}.`);
+  }
+  today();
+  commit();
+}
+function stopCampaign() {
+  if (!confirm("Stop tracking the campaign? The days so far are kept.")) return;
+  S.camp.active = false;
+  commit();
+}
+
+function travelNow() {
+  const t = today();
+  return E.travelDifficulty(WORLD(), t.band, t.season, { harsh: !!t.harsh, cold: t.cold });
+}
+function rollEncounter(auto) {
+  try {
+    const t = today(), roll = auto ? E.d100(Math.random) : takeRoll("cpRoll");
+    const e = E.encounterFor(WORLD(), t.band, t.season, roll);
+    t.encounter = { roll, table: e.table.name, from: e.from, to: e.to, result: e.result };
+    if (e.result.crossing) t.crossing = e.result.crossing;
+    log(`Day ${S.day} encounter (${e.table.name}, ${seasonName(t.season)}), roll ${roll}: ${e.result.text}.`);
+    if (!auto) commit();
+  } catch (e) { alert(e.message); }
+}
+
 function nextDay() {
   S.day++;
   const spoiled = spoiledLots();
   log(`Day ${S.day} begins.` + (spoiled.length ? ` Spoiled: ${spoiled.map(l => `${l.qty} ${itemName(l.resource)} (day ${l.day})`).join(", ")}.` : ""));
+  if (S.camp.active) {
+    const t = today();
+    for (const d of plannedDays(S.day, S.day)) {
+      if (d.season && d.season !== t.season) { log(`Day ${S.day}: the season turns to ${seasonName(d.season)}.`); t.season = d.season; }
+      log(`Planned for day ${S.day}: ${d.text}`);
+    }
+    if (S.camp.autoRoll) rollEncounter(true);
+  }
   commit();
+}
+
+function switchTab(name) { document.querySelector(`nav button[data-tab="${name}"]`).click(); }
+function partyTLNow() { return S.party.filter(c => !c.dead && c.health > 0).reduce((a, c) => a + charTL(c), 0); }
+/**
+ * Creature and NPC units of an encounter cell, with TL. Herd animals flee unless
+ * cornered, so when anyone else is there (Raiders leading pack Horses) only the
+ * others fight; a herd on its own fights only if cornered.
+ */
+function encounterUnits(result) {
+  const units = [];
+  for (const c of result.creatures || []) { const cr = creatureById(c.id); units.push({ kind: "creature", id: c.id, name: cr.name, count: c.count, tl: cr.tl, herd: !!(cr.behavior && cr.behavior.type === "herdAnimal") }); }
+  for (const n of result.npcs || []) units.push({ kind: "npc", role: n.role, name: n.name, label: `${n.name} (${npcRole(n.role).label})`, count: n.count, tl: charTL(npcFromTemplate(n.role, n.name, "preview")) });
+  const others = units.filter(u => !u.herd);
+  return { all: units, fighters: others.length ? others : units, herdOnly: !others.length, herdAside: others.length ? units.filter(u => u.herd) : [] };
+}
+function sendToCombat() {
+  const r = today().encounter.result;
+  S.setup.enemies = [];
+  for (const u of encounterUnits(r).fighters) for (let i = 0; i < u.count; i++) {
+    if (u.kind === "creature") S.setup.enemies.push({ kind: "creature", creatureId: u.id, name: u.name });
+    else S.setup.enemies.push({ kind: "npc", templateId: u.role, name: u.name, baseName: u.name.replace(/s$/, "") });
+  }
+  numberEnemies();
+  $("cbName").value = `${r.text} (day ${S.day})`;
+  commit();
+  switchTab("combat");
+}
+function sendHazard(id) { $("hzHazard").value = id; hazardChanged(); switchTab("checks"); }
+function sendCheck(skill, difficulty, tier) {
+  $("ckSkill").value = skill; $("ckDiff").value = difficulty; $("ckTier").value = tier || 0;
+  renderChecks();
+  switchTab("checks");
+}
+
+function renderCampaign() {
+  const W = WORLD();
+  if (!W) { $("cpCampaign").innerHTML = "<p class='hint'>No world data in this build.</p>"; return; }
+  // Campaign panel
+  if (!S.camp.active) {
+    const opts = [...DATA.campaigns.map(c => ({ value: c.id, label: `${c.title} (starts day ${c.start.day})` })),
+                  ...DATA.worlds.map(w => ({ value: "world:" + w.id, label: `No campaign: just ${w.name}` }))];
+    $("cpCampaign").innerHTML = `<div class="form"><select id="cpPick">${opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select>
+      <button class="green" onclick="startCampaign()">Start</button></div>
+      <p class="hint">Starting a campaign sets the day, season and band from its file. Next day then carries them forward and rolls an encounter.</p>`;
+  } else {
+    const c = CAMPAIGN();
+    const soon = plannedDays(S.day, S.day + 7);
+    $("cpCampaign").innerHTML = `<b>${esc(c ? c.title : W.name)}</b> <span class="hint">${esc(W.name)}</span>
+      <button class="small grey" onclick="stopCampaign()">Stop</button>
+      ${c && c.summary ? `<p class="hint">${esc(c.summary)}</p>` : ""}
+      <h3>Planned, next 7 days</h3>` +
+      (soon.length ? `<table>${soon.map(d => `<tr${d.day === S.day ? " class='current'" : ""}><td>Day ${d.day}</td><td>${d.season ? esc(seasonName(d.season)) + ": " : ""}${esc(d.text)}</td></tr>`).join("")}</table>`
+                   : "<p class='hint'>Nothing planned.</p>");
+  }
+  const on = S.camp.active;
+  ["cpSeason", "cpBand", "cpWeather", "cpHarsh", "cpCold", "cpRoll"].forEach(id => { $(id).disabled = !on; });
+  $("cpAuto").checked = !!S.camp.autoRoll;
+  if (!on) { $("cpTravel").innerHTML = $("cpEncounter").innerHTML = $("cpDays").innerHTML = $("cpTable").innerHTML = ""; $("cpTodayTitle").textContent = "Today"; return; }
+
+  // Today panel
+  const t = today();
+  $("cpTodayTitle").textContent = `Today: day ${S.day}`;
+  fillSelect($("cpSeason"), W.seasons.map(s => ({ value: s.id, label: s.name })));
+  fillSelect($("cpBand"), W.bands.map(b => ({ value: b.id, label: `${b.name} (${b.height})` })));
+  $("cpSeason").value = t.season; $("cpBand").value = t.band;
+  if (document.activeElement !== $("cpWeather")) $("cpWeather").value = t.weather || "";
+  $("cpHarsh").checked = !!t.harsh; $("cpCold").value = t.cold || "";
+  const tr = travelNow(), season = W.seasons.find(s => s.id === t.season), band = W.bands.find(b => b.id === t.band);
+  let html = `<div class="result${tr.closed ? " bad" : ""}">Travel (${skillName(W.travel.skill)}): ${diffLabel(tr.difficulty)}` +
+    (tr.difficulty !== tr.base ? `  [table: ${cap(tr.base)}${t.harsh ? ", one step harder" : ""}${tr.cold ? `, cold ${cap(tr.cold)}: the harder counts` : ""}]` : "") +
+    (tr.closed ? `\n${cap(tr.closed)}.` : "") + `</div>
+    <button class="small" onclick="sendCheck('${W.travel.skill}', '${tr.difficulty}')">Travel check in the Checks tab</button>`;
+  if (t.crossing) {
+    const h = E.hazard(t.crossing);
+    html += `<div class="warn">Flood day: every river crossing today is a ${esc(h.name)}.</div>
+      <button class="small" onclick="sendHazard('${h.id}')">Crossing hazard in the Checks tab</button>`;
+  }
+  html += `<p class="hint">${esc(band.name)}: ${esc(band.terrain)}. ${esc(season.name)}: ${esc(season.whereFolkAre)}; ${esc(season.notes)}.</p>`;
+  if (W.travel.cold) html += `<p class="hint">${esc(W.travel.cold.text)}</p>`;
+  $("cpTravel").innerHTML = html;
+
+  // Encounter panel
+  $("cpTable").textContent = `Table: ${E.encounterTable(W, t.band).name}, ${season.name} column. Roll once per travel day or per scene.`;
+  const enc = t.encounter;
+  if (!enc) $("cpEncounter").innerHTML = "<p class='hint'>No encounter rolled today.</p>";
+  else {
+    const r = enc.result;
+    let e = `<div class="result${E.isEncounter(r) ? " ok" : ""}">Roll ${enc.roll} (${enc.from}-${enc.to}): ${esc(r.text)}${E.isEncounter(r) ? "" : "\nNo encounter."}</div>`;
+    const g = encounterUnits(r);
+    if (g.all.length) {
+      const tl = g.fighters.reduce((a, u) => a + u.tl * u.count, 0), party = partyTLNow();
+      e += `<div>${g.fighters.map(u => `${u.count} x ${esc(u.label || u.name)} (TL ${u.tl})`).join(", ")}: encounter TL <b>${tl}</b>`;
+      if (party > 0) { const ratio = tl / party; e += `, party TL ${party}: <b>${Math.round(ratio * 100)}% ${esc(E.difficulty(ratio).name)}</b>`; }
+      e += `</div>`;
+      if (g.herdAside.length) e += `<div class="hint">${g.herdAside.map(u => `${u.count} x ${esc(u.name)}`).join(", ")}: led or herded, not fighting (they flee unless cornered). Not in the TL or sent to Combat.</div>`;
+      if (g.herdOnly) e += `<div class="hint">A herd flees unless cornered: this TL counts only if the party corners or attacks it.</div>`;
+      e += `<button class="small red" onclick="sendToCombat()">Send to Combat</button>`;
+    }
+    if (r.hazard) e += `<button class="small" onclick="sendHazard('${r.hazard}')">${esc(E.hazard(r.hazard).name)} in the Checks tab</button>`;
+    if (r.check) e += `<button class="small" onclick="sendCheck('${r.check.skill}', '${r.check.difficulty}', ${r.check.tierModifier || 0})">${esc(skillName(r.check.skill))} check (${esc(cap(r.check.difficulty))}) in the Checks tab</button>`;
+    $("cpEncounter").innerHTML = e;
+  }
+
+  // Days panel
+  const days = Object.keys(S.days).map(Number).sort((a, b) => b - a).slice(0, 30);
+  $("cpDays").innerHTML = `<table><tr><th>Day</th><th>Season</th><th>Band</th><th>Weather</th><th>Encounter</th></tr>` +
+    days.map(d => { const x = S.days[d]; return `<tr${d === S.day ? " class='current'" : ""}><td>${d}</td><td>${esc(seasonName(x.season))}</td><td>${esc(bandName(x.band))}</td>
+      <td>${esc(x.weather || "")}</td><td>${x.encounter ? esc(x.encounter.result.text) : ""}</td></tr>`; }).join("") + "</table>";
 }
 
 // ------------------------------------------------------------ stores, crafting, harvesting
@@ -1399,6 +1632,7 @@ function renderAll() {
   if (document.activeElement !== $("sceneName")) $("sceneName").value = S.scene;
   document.querySelectorAll(".partySel").forEach(el => fillSelect(el, partyOptions()));
   renderParty();
+  renderCampaign();
   renderChecks();
   renderCombat();
   renderHealing();

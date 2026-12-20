@@ -39,7 +39,7 @@
 
     "travel": {
       "type": "object",
-      "required": ["skill", "difficulty"],
+      "required": ["skill", "difficulty", "harshSteps"],
       "additionalProperties": false,
       "properties": {
         "skill": { "type": "string" },
@@ -59,7 +59,17 @@
             "properties": { "band": { "type": "string" }, "season": { "type": "string" }, "text": { "type": "string" } }
           }
         },
-        "conditions": { "description": "GM conditions, as written in the rules.", "type": "array", "items": { "type": "string" } }
+        "conditions": { "description": "GM conditions, as written in the rules.", "type": "array", "items": { "type": "string" } },
+        "harshSteps": { "description": "How many steps harder a harsh condition (steep or wet slope, storm, deep snow) makes travel; the conditions text must say so.", "type": "integer", "minimum": 1 },
+        "cold": {
+          "description": "The Cold rule: Move and Survival are at least this difficult in the cold, or storm in a storm. Use the harder of cold and travel.",
+          "type": "object", "required": ["text", "difficulty", "storm"], "additionalProperties": false,
+          "properties": {
+            "text": { "description": "The Cold paragraph, as written in the rules.", "type": "string" },
+            "difficulty": { "$ref": "../encounters/environment.schema.json#/$defs/difficulty" },
+            "storm": { "$ref": "../encounters/environment.schema.json#/$defs/difficulty" }
+          }
+        }
       }
     },
 
