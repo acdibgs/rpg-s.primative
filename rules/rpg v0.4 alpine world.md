@@ -256,52 +256,63 @@ Reading a sign uses the Observation rule in the core rules: anyone notices the s
 
 ## 8. Encounters
 
-Roll d100 once per travel day, or once per scene, for the band the party is in. Adjust for season. If the result is a creature, use the card.
+Roll d100 once per travel day, or once per scene, for the band the party is in, and read the column for the season. Every result is stated outright. If the result is a creature, use its card.
 
-### Valley (summer, autumn)
+- **Numbers in brackets** are how many come: Wolf pack (3) is three Wolves. Add their TLs for the encounter TL. *Proposed group sizes, pending the rules side's TL check (CR-005).*
+- **Herds** use the Herd Animal behavior: they flee unless cornered. Their TL matters only if the party corners or attacks them.
+- **Raiders** are NPCs built with the Warrior role (section 7). Their pack Horses are led, not ridden.
+- **Hazards** named in a row use the hazard table in section 4.
+- **Winter storm** (Valley, Slope and Pasture in winter): Survival, Extreme, from the Cold rule in section 3 (a storm makes cold Extreme). No tier penalty. On Rock and Ice the storm is always Storm or whiteout (Survival, Extreme, -1 Tier).
 
-| Roll | Encounter |
-| --- | --- |
-| 01-35 | Nothing, or travellers and farmers |
-| 36-55 | Red Deer (herd) |
-| 56-70 | Boar |
-| 71-80 | Aurochs |
-| 81-90 | Snake |
-| 91-100 | Wolf pack (autumn), or a raid (a rival group, perhaps leading pack horses: Horse, TL 27) |
+Winter travel on Pasture, Rock and Ice is Extreme (see the travel rules).
+
+### Valley
+
+| Roll | Spring | Summer | Autumn | Winter |
+| --- | --- | --- | --- | --- |
+| 01-35 | Travellers and farmers (no encounter) | Travellers and farmers (no encounter) | Travellers and farmers (no encounter) | Villagers about their work (no encounter) |
+| 36-55 | Red Deer herd (5) | Red Deer herd (5) | Red Deer herd (5) | Red Deer herd (5) |
+| 56-70 | Boar (1) | Boar (1) | Boar (1) | Boar (1) |
+| 71-80 | Aurochs (1) | Aurochs (1) | Aurochs (1) | Aurochs (1) |
+| 81-90 | River in flood: any crossing today is a Swollen river crossing | Snake (1) | Snake (1) | Winter storm |
+| 91-100 | Raid: Raiders (3) leading pack Horses (2) | Raid: Raiders (3) leading pack Horses (2) | Wolf pack (3) | Wolf pack (3) |
 
 ### Slope
 
-| Roll | Encounter |
-| --- | --- |
-| 01-30 | Nothing, or a hunter's trail |
-| 31-50 | Red Deer |
-| 51-65 | Boar |
-| 66-75 | Lynx |
-| 76-85 | Wolf pack |
-| 86-93 | Bear |
-| 94-100 | Wild Cat |
+| Roll | Spring | Summer | Autumn | Winter |
+| --- | --- | --- | --- | --- |
+| 01-30 | A hunter's trail (no encounter) | A hunter's trail (no encounter) | A hunter's trail (no encounter) | Snow and silence (no encounter) |
+| 31-50 | Red Deer herd (5) | Red Deer herd (5) | Red Deer herd (5) | Red Deer herd (5) |
+| 51-65 | Boar (1) | Boar (1) | Boar (1) | Boar (1) |
+| 66-75 | Lynx (1) | Lynx (1) | Lynx (1) | Lynx (1) |
+| 76-85 | Wolf pack (3) | Wolf pack (3) | Wolf pack (3) | Wolf pack (3) |
+| 86-93 | Bear (1), hungry after winter | Bear (1) | Bear (1) | Winter storm |
+| 94-100 | Wild Cat (1) | Wild Cat (1) | Wild Cat (1) | Wild Cat (1) |
 
 ### Pasture
 
-| Roll | Encounter |
-| --- | --- |
-| 01-35 | Herders and their flock |
-| 36-55 | Ibex or Chamois (herd) |
-| 56-70 | Wolf pack |
-| 71-85 | Bear |
-| 86-100 | Pasture storm (Survival, Difficult; milder than on Rock and Ice) |
+| Roll | Spring | Summer | Autumn | Winter |
+| --- | --- | --- | --- | --- |
+| 01-35 | Snow still lying (no encounter) | Herders and their flock (no encounter) | Herders bringing the flock down (no encounter) | Deep snow (no encounter) |
+| 36-45 | Ibex herd (4) | Ibex herd (4) | Ibex herd (4) | Ibex herd (4) |
+| 46-55 | Chamois herd (5) | Chamois herd (5) | Chamois herd (5) | Chamois herd (5) |
+| 56-70 | Wolf pack (3) | Wolf pack (3) | Wolf pack (3) | Wolf pack (3) |
+| 71-85 | Bear (1), hungry after winter | Bear (1) | Bear (1) | Avalanche or rockfall |
+| 86-100 | Pasture storm (Survival, Difficult) | Pasture storm (Survival, Difficult) | Pasture storm (Survival, Difficult) | Winter storm |
 
 ### Rock and Ice
 
-| Roll | Encounter |
-| --- | --- |
-| 01-40 | Nothing but wind and cold |
-| 41-65 | Ibex or Chamois |
-| 66-80 | Snake (sunny ledge, summer only) |
-| 81-90 | Storm (Survival, Extreme, -1 Tier) |
-| 91-100 | A body, lost goods or old tracks (spring and summer: unshod hoofprints, or a lost pack Horse, TL 27) |
+Rock and Ice share this table.
 
-Winter: replace Snake with nothing, add 20 to storm results, and treat all Pasture, Rock and Ice travel as Extreme.
+| Roll | Spring | Summer | Autumn | Winter |
+| --- | --- | --- | --- | --- |
+| 01-40 | Wind and cold (no encounter) | Wind and cold (no encounter) | Wind and cold (no encounter) | Wind and cold (no encounter) |
+| 41-52 | Ibex herd (4) | Ibex herd (4) | Ibex herd (4) | Ibex herd (4) |
+| 53-65 | Chamois herd (5) | Chamois herd (5) | Chamois herd (5) | Chamois herd (5) |
+| 66-80 | Avalanche or rockfall | Snake (1), on a sunny ledge | Wind and cold (no encounter) | Storm or whiteout (Survival, Extreme, -1 Tier) |
+| 81-90 | Storm or whiteout (Survival, Extreme, -1 Tier) | Storm or whiteout (Survival, Extreme, -1 Tier) | Storm or whiteout (Survival, Extreme, -1 Tier) | Storm or whiteout (Survival, Extreme, -1 Tier) |
+| 91-95 | A dead traveller, with goods and old tracks | A dead traveller, with goods and old tracks | A dead traveller, with goods and old tracks | A dead traveller, with goods and old tracks |
+| 96-100 | Unshod hoofprints and a lost pack Horse (1) | Unshod hoofprints and a lost pack Horse (1) | Old tracks of travellers (no encounter) | Storm or whiteout (Survival, Extreme, -1 Tier) |
 
 ### Balancing
 
