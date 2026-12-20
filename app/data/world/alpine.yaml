@@ -1,0 +1,511 @@
+# The Alpine World as data (CR-005 part 1), from rules/rpg v0.4 alpine world.md.
+# The markdown is the source of truth: npm run check compares every table here
+# with it (bands, seasons, travel, encounter cells, signs), checks that each
+# "Name (N)" in a cell is listed under creatures or npcs, that a stated
+# "(Skill, Difficulty, -N Tier)" matches the hazard, and that every id exists.
+# A cell with no creatures, npcs, hazard, crossing or check is no encounter.
+# hazard = met now; crossing = every river crossing today uses that hazard;
+# check = a plain check that is not a hazard (winter storm, Cold rule).
+
+id: alpine
+name: The Alpine World
+source: rpg v0.4 alpine world.md
+bands:
+  - id: valley
+    name: Valley
+    height: Low
+    terrain: River plain, oak and ash woods, fields
+  - id: slope
+    name: Slope
+    height: Middle
+    terrain: Conifer forest, hazel, hop-hornbeam, steep ground
+  - id: pasture
+    name: Pasture
+    height: High
+    terrain: Meadows above the tree line, streams
+  - id: rock
+    name: Rock
+    height: Very high
+    terrain: Cliffs, scree, narrow ledges
+  - id: ice
+    name: Ice
+    height: Highest
+    terrain: Glaciers, snowfields, crevasses, thin air
+seasons:
+  - id: spring
+    name: Spring
+    whereFolkAre: Valley, herds begin to climb
+    notes: Thaw, avalanches, rivers in flood, hunger at the end of winter stores
+  - id: summer
+    name: Summer
+    whereFolkAre: Herders on the high pastures, farmers in the valley
+    notes: Best season for crossing passes. Storms are sudden
+  - id: autumn
+    name: Autumn
+    whereFolkAre: Herds return, harvest, hunting
+    notes: 'Red deer rut: stags are dangerous. Good time to lay in meat'
+  - id: winter
+    name: Winter
+    whereFolkAre: Valley and low slopes only
+    notes: Passes closed. Cold, short days, stored food decides who survives
+travel:
+  skill: move
+  difficulty:
+    valley:
+      spring: normal
+      summer: easy
+      autumn: normal
+      winter: normal
+    slope:
+      spring: difficult
+      summer: normal
+      autumn: normal
+      winter: difficult
+    pasture:
+      spring: normal
+      summer: easy
+      autumn: normal
+      winter: extreme
+    rock:
+      spring: difficult
+      summer: difficult
+      autumn: difficult
+      winter: extreme
+    ice:
+      spring: difficult
+      summer: difficult
+      autumn: difficult
+      winter: extreme
+  closed:
+    - band: ice
+      season: winter
+      text: passes closed
+  conditions:
+    - 'Steep or wet slope, storm or deep snow (any band): one step harder, to at most Extreme.'
+    - 'Cold (see below): Move and Survival are Difficult. Use the harder of Cold and the travel difficulty; they do not add up.'
+    - Rivers are hazards, not travel (see Hazards). On a flood day (the spring Valley encounter roll) a crossing counts as a swollen river.
+encounterTables:
+  - id: valley
+    name: Valley
+    bands:
+      - valley
+    die: 100
+    rows:
+      - from: 1
+        to: 35
+        results:
+          spring:
+            text: Travellers and farmers (no encounter)
+          summer:
+            text: Travellers and farmers (no encounter)
+          autumn:
+            text: Travellers and farmers (no encounter)
+          winter:
+            text: Villagers about their work (no encounter)
+      - from: 36
+        to: 55
+        results:
+          spring:
+            text: Red Deer herd (5)
+            creatures: [{id: red_deer, count: 5}]
+          summer:
+            text: Red Deer herd (5)
+            creatures: [{id: red_deer, count: 5}]
+          autumn:
+            text: Red Deer herd (5)
+            creatures: [{id: red_deer, count: 5}]
+          winter:
+            text: Red Deer herd (5)
+            creatures: [{id: red_deer, count: 5}]
+      - from: 56
+        to: 70
+        results:
+          spring:
+            text: Boar (1)
+            creatures: [{id: boar, count: 1}]
+          summer:
+            text: Boar (1)
+            creatures: [{id: boar, count: 1}]
+          autumn:
+            text: Boar (1)
+            creatures: [{id: boar, count: 1}]
+          winter:
+            text: Boar (1)
+            creatures: [{id: boar, count: 1}]
+      - from: 71
+        to: 80
+        results:
+          spring:
+            text: Aurochs (1)
+            creatures: [{id: aurochs, count: 1}]
+          summer:
+            text: Aurochs (1)
+            creatures: [{id: aurochs, count: 1}]
+          autumn:
+            text: Aurochs (1)
+            creatures: [{id: aurochs, count: 1}]
+          winter:
+            text: Aurochs (1)
+            creatures: [{id: aurochs, count: 1}]
+      - from: 81
+        to: 90
+        results:
+          spring:
+            text: 'River in flood: any crossing today is a Swollen river crossing'
+            crossing: swollen_river_crossing
+          summer:
+            text: Snake (1)
+            creatures: [{id: snake, count: 1}]
+          autumn:
+            text: Snake (1)
+            creatures: [{id: snake, count: 1}]
+          winter:
+            text: Winter storm
+            check: {skill: survival, difficulty: extreme}
+      - from: 91
+        to: 100
+        results:
+          spring:
+            text: 'Raid: Raiders (2) leading pack Horses (2)'
+            npcs: [{name: Raiders, role: warrior, count: 2}]
+            creatures: [{id: horse, count: 2}]
+          summer:
+            text: 'Raid: Raiders (2) leading pack Horses (2)'
+            npcs: [{name: Raiders, role: warrior, count: 2}]
+            creatures: [{id: horse, count: 2}]
+          autumn:
+            text: Wolf pack (3)
+            creatures: [{id: wolf, count: 3}]
+          winter:
+            text: Wolf pack (3)
+            creatures: [{id: wolf, count: 3}]
+  - id: slope
+    name: Slope
+    bands:
+      - slope
+    die: 100
+    rows:
+      - from: 1
+        to: 30
+        results:
+          spring:
+            text: A hunter's trail (no encounter)
+          summer:
+            text: A hunter's trail (no encounter)
+          autumn:
+            text: A hunter's trail (no encounter)
+          winter:
+            text: Snow and silence (no encounter)
+      - from: 31
+        to: 50
+        results:
+          spring:
+            text: Red Deer herd (5)
+            creatures: [{id: red_deer, count: 5}]
+          summer:
+            text: Red Deer herd (5)
+            creatures: [{id: red_deer, count: 5}]
+          autumn:
+            text: Red Deer herd (5)
+            creatures: [{id: red_deer, count: 5}]
+          winter:
+            text: Red Deer herd (5)
+            creatures: [{id: red_deer, count: 5}]
+      - from: 51
+        to: 65
+        results:
+          spring:
+            text: Boar (1)
+            creatures: [{id: boar, count: 1}]
+          summer:
+            text: Boar (1)
+            creatures: [{id: boar, count: 1}]
+          autumn:
+            text: Boar (1)
+            creatures: [{id: boar, count: 1}]
+          winter:
+            text: Boar (1)
+            creatures: [{id: boar, count: 1}]
+      - from: 66
+        to: 75
+        results:
+          spring:
+            text: Lynx (1)
+            creatures: [{id: lynx, count: 1}]
+          summer:
+            text: Lynx (1)
+            creatures: [{id: lynx, count: 1}]
+          autumn:
+            text: Lynx (1)
+            creatures: [{id: lynx, count: 1}]
+          winter:
+            text: Lynx (1)
+            creatures: [{id: lynx, count: 1}]
+      - from: 76
+        to: 85
+        results:
+          spring:
+            text: Wolf pack (2)
+            creatures: [{id: wolf, count: 2}]
+          summer:
+            text: Wolf pack (2)
+            creatures: [{id: wolf, count: 2}]
+          autumn:
+            text: Wolf pack (3)
+            creatures: [{id: wolf, count: 3}]
+          winter:
+            text: Wolf pack (3)
+            creatures: [{id: wolf, count: 3}]
+      - from: 86
+        to: 93
+        results:
+          spring:
+            text: Bear (1), hungry after winter
+            creatures: [{id: bear, count: 1}]
+          summer:
+            text: Bear (1)
+            creatures: [{id: bear, count: 1}]
+          autumn:
+            text: Bear (1)
+            creatures: [{id: bear, count: 1}]
+          winter:
+            text: Winter storm
+            check: {skill: survival, difficulty: extreme}
+      - from: 94
+        to: 100
+        results:
+          spring:
+            text: Wild Cat (1)
+            creatures: [{id: wild_cat, count: 1}]
+          summer:
+            text: Wild Cat (1)
+            creatures: [{id: wild_cat, count: 1}]
+          autumn:
+            text: Wild Cat (1)
+            creatures: [{id: wild_cat, count: 1}]
+          winter:
+            text: Wild Cat (1)
+            creatures: [{id: wild_cat, count: 1}]
+  - id: pasture
+    name: Pasture
+    bands:
+      - pasture
+    die: 100
+    rows:
+      - from: 1
+        to: 35
+        results:
+          spring:
+            text: Snow still lying (no encounter)
+          summer:
+            text: Herders and their flock (no encounter)
+          autumn:
+            text: Herders bringing the flock down (no encounter)
+          winter:
+            text: Deep snow (no encounter)
+      - from: 36
+        to: 45
+        results:
+          spring:
+            text: Ibex herd (4)
+            creatures: [{id: ibex, count: 4}]
+          summer:
+            text: Ibex herd (4)
+            creatures: [{id: ibex, count: 4}]
+          autumn:
+            text: Ibex herd (4)
+            creatures: [{id: ibex, count: 4}]
+          winter:
+            text: Ibex herd (4)
+            creatures: [{id: ibex, count: 4}]
+      - from: 46
+        to: 55
+        results:
+          spring:
+            text: Chamois herd (5)
+            creatures: [{id: chamois, count: 5}]
+          summer:
+            text: Chamois herd (5)
+            creatures: [{id: chamois, count: 5}]
+          autumn:
+            text: Chamois herd (5)
+            creatures: [{id: chamois, count: 5}]
+          winter:
+            text: Chamois herd (5)
+            creatures: [{id: chamois, count: 5}]
+      - from: 56
+        to: 70
+        results:
+          spring:
+            text: Wolf pack (2)
+            creatures: [{id: wolf, count: 2}]
+          summer:
+            text: Wolf pack (2)
+            creatures: [{id: wolf, count: 2}]
+          autumn:
+            text: Wolf pack (3)
+            creatures: [{id: wolf, count: 3}]
+          winter:
+            text: Wolf pack (3)
+            creatures: [{id: wolf, count: 3}]
+      - from: 71
+        to: 85
+        results:
+          spring:
+            text: Bear (1), hungry after winter
+            creatures: [{id: bear, count: 1}]
+          summer:
+            text: Bear (1)
+            creatures: [{id: bear, count: 1}]
+          autumn:
+            text: Bear (1)
+            creatures: [{id: bear, count: 1}]
+          winter:
+            text: Avalanche or rockfall
+            hazard: avalanche
+      - from: 86
+        to: 100
+        results:
+          spring:
+            text: Pasture storm (Survival, Difficult)
+            hazard: pasture_storm
+          summer:
+            text: Pasture storm (Survival, Difficult)
+            hazard: pasture_storm
+          autumn:
+            text: Pasture storm (Survival, Difficult)
+            hazard: pasture_storm
+          winter:
+            text: Winter storm
+            check: {skill: survival, difficulty: extreme}
+  - id: rock_and_ice
+    name: Rock and Ice
+    bands:
+      - rock
+      - ice
+    die: 100
+    rows:
+      - from: 1
+        to: 40
+        results:
+          spring:
+            text: Wind and cold (no encounter)
+          summer:
+            text: Wind and cold (no encounter)
+          autumn:
+            text: Wind and cold (no encounter)
+          winter:
+            text: Wind and cold (no encounter)
+      - from: 41
+        to: 52
+        results:
+          spring:
+            text: Ibex herd (4)
+            creatures: [{id: ibex, count: 4}]
+          summer:
+            text: Ibex herd (4)
+            creatures: [{id: ibex, count: 4}]
+          autumn:
+            text: Ibex herd (4)
+            creatures: [{id: ibex, count: 4}]
+          winter:
+            text: Ibex herd (4)
+            creatures: [{id: ibex, count: 4}]
+      - from: 53
+        to: 65
+        results:
+          spring:
+            text: Chamois herd (5)
+            creatures: [{id: chamois, count: 5}]
+          summer:
+            text: Chamois herd (5)
+            creatures: [{id: chamois, count: 5}]
+          autumn:
+            text: Chamois herd (5)
+            creatures: [{id: chamois, count: 5}]
+          winter:
+            text: Chamois herd (5)
+            creatures: [{id: chamois, count: 5}]
+      - from: 66
+        to: 80
+        results:
+          spring:
+            text: Avalanche or rockfall
+            hazard: avalanche
+          summer:
+            text: Snake (1), on a sunny ledge
+            creatures: [{id: snake, count: 1}]
+          autumn:
+            text: Wind and cold (no encounter)
+          winter:
+            text: Storm or whiteout (Survival, Extreme, -1 Tier)
+            hazard: whiteout
+      - from: 81
+        to: 90
+        results:
+          spring:
+            text: Storm or whiteout (Survival, Extreme, -1 Tier)
+            hazard: whiteout
+          summer:
+            text: Storm or whiteout (Survival, Extreme, -1 Tier)
+            hazard: whiteout
+          autumn:
+            text: Storm or whiteout (Survival, Extreme, -1 Tier)
+            hazard: whiteout
+          winter:
+            text: Storm or whiteout (Survival, Extreme, -1 Tier)
+            hazard: whiteout
+      - from: 91
+        to: 95
+        results:
+          spring:
+            text: A dead traveller, with goods and old tracks
+          summer:
+            text: A dead traveller, with goods and old tracks
+          autumn:
+            text: A dead traveller, with goods and old tracks
+          winter:
+            text: A dead traveller, with goods and old tracks
+      - from: 96
+        to: 100
+        results:
+          spring:
+            text: Unshod hoofprints and a lost pack Horse (1)
+            creatures: [{id: horse, count: 1}]
+          summer:
+            text: Unshod hoofprints and a lost pack Horse (1)
+            creatures: [{id: horse, count: 1}]
+          autumn:
+            text: Old tracks of travellers (no encounter)
+          winter:
+            text: Storm or whiteout (Survival, Extreme, -1 Tier)
+            hazard: whiteout
+signs:
+  skills:
+    - track
+    - survival
+  list:
+    - id: lamed_cattle
+      sign: Cattle found lamed overnight
+      folkSay: The Knockers rode them
+      realCause: Wolves, a bear, thieves or raiders
+    - id: hill_lights
+      sign: Lights moving in the hills at night
+      folkSay: Knockers dancing
+      realCause: Campfires of hunters, traders or raiders
+    - id: grass_knots
+      sign: Knots tied in grass by the path
+      folkSay: Knocker marks
+      realCause: Trail markers left by travellers or raiders
+    - id: unshod_hoofprints
+      sign: Unshod hoofprints
+      folkSay: The Knockers' great beasts
+      realCause: Horses (Exotic), led over the passes by raiders
+    - id: vanished_people
+      sign: People vanished, no bodies
+      folkSay: The Knockers took them
+      realCause: Lost, drowned, fallen, or taken captive
+    - id: soured_milk
+      sign: Milk soured, springs gone bad
+      folkSay: Knocker spite
+      realCause: Heat, spoilage, thaw or flood

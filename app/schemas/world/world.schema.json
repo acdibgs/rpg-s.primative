@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "world/world.schema.json",
+  "description": "A setting's tables as data (CR-005 part 1): bands, seasons, travel difficulty, encounter tables and folk signs. The rules markdown named in `source` is the source of truth; npm run check compares every table with it.",
+
+  "type": "object",
+  "required": ["id", "name", "source", "bands", "seasons", "travel", "encounterTables"],
+  "additionalProperties": false,
+
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "source": { "description": "The rules file the tables come from, under rules/.", "type": "string" },
+
+    "bands": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "name"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "height": { "type": "string" },
+          "terrain": { "type": "string" }
+        }
+      }
+    },
+    "seasons": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "name"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "whereFolkAre": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+
+    "travel": {
+      "type": "object",
+      "required": ["skill", "difficulty"],
+      "additionalProperties": false,
+      "properties": {
+        "skill": { "type": "string" },
+        "difficulty": {
+          "description": "Band id -> season id -> difficulty.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "$ref": "../encounters/environment.schema.json#/$defs/difficulty" }
+          }
+        },
+        "closed": {
+          "description": "Band and season where travel is not possible (e.g. passes closed).",
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["band", "season", "text"], "additionalProperties": false,
+            "properties": { "band": { "type": "string" }, "season": { "type": "string" }, "text": { "type": "string" } }
+          }
+        },
+        "conditions": { "description": "GM conditions, as written in the rules.", "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "encounterTables": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "bands", "die", "rows"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "description": "The table heading in the rules.", "type": "string" },
+          "bands": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "die": { "const": 100 },
+          "rows": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["from", "to", "results"],
+              "additionalProperties": false,
+              "properties": {
+                "from": { "type": "integer", "minimum": 1 },
+                "to": { "type": "integer", "minimum": 1 },
+                "results": {
+                  "description": "Season id -> result.",
+                  "type": "object",
+                  "additionalProperties": { "$ref": "#/$defs/result" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "signs": {
+      "type": "object",
+      "required": ["skills", "list"],
+      "additionalProperties": false,
+      "properties": {
+        "skills": { "description": "Skills used to read a sign's real cause (Observation rule).", "type": "array", "items": { "type": "string" } },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "sign", "folkSay", "realCause"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "sign": { "type": "string" },
+              "folkSay": { "type": "string" },
+              "realCause": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "result": {
+      "description": "One table cell. `text` is the cell exactly as written in the rules. A cell with no creatures, npcs, hazard, crossing or check is no encounter.",
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "creatures": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "count"], "additionalProperties": false,
+            "properties": { "id": { "type": "string" }, "count": { "type": "integer", "minimum": 1 } }
+          }
+        },
+        "npcs": {
+          "description": "People built from an NPC role, e.g. Raiders from the Warrior role.",
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["name", "role", "count"], "additionalProperties": false,
+            "properties": {
+              "name": { "description": "As written in the cell, e.g. Raiders.", "type": "string" },
+              "role": { "type": "string" },
+              "count": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "hazard": { "description": "A hazard id from hazards.yaml, met now.", "type": "string" },
+        "crossing": { "description": "A hazard id that every river crossing today uses (a flood day).", "type": "string" },
+        "check": {
+          "description": "A plain check that is not a hazard, e.g. a winter storm from the Cold rule.",
+          "type": "object", "required": ["skill", "difficulty"], "additionalProperties": false,
+          "properties": {
+            "skill": { "type": "string" },
+            "difficulty": { "$ref": "../encounters/environment.schema.json#/$defs/difficulty" },
+            "tierModifier": { "type": "integer", "minimum": -2, "maximum": 2 }
+          }
+        }
+      }
+    }
+  }
+}

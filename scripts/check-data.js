@@ -332,6 +332,39 @@ for (const a of adventures) {
 }
 console.log(`  ${refs} references checked`);
 
+// ------------------------------------------------- world and campaigns
+
+// World tables (app/data/world) must match their rules markdown cell by cell;
+// campaigns (app/data/campaigns) must refer only to things that exist.
+console.log("World and campaigns");
+{
+  const { checkWorld, checkCampaign } = require("./world-check");
+  const yamlIn = dir => fs.existsSync(path.join(dataDir, dir))
+    ? fs.readdirSync(path.join(dataDir, dir)).filter(f => f.endsWith(".yaml")).sort() : [];
+  const worldFiles = yamlIn("world"), campaignFiles = yamlIn("campaigns");
+  const worlds = worldFiles.map(f => loadYaml("world/" + f));
+  const campaigns = campaignFiles.map(f => loadYaml("campaigns/" + f));
+  validate("world/world.schema.json", worlds, "worlds");
+  validate("campaigns/campaign.schema.json", campaigns, "campaigns");
+  worldFiles.forEach((f, i) => { if (worlds[i].id + ".yaml" !== f) fail(`world/${f}: id "${worlds[i].id}" does not match the file name`); });
+  campaignFiles.forEach((f, i) => { if (campaigns[i].id + ".yaml" !== f) fail(`campaigns/${f}: id "${campaigns[i].id}" does not match the file name`); });
+  const ctx = {
+    creatureById, skillIds,
+    npcRoles: new Map(npcTemplates.map(n => [n.id, n])),
+    hazardById: new Map(hazardData.hazards.map(h => [h.id, h])),
+    severities: hazardData.severities,
+    worlds: new Map(worlds.map(w => [w.id, w])),
+    adventureIds: new Set(adventures.map(a => a.id))
+  };
+  for (const w of worlds) {
+    const source = path.join(rulesDir, w.source || "");
+    if (!w.source || !fs.existsSync(source)) { fail(`world ${w.id}: source "${w.source}" is not a file in rules/`); continue; }
+    checkWorld(w, read(source), ctx).forEach(fail);
+  }
+  for (const c of campaigns) checkCampaign(c, ctx).forEach(fail);
+  console.log(`  ${worlds.length} world(s) matched with the rules, ${campaigns.length} campaign(s) cross-checked`);
+}
+
 // ----------------------------------------------------------- rules tables
 
 console.log("Rules tables");

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "campaigns/campaign.schema.json",
+  "description": "A campaign for the GM tool (CR-005): where and when it starts, planned days, threads with clocks, NPCs, locations and folk signs. Ids are cross-checked by npm run check.",
+
+  "type": "object",
+  "required": ["id", "title", "world", "start"],
+  "additionalProperties": false,
+
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "world": { "description": "A world id from app/data/world.", "type": "string" },
+    "summary": { "type": "string" },
+
+    "start": {
+      "type": "object",
+      "required": ["day", "season", "band"],
+      "additionalProperties": false,
+      "properties": {
+        "day": { "type": "integer", "minimum": 1 },
+        "season": { "description": "A season id of the world.", "type": "string" },
+        "band": { "description": "A band id of the world: where the party starts.", "type": "string" },
+        "location": { "description": "A location id.", "type": "string" }
+      }
+    },
+
+    "adventures": { "description": "Adventure ids from app/data/adventures used in this campaign.", "type": "array", "items": { "type": "string" } },
+
+    "days": {
+      "description": "Planned events on a given day, whatever the players do.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["day", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "day": { "type": "integer", "minimum": 1 },
+          "season": { "description": "A season id, if the season changes on this day.", "type": "string" },
+          "text": { "type": "string" },
+          "thread": { "type": "string" },
+          "location": { "type": "string" }
+        }
+      }
+    },
+
+    "threads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "status", "clock"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "summary": { "type": "string" },
+          "status": { "enum": ["unseen", "discovered", "engaged", "ignored", "resolved"] },
+          "clock": {
+            "description": "GM bookkeeping: how far the thread has moved on its own. Advance it when the players ignore it or leave it half done.",
+            "type": "object",
+            "required": ["now", "max"],
+            "additionalProperties": false,
+            "properties": {
+              "now": { "type": "integer", "minimum": 0 },
+              "max": { "type": "integer", "minimum": 1 }
+            }
+          },
+          "steps": {
+            "description": "What happens when the clock reaches each value.",
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["at", "text"], "additionalProperties": false,
+              "properties": { "at": { "type": "integer", "minimum": 1 }, "text": { "type": "string" } }
+            }
+          },
+          "scenes": { "type": "array", "items": { "$ref": "../adventures/scene.schema.json" } },
+          "adventure": { "description": "An adventure id that plays out this thread.", "type": "string" },
+          "npcs": { "type": "array", "items": { "type": "string" } },
+          "locations": { "type": "array", "items": { "type": "string" } },
+          "signs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "npcs": {
+      "description": "Built from the NPC templates: stats come from the role and competence tier.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "role", "competence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "role": { "description": "An NPC template id (commoner, hunter, warrior, leader, merchant, specialist).", "type": "string" },
+          "profession": { "description": "For the specialist role: a profession from the template.", "type": "string" },
+          "competence": { "enum": ["novice", "trained", "veteran", "expert", "master"] },
+          "primaryMotivation": { "$ref": "../actors/npc.schema.json#/$defs/motivation" },
+          "secondaryMotivation": { "$ref": "../actors/npc.schema.json#/$defs/motivation" },
+          "relationships": {
+            "description": "Target is another NPC id in this campaign, or free text (e.g. the party).",
+            "type": "array",
+            "items": { "$ref": "../actors/npc.schema.json#/$defs/relationship" }
+          },
+          "location": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+
+    "locations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "band"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "band": { "description": "A band id of the world.", "type": "string" },
+          "kind": { "description": "e.g. Valley Village, Hamlet, Pass Camp.", "type": "string" },
+          "visited": { "type": "boolean" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+
+    "signs": {
+      "description": "Folk signs the GM can show. Reading one is an ordinary check (Observation rule): success reveals realCause, failure keeps the folk belief.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "realCause"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "worldSign": { "description": "A sign id from the world's signs list, if it is one of them.", "type": "string" },
+          "text": { "description": "What the characters see.", "type": "string" },
+          "folkSay": { "type": "string" },
+          "realCause": { "type": "string" },
+          "skill": { "description": "Defaults to the world's sign skills.", "type": "string" },
+          "difficulty": { "$ref": "../encounters/environment.schema.json#/$defs/difficulty" },
+          "thread": { "type": "string" },
+          "location": { "type": "string" }
+        }
+      }
+    }
+  }
+}
