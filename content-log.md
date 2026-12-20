@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 | C | proposals.md | CR-011 in proposals.md (raids wait for the Riders arc in a campaign) | |
 | 2026-12-20 | C | proposals.md | CR-010 in proposals.md (day 1 planned line has no thread note) | |
 | 2026-12-20 | U | app/data/creatures/*.yaml | Removed the old "Draft from the v0.3.3 / v0.4 rules" comment from 18 creature files | |
 | 2026-12-20 | C | proposals.md | CR-009 in proposals.md (calendar threads and the end-of-session advance) | |

@@ -20,6 +20,23 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-011: Raids wait for the Riders arc in a campaign
+
+- Date: 2026-12-20
+- From: content
+- Status: Open
+- Asked: in the v0.10 dry run, the Valley encounter roll put Raiders (2) in front of the party on day 3, before The Crossing's planned rumors of raiders (day 7, Riders step 1). Ben finds that too early. The world table is right for the alpine world in general, so content asks for a campaign-level gate rather than a table change:
+  1. An optional campaign field that ties an encounter result to a thread clock, e.g. `encounterGates: [{ result: raid, thread: riders, minClock: 1, otherwise: sign }]`.
+  2. While the thread's clock is below `minClock`, Next day does not put that result into combat. It shows one of the thread's signs that hasn't been shown yet (for riders: unshod_hoofprints, grass_knots, hill_lights), logged as "Signs instead of a raid", with Show and Read the sign as usual. If none are left, it reads as no encounter.
+  3. Once the clock reaches `minClock`, the result works as today.
+  The Raid rows today: only in the Valley table, roll 91-100, Spring and Summer: "Raid: Raiders (2) leading pack Horses (2)" (Autumn and Winter at 91-100 are Wolf pack (3)). Slope, Pasture and Rock and Ice have no Raid row; Rock and Ice 96-100 has "Unshod hoofprints and a lost pack Horse (1)" in Spring and Summer, which is not a raid. Content will add the gate for riders (minClock 1) to the_crossing.yaml once the field exists.
+  Alternative if the rules side prefers no new field: in a running campaign, a Raid result before any thread naming raiders is discovered is read as a riders sign, as above.
+- Why: the arc's first contact should be rumor and signs, then burned hamlets, then raiders, so a raid roll doesn't skip the Riders clock. The rolled raid becomes a clue, so the roll still counts.
+- Rules: none (the world tables are unchanged; this is campaign pacing in the tool).
+- Touches: `app/schemas/campaigns/campaign.schema.json` (if the field is chosen), `scripts/world-check.js` (check `result`, `thread` and `minClock`), `engine/gm.template.html`, `tests/gm-tool.test.js`, the next GM tool version.
+
+---
+
 ## CR-010: Day 1 planned line has no thread note
 
 - Date: 2026-12-20
