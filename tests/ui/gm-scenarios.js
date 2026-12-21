@@ -245,6 +245,21 @@ module.exports = [
       ok("the placed token stays selected", mapUi.sel === "c:" + karr.id && $("mapSide").innerHTML.includes("Movement 3"));
       const reach = hexesWithin({ c: 2, r: 2 }, 3).map(h => h.c + "," + h.r);
       ok("Movement 3 goes around impassable: E3 in 3 steps, F3 (4 around the wall) not", reach.includes("4,2") && !reach.includes("3,2") && !reach.includes("5,2") && reach.includes("2,5"));
+      ok("the side shows the terrain hexes for Movement 3", $("mapSide").innerHTML.includes("3 hexes on normal ground, 2 difficult, 1 extreme"));
+      const saved = JSON.stringify(S.map.terrain);
+      for (let r = 0; r < 10; r++) for (let c = 0; c < 12; c++) S.map.terrain[c + "," + r] = "difficult";
+      const far = hs => Math.max(...hs.map(h => hexDistance({ c: 2, r: 2 }, h)));
+      ok("all difficult ground: Movement 3 goes 2 hexes, Movement 4 (the wolf) 3", far(hexesReachable({ c: 2, r: 2 }, 3)) === 2 && far(hexesReachable({ c: 2, r: 2 }, 4)) === 3);
+      for (const k of Object.keys(S.map.terrain)) S.map.terrain[k] = "extreme";
+      ok("all extreme ground: Movement 3 goes 1 hex, Movement 7 goes 3", far(hexesReachable({ c: 2, r: 2 }, 3)) === 1 && far(hexesReachable({ c: 2, r: 2 }, 7)) === 3);
+      // A corridor along row 3: C3 start, D3 difficult, E3 and F3 normal, everything else impassable.
+      S.map.terrain = {};
+      for (let r = 0; r < 10; r++) for (let c = 0; c < 12; c++) if (r !== 2 || c < 2 || c > 5) S.map.terrain[c + "," + r] = "impassable";
+      S.map.terrain["3,2"] = "difficult";
+      const lane = m => hexesReachable({ c: 2, r: 2 }, m).map(h => h.c + "," + h.r).sort().join(" ");
+      ok("one difficult hex makes the whole move difficult: Movement 3 reaches D3 and E3, not F3", lane(3) === "3,2 4,2");
+      ok("Movement 4 (difficult 3) reaches F3", lane(4) === "3,2 4,2 5,2");
+      S.map.terrain = JSON.parse(saved);
       ok("hex distance counts steps", hexDistance({ c: 0, r: 0 }, { c: 3, r: 0 }) === 3 && hexDistance({ c: 0, r: 0 }, { c: 1, r: 3 }) === 3);
       mapClick(5, 2);
       ok("moving logs the distance", S.log[0].text === "Map: Karr the Hunter moves to F3 (3 hexes away).");

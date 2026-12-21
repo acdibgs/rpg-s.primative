@@ -47,12 +47,16 @@ movement:
   unit: hex
   base: 3
   # Hexes a character with Movement 3 covers per turn. Only the most severe
-  # terrain applies.
+  # terrain applies. Other Movement counts in blocks of blockSize: each full
+  # block moves the terrain value; leftover Movement moves that many hexes on
+  # normal ground and `leftover` hexes on harder ground (core rules, Other Movement).
   terrain:
     normal: 3
     difficult: 2
     extreme: 1
     impassable: needsSkill   # e.g. Climb or Jump
+  blockSize: 3
+  leftover: 1
 
 reach:
   1: Adjacent hex only (club, improvised weapon, unarmed)

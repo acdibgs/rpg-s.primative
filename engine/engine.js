@@ -382,6 +382,19 @@
       };
     }
 
+    /**
+     * Hexes a Movement covers on a terrain (normal, difficult, extreme): full blocks of 3 move the terrain's
+     * hexes, leftover Movement moves all of itself on normal ground and 1 hex on harder ground.
+     */
+    function terrainMovement(movement, terrain = "normal") {
+      const M = C.movement, m = Math.max(0, Math.floor(num(movement)));
+      if (terrain === "normal" || !m) return m;
+      const per = M.terrain[terrain];
+      if (per === undefined) throw new Error("unknown terrain: " + terrain);
+      const size = M.blockSize || M.base, blocks = Math.floor(m / size);
+      return blocks * per + (m % size ? M.leftover : 0);
+    }
+
     // ------------------------------------------------------ crafting
     //
     // A recipe is an entry of app/data/crafting/recipes.yaml:
@@ -853,7 +866,7 @@
       expectedDamage, canHurt, healthState, scaledHealth,
       healthEffects, applyDamage, naturalRecovery, resolveFirstAid, firstAid,
       practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession,
-      slotsCarried, loadState, movementFor,
+      slotsCarried, loadState, movementFor, terrainMovement,
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
@@ -865,5 +878,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.9.0" };
+  return { create, seededRng, version: "0.10.0" };
 });

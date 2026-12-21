@@ -833,7 +833,24 @@ Climb
 Jump
 ```
 
-Only the most severe terrain applies.
+Only the most severe terrain applies: a move that enters any difficult hex counts as difficult for the whole move, and one that enters any extreme hex as extreme.
+
+### Other Movement
+
+The hexes above are for Movement 3. For any other Movement, count it in blocks of 3. Each full block moves 3 hexes on normal ground, 2 on difficult and 1 on extreme. Movement left over (1 or 2) moves that many hexes on normal ground and 1 hex on difficult or extreme ground.
+
+| Movement | Normal | Difficult | Extreme |
+| --- | --- | --- | --- |
+| 1 | 1 | 1 | 1 |
+| 2 | 2 | 1 | 1 |
+| 3 | 3 | 2 | 1 |
+| 4 | 4 | 3 | 2 |
+| 5 | 5 | 3 | 2 |
+| 6 | 6 | 4 | 2 |
+| 7 | 7 | 5 | 3 |
+| 8 | 8 | 5 | 3 |
+
+Example: a Wolf (Movement 4) crosses 3 hexes of scree (difficult) or 2 of deep snow (extreme). A Wounded character (Movement 2) moves 1 hex on either.
 
 ---
 

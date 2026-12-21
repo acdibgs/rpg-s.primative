@@ -2,6 +2,8 @@
 // equipment.md: How Many Slots). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
 const PrimitiveEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
@@ -56,4 +58,19 @@ test("Critical or Overloaded: one action or one movement; Incapacitated cannot a
 
 test("creature movement uses its own base", () => {
   assert.equal(engine.movementFor({ base: 4, health: 18 }).movement, 4);
+});
+
+test("terrain movement follows the core rules table (Other Movement)", () => {
+  // The table in rules/rpg v0.4 core.md is the source: read it and compare every row.
+  const md = fs.readFileSync(path.join(__dirname, "../rules/rpg v0.4 core.md"), "utf8").replace(/\r\n/g, "\n");
+  const part = md.slice(md.indexOf("### Other Movement"), md.indexOf("# Encumbrance"));
+  const rows = [...part.matchAll(/^\| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)].map(m => m.slice(1).map(Number));
+  assert.equal(rows.length, 8, "eight rows, Movement 1 to 8");
+  for (const [m, normal, difficult, extreme] of rows) {
+    assert.deepEqual([engine.terrainMovement(m, "normal"), engine.terrainMovement(m, "difficult"), engine.terrainMovement(m, "extreme")],
+                     [normal, difficult, extreme], `Movement ${m}`);
+  }
+  assert.equal(engine.terrainMovement(0, "difficult"), 0, "Movement 0 does not move");
+  assert.equal(engine.terrainMovement(9, "extreme"), 3);
+  assert.throws(() => engine.terrainMovement(3, "swamp"));
 });

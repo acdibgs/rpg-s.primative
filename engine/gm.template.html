@@ -392,7 +392,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
   </div>
   <div class="mapwrap"><div id="mapSvg"></div><div id="mapSide"></div></div>
   <div class="hint">Share the players' map window in your call (screen share): it shows terrain and tokens on revealed hexes only, and follows every change.
-    Blue shading: hidden from players (they see mist). The green area is the selected token's Movement in hexes, around impassable hexes. Terrain (core rules): normal ground 3 hexes, difficult 2, extreme 1; the highlight does not apply terrain, so judge difficult and extreme ground.</div>
+    Blue shading: hidden from players (they see mist). The green area is where the selected token can move this turn (core rules, Terrain): the most severe ground it enters sets the hexes for the whole move, by its Movement (Movement 3: normal 3, difficult 2, extreme 1); impassable hexes need a skill (Climb, Jump).</div>
 </div>
 </section>
 
@@ -2005,19 +2005,29 @@ function hexNeighbors(c, r) {
   const d = r & 1 ? [[1, 0], [1, -1], [0, -1], [-1, 0], [0, 1], [1, 1]] : [[1, 0], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1]];
   return d.map(([dc, dr]) => ({ c: c + dc, r: r + dr })).filter(h => h.c >= 0 && h.r >= 0 && h.c < S.map.cols && h.r < S.map.rows);
 }
-/** Hexes a token can reach in n steps, not through impassable hexes. */
-function hexesWithin(from, n) {
+/** Hexes reachable in n steps, entering only hexes whose terrain is in allowed (default: anything but impassable). */
+function hexesWithin(from, n, allowed) {
+  const ok = k => allowed ? allowed.includes(S.map.terrain[k] || "normal") : S.map.terrain[k] !== "impassable";
   const seen = { [hexKey(from.c, from.r)]: 0 }, out = [], queue = [from];
   while (queue.length) {
     const h = queue.shift(), d = seen[hexKey(h.c, h.r)];
     if (d >= n) continue;
     for (const x of hexNeighbors(h.c, h.r)) {
       const k = hexKey(x.c, x.r);
-      if (k in seen || S.map.terrain[k] === "impassable") continue;
+      if (k in seen || !ok(k)) continue;
       seen[k] = d + 1; out.push(x); queue.push(x);
     }
   }
   return out;
+}
+/** Where a Movement can go this turn (core rules, Terrain): the most severe ground entered sets the hexes for the
+ *  whole move, so it is the union of normal-only, up-to-difficult and up-to-extreme moves. */
+const TERRAIN_STEPS = [["normal"], ["normal", "difficult"], ["normal", "difficult", "extreme"]];
+function hexesReachable(from, movement) {
+  const out = {};
+  for (const allowed of TERRAIN_STEPS)
+    for (const h of hexesWithin(from, E.terrainMovement(movement, allowed[allowed.length - 1]), allowed)) out[hexKey(h.c, h.r)] = h;
+  return Object.values(out);
 }
 /** Everyone who can stand on the map: the running combat's units, or else the party. */
 function mapTokens() {
@@ -2088,7 +2098,7 @@ function renderMap() {
   const marks = {};
   for (const k of Object.keys(m.hidden)) marks[k] = "rgba(110,130,175,0.5)";
   const sel = tokens.find(t => t.key === mapUi.sel), at = sel && m.tokens[sel.key];
-  if (at && !sel.dead && !sel.down) for (const h of hexesWithin(at, sel.movement)) { const k = hexKey(h.c, h.r); marks[k] = m.hidden[k] ? "rgba(70,130,120,0.55)" : "rgba(56,161,105,0.3)"; }
+  if (at && !sel.dead && !sel.down) for (const h of hexesReachable(at, sel.movement)) { const k = hexKey(h.c, h.r); marks[k] = m.hidden[k] ? "rgba(70,130,120,0.55)" : "rgba(56,161,105,0.3)"; }
   const placed = tokens.filter(t => m.tokens[t.key]).map(t => ({ ...m.tokens[t.key], label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead, selected: t.key === mapUi.sel }));
   $("mapSvg").innerHTML = mapSvg({ cols: m.cols, rows: m.rows, hexes, tokens: placed }, { click: "mapClick", marks });
   // Side: tokens to place, and the selected token's distances
@@ -2096,7 +2106,7 @@ function renderMap() {
   let side = unplaced.length ? `<div><span class="hint">Not on the map:</span> ${unplaced.map(t => `<button class="small${t.key === mapUi.sel ? " green" : ""}" onclick="mapSelect('${t.key}')">${esc(t.name)}</button>`).join(" ")}</div>` : "";
   if (sel) {
     side += `<h3>${esc(sel.name)}${at ? " at " + hexLabel(at.c, at.r) : ""}</h3>` +
-      `<div>Movement ${sel.movement}${sel.down ? " (cannot move)" : ""}</div>`;
+      `<div>Movement ${sel.movement}${sel.down ? " (cannot move)" : `: ${sel.movement} hexes on normal ground, ${E.terrainMovement(sel.movement, "difficult")} difficult, ${E.terrainMovement(sel.movement, "extreme")} extreme`}</div>`;
     if (at) {
       const others = tokens.filter(t => t.key !== sel.key && m.tokens[t.key]);
       const melee = sel.weapons.filter(w => w.mode === "melee"), ranged = sel.weapons.filter(w => w.mode === "ranged" && w.range);
