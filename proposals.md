@@ -20,6 +20,20 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-014: Playtest fixes: Nara's Throw, and moves past a token's Movement
+
+- Date: 2026-12-21
+- From: content
+- Status: Open
+- Asked: two decisions Ben made after the first Lost Hunter playtest (20 Dec).
+  1. Nara the Scout: Throw 15 → 25. She has only a bow, and at 15 she was ineffective at range. Change it in `app/data/adventures/lost_hunter.yaml` (characters) and in the players' part of `rules/rpg v0.4 training adventure.md` (her skill list and the characters table). Content has already updated the printable handout.
+  2. Encounter map: a move beyond a token's green Movement area is blocked by default; the GM can still make it with a "Move anyway" action (logged), for a dash or a ruling.
+- Why: the playtest showed the Scout had no useful attack, and the map let tokens move further than the rules allow without anyone noticing.
+- Rules: none new (Movement and terrain as in core.md; Nara's skills are adventure data).
+- Touches: `app/data/adventures/lost_hunter.yaml`, `rules/rpg v0.4 training adventure.md`, `engine/gm.template.html`, `tests/gm-tool.test.js` and the UI scenarios, the next GM tool version.
+
+---
+
 ## CR-013: Fuller players' handout in the training adventure
 
 - Date: 2026-12-21

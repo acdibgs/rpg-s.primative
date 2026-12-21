@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-21 | C | proposals.md | CR-014 in proposals.md (playtest fixes: Nara's Throw, moves past Movement) | |
 | 2026-12-21 | C | proposals.md | CR-013 in proposals.md (fuller players' handout in the training adventure) | |
 | 2026-12-21 | C | proposals.md | CR-012 in proposals.md (adventure scenes at the table) | |
 | 2026-12-21 | U | app/data/campaigns/lost_hunter.yaml | Day 1 no longer names the thread (it starts discovered); darkness step says what it means at the table | |
