@@ -360,6 +360,34 @@ module.exports = [
       ok("players see the water", st.hexes.some(h => h.terrain === "deep") && playersMapHtml(st).key.includes("Deep water"));`
   },
   {
+    name: "Move anyway and Nara's Throw (CR-014, v0.21)",
+    code: `
+      const nara = DATA.adventures.find(a => a.id === "lost_hunter").characters.find(c => c.name === "Nara the Scout");
+      ok("Nara the Scout has Throw 25", nara.skills.throw === 25);
+      S.party.push(npcFromTemplate("warrior", "Brak", "p1", "expert"));
+      commit();
+      mapSelect("c:p1"); mapClick(0, 0); mapClick(6, 0);
+      ok("outside combat a token moves any distance", S.map.tokens["c:p1"].c === 6);
+      mapClick(0, 0);
+      $("cbCreature").value = "wolf"; addEnemy(); startCombat();
+      const c = S.combat, b = Object.keys(c.units).find(id => c.units[id].ref === "p1");
+      c.turn = c.order.indexOf(b); selectTurnDefaults(); commit();
+      ok("Brak's token is selected on his turn", mapUi.sel === "c:p1");
+      mapClick(6, 0);
+      ok("a combat move beyond Movement 3 is refused", S.map.tokens["c:p1"].c === 0 && mapUi.pending && mapUi.pending.c === 6);
+      ok("the side panel offers Move anyway", $("mapSide").innerHTML.includes("G1 is beyond Brak's Movement this turn") && $("mapSide").innerHTML.includes("mapMoveAnyway()"));
+      mapMoveAnyway();
+      ok("Move anyway makes the move and logs it", S.map.tokens["c:p1"].c === 6 && S.log[0].text === "Map: Brak moves to G1 (6 hexes away). Move anyway (GM): beyond its Movement.");
+      ok("the offer is gone after the move", !mapUi.pending && !$("mapSide").innerHTML.includes("mapMoveAnyway()"));
+      mapClick(8, 0);
+      ok("a move inside the green area goes through", S.map.tokens["c:p1"].c === 8 && !mapUi.pending);
+      mapClick(11, 5); mapSelect("c:p1"); mapSelect("c:p1");
+      ok("selecting again drops a refused move", !mapUi.pending);
+      charById("p1").health = 0; commit();
+      mapClick(9, 0);
+      ok("a token at 0 Health moves only with Move anyway", S.map.tokens["c:p1"].c === 8 && mapUi.pending && $("mapSide").innerHTML.includes("(cannot move)"));`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

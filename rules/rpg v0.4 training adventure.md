@@ -40,7 +40,7 @@ Each player takes one character. Every character has Health 20. A skill not list
 | Character | Armor | Skills | Gear |
 | --- | --- | --- | --- |
 | Karr the Hunter | 1 | Track 30, Survival 25, Throw 25, Sneak 20, Strike 15, Dodge 15 | Spear, Hunting Kit, Survival Kit, Hide Armor |
-| Nara the Scout | 1 | Move 25, Climb 25, Jump 20, Sneak 20, Track 15, Throw 15 | Bow, Tracking Kit, Survival Kit, Hide Armor |
+| Nara the Scout | 1 | Move 25, Climb 25, Throw 25, Jump 20, Sneak 20, Track 15 | Bow, Tracking Kit, Survival Kit, Hide Armor |
 | Dren the Warrior | 2 | Strike 30, Dodge 25, Move 25, Intimidate 20, Survival 15 | Club, Spear, Thick Hide Armor |
 | Sela the Healer | 1 | First Aid 30, Survival 25, Persuade 20, Craft 20, Move 15 | Staff, Medical Kit, Survival Kit, Hide Armor |
 

@@ -20,7 +20,7 @@ characters:
 - name: Nara the Scout
   health: 20
   armor: 1
-  skills: {move: 25, climb: 25, jump: 20, sneak: 20, track: 15, throw: 15}
+  skills: {move: 25, climb: 25, throw: 25, jump: 20, sneak: 20, track: 15}
   equipment: [bow, tracking_kit, survival_kit, hide_armor]
 - name: Dren the Warrior
   health: 20

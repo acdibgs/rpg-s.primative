@@ -396,7 +396,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
   </div>
   <div class="mapwrap"><div id="mapSvg"></div><div id="mapSide"></div></div>
   <div class="hint">Share the players' map window in your call (screen share): it shows terrain and tokens on revealed hexes only, and follows every change.
-    Blue shading: hidden from players (they see mist). The green area is where the selected token can move this turn (core rules, Terrain): the most severe ground it enters sets the hexes for the whole move, by its Movement (Movement 3: normal 3, difficult 2, extreme 1); impassable hexes need a skill (Climb, Jump). Water: shallow is difficult ground and deep is extreme for walkers (entering deep water takes a River Crossing Move roll); for Aquatic creatures water is normal ground, at their water Movement when the whole move is in water.</div>
+    Blue shading: hidden from players (they see mist). In a combat a token moves only on its turn and only inside its green area; "Move anyway" makes a longer move (a dash or a ruling) and logs it. The green area is where the selected token can move this turn (core rules, Terrain): the most severe ground it enters sets the hexes for the whole move, by its Movement (Movement 3: normal 3, difficult 2, extreme 1); impassable hexes need a skill (Climb, Jump). Water: shallow is difficult ground and deep is extreme for walkers (entering deep water takes a River Crossing Move roll); for Aquatic creatures water is normal ground, at their water Movement when the whole move is in water.</div>
 </div>
 </section>
 
@@ -1998,7 +1998,7 @@ function plannedAdvance(key) {
 const MAP_FILLS = { normal: "#f4f1e8", difficult: "#dccb98", extreme: "#b48a52", impassable: "#4b4038", shallow: "#b9d9ef", deep: "#4f86c0", fog: "#b8c2d4" };
 const MAP_TERRAIN_NAMES = { difficult: "Difficult ground", extreme: "Extreme ground", impassable: "Impassable", shallow: "Shallow water", deep: "Deep water", fog: "Not seen yet" };
 function freshMap() { return { cols: 12, rows: 10, terrain: {}, hidden: {}, tokens: {} }; }
-const mapUi = { tool: "move", sel: null };
+const mapUi = { tool: "move", sel: null, pending: null };   // pending: a refused combat move { key, c, r } that "Move anyway" can make
 let playersMapWin = null;
 const hexKey = (c, r) => c + "," + r;
 const hexLabel = (c, r) => String.fromCharCode(65 + c) + (r + 1);
@@ -2143,6 +2143,8 @@ function renderMap() {
           ...ranged.map(w => `${esc(w.name || w.label)} ${d <= w.range ? "Normal" : d <= 2 * w.range ? "Difficult" : d <= 3 * w.range ? "Extreme" : "out of range"}`)].filter(Boolean);
         return `<tr><td>${esc(t.name)}</td><td>${d} hex${d === 1 ? "" : "es"}</td><td class="hint">${bands.join("; ")}</td></tr>`;
       }).join("")}</table>` : "";
+      const pend = mapUi.pending && mapUi.pending.key === sel.key ? mapUi.pending : null;
+      if (pend) side += `<div class="warn">${hexLabel(pend.c, pend.r)} is beyond ${esc(sel.name)}'s Movement this turn${sel.down || sel.dead ? " (cannot move)" : ""}.</div><button class="small red" onclick="mapMoveAnyway()">Move anyway</button> `;
       if (!mayMove) { const cur = tokens.find(t => t.key === turnKey); side += `<div class="warn">Not ${esc(sel.name)}'s turn: only ${esc(cur ? cur.name : "the unit whose turn it is")} can move now.</div>`; }
       side += `<button class="small grey" onclick="mapRemove('${sel.key}')">Take off the map</button>`;
     } else side += `<div class="hint">Click a hex to place ${esc(sel.name)}.</div>`;
@@ -2150,9 +2152,10 @@ function renderMap() {
   $("mapSide").innerHTML = side;
   updatePlayersMap();
 }
-function mapSelect(key) { mapUi.tool = "move"; mapUi.sel = mapUi.sel === key ? null : key; renderMap(); }
+function mapSelect(key) { mapUi.tool = "move"; mapUi.sel = mapUi.sel === key ? null : key; mapUi.pending = null; renderMap(); }
 function mapClick(c, r) {
   const m = S.map, k = hexKey(c, r), tool = mapUi.tool;
+  mapUi.pending = null;
   if (tool === "hide" || tool === "reveal") { if (tool === "hide") m.hidden[k] = true; else delete m.hidden[k]; return commit(); }
   if (tool !== "move") { if (tool === "normal") delete m.terrain[k]; else m.terrain[k] = tool; return commit(); }
   const tokens = mapTokens();
@@ -2163,10 +2166,26 @@ function mapClick(c, r) {
   if (!sel) return;
   const from = m.tokens[sel.key], turnKey = turnTokenKey();
   if (from && turnKey && sel.key !== turnKey) return renderMap();   // in combat only the unit whose turn it is moves (placing is always allowed)
+  // In combat a move stays inside the green area (CR-014); the GM can still make it with Move anyway.
+  if (from && turnKey && (sel.down || sel.dead || !hexesReachable(from, sel.movement, sel).some(h => h.c === c && h.r === r))) {
+    mapUi.pending = { key: sel.key, c, r };
+    return renderMap();
+  }
+  mapMoveToken(sel, c, r, "");
+}
+function mapMoveToken(sel, c, r, note) {
+  const m = S.map, k = hexKey(c, r), from = m.tokens[sel.key];
   m.tokens[sel.key] = { c, r };
+  mapUi.pending = null;
   const intoDeep = from && !sel.aquatic && m.terrain[k] === "deep" && m.terrain[hexKey(from.c, from.r)] !== "deep";
-  log(from ? `Map: ${sel.name} moves to ${hexLabel(c, r)} (${hexDistance(from, { c, r })} hexes away).${intoDeep ? " Deep water: River Crossing Move roll (calm or swollen, encounters rules)." : ""}` : `Map: ${sel.name} placed at ${hexLabel(c, r)}.`);
+  log(from ? `Map: ${sel.name} moves to ${hexLabel(c, r)} (${hexDistance(from, { c, r })} hexes away).${note}${intoDeep ? " Deep water: River Crossing Move roll (calm or swollen, encounters rules)." : ""}` : `Map: ${sel.name} placed at ${hexLabel(c, r)}.`);
   commit();
+}
+/** Make the refused combat move all the same (a dash, a ruling): logged as beyond the token's Movement. */
+function mapMoveAnyway() {
+  const p = mapUi.pending, sel = p && mapTokens().find(t => t.key === p.key);
+  if (!sel) { mapUi.pending = null; return renderMap(); }
+  mapMoveToken(sel, p.c, p.r, " Move anyway (GM): beyond its Movement.");
 }
 function mapRemove(key) { delete S.map.tokens[key]; mapUi.sel = null; commit(); }
 function mapAll(hide) {

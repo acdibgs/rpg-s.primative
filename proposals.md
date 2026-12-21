@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-21
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: two decisions Ben made after the first Lost Hunter playtest (20 Dec).
   1. Nara the Scout: Throw 15 → 25. She has only a bow, and at 15 she was ineffective at range. Change it in `app/data/adventures/lost_hunter.yaml` (characters) and in the players' part of `rules/rpg v0.4 training adventure.md` (her skill list and the characters table). Content has already updated the printable handout.
   2. Encounter map: a move beyond a token's green Movement area is blocked by default; the GM can still make it with a "Move anyway" action (logged), for a dash or a ruling.
@@ -32,6 +32,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Rules: none new (Movement and terrain as in core.md; Nara's skills are adventure data).
 - Touches: `app/data/adventures/lost_hunter.yaml`, `rules/rpg v0.4 training adventure.md`, `engine/gm.template.html`, `tests/gm-tool.test.js` and the UI scenarios, the next GM tool version.
 
+- Decision: 2026-12-21, Accepted (Ben), with one choice: the Movement limit applies only in a running combat (outside combat there are no turns, so tokens move freely). Applied by the rules side: Nara's Throw 25 in lost_hunter.yaml and the characters table of the training adventure (CRLF kept); GM tool v0.21 refuses a combat move outside the green area and offers "Move anyway" (logged).
 ---
 
 ## CR-013: Fuller players' handout in the training adventure
