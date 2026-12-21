@@ -90,8 +90,8 @@ Hazards use existing systems only. Pick a skill, set the difficulty, and use the
 
 | Hazard | Skill | Difficulty | Failure |
 | --- | --- | --- | --- |
-| Calm or shallow river crossing | Move or Survival | Difficult (-20) | Lost time, minor injury, lost equipment |
-| Swollen river crossing | Move or Survival | Extreme (-40), -1 Tier | Injury, lost equipment, lost time |
+| Calm or shallow river crossing | Move | Difficult (-20) | Lost time, minor injury, lost equipment |
+| Swollen river crossing | Move | Extreme (-40), -1 Tier | Injury, lost equipment, lost time |
 | Steep slope or scree | Move or Climb | Difficult | Fall: injury |
 | Crevasse or hidden ice | Survival or Track | Difficult | Fall: injury, possible loss of a character |
 | Avalanche or rockfall | Move or Jump | Extreme (-40), -2 Tiers | Heavy injury |
@@ -103,6 +103,8 @@ Hazards use existing systems only. Pick a skill, set the difficulty, and use the
 Treat falls and cold as the same kinds of injury the core rules already use. Do not invent new damage rules.
 
 River crossings follow "rpg v0.4 encounters": a crossing aid (a log, rope or raft) lowers the difficulty one step (Extreme to Difficult, Difficult to Normal). The tier penalty stays.
+
+River crossings: Survival finds a ford, a fallen log or another crossing aid, which makes the crossing one step easier (see Aids in the encounters rules).
 
 ---
 
