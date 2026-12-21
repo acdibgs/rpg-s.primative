@@ -289,6 +289,41 @@ module.exports = [
       ok("after the fight enemy tokens leave the map, the party stays", !Object.keys(S.map.tokens).some(k => k.startsWith("u:")) && S.map.tokens["c:" + karr.id]);`
   },
   {
+    name: "playtest fixes (v0.19)",
+    code: `
+      S.party.push(npcFromTemplate("warrior", "Brak", "p1", "expert"), npcFromTemplate("hunter", "Aldo", "p2", "trained"));
+      commit();
+      $("cbCreature").value = "wolf"; $("cbCount").value = 2; addEnemy();
+      ok("two wolves are named Wolf 1 and Wolf 2", S.setup.enemies.map(e => e.name).join() === "Wolf 1,Wolf 2");
+      ok("their tokens read W1 and W2 (not W11, W22)", tokenShort({ name: "Wolf 1" }) === "W1" && tokenShort({ name: "Wolf 2" }) === "W2" &&
+        tokenShort({ name: "Cave Lion 3" }) === "CL3" && tokenShort({ name: "Karr the Hunter" }) === "KT");
+      mapSelect("c:p1"); mapClick(1, 1); mapSelect("c:p2"); mapClick(2, 1);
+      startCombat();
+      const c = S.combat, units = Object.values(c.units);
+      units.forEach((u, i) => { u.init = 10 + i * 10; });   // Brak, Aldo, Wolf 1, Wolf 2
+      sortOrder(); c.turn = 0; selectTurnDefaults(); commit();
+      const w1 = units.find(u => u.name === "Wolf 1"), key = u => u.ref ? "c:" + u.ref : "u:" + u.id;
+      ok("the token whose turn it is is selected", mapUi.sel === "c:p1");
+      mapSelect("u:" + w1.id); mapClick(8, 1);
+      ok("an enemy can be placed when it is not its turn", S.map.tokens["u:" + w1.id].c === 8);
+      mapSelect("c:p2"); mapClick(3, 3);
+      ok("Aldo cannot move on Brak's turn", S.map.tokens["c:p2"].c === 2 && S.map.tokens["c:p2"].r === 1);
+      ok("the side says whose turn it is", $("mapSide").innerHTML.includes("Not Aldo's turn: only Brak can move now"));
+      mapSelect("c:p1"); mapClick(1, 3);
+      ok("Brak moves on his turn", S.map.tokens["c:p1"].r === 3 && S.log[0].text.startsWith("Map: Brak moves to"));
+      nextTurn();
+      ok("next turn selects Aldo's token", mapUi.sel === "c:p2");
+      mapClick(3, 3);
+      ok("Aldo moves on his turn", S.map.tokens["c:p2"].c === 3);
+      mapSelect("u:" + w1.id); mapClick(7, 1);
+      ok("Wolf 1 does not move on Aldo's turn", S.map.tokens["u:" + w1.id].c === 8);
+      endCombat();
+      ok("after the fight the clear button is at the top", /After the fight[\\s\\S]*?Clear the combat[\\s\\S]*?cbVenom/.test($("cbEnd").innerHTML));
+      finishCombat();
+      ok("Clear the combat returns to the encounter builder", S.combat === null && $("cbSetup").style.display === "" && $("cbEnd").style.display === "none");
+      ok("outside combat any token moves again", (mapSelect("c:p2"), mapClick(4, 4), S.map.tokens["c:p2"].c === 4));`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

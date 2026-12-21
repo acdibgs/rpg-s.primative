@@ -366,10 +366,12 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 
 <div id="cbEnd" style="display:none">
   <div class="panel">
-    <h2>After the fight</h2>
+    <div class="bar"><h2 style="margin:0">After the fight</h2><span style="flex:1"></span>
+      <button class="green" onclick="finishCombat()">Clear the combat</button></div>
+    <div class="hint">Clear the combat when you are done here: defeated creatures go to Harvest, enemy tokens leave the map, and the encounter builder opens for the next fight. Health stays as it is.</div>
     <div id="cbVenom"></div>
     <div id="cbOutcome"></div>
-    <button class="green" onclick="finishCombat()">Done</button>
+    <button class="green" onclick="finishCombat()">Clear the combat</button>
   </div>
 </div>
 
@@ -1060,6 +1062,8 @@ function behaviorAdvice(u) {
 function selectTurnDefaults() {
   const c = C(), cur = unitOf(c.order[c.turn]);
   if (!cur) return;
+  const k = turnTokenKey();
+  if (k && S.map && S.map.tokens[k]) mapUi.sel = k;
   renderCombat();
   $("atAttacker").value = cur.id;
   attackerChanged(true);
@@ -2048,7 +2052,14 @@ function mapTokens() {
   } else for (const ch of S.party.filter(x => !x.dead)) out.push(charToken(ch));
   return out;
 }
-const tokenShort = t => t.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() + (t.name.match(/\d+$/) || [""])[0];
+const tokenShort = t => t.name.split(/\s+/).filter(w => w && !/^\d+$/.test(w)).map(w => w[0]).join("").slice(0, 2).toUpperCase() + (t.name.match(/\d+$/) || [""])[0];
+/** In a running combat, the map key of the unit whose turn it is (only that token may move); null outside combat. */
+function turnTokenKey() {
+  const c = C();
+  if (!c || c.ended) return null;
+  const u = unitOf(c.order[c.turn]);
+  return u ? (u.ref ? "c:" + u.ref : "u:" + u.id) : null;
+}
 function mapDropEnemies() {
   for (const k of Object.keys(S.map.tokens)) if (k.startsWith("u:")) delete S.map.tokens[k];
   if (mapUi.sel && mapUi.sel.startsWith("u:")) mapUi.sel = null;
@@ -2098,7 +2109,8 @@ function renderMap() {
   const marks = {};
   for (const k of Object.keys(m.hidden)) marks[k] = "rgba(110,130,175,0.5)";
   const sel = tokens.find(t => t.key === mapUi.sel), at = sel && m.tokens[sel.key];
-  if (at && !sel.dead && !sel.down) for (const h of hexesReachable(at, sel.movement)) { const k = hexKey(h.c, h.r); marks[k] = m.hidden[k] ? "rgba(70,130,120,0.55)" : "rgba(56,161,105,0.3)"; }
+  const turnKey = turnTokenKey(), mayMove = !turnKey || !at || sel.key === turnKey;
+  if (at && !sel.dead && !sel.down && mayMove) for (const h of hexesReachable(at, sel.movement)) { const k = hexKey(h.c, h.r); marks[k] = m.hidden[k] ? "rgba(70,130,120,0.55)" : "rgba(56,161,105,0.3)"; }
   const placed = tokens.filter(t => m.tokens[t.key]).map(t => ({ ...m.tokens[t.key], label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead, selected: t.key === mapUi.sel }));
   $("mapSvg").innerHTML = mapSvg({ cols: m.cols, rows: m.rows, hexes, tokens: placed }, { click: "mapClick", marks });
   // Side: tokens to place, and the selected token's distances
@@ -2117,6 +2129,7 @@ function renderMap() {
           ...ranged.map(w => `${esc(w.name || w.label)} ${d <= w.range ? "Normal" : d <= 2 * w.range ? "Difficult" : d <= 3 * w.range ? "Extreme" : "out of range"}`)].filter(Boolean);
         return `<tr><td>${esc(t.name)}</td><td>${d} hex${d === 1 ? "" : "es"}</td><td class="hint">${bands.join("; ")}</td></tr>`;
       }).join("")}</table>` : "";
+      if (!mayMove) { const cur = tokens.find(t => t.key === turnKey); side += `<div class="warn">Not ${esc(sel.name)}'s turn: only ${esc(cur ? cur.name : "the unit whose turn it is")} can move now.</div>`; }
       side += `<button class="small grey" onclick="mapRemove('${sel.key}')">Take off the map</button>`;
     } else side += `<div class="hint">Click a hex to place ${esc(sel.name)}.</div>`;
   } else if (mapUi.tool === "move") side += `<div class="hint">Click a token to select it, then a hex to move it.</div>`;
@@ -2134,7 +2147,8 @@ function mapClick(c, r) {
   if (here) { mapUi.sel = null; return renderMap(); }
   const sel = tokens.find(t => t.key === mapUi.sel);
   if (!sel) return;
-  const from = m.tokens[sel.key];
+  const from = m.tokens[sel.key], turnKey = turnTokenKey();
+  if (from && turnKey && sel.key !== turnKey) return renderMap();   // in combat only the unit whose turn it is moves (placing is always allowed)
   m.tokens[sel.key] = { c, r };
   log(from ? `Map: ${sel.name} moves to ${hexLabel(c, r)} (${hexDistance(from, { c, r })} hexes away).` : `Map: ${sel.name} placed at ${hexLabel(c, r)}.`);
   commit();
