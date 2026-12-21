@@ -68,7 +68,7 @@ async function main() {
     const cdp = await connect(page.webSocketDebuggerUrl);
     await cdp.send("Runtime.enable");
     const evaluate = async expr => {
-      const r = await cdp.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+      const r = await cdp.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true });
       if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text);
       return r.result.value;
     };
@@ -77,7 +77,7 @@ async function main() {
       // A fresh tool for each scenario: empty storage, then load the page.
       await cdp.send("Page.navigate", { url });
       for (let i = 0; i < 100; i++) { if (await evaluate("typeof S !== 'undefined' && typeof renderAll === 'function' && document.readyState === 'complete'").catch(() => false)) break; await sleep(100); }
-      await evaluate("localStorage.clear(); S = freshState(); window.confirm = () => true; window.alert = m => { throw new Error('alert: ' + m); }; window.open = () => null; commit(); true");
+      await evaluate("localStorage.clear(); S = freshState(); window.confirm = () => true; window.alert = m => { throw new Error('alert: ' + m); }; window.realOpen = window.realOpen || window.open; window.open = () => null; commit(); true");
       let checks;
       try {
         checks = await evaluate(`(async () => { const checks = []; const ok = (name, pass) => checks.push([name, !!pass]); ${sc.code}\n return checks; })()`);

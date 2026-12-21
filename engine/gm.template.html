@@ -39,6 +39,9 @@ td,th{ border:1px solid #ddd; padding:3px 6px; text-align:left; }
 th{ background:#f1f1f1; }
 tr.current, li.current{ background:#fff7cc; }
 li.done{ color:#555; }
+.mapwrap{ display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; }
+#mapSvg svg{ background:#fff; border:1px solid #ccc; cursor:pointer; user-select:none; }
+#mapSide{ min-width:220px; flex:1; }
 .record{ margin-top:4px; }
 .adv-ending{ margin-top:6px; }
 tr.out td{ color:#999; }
@@ -369,6 +372,28 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
     <button class="green" onclick="finishCombat()">Done</button>
   </div>
 </div>
+
+<div class="panel">
+  <h3>Encounter map</h3>
+  <div class="form">
+    <label>Tool <select id="mapTool" onchange="mapUi.tool = this.value; renderMap()">
+      <option value="move">Place and move tokens</option>
+      <option value="normal">Paint: normal ground</option>
+      <option value="difficult">Paint: difficult ground</option>
+      <option value="extreme">Paint: extreme ground</option>
+      <option value="impassable">Paint: impassable</option>
+      <option value="hide">Hide from players</option>
+      <option value="reveal">Reveal to players</option>
+    </select></label>
+    <button class="small" onclick="openPlayersMap()">Open the players' map</button>
+    <button class="small grey" onclick="mapAll(true)">Hide all</button>
+    <button class="small grey" onclick="mapAll(false)">Reveal all</button>
+    <button class="small grey" onclick="mapClear()">Clear the map</button>
+  </div>
+  <div class="mapwrap"><div id="mapSvg"></div><div id="mapSide"></div></div>
+  <div class="hint">Share the players' map window in your call (screen share): it shows terrain and tokens on revealed hexes only, and follows every change.
+    Blue shading: hidden from players (they see mist). The green area is the selected token's Movement in hexes, around impassable hexes. Terrain (core rules): normal ground 3 hexes, difficult 2, extreme 1; the highlight does not apply terrain, so judge difficult and extreme ground.</div>
+</div>
 </section>
 
 <!-- ================================================================ HEALING -->
@@ -577,7 +602,8 @@ let S;
 function freshState() {
   return { day: 1, scene: "Scene 1", sceneNo: 1, nextId: 1, party: [], stores: { counts: {}, lots: [] },
            setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [],
-           camp: { active: false, worldId: null, campaignId: null, autoRoll: true }, days: {}, loadedCampaigns: [] };
+           camp: { active: false, worldId: null, campaignId: null, autoRoll: true }, days: {}, loadedCampaigns: [],
+           map: freshMap() };
 }
 function load() {
   try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || freshState(); } catch (e) { S = freshState(); }
@@ -982,6 +1008,7 @@ function startCombat() {
     }
   });
   Object.values(units).forEach(u => { u.init = E.d100(Math.random); u.tie = Math.random(); });
+  mapDropEnemies();
   S.combat = { name: $("cbName").value.trim() || "Fight", round: 1, turn: 0, order: [], units, engaged: {}, packTarget: null,
                venom: [], log: [], ended: false };
   sortOrder();
@@ -1243,6 +1270,7 @@ function finishCombat() {
     .forEach(u => S.defeated.push({ id: newId("d"), name: u.name, creatureId: u.creatureId, day: S.day }));
   S.combat = null;
   S.setup.out = [];
+  mapDropEnemies();
   commit();
 }
 
@@ -1952,6 +1980,194 @@ function plannedAdvance(key) {
  * unvisited places; unseen threads, clocks and steps; signs not shown; the
  * real cause of a sign unless someone in the party found it; planned days.
  */
+// ------------------------------------------------------------ encounter map (v0.17)
+/*
+ * S.map = { cols, rows, terrain: { "c,r": "difficult"|"extreme"|"impassable" }, hidden: { "c,r": true },
+ *           tokens: { key: { c, r } } }
+ * Token keys: "c:<character id>" for party members, "u:<unit id>" for enemies of the running combat.
+ * Hexes are pointy-top in odd-r offset rows; columns are lettered A.., rows numbered 1...
+ * The players' map is built only from playersMapState() (revealed hexes and the tokens on them), so the same
+ * state can later be sent over the network (Route 2) instead of drawn in a local window.
+ */
+const MAP_FILLS = { normal: "#f4f1e8", difficult: "#dccb98", extreme: "#b48a52", impassable: "#4b4038", fog: "#b8c2d4" };
+const MAP_TERRAIN_NAMES = { difficult: "Difficult ground", extreme: "Extreme ground", impassable: "Impassable", fog: "Not seen yet" };
+function freshMap() { return { cols: 12, rows: 10, terrain: {}, hidden: {}, tokens: {} }; }
+const mapUi = { tool: "move", sel: null };
+let playersMapWin = null;
+const hexKey = (c, r) => c + "," + r;
+const hexLabel = (c, r) => String.fromCharCode(65 + c) + (r + 1);
+function hexDistance(a, b) {
+  const cube = h => { const x = h.c - (h.r - (h.r & 1)) / 2, z = h.r; return [x, -x - z, z]; };
+  const p = cube(a), q = cube(b);
+  return Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2]));
+}
+function hexNeighbors(c, r) {
+  const d = r & 1 ? [[1, 0], [1, -1], [0, -1], [-1, 0], [0, 1], [1, 1]] : [[1, 0], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1]];
+  return d.map(([dc, dr]) => ({ c: c + dc, r: r + dr })).filter(h => h.c >= 0 && h.r >= 0 && h.c < S.map.cols && h.r < S.map.rows);
+}
+/** Hexes a token can reach in n steps, not through impassable hexes. */
+function hexesWithin(from, n) {
+  const seen = { [hexKey(from.c, from.r)]: 0 }, out = [], queue = [from];
+  while (queue.length) {
+    const h = queue.shift(), d = seen[hexKey(h.c, h.r)];
+    if (d >= n) continue;
+    for (const x of hexNeighbors(h.c, h.r)) {
+      const k = hexKey(x.c, x.r);
+      if (k in seen || S.map.terrain[k] === "impassable") continue;
+      seen[k] = d + 1; out.push(x); queue.push(x);
+    }
+  }
+  return out;
+}
+/** Everyone who can stand on the map: the running combat's units, or else the party. */
+function mapTokens() {
+  const c = C(), out = [];
+  const charToken = ch => {
+    const mv = E.movementFor({ base: ch.movement, health: ch.health, maxHealth: ch.maxHealth, slots: slotsOf(ch) });
+    return { key: "c:" + ch.id, name: ch.name, side: "party", down: ch.health <= 0, dead: !!ch.dead, movement: mv.movement,
+             weapons: weaponOptions(ch).map(w => ({ ...w, ...CAT[w.value.split(":")[0]] })) };
+  };
+  if (c && !c.ended) {
+    for (const u of Object.values(c.units)) {
+      if (u.ref) { const ch = charById(u.ref); if (ch) out.push(charToken(ch)); continue; }
+      const h = health(u), cr = u.creatureId && creatureById(u.creatureId);
+      const mv = E.movementFor({ base: cr ? cr.movement : BASE_MOVE, health: h.health, maxHealth: h.maxHealth });
+      out.push({ key: "u:" + u.id, name: u.name, side: "enemy", down: h.health <= 0, dead: h.dead || !!u.fled, movement: mv.movement,
+                 weapons: cr ? [{ label: attackName(u), mode: "melee", reach: cr.reach || 1 }] : (u.weapons || []).map(w => ({ ...w, ...CAT[w.value.split(":")[0]] })) });
+    }
+  } else for (const ch of S.party.filter(x => !x.dead)) out.push(charToken(ch));
+  return out;
+}
+const tokenShort = t => t.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() + (t.name.match(/\d+$/) || [""])[0];
+function mapDropEnemies() {
+  for (const k of Object.keys(S.map.tokens)) if (k.startsWith("u:")) delete S.map.tokens[k];
+  if (mapUi.sel && mapUi.sel.startsWith("u:")) mapUi.sel = null;
+}
+/** What the players may see: revealed hexes, and the tokens standing on them. Nothing else leaves the GM's screen. */
+function playersMapState() {
+  const m = S.map, c = C(), tokens = mapTokens();
+  const hexes = [];
+  for (let r = 0; r < m.rows; r++) for (let q = 0; q < m.cols; q++) {
+    const k = hexKey(q, r);
+    hexes.push({ c: q, r, terrain: m.hidden[k] ? "fog" : m.terrain[k] || "normal" });
+  }
+  const shown = tokens.filter(t => { const p = m.tokens[t.key]; return p && !m.hidden[hexKey(p.c, p.r)]; })
+    .map(t => ({ c: m.tokens[t.key].c, r: m.tokens[t.key].r, label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead }));
+  return { cols: m.cols, rows: m.rows, title: c && !c.ended ? `${c.name}, round ${c.round}` : "", hexes, tokens: shown };
+}
+/** An SVG of a map state. Uses only its arguments, so the players' page can use it as it is. */
+function mapSvg(st, opt = {}) {
+  const R = 20, W = Math.sqrt(3) * R, pad = 22;
+  const fills = MAP_FILLS;
+  const centre = (c, r) => [pad + W * (c + 0.5 * (r & 1)) + W / 2, pad + 1.5 * R * r + R];
+  const poly = (c, r) => { const [x, y] = centre(c, r); return [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + R * Math.cos(a)).toFixed(1) + "," + (y + R * Math.sin(a)).toFixed(1); }).join(" "); };
+  const width = Math.ceil(pad * 2 + W * (st.cols + 0.5)), height = Math.ceil(pad * 2 + 1.5 * R * (st.rows - 1) + 2 * R);
+  const e = x => String(x).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const marks = opt.marks || {};
+  const hexes = st.hexes.map(h => `<polygon points="${poly(h.c, h.r)}" fill="${fills[h.terrain] || fills.normal}" stroke="#999" stroke-width="1"${opt.click ? ` onclick="${opt.click}(${h.c},${h.r})"` : ""}/>` +
+    (marks[h.c + "," + h.r] ? `<polygon points="${poly(h.c, h.r)}" fill="${marks[h.c + "," + h.r]}" pointer-events="none"/>` : "")).join("");
+  const labels = [...Array(st.cols).keys()].map(c => { const [x] = centre(c, 0); return `<text x="${x.toFixed(1)}" y="12" font-size="10" text-anchor="middle" fill="#888">${String.fromCharCode(65 + c)}</text>`; }).join("") +
+    [...Array(st.rows).keys()].map(r => { const [, y] = centre(0, r); return `<text x="8" y="${(y + 3).toFixed(1)}" font-size="10" text-anchor="middle" fill="#888">${r + 1}</text>`; }).join("");
+  const tokens = st.tokens.map(t => {
+    const [x, y] = centre(t.c, t.r);
+    const fill = t.dead || t.down ? "#888" : t.side === "party" ? "#2b6cb0" : "#c53030";
+    return `<g pointer-events="none"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R * 0.7}" fill="${fill}" stroke="${t.selected ? "#f6c000" : "#fff"}" stroke-width="${t.selected ? 4 : 2}"/>
+      <text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="11" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#fff">${e(t.label)}</text>
+      ${t.dead ? `<path d="M${x - 9} ${y - 9} L${x + 9} ${y + 9} M${x + 9} ${y - 9} L${x - 9} ${y + 9}" stroke="#222" stroke-width="2"/>` : ""}<title>${e(t.name)}</title></g>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${labels}${hexes}${tokens}</svg>`;
+}
+/** The GM's map: every hex (hidden ones shaded), every placed token, the selected token's Movement. */
+function renderMap() {
+  if (!$("mapSvg")) return;
+  const m = S.map = S.map || freshMap(), tokens = mapTokens();
+  if (mapUi.sel && !tokens.some(t => t.key === mapUi.sel)) mapUi.sel = null;
+  $("mapTool").value = mapUi.tool;
+  const hexes = [];
+  for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols; c++) hexes.push({ c, r, terrain: m.terrain[hexKey(c, r)] || "normal" });
+  const marks = {};
+  for (const k of Object.keys(m.hidden)) marks[k] = "rgba(110,130,175,0.5)";
+  const sel = tokens.find(t => t.key === mapUi.sel), at = sel && m.tokens[sel.key];
+  if (at && !sel.dead && !sel.down) for (const h of hexesWithin(at, sel.movement)) { const k = hexKey(h.c, h.r); marks[k] = m.hidden[k] ? "rgba(70,130,120,0.55)" : "rgba(56,161,105,0.3)"; }
+  const placed = tokens.filter(t => m.tokens[t.key]).map(t => ({ ...m.tokens[t.key], label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead, selected: t.key === mapUi.sel }));
+  $("mapSvg").innerHTML = mapSvg({ cols: m.cols, rows: m.rows, hexes, tokens: placed }, { click: "mapClick", marks });
+  // Side: tokens to place, and the selected token's distances
+  const unplaced = tokens.filter(t => !m.tokens[t.key]);
+  let side = unplaced.length ? `<div><span class="hint">Not on the map:</span> ${unplaced.map(t => `<button class="small${t.key === mapUi.sel ? " green" : ""}" onclick="mapSelect('${t.key}')">${esc(t.name)}</button>`).join(" ")}</div>` : "";
+  if (sel) {
+    side += `<h3>${esc(sel.name)}${at ? " at " + hexLabel(at.c, at.r) : ""}</h3>` +
+      `<div>Movement ${sel.movement}${sel.down ? " (cannot move)" : ""}</div>`;
+    if (at) {
+      const others = tokens.filter(t => t.key !== sel.key && m.tokens[t.key]);
+      const melee = sel.weapons.filter(w => w.mode === "melee"), ranged = sel.weapons.filter(w => w.mode === "ranged" && w.range);
+      const reach = Math.max(1, ...melee.map(w => w.reach || 1));
+      side += others.length ? `<table>${others.map(t => {
+        const d = hexDistance(at, m.tokens[t.key]);
+        const bands = [d <= reach ? `in reach (${reach})` : "",
+          ...ranged.map(w => `${esc(w.name || w.label)} ${d <= w.range ? "Normal" : d <= 2 * w.range ? "Difficult" : d <= 3 * w.range ? "Extreme" : "out of range"}`)].filter(Boolean);
+        return `<tr><td>${esc(t.name)}</td><td>${d} hex${d === 1 ? "" : "es"}</td><td class="hint">${bands.join("; ")}</td></tr>`;
+      }).join("")}</table>` : "";
+      side += `<button class="small grey" onclick="mapRemove('${sel.key}')">Take off the map</button>`;
+    } else side += `<div class="hint">Click a hex to place ${esc(sel.name)}.</div>`;
+  } else if (mapUi.tool === "move") side += `<div class="hint">Click a token to select it, then a hex to move it.</div>`;
+  $("mapSide").innerHTML = side;
+  updatePlayersMap();
+}
+function mapSelect(key) { mapUi.tool = "move"; mapUi.sel = mapUi.sel === key ? null : key; renderMap(); }
+function mapClick(c, r) {
+  const m = S.map, k = hexKey(c, r), tool = mapUi.tool;
+  if (tool === "hide" || tool === "reveal") { if (tool === "hide") m.hidden[k] = true; else delete m.hidden[k]; return commit(); }
+  if (tool !== "move") { if (tool === "normal") delete m.terrain[k]; else m.terrain[k] = tool; return commit(); }
+  const tokens = mapTokens();
+  const here = tokens.find(t => { const p = m.tokens[t.key]; return p && p.c === c && p.r === r; });
+  if (here && here.key !== mapUi.sel) { mapUi.sel = here.key; return renderMap(); }
+  if (here) { mapUi.sel = null; return renderMap(); }
+  const sel = tokens.find(t => t.key === mapUi.sel);
+  if (!sel) return;
+  const from = m.tokens[sel.key];
+  m.tokens[sel.key] = { c, r };
+  log(from ? `Map: ${sel.name} moves to ${hexLabel(c, r)} (${hexDistance(from, { c, r })} hexes away).` : `Map: ${sel.name} placed at ${hexLabel(c, r)}.`);
+  commit();
+}
+function mapRemove(key) { delete S.map.tokens[key]; mapUi.sel = null; commit(); }
+function mapAll(hide) {
+  S.map.hidden = {};
+  if (hide) for (let r = 0; r < S.map.rows; r++) for (let c = 0; c < S.map.cols; c++) S.map.hidden[hexKey(c, r)] = true;
+  commit();
+}
+function mapClear() {
+  if (!confirm("Clear the map: terrain, hidden hexes and token places?")) return;
+  S.map = freshMap(); mapUi.sel = null; commit();
+}
+/** The players' map: a window the GM shares in the call. It is redrawn from playersMapState() on every change. */
+function openPlayersMap() {
+  if (!playersMapWin || playersMapWin.closed) {
+    playersMapWin = window.open("", "rpgPlayersMap", "width=780,height=640");
+    if (!playersMapWin) { alert("The browser blocked the window: allow pop-ups for this page."); return; }
+    playersMapWin.document.open();
+    playersMapWin.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Map</title>
+      <style>body{ font-family:Georgia,serif; background:#faf7f0; color:#222; margin:16px; } h1{ font-size:20px; margin:0 0 8px; } ul{ padding-left:18px; }</style>
+      </head><body><h1 id="t">Map</h1><div id="m"></div><ul id="k"></ul></body></html>`);
+    playersMapWin.document.close();
+  }
+  updatePlayersMap();
+  playersMapWin.focus();
+}
+function playersMapHtml(st) {
+  return { title: st.title || "Map", svg: mapSvg(st),
+           key: st.tokens.map(t => `<li><b>${esc(t.label)}</b> ${esc(t.name)}${t.dead ? " (dead)" : t.down ? " (down)" : ""}</li>`).join("") +
+             Object.entries(MAP_TERRAIN_NAMES).filter(([k]) => st.hexes.some(h => h.terrain === k))
+               .map(([k, n]) => `<li><span style="display:inline-block;width:14px;height:14px;vertical-align:middle;border:1px solid #999;background:${MAP_FILLS[k]}"></span> ${n}</li>`).join("") };
+}
+function updatePlayersMap() {
+  if (!playersMapWin || playersMapWin.closed) return;
+  const d = playersMapWin.document, h = playersMapHtml(playersMapState());
+  if (!d.getElementById("m")) return;
+  d.getElementById("t").textContent = h.title;
+  d.getElementById("m").innerHTML = h.svg;
+  d.getElementById("k").innerHTML = h.key;
+}
+
 function playersViewHtml() {
   const c = CAMPAIGN(), W = WORLD(), t = today();
   const here = S.camp.at ? locationName(S.camp.at) : "";
@@ -2419,6 +2635,7 @@ function renderAll() {
   renderPeople();
   renderChecks();
   renderCombat();
+  renderMap();
   renderHealing();
   renderCraft();
   renderSession();

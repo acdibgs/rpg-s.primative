@@ -229,6 +229,51 @@ module.exports = [
       ok("progress survives a save and load", html().includes("Ended: success") && sceneHtml(2).includes("done: Success"));`
   },
   {
+    name: "encounter map (v0.17)",
+    code: `
+      renderAll();
+      $("cpPick").value = "lost_hunter"; startCampaign(); S.camp.autoRoll = false; commit();
+      addPregens();
+      const karr = S.party.find(p => p.name === "Karr the Hunter");
+      ok("the map shows a 12 by 10 hex grid", ($("mapSvg").innerHTML.match(/<polygon/g) || []).length === 120);
+      ok("outside combat the party can be placed", $("mapSide").innerHTML.includes("Not on the map") && $("mapSide").innerHTML.includes("Karr the Hunter"));
+      mapSelect("c:" + karr.id); mapClick(2, 2);
+      ok("placing a token logs it", S.map.tokens["c:" + karr.id].c === 2 && S.log[0].text === "Map: Karr the Hunter placed at C3.");
+      mapUi.tool = "impassable"; mapClick(3, 2); mapUi.tool = "difficult"; mapClick(2, 3);
+      ok("terrain is painted", S.map.terrain["3,2"] === "impassable" && S.map.terrain["2,3"] === "difficult");
+      mapUi.tool = "move";
+      ok("the placed token stays selected", mapUi.sel === "c:" + karr.id && $("mapSide").innerHTML.includes("Movement 3"));
+      const reach = hexesWithin({ c: 2, r: 2 }, 3).map(h => h.c + "," + h.r);
+      ok("Movement 3 goes around impassable: E3 in 3 steps, F3 (4 around the wall) not", reach.includes("4,2") && !reach.includes("3,2") && !reach.includes("5,2") && reach.includes("2,5"));
+      ok("hex distance counts steps", hexDistance({ c: 0, r: 0 }, { c: 3, r: 0 }) === 3 && hexDistance({ c: 0, r: 0 }, { c: 1, r: 3 }) === 3);
+      mapClick(5, 2);
+      ok("moving logs the distance", S.log[0].text === "Map: Karr the Hunter moves to F3 (3 hexes away).");
+      sendEncounter("lost_hunter_wolf"); startCombat();
+      const wolf = Object.values(S.combat.units).find(u => u.creatureId === "wolf");
+      ok("in combat the wolf can be placed, Karr keeps his place", $("mapSide").innerHTML.includes("Wolf") && S.map.tokens["c:" + karr.id].c === 5);
+      mapSelect("u:" + wolf.id); mapClick(10, 2);
+      mapSelect("c:" + karr.id);
+      ok("distances and range bands to the wolf (5 hexes: spear reach no, spear throw Normal, range 5)", /Wolf<\\/td><td>5 hexes<\\/td><td class="hint">[^<]*Spear Normal/.test($("mapSide").innerHTML) && !$("mapSide").innerHTML.includes("in reach"));
+      mapUi.tool = "hide"; mapClick(10, 2); mapUi.tool = "move";
+      const st = playersMapState();
+      ok("the players' state shows fog on hidden hexes and no token there", st.hexes.find(h => h.c === 10 && h.r === 2).terrain === "fog" && !st.tokens.some(t => t.name === "Wolf"));
+      ok("the players' state shows Karr and the terrain", st.tokens.some(t => t.name === "Karr the Hunter") && st.hexes.find(h => h.c === 3 && h.r === 2).terrain === "impassable");
+      ok("the players' state carries no health numbers or skills", !/health|skills|tl"|movement/i.test(JSON.stringify(st)));
+      const ph = playersMapHtml(st);
+      ok("the players' map draws without click handlers", ph.svg.startsWith("<svg") && !ph.svg.includes("onclick") && ph.key.includes("Karr the Hunter"));
+      window.open = window.realOpen;   // the runner stubs window.open; this scenario needs the real window
+      openPlayersMap();
+      const pw = playersMapWin, pm = () => pw.document.getElementById("m").innerHTML, pk = () => pw.document.getElementById("k").innerHTML;
+      ok("the players' map window opens with the map and no wolf", pw && pm().includes("<svg") && !pm().includes("Wolf") && !pk().includes("Wolf") && pk().includes("Karr the Hunter"));
+      mapAll(false);
+      ok("the window follows changes: Reveal all shows the wolf there", pk().includes("Wolf") && pm().includes("<title>Wolf</title>"));
+      mapAll(true); mapAll(false);
+      pw.close();
+      ok("Reveal all shows the wolf", playersMapState().tokens.some(t => t.name === "Wolf"));
+      endCombat(); finishCombat();
+      ok("after the fight enemy tokens leave the map, the party stays", !Object.keys(S.map.tokens).some(k => k.startsWith("u:")) && S.map.tokens["c:" + karr.id]);`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

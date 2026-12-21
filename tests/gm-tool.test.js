@@ -54,3 +54,20 @@ test("the players' view never reads GM-only fields (CR-007)", () => {
   // A sign's real cause only when someone in the party found it.
   assert.match(fn, /found \? `[^`]*sg\.realCause/);
 });
+
+test("the players' map is built from revealed hexes only and carries no stats (v0.17)", () => {
+  const src = fs.readFileSync(path.join(__dirname, "../engine/gm.template.html"), "utf8");
+  const start = src.indexOf("function playersMapState()");
+  const fn = src.slice(start, src.indexOf("\nfunction ", start + 1));
+  assert.ok(start > 0 && fn.length > 300, "playersMapState is in the template");
+  // Tokens on hidden hexes are left out, hidden hexes become fog.
+  assert.match(fn, /!m\.hidden\[hexKey\(p\.c, p\.r\)\]/);
+  assert.match(fn, /m\.hidden\[k\] \? "fog"/);
+  // Each token passes only position, label, name, side and down/dead.
+  const pick = fn.match(/\.map\(t => \(\{([^}]*)\}\)\)/);
+  assert.ok(pick, "tokens are mapped field by field");
+  assert.deepEqual(pick[1].split(",").map(x => x.trim().split(":")[0]).sort(), ["c", "dead", "down", "label", "name", "r", "side"]);
+  // The players' window draws only from that state.
+  const upd = src.slice(src.indexOf("function updatePlayersMap()"), src.indexOf("\nfunction ", src.indexOf("function updatePlayersMap()") + 1));
+  assert.match(upd, /playersMapHtml\(playersMapState\(\)\)/);
+});
