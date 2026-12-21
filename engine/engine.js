@@ -394,6 +394,12 @@
       const size = M.blockSize || M.base, blocks = Math.floor(m / size);
       return blocks * per + (m % size ? M.leftover : 0);
     }
+    /** The ground a kind of water ("shallow" or "deep") counts as for a walker, or for an Aquatic creature (core rules, Water). */
+    function waterGround(water, aquatic) {
+      const W = C.movement.water;
+      if (!(water in W) || water === "aquatic") throw new Error("unknown water: " + water);
+      return aquatic ? W.aquatic : W[water];
+    }
 
     // ------------------------------------------------------ crafting
     //
@@ -866,7 +872,7 @@
       expectedDamage, canHurt, healthState, scaledHealth,
       healthEffects, applyDamage, naturalRecovery, resolveFirstAid, firstAid,
       practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession,
-      slotsCarried, loadState, movementFor, terrainMovement,
+      slotsCarried, loadState, movementFor, terrainMovement, waterGround,
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
@@ -878,5 +884,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.10.0" };
+  return { create, seededRng, version: "0.11.0" };
 });

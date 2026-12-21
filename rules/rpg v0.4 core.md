@@ -852,6 +852,19 @@ The hexes above are for Movement 3. For any other Movement, count it in blocks o
 
 Example: a Wolf (Movement 4) crosses 3 hexes of scree (difficult) or 2 of deep snow (extreme). A Wounded character (Movement 2) moves 1 hex on either.
 
+### Water
+
+Water is shallow (calm, up to the waist) or deep (over the head, or fast).
+
+| Water | Walkers | Aquatic creatures |
+| --- | --- | --- |
+| Shallow | Difficult ground | Normal ground |
+| Deep | Extreme ground, and a River Crossing Move roll when entering it (encounters rules) | Normal ground |
+
+An Aquatic creature uses its water Movement (bestiary) when its whole move is in water, and its Movement otherwise.
+
+Example: an Alligator (Movement 2, water Movement 4) swims 4 hexes along a river, or crawls 2 hexes up the bank. A character wades 2 hexes through a shallow ford, or makes the River Crossing roll and moves 1 hex into deep water.
+
 ---
 
 # Encumbrance

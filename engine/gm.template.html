@@ -384,6 +384,8 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
       <option value="difficult">Paint: difficult ground</option>
       <option value="extreme">Paint: extreme ground</option>
       <option value="impassable">Paint: impassable</option>
+      <option value="shallow">Paint: shallow water</option>
+      <option value="deep">Paint: deep water</option>
       <option value="hide">Hide from players</option>
       <option value="reveal">Reveal to players</option>
     </select></label>
@@ -394,7 +396,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
   </div>
   <div class="mapwrap"><div id="mapSvg"></div><div id="mapSide"></div></div>
   <div class="hint">Share the players' map window in your call (screen share): it shows terrain and tokens on revealed hexes only, and follows every change.
-    Blue shading: hidden from players (they see mist). The green area is where the selected token can move this turn (core rules, Terrain): the most severe ground it enters sets the hexes for the whole move, by its Movement (Movement 3: normal 3, difficult 2, extreme 1); impassable hexes need a skill (Climb, Jump).</div>
+    Blue shading: hidden from players (they see mist). The green area is where the selected token can move this turn (core rules, Terrain): the most severe ground it enters sets the hexes for the whole move, by its Movement (Movement 3: normal 3, difficult 2, extreme 1); impassable hexes need a skill (Climb, Jump). Water: shallow is difficult ground and deep is extreme for walkers (entering deep water takes a River Crossing Move roll); for Aquatic creatures water is normal ground, at their water Movement when the whole move is in water.</div>
 </div>
 </section>
 
@@ -1993,8 +1995,8 @@ function plannedAdvance(key) {
  * The players' map is built only from playersMapState() (revealed hexes and the tokens on them), so the same
  * state can later be sent over the network (Route 2) instead of drawn in a local window.
  */
-const MAP_FILLS = { normal: "#f4f1e8", difficult: "#dccb98", extreme: "#b48a52", impassable: "#4b4038", fog: "#b8c2d4" };
-const MAP_TERRAIN_NAMES = { difficult: "Difficult ground", extreme: "Extreme ground", impassable: "Impassable", fog: "Not seen yet" };
+const MAP_FILLS = { normal: "#f4f1e8", difficult: "#dccb98", extreme: "#b48a52", impassable: "#4b4038", shallow: "#b9d9ef", deep: "#4f86c0", fog: "#b8c2d4" };
+const MAP_TERRAIN_NAMES = { difficult: "Difficult ground", extreme: "Extreme ground", impassable: "Impassable", shallow: "Shallow water", deep: "Deep water", fog: "Not seen yet" };
 function freshMap() { return { cols: 12, rows: 10, terrain: {}, hidden: {}, tokens: {} }; }
 const mapUi = { tool: "move", sel: null };
 let playersMapWin = null;
@@ -2011,7 +2013,7 @@ function hexNeighbors(c, r) {
 }
 /** Hexes reachable in n steps, entering only hexes whose terrain is in allowed (default: anything but impassable). */
 function hexesWithin(from, n, allowed) {
-  const ok = k => allowed ? allowed.includes(S.map.terrain[k] || "normal") : S.map.terrain[k] !== "impassable";
+  const ok = typeof allowed === "function" ? allowed : k => allowed ? allowed.includes(S.map.terrain[k] || "normal") : S.map.terrain[k] !== "impassable";
   const seen = { [hexKey(from.c, from.r)]: 0 }, out = [], queue = [from];
   while (queue.length) {
     const h = queue.shift(), d = seen[hexKey(h.c, h.r)];
@@ -2024,13 +2026,22 @@ function hexesWithin(from, n, allowed) {
   }
   return out;
 }
+/** Water hexes, and the ground a hex counts as for a walker or an Aquatic creature (core rules, Terrain > Water). */
+const WATER = ["shallow", "deep"];
+const isWater = k => WATER.includes(S.map.terrain[k]);
+function groundFor(k, aquatic) { const t = S.map.terrain[k] || "normal"; return WATER.includes(t) ? E.waterGround(t, aquatic) : t; }
 /** Where a Movement can go this turn (core rules, Terrain): the most severe ground entered sets the hexes for the
- *  whole move, so it is the union of normal-only, up-to-difficult and up-to-extreme moves. */
-const TERRAIN_STEPS = [["normal"], ["normal", "difficult"], ["normal", "difficult", "extreme"]];
-function hexesReachable(from, movement) {
+ *  whole move, so it is the union of normal-only, up-to-difficult and up-to-extreme moves. An Aquatic token
+ *  (tok.aquatic, tok.waterMovement) also moves its water Movement when the whole move is in water. */
+const GROUNDS = ["normal", "difficult", "extreme"];
+function hexesReachable(from, movement, tok = {}) {
   const out = {};
-  for (const allowed of TERRAIN_STEPS)
-    for (const h of hexesWithin(from, E.terrainMovement(movement, allowed[allowed.length - 1]), allowed)) out[hexKey(h.c, h.r)] = h;
+  GROUNDS.forEach((g, i) => {
+    const ok = k => { const j = GROUNDS.indexOf(groundFor(k, tok.aquatic)); return j >= 0 && j <= i; };
+    for (const h of hexesWithin(from, E.terrainMovement(movement, g), ok)) out[hexKey(h.c, h.r)] = h;
+  });
+  if (tok.aquatic && tok.waterMovement && isWater(hexKey(from.c, from.r)))
+    for (const h of hexesWithin(from, tok.waterMovement, isWater)) out[hexKey(h.c, h.r)] = h;
   return Object.values(out);
 }
 /** Everyone who can stand on the map: the running combat's units, or else the party. */
@@ -2046,7 +2057,9 @@ function mapTokens() {
       if (u.ref) { const ch = charById(u.ref); if (ch) out.push(charToken(ch)); continue; }
       const h = health(u), cr = u.creatureId && creatureById(u.creatureId);
       const mv = E.movementFor({ base: cr ? cr.movement : BASE_MOVE, health: h.health, maxHealth: h.maxHealth });
-      out.push({ key: "u:" + u.id, name: u.name, side: "enemy", down: h.health <= 0, dead: h.dead || !!u.fled, movement: mv.movement,
+      const aquatic = (u.traits || []).includes("aquatic");
+      const waterMovement = aquatic && cr && cr.waterMovement ? E.movementFor({ base: cr.waterMovement, health: h.health, maxHealth: h.maxHealth }).movement : 0;
+      out.push({ key: "u:" + u.id, name: u.name, side: "enemy", down: h.health <= 0, dead: h.dead || !!u.fled, movement: mv.movement, aquatic, waterMovement,
                  weapons: cr ? [{ label: attackName(u), mode: "melee", reach: cr.reach || 1 }] : (u.weapons || []).map(w => ({ ...w, ...CAT[w.value.split(":")[0]] })) });
     }
   } else for (const ch of S.party.filter(x => !x.dead)) out.push(charToken(ch));
@@ -2110,7 +2123,7 @@ function renderMap() {
   for (const k of Object.keys(m.hidden)) marks[k] = "rgba(110,130,175,0.5)";
   const sel = tokens.find(t => t.key === mapUi.sel), at = sel && m.tokens[sel.key];
   const turnKey = turnTokenKey(), mayMove = !turnKey || !at || sel.key === turnKey;
-  if (at && !sel.dead && !sel.down && mayMove) for (const h of hexesReachable(at, sel.movement)) { const k = hexKey(h.c, h.r); marks[k] = m.hidden[k] ? "rgba(70,130,120,0.55)" : "rgba(56,161,105,0.3)"; }
+  if (at && !sel.dead && !sel.down && mayMove) for (const h of hexesReachable(at, sel.movement, sel)) { const k = hexKey(h.c, h.r); marks[k] = m.hidden[k] ? "rgba(70,130,120,0.55)" : "rgba(56,161,105,0.3)"; }
   const placed = tokens.filter(t => m.tokens[t.key]).map(t => ({ ...m.tokens[t.key], label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead, selected: t.key === mapUi.sel }));
   $("mapSvg").innerHTML = mapSvg({ cols: m.cols, rows: m.rows, hexes, tokens: placed }, { click: "mapClick", marks });
   // Side: tokens to place, and the selected token's distances
@@ -2118,7 +2131,8 @@ function renderMap() {
   let side = unplaced.length ? `<div><span class="hint">Not on the map:</span> ${unplaced.map(t => `<button class="small${t.key === mapUi.sel ? " green" : ""}" onclick="mapSelect('${t.key}')">${esc(t.name)}</button>`).join(" ")}</div>` : "";
   if (sel) {
     side += `<h3>${esc(sel.name)}${at ? " at " + hexLabel(at.c, at.r) : ""}</h3>` +
-      `<div>Movement ${sel.movement}${sel.down ? " (cannot move)" : `: ${sel.movement} hexes on normal ground, ${E.terrainMovement(sel.movement, "difficult")} difficult, ${E.terrainMovement(sel.movement, "extreme")} extreme`}</div>`;
+      `<div>Movement ${sel.movement}${sel.down ? " (cannot move)" : `: ${sel.movement} hexes on normal ground, ${E.terrainMovement(sel.movement, "difficult")} difficult, ${E.terrainMovement(sel.movement, "extreme")} extreme`}</div>` +
+      (sel.down ? "" : sel.aquatic ? `<div>Aquatic: water is normal ground${sel.waterMovement ? `; ${sel.waterMovement} hexes when the whole move is in water` : ""}.</div>` : `<div class="hint">Shallow water counts as difficult ground, deep water as extreme (and a River Crossing Move roll to enter it).</div>`);
     if (at) {
       const others = tokens.filter(t => t.key !== sel.key && m.tokens[t.key]);
       const melee = sel.weapons.filter(w => w.mode === "melee"), ranged = sel.weapons.filter(w => w.mode === "ranged" && w.range);
@@ -2150,7 +2164,8 @@ function mapClick(c, r) {
   const from = m.tokens[sel.key], turnKey = turnTokenKey();
   if (from && turnKey && sel.key !== turnKey) return renderMap();   // in combat only the unit whose turn it is moves (placing is always allowed)
   m.tokens[sel.key] = { c, r };
-  log(from ? `Map: ${sel.name} moves to ${hexLabel(c, r)} (${hexDistance(from, { c, r })} hexes away).` : `Map: ${sel.name} placed at ${hexLabel(c, r)}.`);
+  const intoDeep = from && !sel.aquatic && m.terrain[k] === "deep" && m.terrain[hexKey(from.c, from.r)] !== "deep";
+  log(from ? `Map: ${sel.name} moves to ${hexLabel(c, r)} (${hexDistance(from, { c, r })} hexes away).${intoDeep ? " Deep water: River Crossing Move roll (calm or swollen, encounters rules)." : ""}` : `Map: ${sel.name} placed at ${hexLabel(c, r)}.`);
   commit();
 }
 function mapRemove(key) { delete S.map.tokens[key]; mapUi.sel = null; commit(); }

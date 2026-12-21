@@ -324,6 +324,42 @@ module.exports = [
       ok("outside combat any token moves again", (mapSelect("c:p2"), mapClick(4, 4), S.map.tokens["c:p2"].c === 4));`
   },
   {
+    name: "water on the map (v0.20)",
+    code: `
+      S.party.push(npcFromTemplate("warrior", "Brak", "p1", "expert"));
+      commit();
+      // A river: column E (c 4) deep, columns D and F (c 3, 5) shallow, rows 1-10.
+      for (let r = 0; r < 10; r++) { S.map.terrain["4," + r] = "deep"; S.map.terrain["3," + r] = "shallow"; S.map.terrain["5," + r] = "shallow"; }
+      commit();
+      ok("the map paints water", $("mapSvg").innerHTML.includes("#4f86c0") && $("mapSvg").innerHTML.includes("#b9d9ef"));
+      const far = (from, hs) => Math.max(0, ...hs.map(h => hexDistance(from, h)));
+      const keys = (from, m) => hexesReachable(from, m).map(h => h.c + "," + h.r);
+      const wade = keys({ c: 3, r: 0 }, 3);
+      ok("a walker wades 2 hexes along shallow water (difficult), not 3", wade.includes("3,2") && !wade.includes("3,3"));
+      const swim = keys({ c: 4, r: 0 }, 3);
+      ok("a walker goes 1 hex into deep water (extreme), not 2", swim.includes("4,1") && !swim.includes("4,2"));
+      ok("from the bank a walker reaches the shallows but not the deep channel beyond", keys({ c: 2, r: 4 }, 3).includes("3,4") && !keys({ c: 2, r: 4 }, 3).includes("4,4"));
+      $("cbCreature").value = "alligator"; addEnemy(); startCombat();
+      const g = Object.values(S.combat.units).find(u => u.creatureId === "alligator"), gt = mapTokens().find(t => t.key === "u:" + g.id);
+      ok("the alligator token is Aquatic with water Movement 4, Movement 2", gt.aquatic && gt.waterMovement === 4 && gt.movement === 2);
+      const along = hexesReachable({ c: 4, r: 0 }, gt.movement, gt);
+      ok("in water the alligator swims 4 hexes along the river", along.some(h => h.c === 4 && h.r === 4) && !along.some(h => h.r === 5));
+      const bank = hexesReachable({ c: 7, r: 4 }, gt.movement, gt);
+      ok("on land the alligator crawls 2 hexes, water counting as normal ground", far({ c: 7, r: 4 }, bank) === 2 && bank.some(h => h.c === 5 && h.r === 4));
+      ok("a walker's area does not treat water as normal", !hexesReachable({ c: 7, r: 4 }, 2).some(h => h.c === 5 && h.r === 4));
+      const order = S.combat.order, gi = order.indexOf(g.id), bi = order.findIndex(id => S.combat.units[id].ref === "p1");
+      S.combat.turn = bi; selectTurnDefaults(); commit();
+      mapSelect("c:p1"); mapClick(5, 4);
+      mapClick(4, 4);
+      ok("a walker entering deep water is told to make the River Crossing roll", S.log[0].text.includes("moves to E5") && S.log[0].text.includes("River Crossing Move roll"));
+      S.combat.turn = gi; selectTurnDefaults(); commit();
+      mapSelect("u:" + g.id); mapClick(4, 0); mapClick(4, 3);
+      ok("an Aquatic creature entering deep water gets no roll", S.log[0].text.includes("moves to E4") && !S.log[0].text.includes("River Crossing"));
+      ok("the side panel gives the alligator's water Movement", $("mapSide").innerHTML.includes("4 hexes when the whole move is in water"));
+      const st = playersMapState();
+      ok("players see the water", st.hexes.some(h => h.terrain === "deep") && playersMapHtml(st).key.includes("Deep water"));`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

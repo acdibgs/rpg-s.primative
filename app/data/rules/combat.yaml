@@ -57,6 +57,15 @@ movement:
     impassable: needsSkill   # e.g. Climb or Jump
   blockSize: 3
   leftover: 1
+  # Water (core rules, Terrain > Water): the ground each kind of water counts
+  # as. Aquatic creatures treat all water as normal ground, at their
+  # waterMovement when the whole move is in water. Entering deep water takes a
+  # River Crossing Move roll (one of deepWaterHazards, encounters rules).
+  water:
+    shallow: difficult
+    deep: extreme
+    aquatic: normal
+  deepWaterHazards: [calm_river_crossing, swollen_river_crossing]
 
 reach:
   1: Adjacent hex only (club, improvised weapon, unarmed)

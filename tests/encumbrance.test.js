@@ -74,3 +74,20 @@ test("terrain movement follows the core rules table (Other Movement)", () => {
   assert.equal(engine.terrainMovement(9, "extreme"), 3);
   assert.throws(() => engine.terrainMovement(3, "swamp"));
 });
+
+test("water counts as the ground in the core rules (Terrain > Water)", () => {
+  const md = fs.readFileSync(path.join(__dirname, "../rules/rpg v0.4 core.md"), "utf8").replace(/\r\n/g, "\n");
+  const part = md.slice(md.indexOf("### Water"), md.indexOf("# Encumbrance"));
+  for (const water of ["shallow", "deep"]) {
+    const row = part.match(new RegExp(`^\\| ${water[0].toUpperCase() + water.slice(1)} \\| (\\w+) ground[^|]*\\| (\\w+) ground \\|$`, "m"));
+    assert.ok(row, `the ${water} row is in the table`);
+    assert.equal(engine.waterGround(water, false), row[1].toLowerCase(), `${water} water for walkers`);
+    assert.equal(engine.waterGround(water, true), row[2].toLowerCase(), `${water} water for Aquatic creatures`);
+  }
+  assert.throws(() => engine.waterGround("swamp"));
+  assert.throws(() => engine.waterGround("aquatic"));
+  const hazards = require("js-yaml").load(fs.readFileSync(path.join(__dirname, "../app/data/hazards/hazards.yaml"), "utf8"));
+  const combat = require("js-yaml").load(fs.readFileSync(path.join(__dirname, "../app/data/rules/combat.yaml"), "utf8"));
+  const ids = hazards.hazards.map(h => h.id);
+  for (const id of combat.movement.deepWaterHazards) assert.ok(ids.includes(id), `deep water hazard ${id} exists`);
+});
