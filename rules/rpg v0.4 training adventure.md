@@ -2,154 +2,81 @@
 
 ## The Situation
 
-A young hunter named Tarr left the settlement yesterday and never returned.
+A young hunter named Tarr left the settlement yesterday and never returned. His mother fears he may be injured, lost, or trapped somewhere near the river. You have been asked to find him and bring him home before darkness arrives.
 
-His mother fears he may be injured, lost, or trapped somewhere near the river.
+**Your goal:** find Tarr and bring him home. Work together. There is usually more than one solution.
 
-You have been asked to find him and bring him home before darkness arrives.
+## How to Play
 
----
+Tell the GM what you want to do. When the outcome is uncertain, the GM names a skill and you roll.
 
-## What You Need to Know
+1. Roll d100.
+2. Equal to or under your skill is a success; over it is a failure.
+3. The margin (how far under or over) sets how well or how badly it went.
 
-### Making Skill Rolls
+Example: Track 35. A roll of 22 succeeds by 13, a Good Success. A roll of 61 fails by 26, a Failure.
 
-1. Choose a skill.
-2. Roll d100.
-3. Roll equal to or below your skill.
-4. Lower rolls are usually better.
+| Margin | Success | Failure |
+| --- | --- | --- |
+| 0–9 | Basic | Minor |
+| 10–29 | Good | Failure |
+| 30–49 | Great | Major |
+| 50+ | Exceptional | Critical |
 
-Example:
+**Difficulty.** The GM may make a roll Easy (+20 to your skill), Difficult (−20) or Extreme (−40). Only the hardest one counts.
 
-Track 35
+**Surroundings.** Good conditions can raise a success by a tier, and bad ones can lower it. A Basic success pushed lower becomes a failure. A failure stays a failure.
 
-Roll 22 = Success
+**Tools and aids.** The right kit or a clever aid helps. A log, rope or raft makes a river one step easier.
 
-Roll 61 = Failure
+**Noticing.** There's no perception roll. You notice what any sensible person would. You roll only to read or understand what you find, such as tracks (Track), weather (Survival) or an injury (First Aid).
 
----
-
-### Success Levels
-
-| Margin | Result |
-|----------|----------|
-| 0–9 | Basic Success |
-| 10–29 | Good Success |
-| 30–49 | Great Success |
-| 50+ | Exceptional Success |
-
----
-
-### Failure Levels
-
-| Margin | Result |
-|----------|----------|
-| 0–9 | Minor Failure |
-| 10–29 | Failure |
-| 30–49 | Major Failure |
-| 50+ | Critical Failure |
-
----
-
-### Combat
-
-When attacking:
-
-- Strike = melee
-- Throw = ranged
-
-Better successes deal more damage.
-
-Not every challenge requires combat.
-
-Running, negotiating, hiding, tracking, intimidating, and problem-solving are often safer.
-
----
+**More than one way.** Running, hiding, talking, tracking and scaring something off are often safer than a fight.
 
 ## Characters
 
-### Karr the Hunter
+Each player takes one character. Every character has Health 20. A skill not listed is 0.
 
-Health 20 | Armor 1
+| Character | Armor | Skills | Gear |
+| --- | --- | --- | --- |
+| Karr the Hunter | 1 | Track 30, Survival 25, Throw 25, Sneak 20, Strike 15, Dodge 15 | Spear, Hunting Kit, Survival Kit, Hide Armor |
+| Nara the Scout | 1 | Move 25, Climb 25, Jump 20, Sneak 20, Track 15, Throw 15 | Bow, Tracking Kit, Survival Kit, Hide Armor |
+| Dren the Warrior | 2 | Strike 30, Dodge 25, Move 25, Intimidate 20, Survival 15 | Club, Spear, Thick Hide Armor |
+| Sela the Healer | 1 | First Aid 30, Survival 25, Persuade 20, Craft 20, Move 15 | Staff, Medical Kit, Survival Kit, Hide Armor |
 
-Track 30  
-Survival 25  
-Throw 25  
-Sneak 20  
-Strike 15  
-Dodge 15
+| Weapon | Damage | Use |
+| --- | --- | --- |
+| Club | 6 | Strike (melee) |
+| Spear | 5 | Strike, with reach, or Throw (range 5) |
+| Bow | 5 | Throw (range 10) |
+| Staff | 4 | Strike, with reach |
 
-Equipment:
-- Spear
-- Hunting Kit
-- Survival Kit
-- Hide Armor
+- **Hunting Kit:** +1 tier when harvesting animals.
+- **Survival Kit:** makes one Survival penalty one step easier.
+- **Tracking Kit:** ignore one bad condition that affects Track.
+- **Medical Kit:** +1 tier on a successful First Aid roll.
 
----
+## Fights, Injury and Healing
 
-### Nara the Scout
+**Turn order.** At the start of a fight, everyone rolls d100. The lowest roll goes first, and the order stays fixed. On your turn you get one move and one action.
 
-Health 20 | Armor 1
+**Attacking.** Roll Strike up close or Throw at range. Only you roll. A skilled defender lowers your result by a tier or more; below Basic, it's a miss.
 
-Move 25  
-Climb 25  
-Jump 20  
-Sneak 20  
-Track 15  
-Throw 15
+**Damage.** Weapon damage, plus 1 for a Good, 2 for a Great or 3 for an Exceptional success. Subtract the target's Armor (never below 0).
 
-Equipment:
-- Bow
-- Tracking Kit
-- Survival Kit
-- Hide Armor
+| Health | State | Effect |
+| --- | --- | --- |
+| 16–20 | Healthy | none |
+| 11–15 | Hurt | none |
+| 6–10 | Wounded | lose 1 Movement |
+| 1–5 | Critical | each turn, a move or an action, not both |
+| 0 | Incapacitated | can't act; any more damage kills |
 
----
+**First Aid.** Once a day per patient, roll First Aid. A success heals 1 (Basic), 2 (Good), 3 (Great) or 4 (Exceptional). A failure uses up that day's try. Someone at 0 needs a successful First Aid before rest can help.
 
-### Dren the Warrior
-
-Health 20 | Armor 2
-
-Strike 30  
-Dodge 25  
-Move 25  
-Intimidate 20  
-Survival 15
-
-Equipment:
-- Club
-- Spear
-- Thick Hide Armor
+**Rest.** A full rest heals 5.
 
 ---
-
-### Sela the Healer
-
-Health 20 | Armor 1
-
-First Aid 30  
-Survival 25  
-Persuade 20  
-Craft 20  
-Move 15
-
-Equipment:
-- Staff
-- Medical Kit
-- Survival Kit
-- Hide Armor
-
----
-
-## Goal
-
-Find Tarr.
-
-Bring him home.
-
-Work together.
-
-There is usually more than one solution.
 
 # The Lost Hunter - GM Quick Reference
 

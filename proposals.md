@@ -24,11 +24,12 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-21
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: replace the players' part of `rules/rpg v0.4 training adventure.md` (everything before "# The Lost Hunter - GM Quick Reference") with the handout below (Ben chose this over a separate file). It keeps the situation, goal, roll and tier tables, and characters, and adds what a first-time player needs at the table that the current part leaves out: difficulty, surroundings (tier modifiers), aids, noticing (Observation), weapon damage, kit effects, turn order, attacks against resistance, damage minus armor, health states, First Aid and rest. All of it is taken from core.md, encounters.md and the equipment data; no new rules. Content made it as a printable doc for the Lost Hunter playtest.
 - Why: the playtest players need one sheet that covers everything the five scenes ask of them, and one source in the repo keeps it from drifting.
 - Rules: none new. If any line misstates a rule, the rules side's wording wins.
 - Touches: `rules/rpg v0.4 training adventure.md` (players' part only); possibly `app/data/adventures/lost_hunter.yaml` if anything there is checked against that part.
+- Decision: 2026-12-21, Accepted with two additions (Ben). Every rule line checked against core.md and the equipment data. Added so a success that drops below Basic is not missed: Surroundings "A Basic success pushed lower becomes a failure." Attacking "; below Basic, it's a miss." Applied by the rules side: the players' part of rules/rpg v0.4 training adventure.md is replaced (CRLF kept). Update 2026-12-21: done.
 
 Proposed text:
 
