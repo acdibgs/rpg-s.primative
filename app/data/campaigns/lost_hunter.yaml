@@ -24,7 +24,6 @@ days:
     text: >-
       Tarr's mother comes to the characters: Tarr went hunting near the river
       yesterday and never returned. Bring him home before dark.
-    thread: find_tarr
     location: settlement
 
 threads:
@@ -41,7 +40,7 @@ threads:
     steps:
       - { at: 1, text: Time lost; the afternoon wears on }
       - { at: 2, text: Time lost again; dusk is near }
-      - { at: 3, text: Darkness arrives before the characters reach Tarr }
+      - { at: 3, text: "Darkness falls before the characters reach Tarr. Going on in the dark is risky; waiting for dawn leaves Tarr a cold night alone" }
     adventure: lost_hunter
     npcs: [tarrs_mother, tarr]
     locations: [settlement, wet_woods, river, rocky_rise]
