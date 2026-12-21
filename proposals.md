@@ -20,6 +20,100 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-013: Fuller players' handout in the training adventure
+
+- Date: 2026-12-21
+- From: content
+- Status: Open
+- Asked: replace the players' part of `rules/rpg v0.4 training adventure.md` (everything before "# The Lost Hunter - GM Quick Reference") with the handout below (Ben chose this over a separate file). It keeps the situation, goal, roll and tier tables, and characters, and adds what a first-time player needs at the table that the current part leaves out: difficulty, surroundings (tier modifiers), aids, noticing (Observation), weapon damage, kit effects, turn order, attacks against resistance, damage minus armor, health states, First Aid and rest. All of it is taken from core.md, encounters.md and the equipment data; no new rules. Content made it as a printable doc for the Lost Hunter playtest.
+- Why: the playtest players need one sheet that covers everything the five scenes ask of them, and one source in the repo keeps it from drifting.
+- Rules: none new. If any line misstates a rule, the rules side's wording wins.
+- Touches: `rules/rpg v0.4 training adventure.md` (players' part only); possibly `app/data/adventures/lost_hunter.yaml` if anything there is checked against that part.
+
+Proposed text:
+
+````markdown
+# The Lost Hunter (players)
+
+## The Situation
+
+A young hunter named Tarr left the settlement yesterday and never returned. His mother fears he may be injured, lost, or trapped somewhere near the river. You have been asked to find him and bring him home before darkness arrives.
+
+**Your goal:** find Tarr and bring him home. Work together. There is usually more than one solution.
+
+## How to Play
+
+Tell the GM what you want to do. When the outcome is uncertain, the GM names a skill and you roll.
+
+1. Roll d100.
+2. Equal to or under your skill is a success; over it is a failure.
+3. The margin (how far under or over) sets how well or how badly it went.
+
+Example: Track 35. A roll of 22 succeeds by 13, a Good Success. A roll of 61 fails by 26, a Failure.
+
+| Margin | Success | Failure |
+| --- | --- | --- |
+| 0–9 | Basic | Minor |
+| 10–29 | Good | Failure |
+| 30–49 | Great | Major |
+| 50+ | Exceptional | Critical |
+
+**Difficulty.** The GM may make a roll Easy (+20 to your skill), Difficult (−20) or Extreme (−40). Only the hardest one counts.
+
+**Surroundings.** Good conditions can raise a success by a tier, and bad ones can lower it. A failure stays a failure.
+
+**Tools and aids.** The right kit or a clever aid helps. A log, rope or raft makes a river one step easier.
+
+**Noticing.** There's no perception roll. You notice what any sensible person would. You roll only to read or understand what you find, such as tracks (Track), weather (Survival) or an injury (First Aid).
+
+**More than one way.** Running, hiding, talking, tracking and scaring something off are often safer than a fight.
+
+## Characters
+
+Each player takes one character. Every character has Health 20. A skill not listed is 0.
+
+| Character | Armor | Skills | Gear |
+| --- | --- | --- | --- |
+| Karr the Hunter | 1 | Track 30, Survival 25, Throw 25, Sneak 20, Strike 15, Dodge 15 | Spear, Hunting Kit, Survival Kit, Hide Armor |
+| Nara the Scout | 1 | Move 25, Climb 25, Jump 20, Sneak 20, Track 15, Throw 15 | Bow, Tracking Kit, Survival Kit, Hide Armor |
+| Dren the Warrior | 2 | Strike 30, Dodge 25, Move 25, Intimidate 20, Survival 15 | Club, Spear, Thick Hide Armor |
+| Sela the Healer | 1 | First Aid 30, Survival 25, Persuade 20, Craft 20, Move 15 | Staff, Medical Kit, Survival Kit, Hide Armor |
+
+| Weapon | Damage | Use |
+| --- | --- | --- |
+| Club | 6 | Strike (melee) |
+| Spear | 5 | Strike, with reach, or Throw (range 5) |
+| Bow | 5 | Throw (range 10) |
+| Staff | 4 | Strike, with reach |
+
+- **Hunting Kit:** +1 tier when harvesting animals.
+- **Survival Kit:** makes one Survival penalty one step easier.
+- **Tracking Kit:** ignore one bad condition that affects Track.
+- **Medical Kit:** +1 tier on a successful First Aid roll.
+
+## Fights, Injury and Healing
+
+**Turn order.** At the start of a fight, everyone rolls d100. The lowest roll goes first, and the order stays fixed. On your turn you get one move and one action.
+
+**Attacking.** Roll Strike up close or Throw at range. Only you roll. A skilled defender lowers your result by a tier or more.
+
+**Damage.** Weapon damage, plus 1 for a Good, 2 for a Great or 3 for an Exceptional success. Subtract the target's Armor (never below 0).
+
+| Health | State | Effect |
+| --- | --- | --- |
+| 16–20 | Healthy | none |
+| 11–15 | Hurt | none |
+| 6–10 | Wounded | lose 1 Movement |
+| 1–5 | Critical | each turn, a move or an action, not both |
+| 0 | Incapacitated | can't act; any more damage kills |
+
+**First Aid.** Once a day per patient, roll First Aid. A success heals 1 (Basic), 2 (Good), 3 (Great) or 4 (Exceptional). A failure uses up that day's try. Someone at 0 needs a successful First Aid before rest can help.
+
+**Rest.** A full rest heals 5.
+````
+
+---
+
 ## CR-012: Adventure scenes at the table (Lost Hunter dry run)
 
 - Date: 2026-12-21
