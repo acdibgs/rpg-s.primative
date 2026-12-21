@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-21 | C | proposals.md | CR-012 in proposals.md (adventure scenes at the table) | |
 | 2026-12-21 | U | app/data/campaigns/lost_hunter.yaml | Day 1 no longer names the thread (it starts discovered); darkness step says what it means at the table | |
 | 2026-12-20 | C | app/data/campaigns/lost_hunter.yaml | Written by the rules session at Ben's request: the training adventure as a one-day campaign (thread clock = time lost before dark; Tarr and his mother; four places). Content may edit it like any campaign | rules side |
 | 2026-12-20 | U | app/data/campaigns/the_crossing.yaml | Encounter gate: raids wait for the Riders clock 1, signs instead | CR-011 |

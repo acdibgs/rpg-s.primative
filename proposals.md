@@ -20,6 +20,26 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-012: Adventure scenes at the table (Lost Hunter dry run)
+
+- Date: 2026-12-21
+- From: content
+- Status: Open
+- Asked: from a dry run of "Training: The Lost Hunter" in GM tool v0.13, played as a new GM with the pre-generated characters. No errors; these would make it easier to run:
+  1. Practice: scene buttons don't start a new tool scene, so from Scene 2 on checks say "no Practice: already earned in Track this scene". A scene's buttons (or a "Start this scene" button) could start that scene.
+  2. Who: the first scene check defaults to "(no one: type the skill value)", later ones to the last character used. Default to the party member with the best value in that skill.
+  3. Scene 4: Strike and Throw are plain Normal checks that ignore the wolf's Dodge 40. Point attack skills at Combat (Send to Combat) rather than a bare check.
+  4. Scene 3: "Move (Difficult)" sits beside the hazard button, which has the aid box. One route (the hazard, with aid) would be clearer.
+  5. Harvest line: name its skills (Track or Survival, from `harvest.skills`). Show the conclusion and follow-up hooks somewhere for the GM (e.g. after the last scene).
+  6. Location: scene buttons don't move the party, so the players' view keeps "The party is at The settlement". Scenes could carry a location (wet_woods, river, rocky_rise) with a Party here button.
+  7. Adventure data wording (rules side's files): Scene 1 note "The GM quick reference gives Easy or Normal difficulty" reads as a source note; suggest "Easy or Normal: the GM's choice." training adventure.md disagrees with itself: Scene 1 success "Find the trail quickly" vs "Learn Tarr's route", failure "Search starts late" vs "Lose time"; Scene 2 Great "Determine injury location" vs "Learn what injured him". Please pick one wording each (content suggests the Quick Reference's "Lose time" for Scene 1 failure, so it matches the clock).
+  Content has already removed the thread from day 1 in lost_hunter.yaml (it starts discovered) and reworded the darkness step.
+- Why: the training adventure is a new GM's first session; the tool should lead them through it without knowing the tool's scene and Who conventions.
+- Rules: none.
+- Touches: `engine/gm.template.html`, `tests/gm-tool.test.js`, possibly `app/data/adventures/lost_hunter.yaml`, its schema and `rules/rpg v0.4 training adventure.md`, the next GM tool version.
+
+---
+
 ## CR-011: Raids wait for the Riders arc in a campaign
 
 - Date: 2026-12-20
