@@ -2089,10 +2089,10 @@ function groundFor(k, aquatic) { const t = S.map.terrain[k] || "normal"; return 
  *  whole move, so it is the union of normal-only, up-to-difficult and up-to-extreme moves. An Aquatic token
  *  (tok.aquatic, tok.waterMovement) also moves its water Movement when the whole move is in water. */
 const GROUNDS = ["normal", "difficult", "extreme"];
-function hexesReachable(from, movement, tok = {}) {
+function hexesReachable(from, movement, tok = {}, skip) {
   const out = {};
   GROUNDS.forEach((g, i) => {
-    const ok = k => { const j = GROUNDS.indexOf(groundFor(k, tok.aquatic)); return j >= 0 && j <= i; };
+    const ok = k => { if (skip && skip(k)) return false; const j = GROUNDS.indexOf(groundFor(k, tok.aquatic)); return j >= 0 && j <= i; };
     for (const h of hexesWithin(from, E.terrainMovement(movement, g), ok)) out[hexKey(h.c, h.r)] = h;
   });
   if (tok.aquatic && tok.waterMovement && isWater(hexKey(from.c, from.r)))
@@ -2226,13 +2226,24 @@ function mapClick(c, r) {
     mapUi.pending = { key: sel.key, c, r };
     return renderMap();
   }
-  mapMoveToken(sel, c, r, "");
+  mapMoveToken(sel, c, r, "", !!turnKey);
 }
-function mapMoveToken(sel, c, r, note) {
-  const m = S.map, k = hexKey(c, r), from = m.tokens[sel.key];
+/** Does a walker's move from -> to have to enter deep water (core rules, Water: a River Crossing Move roll)?
+ *  Yes if it ends in deep water, or if no way avoiding deep water gets there: within its Movement for a combat
+ *  move (limited), or at any length outside combat and for Move anyway. Starting in deep water: already in it. */
+function moveEntersDeep(sel, from, to, limited) {
+  const m = S.map, deep = k => m.terrain[k] === "deep";
+  if (!from || sel.aquatic || deep(hexKey(from.c, from.r))) return false;
+  if (deep(hexKey(to.c, to.r))) return true;
+  const ways = limited ? hexesReachable(from, sel.movement, sel, deep)
+                       : hexesWithin(from, m.cols * m.rows, k => !deep(k) && m.terrain[k] !== "impassable");
+  return !ways.some(h => h.c === to.c && h.r === to.r);
+}
+function mapMoveToken(sel, c, r, note, limited) {
+  const m = S.map, from = m.tokens[sel.key];
+  const intoDeep = moveEntersDeep(sel, from, { c, r }, limited);
   m.tokens[sel.key] = { c, r };
   mapUi.pending = null;
-  const intoDeep = from && !sel.aquatic && m.terrain[k] === "deep" && m.terrain[hexKey(from.c, from.r)] !== "deep";
   log(from ? `Map: ${sel.name} moves to ${hexLabel(c, r)} (${hexDistance(from, { c, r })} hexes away).${note}${intoDeep ? " Deep water: River Crossing Move roll (calm or swollen, encounters rules)." : ""}` : `Map: ${sel.name} placed at ${hexLabel(c, r)}.`);
   commit();
 }

@@ -446,6 +446,44 @@ module.exports = [
       ok("no picker for a hostile Warrior", $("cbNpcSpec").style.display === "none");`
   },
   {
+    name: "deep water crossings follow the path (v0.24)",
+    code: `
+      S.party.push(npcFromTemplate("warrior", "Brak", "p1", "expert"));
+      commit();
+      // A river down the map: D shallow, E deep, F shallow (columns 3-5), every row.
+      const river = () => { S.map.terrain = {}; for (let r = 0; r < 10; r++) { S.map.terrain["3," + r] = "shallow"; S.map.terrain["4," + r] = "deep"; S.map.terrain["5," + r] = "shallow"; } commit(); };
+      river();
+      const roll = () => S.log[0].text.includes("River Crossing Move roll");
+      mapSelect("c:p1"); mapClick(1, 4);
+      mapClick(7, 4);
+      ok("outside combat, crossing the river to the far bank reminds of the roll", S.log[0].text.includes("moves to H5") && roll());
+      mapClick(8, 6);
+      ok("a move on the far bank does not", !roll());
+      mapClick(3, 6);
+      ok("wading into the near shallows from the far side crosses deep water: reminder", roll());
+      S.map.terrain["4,9"] = "shallow"; commit();   // a ford at E10
+      mapClick(7, 4);
+      ok("with a ford, a crossing that can avoid deep water gets no reminder", !roll());
+      river();
+      mapClick(1, 4);
+      ok("starting on the far bank, crossing back reminds too", roll());
+      // In combat: Movement 7 (extreme 3) crosses the channel in one move; Movement 3 cannot.
+      charById("p1").movement = 7;
+      $("cbCreature").value = "wolf"; addEnemy(); startCombat();
+      const c = S.combat, b = Object.keys(c.units).find(id => c.units[id].ref === "p1");
+      c.turn = c.order.indexOf(b); selectTurnDefaults(); commit();
+      mapSelect("c:p1"); mapSelect("c:p1");
+      mapClick(2, 4);
+      ok("a combat move on dry land: no reminder", S.map.tokens["c:p1"].c === 2 && !roll());
+      mapClick(5, 4);
+      ok("Movement 7 crosses D, E, F in one combat move, with the reminder", S.map.tokens["c:p1"].c === 5 && roll());
+      charById("p1").movement = 3; commit();
+      mapClick(2, 4);
+      ok("Movement 3 cannot cross in one combat move (refused)", S.map.tokens["c:p1"].c === 5 && mapUi.pending);
+      mapMoveAnyway();
+      ok("Move anyway across the river reminds of the roll", S.map.tokens["c:p1"].c === 2 && roll() && S.log[0].text.includes("Move anyway"));`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
