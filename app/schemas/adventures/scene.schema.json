@@ -22,6 +22,7 @@
       "additionalProperties": { "type": "string" }
     },
     "notes": { "type": "string" },
+    "losesTime": { "description": "A failure here can cost time. The GM tool shows a Lose time button that advances the clock of the thread running the adventure by 1.", "type": "boolean" },
     "location": { "description": "Where the scene takes place: a location id of the campaign that runs the adventure. The GM tool's Start this scene moves the party there; npm run check verifies it exists in every campaign whose thread uses the adventure.", "type": "string" }
   }
 }

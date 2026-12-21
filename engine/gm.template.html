@@ -1488,8 +1488,11 @@ function adventureBlock(t) {
       current ? "<b>Current scene</b>" : `<button class="small green" onclick="startAdventureScene('${a.id}', '${sc.id}')">Start this scene${place ? " (party to " + esc(place.name) + ")" : ""}</button>`,
       ...(sc.primarySkills || []).filter(sk => !covered.has(sk)).map(sk => `<button class="small" onclick="sendCheck('${sk}', '${diff}', 0, true)">${esc(skillName(sk))} (${esc(cap(diff))})</button>`),
       ...hazards.map(h => `<button class="small" onclick="sendHazard('${h}')">${esc(E.hazard(h).name)}</button>`),
-      ...encounters.map(e => `<button class="small red" onclick="sendEncounter('${e}')">${esc(encounterById(e).name)} to Combat</button>`)
-    ].join(" ");
+      ...encounters.map(e => `<button class="small red" onclick="sendEncounter('${e}')">${esc(encounterById(e).name)} to Combat</button>`),
+      sc.losesTime && t.clock ? (t.clock.now < t.clock.max
+        ? `<button class="small grey" onclick="moveClock('${t.id}', 1)">Lose time (${esc(t.name)} clock ${t.clock.now}/${t.clock.max})</button>`
+        : `<span class="hint">${esc(t.name)} clock full</span>`) : ""
+    ].filter(Boolean).join(" ");
     const outcomes = Object.entries(sc.outcomes || {}).map(([k, v]) => `<span class="hint">${esc(cap(k))}:</span> ${esc(v)}`).join("; ");
     return `<li${current ? " class='current'" : ""}><b>${esc(sc.name)}</b> ${esc(sc.description || "")}
       ${sc.notes ? `<div class="hint">${esc(sc.notes)}</div>` : ""}

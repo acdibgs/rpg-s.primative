@@ -181,6 +181,13 @@ module.exports = [
       ok("the wolf scene has no Strike or Throw check, only Combat and Intimidate", !sceneHtml(4).includes("Strike (") && !sceneHtml(4).includes("Throw (") && sceneHtml(4).includes("Intimidate (") && sceneHtml(4).includes("to Combat"));
       ok("the harvest names its skills", /Harvest \\(The wolf was killed\\): Track or Survival/.test(html()));
       ok("the ending and follow-up hooks show", html().includes("After the last scene") && html().includes("Tarr survives") && html().includes("A larger wolf pack moves into the valley."));
+      const loseTime = (html().match(/>Lose time \\(/g) || []).length;
+      ok("scenes 1 to 3 have Lose time, the wolf and recovery do not", loseTime === 3 && !sceneHtml(4).includes("Lose time") && !sceneHtml(5).includes("Lose time"));
+      const before = threadById("find_tarr").clock.now;
+      moveClock("find_tarr", 1);
+      ok("Lose time advances the thread clock by 1 and the button shows it", threadById("find_tarr").clock.now === before + 1 && sceneHtml(2).includes("clock " + (before + 1) + "/3"));
+      moveClock("find_tarr", 3);
+      ok("with the clock full the button gives way to a note", !html().includes(">Lose time (") && html().includes("clock full"));
       ok("the players' view follows the party", playersViewHtml().includes("The party is at " + campPlace("river").name));`
   },
   {
