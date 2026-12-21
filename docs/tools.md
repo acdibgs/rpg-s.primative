@@ -4,6 +4,7 @@ Details for work on `engine/sim.template.html`, `engine/gm.template.html` and th
 
 ## Building and versions
 
+- GitHub runs `npm run check` and `npm test` on every push and pull request to main (job `check` in the Azure workflow, Node 24); the site deploy waits for it, so a failing check does not publish. The browser tests run locally only.
 - Both tools are single self-contained HTML files built from a template with the engine, rules and data inlined; no network needed.
 - `npm run build:sim -- N.NN` writes `src/tools/sim4vN.NN.html`; `npm run build:gm -- N.NN` writes `src/tools/gmvN.NN.html`. A build refuses a version that exists, in `src/tools` or in `src/tools/archive`. Never edit a built or old version in place.
 - Every build (and `npm run build:index`) moves all but the latest version of each tool into `src/tools/archive`, unchanged, and rewrites `src/index.html`.
