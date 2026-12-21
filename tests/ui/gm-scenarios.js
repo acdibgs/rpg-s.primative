@@ -400,8 +400,8 @@ module.exports = [
       $("npcPrimary").value = "track"; $("npcSecondary").value = "track"; addNPC();
       ok("the same primary and secondary is refused", S.party.length === 0 && $("npcMsg").textContent.includes("must differ"));
       $("npcSecondary").value = "throw";
-      document.querySelector('#npcSpec .npcSupport[value=sneak]').checked = true;
-      document.querySelector('#npcSpec .npcSupport[value=move]').checked = true;
+      document.querySelector('#npcSpec .specSupport[value=sneak]').checked = true;
+      document.querySelector('#npcSpec .specSupport[value=move]').checked = true;
       addNPC();
       const d = S.party[0];
       ok("the Scout gets Track 55, Throw 40, Sneak and Move 30, the rest 15", d && d.skills.track === 55 && d.skills.throw === 40 && d.skills.sneak === 30 && d.skills.move === 30 && d.skills.climb === 15);
@@ -419,6 +419,31 @@ module.exports = [
       ok("the encounter builder warns too", $("cbSummary").innerHTML.includes("Old's skills are not set"));
       setSkill("old1", "throw", 40);
       ok("setting a skill clears the warning", !$("partyList").innerHTML.includes("Skills not set"));`
+  },
+  {
+    name: "hostile Specialists are picked too (v0.22)",
+    code: `
+      S.party.push(npcFromTemplate("warrior", "Brak", "p1", "expert"));
+      commit();
+      $("cbNpc").value = "specialist:scout"; renderSpecPicker("cbNpc");
+      ok("the encounter builder shows the picker for a hostile Specialist", $("cbNpcSpec").style.display === "" && $("cbNpcSpec").innerHTML.includes("Primary (55)"));
+      addEnemyNpc();
+      ok("adding without picks is refused", S.setup.enemies.length === 0 && $("cbNpcMsg").textContent === "Pick the primary and secondary skills first.");
+      $("cbNpcPrimary").value = "throw"; $("cbNpcSecondary").value = "sneak";
+      commit();
+      ok("the picks survive a redraw of the builder", $("cbNpcPrimary").value === "throw" && $("cbNpcSecondary").value === "sneak");
+      addEnemyNpc();
+      const e = S.setup.enemies[0];
+      ok("the enemy keeps its picks", e && e.picks.primary === "throw" && e.picks.secondary === "sneak");
+      ok("the picker is cleared after adding", $("cbNpcPrimary").value === "");
+      startCombat();
+      const u = Object.values(S.combat.units).find(x => x.side === "enemy");
+      ok("in combat the hostile Scout has Throw 55 and Sneak 40, the rest 15", u.skills.throw === 55 && u.skills.sneak === 40 && u.skills.dodge === 15);
+      endCombat(); finishCombat();
+      S.setup.enemies.push({ kind: "npc", templateId: "specialist:healer", name: "Teva" }); commit();
+      ok("a hostile Specialist with no picks (campaign NPC, old save) is warned about", $("cbSummary").innerHTML.includes("Teva is a Specialist with no skills picked: every skill is 15"));
+      $("cbNpc").value = "warrior"; renderSpecPicker("cbNpc");
+      ok("no picker for a hostile Warrior", $("cbNpcSpec").style.display === "none");`
   },
   {
     name: "old save files load",

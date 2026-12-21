@@ -315,9 +315,11 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
         <button onclick="addEnemy()">Add</button>
       </div>
       <div class="form">
-        <select id="cbNpc"></select>
+        <select id="cbNpc" onchange="renderSpecPicker('cbNpc')"></select>
         <button onclick="addEnemyNpc()">Add hostile NPC</button>
       </div>
+      <div id="cbNpcSpec" style="display:none"></div>
+      <div id="cbNpcMsg" class="warn"></div>
       <div id="cbEnemies"></div>
     </div>
     <div class="panel">
@@ -759,30 +761,35 @@ function specialistSkills(ss, picks) {
   out[picks.primary] = ss.primary;
   return out;
 }
-/** The Specialist skill picker in the Add NPC form, shown only for a role with a skill structure. */
-function renderNpcSpec() {
-  const role = npcRole($("npcTemplate").value), ss = role && role.t.skillStructure, box = $("npcSpec");
-  $("npcMsg").textContent = "";
+/** The Specialist skill picker (prefix "npc": Add NPC on the Party tab; "cbNpc": Add hostile NPC), shown only for a role with a skill structure. */
+function renderSpecPicker(prefix) {
+  const role = npcRole($(prefix === "npc" ? "npcTemplate" : "cbNpc").value), ss = role && role.t.skillStructure, box = $(prefix + "Spec");
+  $(prefix + "Msg").textContent = "";
+  box.dataset.role = role ? role.key : "";
   if (!ss) { box.style.display = "none"; box.innerHTML = ""; return; }
   const opts = `<option value="">Pick</option>` + SKILL_IDS.map(id => `<option value="${id}">${esc(skillName(id))}</option>`).join("");
   box.style.display = "";
   box.innerHTML = `<div class="hint">A Specialist's skills fit the profession: pick them before adding (npcs.md).</div>
-    <div class="form"><label>Primary (${ss.primary}) <select id="npcPrimary">${opts}</select></label>
-      <label>Secondary (${ss.secondary}) <select id="npcSecondary">${opts}</select></label></div>
-    <div class="form"><span>Supporting (${ss.supporting}):</span> ${SKILL_IDS.map(id => `<label><input type="checkbox" class="npcSupport" value="${id}"> ${esc(skillName(id))}</label>`).join(" ")}</div>
+    <div class="form"><label>Primary (${ss.primary}) <select id="${prefix}Primary">${opts}</select></label>
+      <label>Secondary (${ss.secondary}) <select id="${prefix}Secondary">${opts}</select></label></div>
+    <div class="form"><span>Supporting (${ss.supporting}):</span> ${SKILL_IDS.map(id => `<label><input type="checkbox" class="specSupport" value="${id}"> ${esc(skillName(id))}</label>`).join(" ")}</div>
     <div class="hint">Every other skill is ${ss.other}.</div>`;
+}
+const renderNpcSpec = () => renderSpecPicker("npc");
+/** The picks from a Specialist picker, or a message saying what is missing. No skill structure: { picks: undefined }. */
+function readSpecPicks(prefix, role) {
+  if (!role.t.skillStructure) return {};
+  const picks = { primary: $(prefix + "Primary").value, secondary: $(prefix + "Secondary").value,
+                  supporting: [...document.querySelectorAll("#" + prefix + "Spec .specSupport:checked")].map(b => b.value) };
+  const msg = !picks.primary || !picks.secondary ? "Pick the primary and secondary skills first."
+    : picks.primary === picks.secondary ? "The primary and secondary skills must differ."
+    : picks.supporting.some(id => id === picks.primary || id === picks.secondary) ? "A supporting skill cannot also be the primary or secondary skill." : "";
+  return msg ? { msg } : { picks };
 }
 function addNPC() {
   const role = npcRole($("npcTemplate").value), ss = role.t.skillStructure;
-  let picks;
-  if (ss) {
-    picks = { primary: $("npcPrimary").value, secondary: $("npcSecondary").value,
-              supporting: [...document.querySelectorAll("#npcSpec .npcSupport:checked")].map(b => b.value) };
-    const msg = !picks.primary || !picks.secondary ? "Pick the primary and secondary skills first."
-      : picks.primary === picks.secondary ? "The primary and secondary skills must differ."
-      : picks.supporting.some(id => id === picks.primary || id === picks.secondary) ? "A supporting skill cannot also be the primary or secondary skill." : "";
-    if (msg) { $("npcMsg").textContent = msg; return; }
-  }
+  const { picks, msg } = readSpecPicks("npc", role);
+  if (msg) { $("npcMsg").textContent = msg; return; }
   const c = npcFromTemplate(role.key, $("npcName").value.trim(), undefined, $("npcComp").value, picks);
   S.party.push(c);
   log(`Added NPC ${c.name} (${c.concept}).` + (picks ? ` ${skillName(picks.primary)} ${c.skills[picks.primary]}, ${skillName(picks.secondary)} ${c.skills[picks.secondary]}${picks.supporting.length ? ", " + picks.supporting.map(id => `${skillName(id)} ${c.skills[id]}`).join(", ") : ""}; the rest ${ss.other}.` : ""));
@@ -941,6 +948,7 @@ function renderSetup() {
     ...sorted.filter(c => c.origin === "native").map(c => ({ value: c.id, label: creatureLabel(c) })),
     ...sorted.filter(c => c.origin !== "native").map(c => ({ value: c.id, label: creatureLabel(c) + " exotic" }))]);
   fillSelect($("cbNpc"), NPC_ROLES.map(r => ({ value: r.key, label: r.label })));
+  if ($("cbNpcSpec").dataset.role !== $("cbNpc").value) renderSpecPicker("cbNpc");   // keep the GM's picks across redraws
   $("cbEnemies").innerHTML = setup.enemies.map((e, i) =>
     `<div>${esc(e.name)} <span class="hint">TL ${enemyTL(e)}${e.kind === "creature" && creatureById(e.creatureId).attack ? ", " + esc(creatureById(e.creatureId).attack) : ""}</span> <button class="small grey" onclick="removeEnemy(${i})">x</button></div>`).join("") ||
     "<span class='hint'>No enemies yet.</span>";
@@ -961,7 +969,10 @@ function addEnemy() {
 }
 function addEnemyNpc() {
   const role = npcRole($("cbNpc").value);
-  S.setup.enemies.push({ kind: "npc", templateId: role.key, name: role.label });
+  const { picks, msg } = readSpecPicks("cbNpc", role);
+  if (msg) { $("cbNpcMsg").textContent = msg; return; }
+  S.setup.enemies.push({ kind: "npc", templateId: role.key, name: role.label, ...(picks ? { picks } : {}) });
+  renderSpecPicker("cbNpc");
   numberEnemies();
   commit();
 }
@@ -979,7 +990,7 @@ function enemyTemplateUnit(e) {
     const cr = creatureById(e.creatureId);
     return { strike: cr.skills.strike, throw: cr.skills.throw, dodge: cr.skills.dodge, damage: cr.damage, armor: cr.armor, health: cr.health };
   }
-  return npcFromTemplate(e.templateId, e.name, "preview", e.competence);
+  return npcFromTemplate(e.templateId, e.name, "preview", e.competence, e.picks);
 }
 /** Creatures: the measured tl from the data (authoritative). NPCs: the formula with their best weapon. */
 function enemyTL(e) {
@@ -1004,6 +1015,8 @@ function renderThreat() {
     const anyone = party.some(c => weaponOptions(c).some(w => E.canHurt(charUnit(c, w), def, { mode: w.mode })));
     if (party.length && !anyone) warn.push(`No one in the party can hurt the ${cr.name} (Dodge ${cr.skills.dodge || 0}, Armor ${cr.armor}): Deadly whatever the TL.`);
   }
+  S.setup.enemies.filter(e => e.kind === "npc" && !e.picks && npcRole(e.templateId) && npcRole(e.templateId).t.skillStructure)
+    .forEach(e => warn.push(`${e.name} is a Specialist with no skills picked: every skill is ${npcRole(e.templateId).t.skillStructure.other}.`));
   party.filter(specialistUnset).forEach(c => warn.push(`${c.name}'s skills are not set (every skill is ${specialistUnset(c).other}): set them on the Party tab.`));
   if (warn.length) html += `<div class="warn">${warn.map(esc).join("<br>")}</div>`;
   html += `<p class="hint">Bands: up to 75% Easy, 90% Easy to Fair, 110% Fair, 150% Dangerous, above Deadly. Creature TLs are the measured values.</p>`;
@@ -1047,7 +1060,7 @@ function startCombat() {
                     armor: cr.armor, damage: cr.damage, skills: { ...cr.skills }, traits: [...(cr.traits || [])],
                     behavior: cr.behavior ? { ...cr.behavior } : null, tl: cr.tl };
     } else {
-      const c = npcFromTemplate(e.templateId, e.name, "tmp", e.competence);
+      const c = npcFromTemplate(e.templateId, e.name, "tmp", e.competence, e.picks);
       const best = weaponOptions(c).sort((a, b) => b.damage - a.damage)[0];
       units[id] = { id, side: "enemy", name: e.name, npc: true, health: c.health, maxHealth: c.maxHealth,
                     armor: armorOf(c), damage: best.damage, weapons: weaponOptions(c), skills: c.skills, traits: [], items: c.items };
