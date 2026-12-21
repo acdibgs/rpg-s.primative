@@ -73,6 +73,7 @@ Current TLs are the `tl:` fields in `app/data/creatures/*.yaml` (the list is in 
 - `engine/engine.js` is the one implementation of the mechanic. It holds no game numbers: it reads them from `app/data/rules/` and the other rules YAML. The simulator and GM tool are built from templates with the engine inlined: edit `engine/sim.template.html` or `engine/gm.template.html`, then `npm run build:sim -- N.NN` or `npm run build:gm -- N.NN` (a new version each time; old ones go to `src/tools/archive`). Never edit a built or old version.
 - `npm run check` validates every data file against its schema and all cross-references, compares the world YAML and NPC generators with the rules markdown, checks that the bestiary, bestiary page and art are up to date, and checks text encoding. It must end with "All OK".
 - `npm test` must pass after any engine, rules YAML or tool change. After a GM tool change also run `npm run test:ui` (browser scenarios in tests/ui/, needs Edge or Chrome) and add a scenario for the new feature.
+- GitHub runs `npm run check` and `npm test` on every push to main; if either fails, the site is not deployed.
 - Generated files, never edited by hand: `src/index.html`, `src/bestiary.html`, the bestiary list and cards (between the markers), `art/creatures/*.svg`, `src/tools/*.html`.
 - Data: every creature is `origin: native` or `exotic`; the creature schema is strict (add any new field to the schema). Rules markdown first, then the YAML.
 
