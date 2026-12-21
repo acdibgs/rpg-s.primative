@@ -372,13 +372,17 @@ Skills:
 - Survival
 - Persuade
 
+Difficulty:
+
+- Easy or Normal: the GM's choice
+
 Success:
 
-- Find the trail quickly
+- Learn Tarr's route
 
 Failure:
 
-- Search starts late
+- Lose time
 
 ---
 
@@ -407,7 +411,7 @@ Good:
 
 Great:
 
-- Determine injury location
+- Learn what injured him
 
 Failure:
 

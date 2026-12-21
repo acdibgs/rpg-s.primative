@@ -354,7 +354,8 @@ console.log("World and campaigns");
     hazardById: new Map(hazardData.hazards.map(h => [h.id, h])),
     severities: hazardData.severities,
     worlds: new Map(worlds.map(w => [w.id, w])),
-    adventureIds: new Set(adventures.map(a => a.id))
+    adventureIds: new Set(adventures.map(a => a.id)),
+    adventureById: new Map(adventures.map(a => [a.id, a]))
   };
   for (const w of worlds) {
     const source = path.join(rulesDir, w.source || "");

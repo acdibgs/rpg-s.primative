@@ -24,7 +24,8 @@ const ctx = {
   hazardById: new Map(hazards.hazards.map(h => [h.id, h])),
   severities: hazards.severities,
   worlds: new Map([[world.id, world]]),
-  adventureIds: new Set(yamlFiles("adventures").map(f => data("adventures/" + f).id))
+  adventureIds: new Set(yamlFiles("adventures").map(f => data("adventures/" + f).id)),
+  adventureById: new Map(yamlFiles("adventures").map(f => data("adventures/" + f)).map(a => [a.id, a]))
 };
 const copy = x => JSON.parse(JSON.stringify(x));
 const cell = (w, table, from, season) => w.encounterTables.find(t => t.id === table).rows.find(r => r.from === from).results[season];
@@ -149,6 +150,14 @@ test("broken campaign references are caught", () => {
   assert.match(gm, /encounter gate Dragons: no result in the alpine encounter tables has the NPC group "Dragons"/);
   assert.match(gm, /encounter gate Dragons: unknown thread "nope"/);
   assert.match(gm, /encounter gate Dragons: unknown sign "no_sign"/);
+
+  // A scene's location must be a location of the campaign: its own scenes and those of its thread's adventure.
+  const l = copy(sample);
+  l.threads[0].scenes[0].location = "moon";
+  l.threads[0].adventure = "lost_hunter";
+  const lm = checkCampaign(l, ctx).join("\n");
+  assert.match(lm, /thread riders scene tracks: unknown location "moon"/);
+  assert.match(lm, /thread riders adventure lost_hunter scene the_wolf: unknown location "rocky_rise"/);
 
   const e = copy(sample);
   delete e.npcs[1].profession;

@@ -150,7 +150,7 @@ function checkResult(res, where, ctx) {
 }
 
 /**
- * ctx: as for checkWorld plus { worlds: Map(id -> world), adventureIds: Set }.
+ * ctx: as for checkWorld plus { worlds: Map(id -> world), adventureIds: Set, adventureById?: Map(id -> adventure) }.
  */
 function checkCampaign(c, ctx) {
   const out = [];
@@ -186,12 +186,15 @@ function checkCampaign(c, ctx) {
     if (t.clock.now > t.clock.max) bad(`${where}: clock ${t.clock.now} is past its max ${t.clock.max}`);
     for (const s of t.steps || []) if (s.at > t.clock.max) bad(`${where}: step at ${s.at} is past the clock max ${t.clock.max}`);
     need(ctx.adventureIds, t.adventure, "adventure", where);
+    const adv = t.adventure && ctx.adventureById && ctx.adventureById.get(t.adventure);
+    for (const sc of (adv && adv.scenes) || []) need(locations, sc.location, "location", `${where} adventure ${adv.id} scene ${sc.id}`);
     (t.npcs || []).forEach(x => need(npcs, x, "npc", where));
     (t.locations || []).forEach(x => need(locations, x, "location", where));
     (t.signs || []).forEach(x => need(signs, x, "sign", where));
     for (const sc of t.scenes || []) {
       (sc.primarySkills || []).forEach(x => need(ctx.skillIds, x, "skill", `${where} scene ${sc.id}`));
       (sc.hazardIds || []).forEach(x => need(ctx.hazardById, x, "hazard", `${where} scene ${sc.id}`));
+      need(locations, sc.location, "location", `${where} scene ${sc.id}`);
     }
   }
   for (const n of c.npcs || []) {

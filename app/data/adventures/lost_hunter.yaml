@@ -39,10 +39,11 @@ scenes:
   type: discovery
   description: "Tarr's mother explains: Tarr carried a spear, he hunts near the river, and he should have returned yesterday."
   primarySkills: [track, survival, persuade]
-  notes: The GM quick reference gives Easy or Normal difficulty.
+  location: settlement
+  notes: "Easy or Normal: the GM's choice."
   outcomes:
-    success: Find the trail quickly
-    failure: Search starts late
+    success: Learn Tarr's route
+    failure: Lose time
 
 - id: following_the_trail
   name: "Scene 2: Following the Trail"
@@ -50,10 +51,11 @@ scenes:
   description: The trail enters muddy woodland. Recent rain makes tracking difficult.
   primarySkills: [track, survival]
   difficulty: difficult
+  location: wet_woods
   outcomes:
     success: Continue following trail
     good: Discover Tarr is injured
-    great: Determine injury location
+    great: Learn what injured him
     failure: Lose time
 
 - id: river_crossing
@@ -63,6 +65,7 @@ scenes:
   primarySkills: [move, survival]
   difficulty: difficult
   hazardIds: [calm_river_crossing]
+  location: river
   notes: Normal with a crossing aid (log, rope or raft). Without an aid, the characters will most likely fail.
   outcomes:
     success: Cross
@@ -76,6 +79,7 @@ scenes:
   description: The characters find Tarr trapped on a rocky rise. A wolf circles below.
   primarySkills: [strike, throw, intimidate]
   encounterIds: [lost_hunter_wolf]
+  location: rocky_rise
   outcomes:
     success: Kill, drive off, intimidate or distract the wolf, or rescue Tarr
     failure: Wolf injures a character
@@ -86,6 +90,7 @@ scenes:
   description: Tarr's leg requires treatment.
   primarySkills: [firstAid]
   difficulty: normal
+  location: rocky_rise
   outcomes:
     success: Tarr walks home
     failure: Characters carry him home

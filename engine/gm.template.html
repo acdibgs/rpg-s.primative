@@ -37,7 +37,8 @@ button.purple{ background:#7c3aed; }
 table{ border-collapse:collapse; font-size:13px; }
 td,th{ border:1px solid #ddd; padding:3px 6px; text-align:left; }
 th{ background:#f1f1f1; }
-tr.current{ background:#fff7cc; }
+tr.current, li.current{ background:#fff7cc; }
+.adv-ending{ margin-top:6px; }
 tr.out td{ color:#999; }
 .skills{ display:grid; grid-template-columns:repeat(7, auto); gap:2px 10px; font-size:13px; margin:4px 0; }
 .skills input{ width:46px; }
@@ -1475,23 +1476,50 @@ function addPregens() {
 function adventureBlock(t) {
   const a = t.adventure && adventureById(t.adventure);
   if (!a) return "";
+  const attackSkills = Object.values(RULES.combat.attackSkills);
   const scenes = (a.scenes || []).map(sc => {
     const diff = sc.difficulty || "normal";
+    const hazards = (sc.hazardIds || []).filter(h => E.hazard(h)), encounters = (sc.encounterIds || []).filter(encounterById);
+    // Attacks go through Combat, and a hazard's own skills through the hazard (with its aid): no plain check for those.
+    const covered = new Set([...(encounters.length ? attackSkills : []), ...hazards.flatMap(h => E.hazard(h).suggestedSkills || [])]);
+    const current = S.scene === sc.name;
+    const place = sc.location && campPlace(sc.location);
     const buttons = [
-      ...(sc.primarySkills || []).map(sk => `<button class="small" onclick="sendCheck('${sk}', '${diff}')">${esc(skillName(sk))} (${esc(cap(diff))})</button>`),
-      ...(sc.hazardIds || []).filter(h => E.hazard(h)).map(h => `<button class="small" onclick="sendHazard('${h}')">${esc(E.hazard(h).name)}</button>`),
-      ...(sc.encounterIds || []).filter(encounterById).map(e => `<button class="small red" onclick="sendEncounter('${e}')">${esc(encounterById(e).name)} to Combat</button>`)
+      current ? "<b>Current scene</b>" : `<button class="small green" onclick="startAdventureScene('${a.id}', '${sc.id}')">Start this scene${place ? " (party to " + esc(place.name) + ")" : ""}</button>`,
+      ...(sc.primarySkills || []).filter(sk => !covered.has(sk)).map(sk => `<button class="small" onclick="sendCheck('${sk}', '${diff}', 0, true)">${esc(skillName(sk))} (${esc(cap(diff))})</button>`),
+      ...hazards.map(h => `<button class="small" onclick="sendHazard('${h}')">${esc(E.hazard(h).name)}</button>`),
+      ...encounters.map(e => `<button class="small red" onclick="sendEncounter('${e}')">${esc(encounterById(e).name)} to Combat</button>`)
     ].join(" ");
     const outcomes = Object.entries(sc.outcomes || {}).map(([k, v]) => `<span class="hint">${esc(cap(k))}:</span> ${esc(v)}`).join("; ");
-    return `<li><b>${esc(sc.name)}</b> ${esc(sc.description || "")}
+    return `<li${current ? " class='current'" : ""}><b>${esc(sc.name)}</b> ${esc(sc.description || "")}
       ${sc.notes ? `<div class="hint">${esc(sc.notes)}</div>` : ""}
       ${outcomes ? `<div>${outcomes}</div>` : ""}<div>${buttons}</div></li>`;
   }).join("");
+  const h = a.harvest;
+  const harvest = h ? `<div class="hint">Harvest (${esc(h.when || "")}): ${esc((h.skills || []).map(skillName).join(" or "))};
+    ${esc(Object.entries(h.resources || {}).map(([k, v]) => k + " " + v).join(", "))}. ${esc(h.notes || "")}</div>` : "";
+  const ending = Object.entries(a.conclusion || {}).map(([k, list]) => `<div><span class="hint">${esc(cap(k))}:</span> ${esc(list.join("; "))}</div>`).join("");
+  const hooks = (a.followUpHooks || []).length ? `<div><span class="hint">Follow-up hooks:</span><ul>${a.followUpHooks.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
   return `<details open><summary><b>Adventure: ${esc(a.title)}</b> <span class="hint">${(a.scenes || []).length} scenes</span></summary>
     ${a.objective ? `<div><span class="hint">Goal:</span> ${esc(a.objective)}</div>` : ""}
     <ol class="steps">${scenes}</ol>
-    ${a.harvest ? `<div class="hint">Harvest (${esc(a.harvest.when || "")}): ${esc(Object.entries(a.harvest.resources || {}).map(([k, v]) => k + " " + v).join(", "))}. ${esc(a.harvest.notes || "")}</div>` : ""}
+    ${harvest}
+    ${ending || hooks ? `<div class="adv-ending"><b>After the last scene</b>${ending}${hooks}</div>` : ""}
   </details>`;
+}
+/** An adventure scene starts: a new tool scene with its name (Practice can be earned again), and the party moves to its place. */
+function startAdventureScene(advId, sceneId) {
+  const sc = (adventureById(advId).scenes || []).find(x => x.id === sceneId);
+  S.sceneNo++;
+  setScene(sc.name, true);
+  log(`Scene: ${S.scene}.`);
+  if (sc.location && S.camp.active && campPlace(sc.location) && S.camp.at !== sc.location) partyAt(sc.location);
+  else commit();
+}
+/** The living party member with the best value in a skill, or undefined. */
+function bestAt(skill) {
+  return S.party.filter(c => !c.dead && c.health > 0)
+    .reduce((best, c) => !best || (c.skills[skill] || 0) > (best.skills[skill] || 0) ? c : best, undefined);
 }
 /** A sample encounter's creatures go to the Combat setup. */
 function sendEncounter(id) {
@@ -1505,9 +1533,11 @@ function sendEncounter(id) {
   switchTab("combat");
 }
 function sendHazard(id) { $("hzHazard").value = id; hazardChanged(); switchTab("checks"); }
-function sendCheck(skill, difficulty, tier) {
+function sendCheck(skill, difficulty, tier, best) {
   $("ckSkill").value = skill; $("ckDiff").value = difficulty; $("ckTier").value = tier || 0;
   renderChecks();
+  const who = best && bestAt(skill);
+  if (who) { $("ckWho").value = who.id; renderChecks(); }
   switchTab("checks");
 }
 

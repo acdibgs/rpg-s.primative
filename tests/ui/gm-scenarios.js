@@ -157,6 +157,33 @@ module.exports = [
       ok("the wolf goes to Combat", S.setup.enemies.length === 1 && S.setup.enemies[0].creatureId === "wolf");`
   },
   {
+    name: "adventure scenes at the table (CR-012)",
+    code: `
+      renderAll();
+      $("cpPick").value = "lost_hunter"; startCampaign(); S.camp.autoRoll = false; commit();
+      addPregens();
+      const html = () => $("cpThreads").innerHTML;
+      const sceneHtml = n => html().split("<li").filter(x => x.includes("Scene " + n + ":"))[0] || "";
+      ok("each scene has Start this scene", (html().match(/Start this scene/g) || []).length === 5);
+      startAdventureScene("lost_hunter", "following_the_trail");
+      ok("starting a scene names the tool scene after it", S.scene === "Scene 2: Following the Trail");
+      ok("and moves the party to its place", S.camp.at === "wet_woods" && campPlace("wet_woods").visited);
+      ok("the current scene is marked", sceneHtml(2).includes("Current scene") && !sceneHtml(2).includes("Start this scene"));
+      sendCheck("track", "difficult", 0, true);
+      ok("a scene check picks the best at Track (Karr, 30)", charById($("ckWho").value).name === "Karr the Hunter");
+      $("ckRoll").value = "5"; doCheck();
+      ok("Practice is earned in scene 2", $("ckResult").textContent.includes("+1 Practice in Track"));
+      startAdventureScene("lost_hunter", "river_crossing");
+      sendCheck("track", "difficult", 0, true);
+      $("ckRoll").value = "5"; doCheck();
+      ok("and again in scene 3", $("ckResult").textContent.includes("+1 Practice in Track"));
+      ok("the river scene has no plain Move button, only the hazard", !sceneHtml(3).includes("Move (") && sceneHtml(3).includes("sendHazard('calm_river_crossing')") && sceneHtml(3).includes("Survival ("));
+      ok("the wolf scene has no Strike or Throw check, only Combat and Intimidate", !sceneHtml(4).includes("Strike (") && !sceneHtml(4).includes("Throw (") && sceneHtml(4).includes("Intimidate (") && sceneHtml(4).includes("to Combat"));
+      ok("the harvest names its skills", /Harvest \\(The wolf was killed\\): Track or Survival/.test(html()));
+      ok("the ending and follow-up hooks show", html().includes("After the last scene") && html().includes("Tarr survives") && html().includes("A larger wolf pack moves into the valley."));
+      ok("the players' view follows the party", playersViewHtml().includes("The party is at " + campPlace("river").name));`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
