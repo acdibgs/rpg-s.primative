@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-21
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: from a dry run of "Training: The Lost Hunter" in GM tool v0.13, played as a new GM with the pre-generated characters. No errors; these would make it easier to run:
   1. Practice: scene buttons don't start a new tool scene, so from Scene 2 on checks say "no Practice: already earned in Track this scene". A scene's buttons (or a "Start this scene" button) could start that scene.
   2. Who: the first scene check defaults to "(no one: type the skill value)", later ones to the last character used. Default to the party member with the best value in that skill.
@@ -37,6 +37,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: the training adventure is a new GM's first session; the tool should lead them through it without knowing the tool's scene and Who conventions.
 - Rules: none.
 - Touches: `engine/gm.template.html`, `tests/gm-tool.test.js`, possibly `app/data/adventures/lost_hunter.yaml`, its schema and `rules/rpg v0.4 training adventure.md`, the next GM tool version.
+- Decision: 2026-12-21, Accepted (Ben). GM tool v0.14. (1) and (6): each scene gets a "Start this scene" button that starts a new tool scene named after it (so Practice can be earned again) and, if the scene has a location the campaign holds, moves the party there; the current scene is marked. New optional adventure scene field `location` (a campaign location id); npm run check verifies it exists in every campaign whose thread uses the adventure; the tool ignores a location the campaign lacks. Lost Hunter: discovery settlement, following_the_trail wet_woods, river_crossing river, the_wolf and recovery rocky_rise. (2) A check sent from a scene picks the living party member with the best value in that skill; the Checks tab default is unchanged. (3) A scene with an encounter shows no Strike or Throw check buttons: attacks go through its Combat button; other skills stay checks. (4) A scene with a hazard drops the plain buttons for the hazard's suggested skills; the hazard button (with aid) is the way across. (5) The harvest line names its skills; the conclusion and follow-up hooks show after the last scene. (7) The Quick Reference wording wins: Scene 1 success "Learn Tarr's route", failure "Lose time"; Scene 2 Great "Learn what injured him"; Scene 1 note "Easy or Normal: the GM's choice." Changed in the rules markdown and the adventure YAML.
 
 ---
 
