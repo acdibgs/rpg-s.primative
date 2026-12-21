@@ -163,7 +163,7 @@ module.exports = [
       $("cpPick").value = "lost_hunter"; startCampaign(); S.camp.autoRoll = false; commit();
       addPregens();
       const html = () => $("cpThreads").innerHTML;
-      const sceneHtml = n => html().split("<li").filter(x => x.includes("Scene " + n + ":"))[0] || "";
+      const sceneHtml = n => html().split("<li").filter(x => x.includes("<b>Scene " + n + ":"))[0] || "";
       ok("each scene has Start this scene", (html().match(/Start this scene/g) || []).length === 5);
       startAdventureScene("lost_hunter", "following_the_trail");
       ok("starting a scene names the tool scene after it", S.scene === "Scene 2: Following the Trail");
@@ -177,7 +177,7 @@ module.exports = [
       sendCheck("track", "difficult", 0, true);
       $("ckRoll").value = "5"; doCheck();
       ok("and again in scene 3", $("ckResult").textContent.includes("+1 Practice in Track"));
-      ok("the river scene has no plain Move button, only the hazard", !sceneHtml(3).includes("Move (") && sceneHtml(3).includes("sendHazard('calm_river_crossing')") && sceneHtml(3).includes("Survival ("));
+      ok("the river scene has no plain Move button, only the hazard", !sceneHtml(3).includes("Move (") && sceneHtml(3).includes("sceneHazard('find_tarr', 'river_crossing', 'calm_river_crossing')") && sceneHtml(3).includes("Survival ("));
       ok("the wolf scene has no Strike or Throw check, only Combat and Intimidate", !sceneHtml(4).includes("Strike (") && !sceneHtml(4).includes("Throw (") && sceneHtml(4).includes("Intimidate (") && sceneHtml(4).includes("to Combat"));
       ok("the harvest names its skills", /Harvest \\(The wolf was killed\\): Track or Survival/.test(html()));
       ok("the ending and follow-up hooks show", html().includes("After the last scene") && html().includes("Tarr survives") && html().includes("A larger wolf pack moves into the valley."));
@@ -189,6 +189,44 @@ module.exports = [
       moveClock("find_tarr", 3);
       ok("with the clock full the button gives way to a note", !html().includes(">Lose time (") && html().includes("clock full"));
       ok("the players' view follows the party", playersViewHtml().includes("The party is at " + campPlace("river").name));`
+  },
+  {
+    name: "adventure progress (v0.16)",
+    code: `
+      renderAll();
+      $("cpPick").value = "lost_hunter"; startCampaign(); S.camp.autoRoll = false; commit();
+      addPregens();
+      const html = () => $("cpThreads").innerHTML;
+      const sceneHtml = n => html().split("<li").filter(x => x.includes("<b>Scene " + n + ":"))[0] || "";
+      ok("progress starts at none done", html().includes("0 of 5 scenes done, not started"));
+      startAdventureScene("lost_hunter", "discovery", "find_tarr");
+      ok("starting scene 1 makes it current", html().includes("0 of 5 scenes done, now Scene 1: Discovery"));
+      sceneCheck("find_tarr", "following_the_trail", "track", "difficult");
+      $("ckRoll").value = "1"; doCheck();
+      ok("a scene check offers to record its tier (Track 30-20=10, roll 1: margin 9, Basic)", $("ckRecord").innerHTML.includes("Record for Scene 2: Following the Trail: Success: Continue following trail"));
+      recordScene("find_tarr", "following_the_trail", "success");
+      ok("recording marks the scene done with its result", S.camp.adv.find_tarr.scenes.following_the_trail.status === "done" && sceneHtml(2).includes("done: Success"));
+      ok("the record button turns into a note", $("ckRecord").innerHTML.includes("Recorded for Scene 2") && !$("ckRecord").innerHTML.includes("<button"));
+      sceneCheck("find_tarr", "discovery", "track", "normal");
+      $("ckRoll").value = "99"; doCheck();
+      ok("a failure offers failure and Lose time", $("ckRecord").innerHTML.includes("Record for Scene 1: Discovery: Failure: Lose time") && $("ckRecord").innerHTML.includes(">Lose time (Find Tarr clock 0/3)"));
+      sendCheck("survival", "normal"); $("ckRoll").value = "1"; doCheck();
+      ok("a check not sent from the scene offers nothing", $("ckRecord").innerHTML === "");
+      sceneHazard("find_tarr", "river_crossing", "calm_river_crossing");
+      $("hzWho").value = S.party[1].id; $("hzSkill").value = "move"; $("hzRoll").value = "99"; doHazard();
+      ok("a scene hazard offers to record too", $("hzRecord").innerHTML.includes("Record for Scene 3: River Crossing: Failure"));
+      startAdventureScene("lost_hunter", "the_wolf", "find_tarr");
+      ok("starting the next scene finishes the current one", S.camp.adv.find_tarr.scenes.discovery.status === "done" && html().includes("2 of 5 scenes done, now Scene 4: The Wolf"));
+      endAdventure("find_tarr", "success");
+      ok("the ending logs, resolves the thread and finishes the scene", threadById("find_tarr").status === "resolved" && S.camp.adv.find_tarr.scenes.the_wolf.status === "done" && S.log.some(l => l.text.includes("ends: success: Tarr survives")));
+      ok("progress shows the ending, end buttons gone", html().includes("Ended: success") && !html().includes("End: failure"));
+      hookThread("find_tarr", 0);
+      const nt = threadById("find_tarr_hook1");
+      ok("a follow-up hook becomes an unseen thread", nt && nt.status === "unseen" && nt.hook === "A larger wolf pack moves into the valley." && html().includes("(thread made)"));
+      ok("the campaign file with the new thread is still valid", checkCampaign(campaignNow()).length === 0);
+      const saved = JSON.parse(JSON.stringify(S));
+      S = { ...freshState(), ...saved }; commit();
+      ok("progress survives a save and load", html().includes("Ended: success") && sceneHtml(2).includes("done: Success"));`
   },
   {
     name: "old save files load",

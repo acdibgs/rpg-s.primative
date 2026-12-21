@@ -38,6 +38,8 @@ table{ border-collapse:collapse; font-size:13px; }
 td,th{ border:1px solid #ddd; padding:3px 6px; text-align:left; }
 th{ background:#f1f1f1; }
 tr.current, li.current{ background:#fff7cc; }
+li.done{ color:#555; }
+.record{ margin-top:4px; }
 .adv-ending{ margin-top:6px; }
 tr.out td{ color:#999; }
 .skills{ display:grid; grid-template-columns:repeat(7, auto); gap:2px 10px; font-size:13px; margin:4px 0; }
@@ -266,6 +268,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
     </div>
     <div class="hint">Opposing skill gives Resistance (0-24: 0, 25-49: 1, 50-74: 2, 75+: 3). Tier modifiers (capped at +-2) and Resistance only move successes.</div>
     <div id="ckResult" class="result"></div>
+    <div id="ckRecord"></div>
   </div>
   <div class="panel">
     <h2>Hazard</h2>
@@ -286,6 +289,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
     </div>
     <div class="hint">Consequences come from the failure tier: the GM's call.</div>
     <div id="hzResult" class="result"></div>
+    <div id="hzRecord"></div>
   </div>
 </div>
 </section>
@@ -819,8 +823,9 @@ function doCheck() {
     text += afterRoll(c, skill, r, $("ckPractice").checked && !!c);
     show("ckResult", text, r.success);
     log(text.replace(/\n/g, " | "));
+    lastRoll.ck = pendingScene.ck && pendingScene.ck.skill === skill ? { ...pendingScene.ck, r } : null;
     commit();
-  } catch (e) { show("ckResult", e.message, false); }
+  } catch (e) { show("ckResult", e.message, false); lastRoll.ck = null; renderRecords(); }
 }
 
 function hazardChanged() {
@@ -845,8 +850,9 @@ function doHazard() {
     text += afterRoll(c, skill, r.result, $("hzPractice").checked);
     show("hzResult", text, r.result.success);
     log(text.replace(/\n/g, " | "));
+    lastRoll.hz = pendingScene.hz && pendingScene.hz.hazard === h.id ? { ...pendingScene.hz, r: r.result } : null;
     commit();
-  } catch (e) { show("hzResult", e.message, false); }
+  } catch (e) { show("hzResult", e.message, false); lastRoll.hz = null; renderRecords(); }
 }
 
 // ------------------------------------------------------------ combat setup
@@ -1338,7 +1344,7 @@ function startCampaign() {
   const id = $("cpPick").value, c = allCampaigns().find(x => x.id === id);
   if (c) {
     if (!confirm(`Start "${c.title}" on day ${c.start.day}? The day counter moves to ${c.start.day}.`)) return;
-    S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id, threads: null, signs: null, npcs: null, locations: null, at: null, plannedDone: {} };
+    S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id, threads: null, signs: null, npcs: null, locations: null, at: null, plannedDone: {}, adv: {} };
     S.day = c.start.day;
     S.days[S.day] = { season: c.start.season, band: c.start.band, weather: "", harsh: false, cold: null, encounter: null, crossing: null };
     log(`Campaign "${c.title}" starts on day ${S.day}: ${seasonName(c.start.season)}, ${bandName(c.start.band)}.`);
@@ -1473,46 +1479,136 @@ function addPregens() {
   log(`Pre-generated characters join the party: ${added.join(", ")}.`);
   commit();
 }
+// ------------------------------------------------------------ adventure progress (v0.16)
+/*
+ * S.camp.adv[threadId] = { scenes: { sceneId: { status: "current"|"done", result?: outcome key } },
+ *                          ending?: conclusion key, hookThreads?: [thread id] }
+ * Kept in the tool save (and its JSON export), not in the downloaded campaign file.
+ */
+const OUTCOME_BY_SUCCESS = ["success", "good", "great", "exceptional"];   // by index in successTiers
+function advState(t) {
+  S.camp.adv = S.camp.adv || {};
+  const a = S.camp.adv[t.id] = S.camp.adv[t.id] || { scenes: {} };
+  a.scenes = a.scenes || {};
+  return a;
+}
+const advScene = (tid, scid) => { const t = threadById(tid), a = t && adventureById(t.adventure); return { t, a, sc: a && (a.scenes || []).find(x => x.id === scid) }; };
+/** The outcome key a roll reaches in a scene: its tier, or the best one the scene lists below it. */
+function outcomeFor(sc, r) {
+  const outs = sc.outcomes || {};
+  if (!r.success) return outs.failure ? "failure" : null;
+  const i = RULES.resolution.successTiers.findIndex(x => x.id === r.tier);
+  for (let k = i; k >= 0; k--) if (outs[OUTCOME_BY_SUCCESS[k]]) return OUTCOME_BY_SUCCESS[k];
+  return null;
+}
+// The scene a check or hazard was sent from, and the last such roll (for "Record for ...").
+const pendingScene = { ck: null, hz: null }, lastRoll = { ck: null, hz: null };
+function sceneCheck(tid, scid, skill, diff) { sendCheck(skill, diff, 0, true); pendingScene.ck = { tid, scid, skill }; lastRoll.ck = null; renderRecords(); }
+function sceneHazard(tid, scid, hazard) { sendHazard(hazard); pendingScene.hz = { tid, scid, hazard }; lastRoll.hz = null; renderRecords(); }
+function recordHtml(x) {
+  if (!x) return "";
+  const { t, sc } = advScene(x.tid, x.scid);
+  if (!sc) return "";
+  const key = outcomeFor(sc, x.r), now = (advState(t).scenes[sc.id] || {}).result;
+  const parts = [key ? (now === key ? `<span class="hint">Recorded for ${esc(sc.name)}: ${esc(cap(key))}: ${esc(sc.outcomes[key])}</span>`
+                                    : `<button class="small green" onclick="recordScene('${t.id}', '${sc.id}', '${key}')">Record for ${esc(sc.name)}: ${esc(cap(key))}: ${esc(sc.outcomes[key])}</button>`) : ""];
+  if (!x.r.success && sc.losesTime && t.clock) parts.push(t.clock.now < t.clock.max
+    ? `<button class="small grey" onclick="moveClock('${t.id}', 1)">Lose time (${esc(t.name)} clock ${t.clock.now}/${t.clock.max})</button>`
+    : `<span class="hint">${esc(t.name)} clock full</span>`);
+  return `<div class="record">${parts.filter(Boolean).join(" ")}</div>`;
+}
+function renderRecords() { if ($("ckRecord")) { $("ckRecord").innerHTML = recordHtml(lastRoll.ck); $("hzRecord").innerHTML = recordHtml(lastRoll.hz); } }
+/** Record a scene's result (key "" clears it). A recorded scene is done. */
+function recordScene(tid, scid, key) {
+  const { t, sc } = advScene(tid, scid), st = advState(t);
+  const ss = st.scenes[sc.id] = st.scenes[sc.id] || {};
+  if (!key) { delete ss.result; log(`${sc.name}: result cleared.`); }
+  else { ss.result = key; ss.status = "done"; log(`${sc.name}: ${cap(key)}: ${sc.outcomes[key]}.`); }
+  commit();
+}
+function endAdventure(tid, key) {
+  const t = threadById(tid), a = adventureById(t.adventure), st = advState(t);
+  st.ending = key;
+  for (const ss of Object.values(st.scenes)) if (ss.status === "current") ss.status = "done";
+  log(`Adventure ${a.title} ends: ${key}: ${(a.conclusion[key] || []).join("; ")}.`);
+  if (t.status !== "resolved") { log(`Thread ${t.name}: ${t.status} -> resolved.`); t.status = "resolved"; }
+  commit();
+}
+function reopenAdventure(tid) {
+  const t = threadById(tid), st = advState(t);
+  delete st.ending;
+  log(`Adventure ${adventureById(t.adventure).title}: ending cleared (the thread status is left as it is).`);
+  commit();
+}
+/** A follow-up hook becomes a new unseen thread of the campaign (it goes into the downloaded campaign file). */
+function hookThread(tid, i) {
+  const t = threadById(tid), a = adventureById(t.adventure), st = advState(t), text = a.followUpHooks[i];
+  let id = `${t.id}_hook${i + 1}`;
+  while (threadById(id)) id += "x";
+  S.camp.threads.push({ id, name: text.replace(/\.$/, ""), hook: text, status: "unseen", clock: { now: 0, max: 4 } });
+  st.hookThreads = [...(st.hookThreads || []), i];
+  log(`New thread from ${a.title}: ${text}`);
+  commit();
+}
 function adventureBlock(t) {
   const a = t.adventure && adventureById(t.adventure);
   if (!a) return "";
+  const st = advState(t), list = a.scenes || [];
   const attackSkills = Object.values(RULES.combat.attackSkills);
-  const scenes = (a.scenes || []).map(sc => {
-    const diff = sc.difficulty || "normal";
+  const scenes = list.map(sc => {
+    const diff = sc.difficulty || "normal", ss = st.scenes[sc.id] || {};
     const hazards = (sc.hazardIds || []).filter(h => E.hazard(h)), encounters = (sc.encounterIds || []).filter(encounterById);
     // Attacks go through Combat, and a hazard's own skills through the hazard (with its aid): no plain check for those.
     const covered = new Set([...(encounters.length ? attackSkills : []), ...hazards.flatMap(h => E.hazard(h).suggestedSkills || [])]);
-    const current = S.scene === sc.name;
+    const current = ss.status === "current", done = ss.status === "done";
     const place = sc.location && campPlace(sc.location);
     const buttons = [
-      current ? "<b>Current scene</b>" : `<button class="small green" onclick="startAdventureScene('${a.id}', '${sc.id}')">Start this scene${place ? " (party to " + esc(place.name) + ")" : ""}</button>`,
-      ...(sc.primarySkills || []).filter(sk => !covered.has(sk)).map(sk => `<button class="small" onclick="sendCheck('${sk}', '${diff}', 0, true)">${esc(skillName(sk))} (${esc(cap(diff))})</button>`),
-      ...hazards.map(h => `<button class="small" onclick="sendHazard('${h}')">${esc(E.hazard(h).name)}</button>`),
+      current ? "<b>Current scene</b>" : `<button class="small green" onclick="startAdventureScene('${a.id}', '${sc.id}', '${t.id}')">${done ? "Start again" : "Start this scene"}${place ? " (party to " + esc(place.name) + ")" : ""}</button>`,
+      ...(sc.primarySkills || []).filter(sk => !covered.has(sk)).map(sk => `<button class="small" onclick="sceneCheck('${t.id}', '${sc.id}', '${sk}', '${diff}')">${esc(skillName(sk))} (${esc(cap(diff))})</button>`),
+      ...hazards.map(h => `<button class="small" onclick="sceneHazard('${t.id}', '${sc.id}', '${h}')">${esc(E.hazard(h).name)}</button>`),
       ...encounters.map(e => `<button class="small red" onclick="sendEncounter('${e}')">${esc(encounterById(e).name)} to Combat</button>`),
       sc.losesTime && t.clock ? (t.clock.now < t.clock.max
         ? `<button class="small grey" onclick="moveClock('${t.id}', 1)">Lose time (${esc(t.name)} clock ${t.clock.now}/${t.clock.max})</button>`
         : `<span class="hint">${esc(t.name)} clock full</span>`) : ""
     ].filter(Boolean).join(" ");
-    const outcomes = Object.entries(sc.outcomes || {}).map(([k, v]) => `<span class="hint">${esc(cap(k))}:</span> ${esc(v)}`).join("; ");
-    return `<li${current ? " class='current'" : ""}><b>${esc(sc.name)}</b> ${esc(sc.description || "")}
+    const keys = Object.keys(sc.outcomes || {});
+    const outcomes = keys.map(k => `<span class="hint">${esc(cap(k))}:</span> ${k === ss.result ? "<b>" + esc(sc.outcomes[k]) + "</b>" : esc(sc.outcomes[k])}`).join("; ");
+    const pick = keys.length ? `<label class="hint">Result <select onchange="recordScene('${t.id}', '${sc.id}', this.value)"><option value="">(none)</option>${keys.map(k => `<option value="${k}"${k === ss.result ? " selected" : ""}>${esc(cap(k))}</option>`).join("")}</select></label>` : "";
+    const status = done ? ` <span class="hint">done${ss.result ? ": " + esc(cap(ss.result)) : ""}</span>` : "";
+    return `<li${current ? " class='current'" : done ? " class='done'" : ""}><b>${esc(sc.name)}</b>${status} ${esc(sc.description || "")}
       ${sc.notes ? `<div class="hint">${esc(sc.notes)}</div>` : ""}
-      ${outcomes ? `<div>${outcomes}</div>` : ""}<div>${buttons}</div></li>`;
+      ${outcomes ? `<div>${outcomes} ${pick}</div>` : ""}<div>${buttons}</div></li>`;
   }).join("");
+  const nDone = list.filter(sc => (st.scenes[sc.id] || {}).status === "done").length;
+  const cur = list.findIndex(sc => (st.scenes[sc.id] || {}).status === "current");
+  const progress = st.ending ? `Ended: ${esc(st.ending)}`
+    : `${nDone} of ${list.length} scenes done${cur >= 0 ? `, now ${esc(list[cur].name)}` : nDone ? "" : ", not started"}`;
   const h = a.harvest;
   const harvest = h ? `<div class="hint">Harvest (${esc(h.when || "")}): ${esc((h.skills || []).map(skillName).join(" or "))};
     ${esc(Object.entries(h.resources || {}).map(([k, v]) => k + " " + v).join(", "))}. ${esc(h.notes || "")}</div>` : "";
-  const ending = Object.entries(a.conclusion || {}).map(([k, list]) => `<div><span class="hint">${esc(cap(k))}:</span> ${esc(list.join("; "))}</div>`).join("");
-  const hooks = (a.followUpHooks || []).length ? `<div><span class="hint">Follow-up hooks:</span><ul>${a.followUpHooks.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
-  return `<details open><summary><b>Adventure: ${esc(a.title)}</b> <span class="hint">${(a.scenes || []).length} scenes</span></summary>
+  const ending = Object.entries(a.conclusion || {}).map(([k, items]) => `<div><span class="hint">${esc(cap(k))}:</span> ${k === st.ending ? "<b>" + esc(items.join("; ")) + "</b>" : esc(items.join("; "))}
+      ${st.ending ? "" : `<button class="small" onclick="endAdventure('${t.id}', '${k}')">End: ${esc(k)}</button>`}</div>`).join("");
+  const made = st.hookThreads || [];
+  const hooks = (a.followUpHooks || []).length ? `<div><span class="hint">Follow-up hooks:</span><ul>${a.followUpHooks.map((x, i) => `<li>${esc(x)}
+      ${made.includes(i) ? '<span class="hint">(thread made)</span>' : st.ending ? `<button class="small" onclick="hookThread('${t.id}', ${i})">Make a thread</button>` : ""}</li>`).join("")}</ul></div>` : "";
+  return `<details open><summary><b>Adventure: ${esc(a.title)}</b> <span class="hint">${progress}</span></summary>
     ${a.objective ? `<div><span class="hint">Goal:</span> ${esc(a.objective)}</div>` : ""}
     <ol class="steps">${scenes}</ol>
     ${harvest}
-    ${ending || hooks ? `<div class="adv-ending"><b>After the last scene</b>${ending}${hooks}</div>` : ""}
+    ${ending || hooks ? `<div class="adv-ending"><b>After the last scene</b>${ending}${hooks}
+      ${st.ending ? `<button class="small grey" onclick="reopenAdventure('${t.id}')">Clear the ending</button>` : ""}</div>` : ""}
   </details>`;
 }
-/** An adventure scene starts: a new tool scene with its name (Practice can be earned again), and the party moves to its place. */
-function startAdventureScene(advId, sceneId) {
+/** An adventure scene starts: a new tool scene with its name (Practice can be earned again), the party moves to its
+ *  place, and the scene that was current is done. */
+function startAdventureScene(advId, sceneId, tid) {
   const sc = (adventureById(advId).scenes || []).find(x => x.id === sceneId);
+  const t = tid ? threadById(tid) : (S.camp.threads || []).find(x => x.adventure === advId);
+  if (t) {
+    const st = advState(t);
+    for (const ss of Object.values(st.scenes)) if (ss.status === "current") ss.status = "done";
+    st.scenes[sc.id] = { ...(st.scenes[sc.id] || {}), status: "current" };
+  }
   S.sceneNo++;
   setScene(sc.name, true);
   log(`Scene: ${S.scene}.`);
@@ -2313,6 +2409,7 @@ function renderLog() {
 
 // ------------------------------------------------------------ render all
 function renderAll() {
+  renderRecords();
   $("dayNo").textContent = S.day;
   if (document.activeElement !== $("sceneName")) $("sceneName").value = S.scene;
   document.querySelectorAll(".partySel").forEach(el => fillSelect(el, partyOptions()));
