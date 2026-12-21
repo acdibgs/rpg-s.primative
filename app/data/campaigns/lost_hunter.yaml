@@ -1,0 +1,93 @@
+# The Lost Hunter as a one-day campaign, so the GM tool can run the training
+# adventure (app/data/adventures/lost_hunter.yaml, from rules/rpg v0.4
+# training adventure.md). The thread's clock counts the time lost on failed
+# scenes ("lose time"); the adventure asks to bring Tarr home before dark.
+id: lost_hunter
+title: "Training: The Lost Hunter"
+world: alpine
+summary: >-
+  A first adventure for 2-4 new players, one session. Tarr, a young hunter,
+  did not come home. The characters track him through wet woods, cross a cold
+  river and find him trapped on a rocky rise with a wolf circling below.
+  Teaches checks, success tiers, hazards, combat, First Aid and harvesting.
+
+start:
+  day: 1
+  season: spring
+  band: valley
+  location: settlement
+
+adventures: [lost_hunter]
+
+days:
+  - day: 1
+    text: >-
+      Tarr's mother comes to the characters: Tarr went hunting near the river
+      yesterday and never returned. Bring him home before dark.
+    thread: find_tarr
+    location: settlement
+
+threads:
+  - id: find_tarr
+    name: Find Tarr
+    summary: >-
+      The whole adventure: five scenes from the settlement to the rocky rise
+      and home. Advance the clock when a scene fails and time is lost.
+    hook: >-
+      Tarr left the settlement yesterday to hunt near the river and never
+      came back. His mother asks you to bring him home before dark.
+    status: discovered
+    clock: { now: 0, max: 3 }
+    steps:
+      - { at: 1, text: Time lost; the afternoon wears on }
+      - { at: 2, text: Time lost again; dusk is near }
+      - { at: 3, text: Darkness arrives before the characters reach Tarr }
+    adventure: lost_hunter
+    npcs: [tarrs_mother, tarr]
+    locations: [settlement, wet_woods, river, rocky_rise]
+
+npcs:
+  - id: tarrs_mother
+    name: Tarr's Mother
+    role: commoner
+    competence: novice
+    status: met
+    primaryMotivation: family
+    location: settlement
+    notes: Wants her son home. Tells the characters he carried a spear and hunts near the river.
+
+  - id: tarr
+    name: Tarr
+    role: hunter
+    competence: novice
+    status: missing
+    primaryMotivation: status
+    location: rocky_rise
+    notes: >-
+      Hunter apprentice who wants to prove himself. Slipped crossing the river
+      and hurt his leg; Health 16 of 20, exhausted, trapped on a rocky rise
+      with a wolf below.
+    secret: He thinks something was watching him before he fell (a follow-up hook).
+
+locations:
+  - id: settlement
+    name: The settlement
+    band: valley
+    kind: Valley Village
+    visited: true
+    notes: Home of Tarr and his mother.
+  - id: wet_woods
+    name: Muddy woodland
+    band: valley
+    kind: Woodland
+    notes: Recent rain makes tracking Difficult.
+  - id: river
+    name: The river
+    band: valley
+    kind: River crossing
+    notes: Cold and waist-deep. A fallen log lies a short way upstream for those who look.
+  - id: rocky_rise
+    name: The rocky rise
+    band: valley
+    kind: Rocky rise
+    notes: Tarr is trapped here. A wolf circles below.

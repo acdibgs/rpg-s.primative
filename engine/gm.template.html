@@ -1441,6 +1441,69 @@ function sendToCombat() {
   commit();
   switchTab("combat");
 }
+// ------------------------------------------------------------ adventures in a campaign
+/*
+ * A thread with an adventure id shows that adventure's scenes, each with
+ * buttons that set up its checks, hazards and fights in the other tabs.
+ * A campaign that lists adventures with pre-generated characters offers to
+ * add them to the party.
+ */
+const adventureById = id => (DATA.adventures || []).find(a => a.id === id);
+const encounterById = id => (DATA.encounters || []).find(e => e.id === id);
+function campaignAdventures() { const c = CAMPAIGN(); return c ? (c.adventures || []).map(adventureById).filter(Boolean) : []; }
+function pregenButton() {
+  const chars = campaignAdventures().flatMap(a => a.characters || []);
+  if (!chars.length) return "";
+  const missing = chars.filter(ch => !S.party.some(p => p.name === ch.name));
+  return missing.length ? `<div class="form"><button onclick="addPregens()">Add the pre-generated characters (${missing.length})</button>
+    <span class="hint">${missing.map(ch => esc(ch.name)).join(", ")}</span></div>` : "";
+}
+/** The adventure's pre-generated characters join the party (skills it does not list are 0). */
+function addPregens() {
+  const added = [];
+  for (const a of campaignAdventures()) for (const ch of a.characters || []) {
+    if (S.party.some(p => p.name === ch.name)) continue;
+    const skills = blankSkills(0);
+    Object.assign(skills, ch.skills || {});
+    const items = (ch.equipment || []).filter(i => CAT[i]);
+    S.party.push(newCharacter({ name: ch.name, concept: a.title + " (pre-generated)", kind: "pc", skills, items, health: ch.health || RULES.recovery.baseHealth }));
+    added.push(ch.name);
+  }
+  log(`Pre-generated characters join the party: ${added.join(", ")}.`);
+  commit();
+}
+function adventureBlock(t) {
+  const a = t.adventure && adventureById(t.adventure);
+  if (!a) return "";
+  const scenes = (a.scenes || []).map(sc => {
+    const diff = sc.difficulty || "normal";
+    const buttons = [
+      ...(sc.primarySkills || []).map(sk => `<button class="small" onclick="sendCheck('${sk}', '${diff}')">${esc(skillName(sk))} (${esc(cap(diff))})</button>`),
+      ...(sc.hazardIds || []).filter(h => E.hazard(h)).map(h => `<button class="small" onclick="sendHazard('${h}')">${esc(E.hazard(h).name)}</button>`),
+      ...(sc.encounterIds || []).filter(encounterById).map(e => `<button class="small red" onclick="sendEncounter('${e}')">${esc(encounterById(e).name)} to Combat</button>`)
+    ].join(" ");
+    const outcomes = Object.entries(sc.outcomes || {}).map(([k, v]) => `<span class="hint">${esc(cap(k))}:</span> ${esc(v)}`).join("; ");
+    return `<li><b>${esc(sc.name)}</b> ${esc(sc.description || "")}
+      ${sc.notes ? `<div class="hint">${esc(sc.notes)}</div>` : ""}
+      ${outcomes ? `<div>${outcomes}</div>` : ""}<div>${buttons}</div></li>`;
+  }).join("");
+  return `<details open><summary><b>Adventure: ${esc(a.title)}</b> <span class="hint">${(a.scenes || []).length} scenes</span></summary>
+    ${a.objective ? `<div><span class="hint">Goal:</span> ${esc(a.objective)}</div>` : ""}
+    <ol class="steps">${scenes}</ol>
+    ${a.harvest ? `<div class="hint">Harvest (${esc(a.harvest.when || "")}): ${esc(Object.entries(a.harvest.resources || {}).map(([k, v]) => k + " " + v).join(", "))}. ${esc(a.harvest.notes || "")}</div>` : ""}
+  </details>`;
+}
+/** A sample encounter's creatures go to the Combat setup. */
+function sendEncounter(id) {
+  const e = encounterById(id);
+  S.setup.enemies = [];
+  for (const o of e.opposition || []) if (o.creature && creatureById(o.creature))
+    for (let i = 0; i < (o.count || 1); i++) S.setup.enemies.push({ kind: "creature", creatureId: o.creature, name: creatureById(o.creature).name });
+  numberEnemies();
+  $("cbName").value = e.name;
+  commit();
+  switchTab("combat");
+}
 function sendHazard(id) { $("hzHazard").value = id; hazardChanged(); switchTab("checks"); }
 function sendCheck(skill, difficulty, tier) {
   $("ckSkill").value = skill; $("ckDiff").value = difficulty; $("ckTier").value = tier || 0;
@@ -1464,6 +1527,7 @@ function renderCampaign() {
     $("cpCampaign").innerHTML = `<b>${esc(c ? c.title : W.name)}</b> <span class="hint">${esc(W.name)}</span>
       <button class="small grey" onclick="stopCampaign()">Stop</button>
       ${c && c.summary ? `<p class="hint">${esc(c.summary)}</p>` : ""}
+      ${pregenButton()}
       ${missedPlannedHtml()}
       <h3>Planned, next 7 days</h3>` +
       (soon.length ? `<table>${soon.map(d => `<tr${d.day === S.day ? " class='current'" : ""}><td>Day ${d.day}</td><td>${d.season ? esc(seasonName(d.season)) + ": " : ""}${esc(d.text)}${plannedThreadControls(d)}</td></tr>`).join("")}</table>`
@@ -1645,6 +1709,7 @@ function renderThreads() {
       <span class="clock" title="clock ${t.clock.now}/${t.clock.max}">${clockDots(t)}</span> ${t.clock.now}/${t.clock.max}
       <button class="small grey" onclick="moveClock('${t.id}', -1)">-</button><button class="small" onclick="moveClock('${t.id}', 1)">+</button>
       ${t.hook ? `<div><span class="hint">Hook:</span> ${esc(t.hook)}</div>` : ""}
+      ${adventureBlock(t)}
       ${reached ? `<div><span class="hint">Now:</span> ${esc(reached)}</div>` : ""}
       ${next ? `<div><span class="hint">Next (at ${next.at}):</span> ${esc(next.text)}</div>` : `<div class="hint">Clock full.</div>`}
       <details><summary class="hint">More</summary>

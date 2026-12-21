@@ -138,6 +138,25 @@ module.exports = [
       ok("from clock 1 the raid works as before", !today().encounter.gated && $("cpEncounter").innerHTML.includes("Send to Combat"));`
   },
   {
+    name: "training adventure as a campaign",
+    code: `
+      renderAll();
+      $("cpPick").value = "lost_hunter"; startCampaign(); S.camp.autoRoll = false; commit();
+      ok("the campaign starts in the spring Valley", today().season === "spring" && today().band === "valley");
+      ok("the thread shows the five scenes of the adventure", $("cpThreads").innerHTML.includes("Adventure: The Lost Hunter") && ($("cpThreads").innerHTML.match(/<li><b>Scene /g) || []).length === 5);
+      ok("the pre-generated characters can be added", $("cpCampaign").innerHTML.includes("Add the pre-generated characters (4)"));
+      addPregens();
+      const karr = S.party.find(p => p.name === "Karr the Hunter");
+      ok("they join with their skills and gear", S.party.length === 4 && karr.skills.track === 30 && karr.items.some(i => i.id === "spear"));
+      ok("the button is gone once they are in", !$("cpCampaign").innerHTML.includes("Add the pre-generated"));
+      sendCheck("track", "difficult");
+      ok("a scene check goes to the Checks tab", $("ckSkill").value === "track" && $("ckDiff").value === "difficult");
+      sendHazard("calm_river_crossing");
+      ok("the river crossing goes to the hazard check", $("hzHazard").value === "calm_river_crossing");
+      sendEncounter("lost_hunter_wolf");
+      ok("the wolf goes to Combat", S.setup.enemies.length === 1 && S.setup.enemies[0].creatureId === "wolf");`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
