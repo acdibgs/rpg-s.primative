@@ -388,6 +388,39 @@ module.exports = [
       ok("a token at 0 Health moves only with Move anyway", S.map.tokens["c:p1"].c === 8 && mapUi.pending && $("mapSide").innerHTML.includes("(cannot move)"));`
   },
   {
+    name: "Specialist skills are picked when added (v0.22)",
+    code: `
+      renderAll();
+      $("npcTemplate").value = "warrior"; renderNpcSpec();
+      ok("no skill picker for a role with fixed skills", $("npcSpec").style.display === "none");
+      $("npcTemplate").value = "specialist:scout"; renderNpcSpec();
+      ok("a Specialist shows the skill picker", $("npcSpec").style.display === "" && $("npcSpec").innerHTML.includes("Primary (55)") && $("npcSpec").innerHTML.includes("Supporting (30)"));
+      $("npcName").value = "Do"; $("npcComp").value = ""; addNPC();
+      ok("adding without picks is refused with a message", S.party.length === 0 && $("npcMsg").textContent === "Pick the primary and secondary skills first.");
+      $("npcPrimary").value = "track"; $("npcSecondary").value = "track"; addNPC();
+      ok("the same primary and secondary is refused", S.party.length === 0 && $("npcMsg").textContent.includes("must differ"));
+      $("npcSecondary").value = "throw";
+      document.querySelector('#npcSpec .npcSupport[value=sneak]').checked = true;
+      document.querySelector('#npcSpec .npcSupport[value=move]').checked = true;
+      addNPC();
+      const d = S.party[0];
+      ok("the Scout gets Track 55, Throw 40, Sneak and Move 30, the rest 15", d && d.skills.track === 55 && d.skills.throw === 40 && d.skills.sneak === 30 && d.skills.move === 30 && d.skills.climb === 15);
+      ok("the log names the skills", S.log[0].text.includes("Track 55, Throw 40, ") && S.log[0].text.includes("Sneak 30") && S.log[0].text.includes("Move 30") && S.log[0].text.endsWith("the rest 15."));
+      ok("the picker is cleared for the next NPC", $("npcPrimary").value === "" && $("npcMsg").textContent === "");
+      ok("a Scout with skills set has no warning", !$("partyList").innerHTML.includes("Skills not set"));
+      $("npcPrimary").value = "firstAid"; $("npcSecondary").value = "survival"; $("npcComp").value = "expert"; $("npcTemplate").value = "specialist:healer";
+      addNPC();
+      const h = S.party[1];
+      ok("competence shifts the picked skills: an Expert healer's primary is 70", h.skills.firstAid === 70 && h.skills.survival === 55 && h.skills.craft === 15);
+      // An older save: a Specialist with every skill at 15
+      const old = newCharacter({ id: "old1", name: "Old", concept: "Specialist (Scout)", kind: "npc", skills: blankSkills(15), items: [] });
+      S.party.push(old); commit();
+      ok("the party list warns about a Specialist whose skills are not set", $("partyList").innerHTML.includes("Skills not set: every skill is 15"));
+      ok("the encounter builder warns too", $("cbSummary").innerHTML.includes("Old's skills are not set"));
+      setSkill("old1", "throw", 40);
+      ok("setting a skill clears the warning", !$("partyList").innerHTML.includes("Skills not set"));`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
