@@ -1125,6 +1125,7 @@ function selectTurnDefaults() {
   if (!cur) return;
   const k = turnTokenKey();
   if (k && S.map && S.map.tokens[k]) mapUi.sel = k;
+  mapUi.want = null;
   renderCombat();
   $("atAttacker").value = cur.id;
   attackerChanged(true);
@@ -2056,7 +2057,7 @@ function plannedAdvance(key) {
  */
 const MAP_FILLS = MapView.FILLS, MAP_TERRAIN_NAMES = MapView.TERRAIN_NAMES;
 function freshMap() { return { cols: 12, rows: 10, terrain: {}, hidden: {}, tokens: {} }; }
-const mapUi = { tool: "move", sel: null, pending: null };   // pending: a refused combat move { key, c, r } that "Move anyway" can make
+const mapUi = { tool: "move", sel: null, pending: null, want: null };   // want: the players' move request { key, c, r } (online map)   // pending: a refused combat move { key, c, r } that "Move anyway" can make
 let playersMapWin = null;
 const hexKey = (c, r) => c + "," + r;
 const hexLabel = (c, r) => String.fromCharCode(65 + c) + (r + 1);
@@ -2145,7 +2146,36 @@ function playersMapState() {
   }
   const shown = tokens.filter(t => { const p = m.tokens[t.key]; return p && !m.hidden[hexKey(p.c, p.r)]; })
     .map(t => ({ c: m.tokens[t.key].c, r: m.tokens[t.key].r, label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead }));
-  return { cols: m.cols, rows: m.rows, title: c && !c.ended ? `${c.name}, round ${c.round}` : "", hexes, tokens: shown };
+  // Whose turn (a name only if the players can see that token), the party member's green area on revealed hexes,
+  // and the hex the players asked to move to.
+  const tk = turnTokenKey(), tt = tk && tokens.find(t => t.key === tk), tp = tt && m.tokens[tk];
+  const seen = tp && !m.hidden[hexKey(tp.c, tp.r)];
+  const turn = tt ? { name: seen || tt.side === "party" ? tt.name : "", side: tt.side } : null;
+  const area = tt && tt.side === "party" && tp && !tt.down && !tt.dead
+    ? hexesReachable(tp, tt.movement, tt).filter(h => !m.hidden[hexKey(h.c, h.r)]).map(h => [h.c, h.r]) : [];
+  const w = mapWant();
+  const want = w && !m.hidden[hexKey(w.c, w.r)] ? { c: w.c, r: w.r } : null;
+  return { cols: m.cols, rows: m.rows, title: c && !c.ended ? `${c.name}, round ${c.round}` : "", hexes, tokens: shown, turn, area, want };
+}
+/** The players' move request for the party member whose turn it is (online map), or null. */
+function mapWant() { const w = mapUi.want, tk = turnTokenKey(); return w && w.key === tk && S.map.tokens[tk] ? w : null; }
+function mapWantClear() { mapUi.want = null; renderMap(); }
+/** Move the token to the hex the players asked for: the normal move rules apply (Move anyway if beyond). */
+function mapWantMove() {
+  const w = mapWant();
+  if (!w) return renderMap();
+  mapUi.tool = "move"; mapUi.sel = w.key; mapUi.want = null;
+  mapClick(w.c, w.r);
+}
+/** A player's request from the online map: { c, r } for the party member whose turn it is. */
+function shareWant(d) {
+  const tk = turnTokenKey(), t = tk && mapTokens().find(x => x.key === tk), m = S.map;
+  if (!t || t.side !== "party" || !m.tokens[tk] || !d) return;
+  const { c, r } = d;
+  if (!Number.isInteger(c) || !Number.isInteger(r) || c < 0 || r < 0 || c >= m.cols || r >= m.rows || m.hidden[hexKey(c, r)]) return;
+  if (Object.values(m.tokens).some(p => p.c === c && p.r === r)) return;
+  mapUi.want = { key: tk, c, r };
+  renderMap();
 }
 /** An SVG of a map state (engine/map-view.js, the same drawing the players' page uses). */
 const mapSvg = (st, opt) => MapView.svg(st, opt);
@@ -2162,11 +2192,20 @@ function renderMap() {
   const sel = tokens.find(t => t.key === mapUi.sel), at = sel && m.tokens[sel.key];
   const turnKey = turnTokenKey(), mayMove = !turnKey || !at || sel.key === turnKey;
   if (at && !sel.dead && !sel.down && mayMove) for (const h of hexesReachable(at, sel.movement, sel)) { const k = hexKey(h.c, h.r); marks[k] = m.hidden[k] ? "rgba(70,130,120,0.55)" : "rgba(56,161,105,0.3)"; }
+  const want = mapWant();
+  if (want) marks[hexKey(want.c, want.r)] = MapView.WANT_FILL;
   const placed = tokens.filter(t => m.tokens[t.key]).map(t => ({ ...m.tokens[t.key], label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead, selected: t.key === mapUi.sel }));
   $("mapSvg").innerHTML = mapSvg({ cols: m.cols, rows: m.rows, hexes, tokens: placed }, { click: "mapClick", marks });
   // Side: tokens to place, and the selected token's distances
   const unplaced = tokens.filter(t => !m.tokens[t.key]);
-  let side = unplaced.length ? `<div><span class="hint">Not on the map:</span> ${unplaced.map(t => `<button class="small${t.key === mapUi.sel ? " green" : ""}" onclick="mapSelect('${t.key}')">${esc(t.name)}</button>`).join(" ")}</div>` : "";
+  let side = "";
+  if (want) {
+    const wt = tokens.find(t => t.key === want.key), from = m.tokens[want.key], d = hexDistance(from, want);
+    const inArea = !wt.down && !wt.dead && hexesReachable(from, wt.movement, wt).some(h => h.c === want.c && h.r === want.r);
+    side += `<div class="panel" style="background:#fff8db"><b>Players' request:</b> ${esc(wt.name)} to ${hexLabel(want.c, want.r)} (${d} hex${d === 1 ? "" : "es"}${inArea ? "" : ", beyond its Movement"}).
+      <button class="small green" onclick="mapWantMove()">Move there</button> <button class="small grey" onclick="mapWantClear()">Clear</button></div>`;
+  }
+  side += unplaced.length ? `<div><span class="hint">Not on the map:</span> ${unplaced.map(t => `<button class="small${t.key === mapUi.sel ? " green" : ""}" onclick="mapSelect('${t.key}')">${esc(t.name)}</button>`).join(" ")}</div>` : "";
   if (sel) {
     side += `<h3>${esc(sel.name)}${at ? " at " + hexLabel(at.c, at.r) : ""}</h3>` +
       `<div>Movement ${sel.movement}${sel.down ? " (cannot move)" : `: ${sel.movement} hexes on normal ground, ${E.terrainMovement(sel.movement, "difficult")} difficult, ${E.terrainMovement(sel.movement, "extreme")} extreme`}</div>` +
@@ -2228,6 +2267,7 @@ function mapMoveToken(sel, c, r, note, limited) {
   const intoDeep = moveEntersDeep(sel, from, { c, r }, limited);
   m.tokens[sel.key] = { c, r };
   mapUi.pending = null;
+  if (mapUi.want && mapUi.want.key === sel.key) mapUi.want = null;
   log(from ? `Map: ${sel.name} moves to ${hexLabel(c, r)} (${hexDistance(from, { c, r })} hexes away).${note}${intoDeep ? " Deep water: River Crossing Move roll (calm or swollen, encounters rules)." : ""}` : `Map: ${sel.name} placed at ${hexLabel(c, r)}.`);
   commit();
 }
@@ -2255,14 +2295,14 @@ function openPlayersMap() {
     playersMapWin.document.open();
     playersMapWin.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Map</title>
       <style>body{ font-family:Georgia,serif; background:#faf7f0; color:#222; margin:16px; } h1{ font-size:20px; margin:0 0 8px; } ul{ padding-left:18px; }</style>
-      </head><body><h1 id="t">Map</h1><div id="m"></div><ul id="k"></ul></body></html>`);
+      </head><body><h1 id="t">Map</h1><div id="turn"></div><div id="m"></div><ul id="k"></ul></body></html>`);
     playersMapWin.document.close();
   }
   updatePlayersMap();
   playersMapWin.focus();
 }
 function playersMapHtml(st) {
-  return { title: st.title || "Map", svg: mapSvg(st), key: MapView.keyHtml(st) };
+  return { title: st.title || "Map", turn: MapView.turnText(st), svg: mapSvg(st), key: MapView.keyHtml(st) };
 }
 
 /*
@@ -2332,6 +2372,7 @@ async function shareConnect() {
       share.joined = true; share.wait = 2000; share.status = "Sharing online."; share.last = "";
       renderShare(); shareSend(true);
     } else if (msg.type === "message" && msg.group === n.listen && msg.data && msg.data.type === "hello") shareSend(true);
+    else if (msg.type === "message" && msg.group === n.listen && msg.data && msg.data.type === "want") shareWant(msg.data);
   };
   ws.onclose = () => { if (share.ws === ws) { share.ws = null; share.joined = false; shareRetry("Connection lost."); } };
 }
@@ -2360,6 +2401,7 @@ function updatePlayersMap() {
   const d = playersMapWin.document, h = playersMapHtml(playersMapState());
   if (!d.getElementById("m")) return;
   d.getElementById("t").textContent = h.title;
+  if (d.getElementById("turn")) d.getElementById("turn").textContent = h.turn;
   d.getElementById("m").innerHTML = h.svg;
   d.getElementById("k").innerHTML = h.key;
 }

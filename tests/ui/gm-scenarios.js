@@ -581,6 +581,91 @@ module.exports = [
       ok("the page asks for the GM's link", document.getElementById("s").textContent.includes("no room code"));`
   },
   {
+    name: "online map: whose turn, green area, players' requests (v0.26)",
+    code: `
+      renderAll();
+      ` + FAKE_NET + `
+      shareOnline = () => true;
+      shareLink = room => "https://site.example/players.html?room=" + room;
+      S.party.push(npcFromTemplate("warrior", "Brak", "p1", "expert"));
+      commit();
+      mapSelect("c:p1"); mapClick(1, 1);
+      ok("outside combat no turn and no area for players", (st => !st.turn && !st.area.length && !st.want)(playersMapState()));
+      $("cbCreature").value = "wolf"; addEnemy(); startCombat();
+      const c = S.combat, b = Object.keys(c.units).find(id => c.units[id].ref === "p1"), w = Object.keys(c.units).find(id => id !== b);
+      mapSelect("u:" + w); mapClick(9, 1);
+      mapUi.tool = "hide"; mapClick(9, 1); mapClick(1, 3); mapUi.tool = "move";
+      c.turn = c.order.indexOf(b); selectTurnDefaults(); commit();
+      let st = playersMapState();
+      ok("on Brak's turn the players see his name", st.turn.name === "Brak" && st.turn.side === "party" && MapView.turnText(st) === "Brak's turn");
+      ok("and his green area, on revealed hexes only", st.area.length > 5 && st.area.some(([q, r]) => q === 1 && r === 2) && !st.area.some(([q, r]) => q === 1 && r === 3));
+      c.turn = c.order.indexOf(w); selectTurnDefaults(); commit();
+      st = playersMapState();
+      ok("on the hidden wolf's turn: no name, no area", st.turn.name === "" && st.turn.side === "enemy" && MapView.turnText(st) === "The enemies' turn" && !st.area.length);
+      mapUi.tool = "reveal"; mapClick(9, 1); mapUi.tool = "move";
+      ok("once the wolf is seen it is named, still no area", (s2 => s2.turn.name === "Wolf" && !s2.area.length)(playersMapState()));
+      // Sharing, and a request from a player
+      S.share = { secret: SECRET }; await shareStart(); await tick(20);
+      const ws = sockets[0]; ws.open(); ws.recv({ type: "ack", ackId: 1, success: true });
+      const want = (q, r) => ws.recv({ type: "message", from: "group", group: ROOM + "-hello", dataType: "json", data: { type: "want", c: q, r } });
+      want(2, 1);
+      ok("a request on the wolf's turn is ignored", !mapUi.want);
+      c.turn = c.order.indexOf(b); selectTurnDefaults(); commit();
+      want(1, 3);
+      ok("a request for a hidden hex is ignored", !mapUi.want);
+      want(9, 1);
+      ok("a request for a hex with a token is ignored", !mapUi.want);
+      want(2, 2);
+      ok("a request on Brak's turn is shown to the GM", mapUi.want && mapUi.want.c === 2 && $("mapSide").innerHTML.includes("Players' request:</b> Brak to C3 (1 hex)") && $("mapSvg").innerHTML.includes(MapView.WANT_FILL));
+      await tick(400);
+      const last = () => ws.sent[ws.sent.length - 1];
+      ok("the request goes back out, so every player sees it", last().data.map.want && last().data.map.want.c === 2 && last().data.map.turn.name === "Brak");
+      mapWantMove();
+      ok("Move there makes the move and clears the request", S.map.tokens["c:p1"].c === 2 && S.map.tokens["c:p1"].r === 2 && !mapUi.want && S.log[0].text.startsWith("Map: Brak moves to C3"));
+      want(8, 6);
+      ok("a request beyond his Movement says so", $("mapSide").innerHTML.includes("beyond its Movement"));
+      mapWantMove();
+      ok("Move there then offers Move anyway", S.map.tokens["c:p1"].c === 2 && mapUi.pending && $("mapSide").innerHTML.includes("mapMoveAnyway()"));
+      want(3, 2); mapWantClear();
+      ok("Clear drops the request", !mapUi.want && !$("mapSide").innerHTML.includes("Players' request"));
+      want(3, 2); nextTurn();
+      ok("the next turn drops it too", !mapUi.want);
+      ok("nothing sent carries health or skills", !/health|skills|movement/i.test(JSON.stringify(ws.sent)));
+      shareStop();`
+  },
+  {
+    name: "players' page: whose turn, green area, asking for a move (v0.26)",
+    page: "players",
+    room: "m3eb1bd439947eb76",
+    code: FAKE_NET + `
+      await PlayersPage.start();
+      const ws = sockets[0]; ws.open(); ws.recv({ type: "ack", ackId: 1, success: true });
+      const hexes = [0, 1, 2].flatMap(r => [0, 1, 2, 3].map(c => ({ c, r, terrain: c === 3 && r === 2 ? "fog" : "normal" })));
+      const send = st => ws.recv({ type: "message", from: "group", group: ROOM, dataType: "json", data: { type: "map", map: MapView.pack(st) } });
+      const base = { cols: 4, rows: 3, title: "Fight, round 1", hexes, tokens: [{ c: 0, r: 0, label: "KT", name: "Karr the Hunter", side: "party" }] };
+      send({ ...base, turn: { name: "Karr the Hunter", side: "party" }, area: [[1, 0], [1, 1]] });
+      const $ = id => document.getElementById(id);
+      ok("the page says whose turn it is and how to ask", $("turn").textContent.startsWith("Karr the Hunter's turn") && $("turn").textContent.includes("Click a hex"));
+      ok("the green area is drawn and hexes can be clicked", $("m").innerHTML.includes(MapView.AREA_FILL) && $("m").innerHTML.includes("PlayersPage.want(1,1)"));
+      const n = ws.sent.length;
+      PlayersPage.want(1, 1);
+      const last = ws.sent[ws.sent.length - 1];
+      ok("a click asks the GM for that move", ws.sent.length === n + 1 && last.group === ROOM + "-hello" && last.data.type === "want" && last.data.c === 1 && last.data.r === 1);
+      ok("the asked hex is marked at once", $("m").innerHTML.includes(MapView.WANT_FILL));
+      PlayersPage.want(2, 1);
+      ok("a second click within half a second is not sent", ws.sent.length === n + 1);
+      await new Promise(r => setTimeout(r, 550));
+      PlayersPage.want(3, 2); PlayersPage.want(0, 0);
+      ok("mist and occupied hexes cannot be asked for", ws.sent.length === n + 1);
+      send({ ...base, turn: { name: "", side: "enemy" }, area: [] });
+      ok("on the enemies' turn: no name, no area, no clicking", $("turn").textContent === "The enemies' turn" && !$("m").innerHTML.includes(MapView.AREA_FILL) && !$("m").innerHTML.includes("onclick"));
+      PlayersPage.want(1, 1);
+      ok("and no request is sent", ws.sent.length === n + 1);
+      send({ ...base, turn: null, area: [] });
+      ok("outside combat the turn line is empty", $("turn").textContent === "");
+      PlayersPage.stop();`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

@@ -10,6 +10,8 @@ body{ font-family:Georgia,serif; background:#faf7f0; color:#222; margin:16px; }
 h1{ font-size:20px; margin:0 0 4px; }
 #s{ font-size:13px; color:#666; margin-bottom:8px; }
 #s.err{ color:#b45309; }
+#turn{ font-size:16px; font-weight:bold; margin-bottom:6px; }
+#turn .hint{ font-size:13px; font-weight:normal; color:#666; }
 #m svg{ max-width:100%; height:auto; }
 ul{ padding-left:18px; }
 </style>
@@ -17,6 +19,7 @@ ul{ padding-left:18px; }
 <body>
 <h1 id="t">Map</h1>
 <div id="s">Connecting...</div>
+<div id="turn"></div>
 <div id="m"></div>
 <ul id="k"></ul>
 <script>
@@ -28,20 +31,40 @@ ul{ padding-left:18px; }
 // gives: players.html?room=<code>. It asks /api/map-negotiate for a receive-only
 // connection to Azure Web PubSub, says hello (so the GM tool sends the map at once)
 // and redraws the map on every message from the GM. It can show only what the GM tool
-// sends: revealed hexes and the tokens on them.
+// sends: revealed hexes and the tokens on them. On a party member's turn it shows the
+// green area where that character can move; clicking a hex asks the GM for that move.
 "use strict";
 const PlayersPage = (() => {
   const $ = id => document.getElementById(id);
   const room = new URLSearchParams(location.search).get("room") || "";
-  let ws = null, timer = null, wait = 2000, stopped = false, ack = 0;
+  let ws = null, n = null, timer = null, wait = 2000, stopped = false, ack = 0, st = null, lastWant = 0;
   const status = (text, err) => { $("s").textContent = text; $("s").className = err ? "err" : ""; };
 
-  function render(st) {
-    if (!st) return;
+  const partyTurn = () => st && st.turn && st.turn.side === "party";
+  function draw() {
     $("t").textContent = st.title || "Map";
-    $("m").innerHTML = MapView.svg(st);
+    const turn = MapView.turnText(st);
+    $("turn").innerHTML = turn ? turn.replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch])) +
+      (partyTurn() ? ` <span class="hint">Green: where ${st.turn.name ? "they" : "it"} can move. Click a hex to ask the GM for that move.</span>` : "") : "";
+    $("m").innerHTML = MapView.svg(st, partyTurn() ? { click: "PlayersPage.want" } : {});
     $("k").innerHTML = MapView.keyHtml(st);
+  }
+  function render(next) {
+    if (!next) return;
+    st = next;
+    draw();
     status("Live map. Last change " + new Date().toLocaleTimeString() + ".");
+  }
+  /** Ask the GM to move the party member whose turn it is to hex (c, r). */
+  function want(c, r) {
+    if (!partyTurn() || !ws || ws.readyState !== 1 || !n) return;
+    const h = st.hexes.find(x => x.c === c && x.r === r);
+    if (!h || h.terrain === "fog" || st.tokens.some(t => t.c === c && t.r === r)) return;
+    if (Date.now() - lastWant < 500) return;   // one request per half second
+    lastWant = Date.now();
+    ws.send(JSON.stringify({ type: "sendToGroup", group: n.send, dataType: "json", data: { type: "want", c, r }, noEcho: true }));
+    st = { ...st, want: { c, r } };   // shown at once; the GM's next map confirms it
+    draw();
   }
   function retry(why) {
     if (stopped) return;
@@ -55,7 +78,6 @@ const PlayersPage = (() => {
     clearTimeout(timer);
     if (!/^m[0-9a-f]{16}$/.test(room)) { status("This link has no room code. Ask your GM for the map link.", true); return; }
     status("Connecting...");
-    let n;
     try {
       const res = await fetch("/api/map-negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room }) });
       n = await res.json();
@@ -77,7 +99,7 @@ const PlayersPage = (() => {
     sock.onclose = () => { if (ws === sock) retry("Connection lost."); };
   }
   function stop() { stopped = true; clearTimeout(timer); if (ws) { const s = ws; ws = null; s.close(); } }
-  return { start, stop, render, room };
+  return { start, stop, render, want, room };
 })();
 if (!window.PLAYERS_NO_START) PlayersPage.start();
 </script>

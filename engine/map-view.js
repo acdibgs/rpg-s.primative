@@ -1,8 +1,10 @@
 // The encounter map as players see it: drawing and packing. Plain JS for Node and
 // the browser (global MapView). Inlined into the GM tool and the players' page
 // (src/players.html) by scripts/build-gm.js, so both draw the same map.
-// A map state is { cols, rows, title, hexes: [{ c, r, terrain }], tokens: [{ c, r, label, name, side, down, dead }] }
-// (the GM tool's playersMapState()). Nothing here reads anything but its arguments.
+// A map state is { cols, rows, title, hexes: [{ c, r, terrain }], tokens: [{ c, r, label, name, side, down, dead }],
+//   turn: { name, side } or null, area: [[c, r]] (where the party member whose turn it is can move),
+//   want: { c, r } or null (the hex the players ask to move to) } (the GM tool's playersMapState()).
+// Nothing here reads anything but its arguments.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.MapView = factory();
@@ -10,6 +12,7 @@
   "use strict";
   const FILLS = { normal: "#f4f1e8", difficult: "#dccb98", extreme: "#b48a52", impassable: "#4b4038", shallow: "#b9d9ef", deep: "#4f86c0", fog: "#b8c2d4" };
   const TERRAIN_NAMES = { difficult: "Difficult ground", extreme: "Extreme ground", impassable: "Impassable", shallow: "Shallow water", deep: "Deep water", fog: "Not seen yet" };
+  const AREA_FILL = "rgba(56,161,105,0.3)", WANT_FILL = "rgba(246,192,0,0.55)";
   const esc = x => String(x).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
   /** An SVG of a map state. opt.click: a function name called with (c, r) on a hex; opt.marks: { "c,r": fill } overlays. */
@@ -18,7 +21,9 @@
     const centre = (c, r) => [pad + W * (c + 0.5 * (r & 1)) + W / 2, pad + 1.5 * R * r + R];
     const poly = (c, r) => { const [x, y] = centre(c, r); return [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + R * Math.cos(a)).toFixed(1) + "," + (y + R * Math.sin(a)).toFixed(1); }).join(" "); };
     const width = Math.ceil(pad * 2 + W * (st.cols + 0.5)), height = Math.ceil(pad * 2 + 1.5 * R * (st.rows - 1) + 2 * R);
-    const marks = opt.marks || {};
+    const marks = { ...(opt.marks || {}) };
+    for (const [c, r] of st.area || []) marks[c + "," + r] = marks[c + "," + r] || AREA_FILL;
+    if (st.want) marks[st.want.c + "," + st.want.r] = WANT_FILL;
     const hexes = st.hexes.map(h => `<polygon points="${poly(h.c, h.r)}" fill="${FILLS[h.terrain] || FILLS.normal}" stroke="#999" stroke-width="1"${opt.click ? ` onclick="${opt.click}(${h.c},${h.r})"` : ""}/>` +
       (marks[h.c + "," + h.r] ? `<polygon points="${poly(h.c, h.r)}" fill="${marks[h.c + "," + h.r]}" pointer-events="none"/>` : "")).join("");
     const labels = [...Array(st.cols).keys()].map(c => { const [x] = centre(c, 0); return `<text x="${x.toFixed(1)}" y="12" font-size="10" text-anchor="middle" fill="#888">${String.fromCharCode(65 + c)}</text>`; }).join("") +
@@ -40,12 +45,20 @@
         .map(([k, n]) => `<li><span style="display:inline-block;width:14px;height:14px;vertical-align:middle;border:1px solid #999;background:${FILLS[k]}"></span> ${n}</li>`).join("");
   }
 
+  /** The line under the title: whose turn it is ("" outside combat). A name the players cannot see is left out. */
+  function turnText(st) {
+    if (!st.turn) return "";
+    return st.turn.name ? `${st.turn.name}'s turn` : st.turn.side === "party" ? "A party member's turn" : "The enemies' turn";
+  }
+
   /** A map state for sending: normal hexes left out, so a 12 x 10 map fits one small message. */
   function pack(st) {
     const t = {};
     for (const h of st.hexes) if (h.terrain !== "normal") t[h.c + "," + h.r] = h.terrain;
     return { v: 1, cols: st.cols, rows: st.rows, title: st.title || "", t,
-             tokens: st.tokens.map(x => ({ c: x.c, r: x.r, label: x.label, name: x.name, side: x.side, down: !!x.down, dead: !!x.dead })) };
+             tokens: st.tokens.map(x => ({ c: x.c, r: x.r, label: x.label, name: x.name, side: x.side, down: !!x.down, dead: !!x.dead })),
+             turn: st.turn ? { name: st.turn.name || "", side: st.turn.side } : null,
+             area: (st.area || []).map(([c, r]) => [c, r]), want: st.want ? { c: st.want.c, r: st.want.r } : null };
   }
   /** Back to a full map state; anything malformed gives null. */
   function unpack(p) {
@@ -54,8 +67,12 @@
     for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) hexes.push({ c, r, terrain: FILLS[t[c + "," + r]] ? t[c + "," + r] : "normal" });
     const tokens = p.tokens.filter(x => Number.isInteger(x.c) && Number.isInteger(x.r))
       .map(x => ({ c: x.c, r: x.r, label: String(x.label || ""), name: String(x.name || ""), side: x.side === "party" ? "party" : "enemy", down: !!x.down, dead: !!x.dead }));
-    return { cols: p.cols, rows: p.rows, title: String(p.title || ""), hexes, tokens };
+    const inMap = (c, r) => Number.isInteger(c) && Number.isInteger(r) && c >= 0 && r >= 0 && c < p.cols && r < p.rows;
+    const turn = p.turn && typeof p.turn === "object" ? { name: String(p.turn.name || ""), side: p.turn.side === "party" ? "party" : "enemy" } : null;
+    const area = (Array.isArray(p.area) ? p.area : []).filter(h => Array.isArray(h) && inMap(h[0], h[1])).map(h => [h[0], h[1]]);
+    const want = p.want && inMap(p.want.c, p.want.r) ? { c: p.want.c, r: p.want.r } : null;
+    return { cols: p.cols, rows: p.rows, title: String(p.title || ""), hexes, tokens, turn, area, want };
   }
 
-  return { FILLS, TERRAIN_NAMES, svg, keyHtml, pack, unpack };
+  return { FILLS, TERRAIN_NAMES, AREA_FILL, WANT_FILL, svg, keyHtml, turnText, pack, unpack };
 });

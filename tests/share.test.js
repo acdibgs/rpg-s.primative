@@ -75,6 +75,19 @@ test("a packed map carries only what the players' map shows, and unpacks to the 
   assert.ok(MapView.svg(back).startsWith("<svg") && !MapView.svg(back).includes("onclick"));
 });
 
+test("turn, green area and the players' request travel in the packed map", () => {
+  const st = { cols: 3, rows: 2, title: "", hexes: [0, 1].flatMap(r => [0, 1, 2].map(c => ({ c, r, terrain: "normal" }))), tokens: [],
+    turn: { name: "Karr the Hunter", side: "party" }, area: [[1, 0], [2, 1]], want: { c: 2, r: 1 } };
+  const back = MapView.unpack(JSON.parse(JSON.stringify(MapView.pack(st))));
+  assert.deepEqual([back.turn, back.area, back.want], [st.turn, st.area, st.want]);
+  assert.equal(MapView.turnText(back), "Karr the Hunter's turn");
+  assert.equal(MapView.turnText({ turn: { name: "", side: "enemy" } }), "The enemies' turn", "an enemy the players cannot see is not named");
+  assert.equal(MapView.turnText({ turn: null }), "");
+  const junk = MapView.unpack({ v: 1, cols: 3, rows: 2, tokens: [], turn: "x", area: [[9, 9], "a", [0, 0]], want: { c: 7, r: 0 } });
+  assert.deepEqual([junk.turn, junk.area, junk.want], [null, [[0, 0]], null], "off-map hexes and junk are dropped");
+  assert.ok(MapView.svg(back).includes(MapView.AREA_FILL) && MapView.svg(back).includes(MapView.WANT_FILL), "the area and the request are drawn");
+});
+
 test("src/players.html is up to date (npm run build:players)", () => {
   assert.equal(fs.readFileSync(playersFile, "utf8"), renderPlayers());
 });

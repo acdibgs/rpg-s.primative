@@ -10,6 +10,8 @@ body{ font-family:Georgia,serif; background:#faf7f0; color:#222; margin:16px; }
 h1{ font-size:20px; margin:0 0 4px; }
 #s{ font-size:13px; color:#666; margin-bottom:8px; }
 #s.err{ color:#b45309; }
+#turn{ font-size:16px; font-weight:bold; margin-bottom:6px; }
+#turn .hint{ font-size:13px; font-weight:normal; color:#666; }
 #m svg{ max-width:100%; height:auto; }
 ul{ padding-left:18px; }
 </style>
@@ -17,6 +19,7 @@ ul{ padding-left:18px; }
 <body>
 <h1 id="t">Map</h1>
 <div id="s">Connecting...</div>
+<div id="turn"></div>
 <div id="m"></div>
 <ul id="k"></ul>
 <script>
@@ -24,8 +27,10 @@ ul{ padding-left:18px; }
 // The encounter map as players see it: drawing and packing. Plain JS for Node and
 // the browser (global MapView). Inlined into the GM tool and the players' page
 // (src/players.html) by scripts/build-gm.js, so both draw the same map.
-// A map state is { cols, rows, title, hexes: [{ c, r, terrain }], tokens: [{ c, r, label, name, side, down, dead }] }
-// (the GM tool's playersMapState()). Nothing here reads anything but its arguments.
+// A map state is { cols, rows, title, hexes: [{ c, r, terrain }], tokens: [{ c, r, label, name, side, down, dead }],
+//   turn: { name, side } or null, area: [[c, r]] (where the party member whose turn it is can move),
+//   want: { c, r } or null (the hex the players ask to move to) } (the GM tool's playersMapState()).
+// Nothing here reads anything but its arguments.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.MapView = factory();
@@ -33,6 +38,7 @@ ul{ padding-left:18px; }
   "use strict";
   const FILLS = { normal: "#f4f1e8", difficult: "#dccb98", extreme: "#b48a52", impassable: "#4b4038", shallow: "#b9d9ef", deep: "#4f86c0", fog: "#b8c2d4" };
   const TERRAIN_NAMES = { difficult: "Difficult ground", extreme: "Extreme ground", impassable: "Impassable", shallow: "Shallow water", deep: "Deep water", fog: "Not seen yet" };
+  const AREA_FILL = "rgba(56,161,105,0.3)", WANT_FILL = "rgba(246,192,0,0.55)";
   const esc = x => String(x).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
   /** An SVG of a map state. opt.click: a function name called with (c, r) on a hex; opt.marks: { "c,r": fill } overlays. */
@@ -41,7 +47,9 @@ ul{ padding-left:18px; }
     const centre = (c, r) => [pad + W * (c + 0.5 * (r & 1)) + W / 2, pad + 1.5 * R * r + R];
     const poly = (c, r) => { const [x, y] = centre(c, r); return [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + R * Math.cos(a)).toFixed(1) + "," + (y + R * Math.sin(a)).toFixed(1); }).join(" "); };
     const width = Math.ceil(pad * 2 + W * (st.cols + 0.5)), height = Math.ceil(pad * 2 + 1.5 * R * (st.rows - 1) + 2 * R);
-    const marks = opt.marks || {};
+    const marks = { ...(opt.marks || {}) };
+    for (const [c, r] of st.area || []) marks[c + "," + r] = marks[c + "," + r] || AREA_FILL;
+    if (st.want) marks[st.want.c + "," + st.want.r] = WANT_FILL;
     const hexes = st.hexes.map(h => `<polygon points="${poly(h.c, h.r)}" fill="${FILLS[h.terrain] || FILLS.normal}" stroke="#999" stroke-width="1"${opt.click ? ` onclick="${opt.click}(${h.c},${h.r})"` : ""}/>` +
       (marks[h.c + "," + h.r] ? `<polygon points="${poly(h.c, h.r)}" fill="${marks[h.c + "," + h.r]}" pointer-events="none"/>` : "")).join("");
     const labels = [...Array(st.cols).keys()].map(c => { const [x] = centre(c, 0); return `<text x="${x.toFixed(1)}" y="12" font-size="10" text-anchor="middle" fill="#888">${String.fromCharCode(65 + c)}</text>`; }).join("") +
@@ -63,12 +71,20 @@ ul{ padding-left:18px; }
         .map(([k, n]) => `<li><span style="display:inline-block;width:14px;height:14px;vertical-align:middle;border:1px solid #999;background:${FILLS[k]}"></span> ${n}</li>`).join("");
   }
 
+  /** The line under the title: whose turn it is ("" outside combat). A name the players cannot see is left out. */
+  function turnText(st) {
+    if (!st.turn) return "";
+    return st.turn.name ? `${st.turn.name}'s turn` : st.turn.side === "party" ? "A party member's turn" : "The enemies' turn";
+  }
+
   /** A map state for sending: normal hexes left out, so a 12 x 10 map fits one small message. */
   function pack(st) {
     const t = {};
     for (const h of st.hexes) if (h.terrain !== "normal") t[h.c + "," + h.r] = h.terrain;
     return { v: 1, cols: st.cols, rows: st.rows, title: st.title || "", t,
-             tokens: st.tokens.map(x => ({ c: x.c, r: x.r, label: x.label, name: x.name, side: x.side, down: !!x.down, dead: !!x.dead })) };
+             tokens: st.tokens.map(x => ({ c: x.c, r: x.r, label: x.label, name: x.name, side: x.side, down: !!x.down, dead: !!x.dead })),
+             turn: st.turn ? { name: st.turn.name || "", side: st.turn.side } : null,
+             area: (st.area || []).map(([c, r]) => [c, r]), want: st.want ? { c: st.want.c, r: st.want.r } : null };
   }
   /** Back to a full map state; anything malformed gives null. */
   function unpack(p) {
@@ -77,10 +93,14 @@ ul{ padding-left:18px; }
     for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) hexes.push({ c, r, terrain: FILLS[t[c + "," + r]] ? t[c + "," + r] : "normal" });
     const tokens = p.tokens.filter(x => Number.isInteger(x.c) && Number.isInteger(x.r))
       .map(x => ({ c: x.c, r: x.r, label: String(x.label || ""), name: String(x.name || ""), side: x.side === "party" ? "party" : "enemy", down: !!x.down, dead: !!x.dead }));
-    return { cols: p.cols, rows: p.rows, title: String(p.title || ""), hexes, tokens };
+    const inMap = (c, r) => Number.isInteger(c) && Number.isInteger(r) && c >= 0 && r >= 0 && c < p.cols && r < p.rows;
+    const turn = p.turn && typeof p.turn === "object" ? { name: String(p.turn.name || ""), side: p.turn.side === "party" ? "party" : "enemy" } : null;
+    const area = (Array.isArray(p.area) ? p.area : []).filter(h => Array.isArray(h) && inMap(h[0], h[1])).map(h => [h[0], h[1]]);
+    const want = p.want && inMap(p.want.c, p.want.r) ? { c: p.want.c, r: p.want.r } : null;
+    return { cols: p.cols, rows: p.rows, title: String(p.title || ""), hexes, tokens, turn, area, want };
   }
 
-  return { FILLS, TERRAIN_NAMES, svg, keyHtml, pack, unpack };
+  return { FILLS, TERRAIN_NAMES, AREA_FILL, WANT_FILL, svg, keyHtml, turnText, pack, unpack };
 });
 
 </script>
@@ -89,20 +109,40 @@ ul{ padding-left:18px; }
 // gives: players.html?room=<code>. It asks /api/map-negotiate for a receive-only
 // connection to Azure Web PubSub, says hello (so the GM tool sends the map at once)
 // and redraws the map on every message from the GM. It can show only what the GM tool
-// sends: revealed hexes and the tokens on them.
+// sends: revealed hexes and the tokens on them. On a party member's turn it shows the
+// green area where that character can move; clicking a hex asks the GM for that move.
 "use strict";
 const PlayersPage = (() => {
   const $ = id => document.getElementById(id);
   const room = new URLSearchParams(location.search).get("room") || "";
-  let ws = null, timer = null, wait = 2000, stopped = false, ack = 0;
+  let ws = null, n = null, timer = null, wait = 2000, stopped = false, ack = 0, st = null, lastWant = 0;
   const status = (text, err) => { $("s").textContent = text; $("s").className = err ? "err" : ""; };
 
-  function render(st) {
-    if (!st) return;
+  const partyTurn = () => st && st.turn && st.turn.side === "party";
+  function draw() {
     $("t").textContent = st.title || "Map";
-    $("m").innerHTML = MapView.svg(st);
+    const turn = MapView.turnText(st);
+    $("turn").innerHTML = turn ? turn.replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch])) +
+      (partyTurn() ? ` <span class="hint">Green: where ${st.turn.name ? "they" : "it"} can move. Click a hex to ask the GM for that move.</span>` : "") : "";
+    $("m").innerHTML = MapView.svg(st, partyTurn() ? { click: "PlayersPage.want" } : {});
     $("k").innerHTML = MapView.keyHtml(st);
+  }
+  function render(next) {
+    if (!next) return;
+    st = next;
+    draw();
     status("Live map. Last change " + new Date().toLocaleTimeString() + ".");
+  }
+  /** Ask the GM to move the party member whose turn it is to hex (c, r). */
+  function want(c, r) {
+    if (!partyTurn() || !ws || ws.readyState !== 1 || !n) return;
+    const h = st.hexes.find(x => x.c === c && x.r === r);
+    if (!h || h.terrain === "fog" || st.tokens.some(t => t.c === c && t.r === r)) return;
+    if (Date.now() - lastWant < 500) return;   // one request per half second
+    lastWant = Date.now();
+    ws.send(JSON.stringify({ type: "sendToGroup", group: n.send, dataType: "json", data: { type: "want", c, r }, noEcho: true }));
+    st = { ...st, want: { c, r } };   // shown at once; the GM's next map confirms it
+    draw();
   }
   function retry(why) {
     if (stopped) return;
@@ -116,7 +156,6 @@ const PlayersPage = (() => {
     clearTimeout(timer);
     if (!/^m[0-9a-f]{16}$/.test(room)) { status("This link has no room code. Ask your GM for the map link.", true); return; }
     status("Connecting...");
-    let n;
     try {
       const res = await fetch("/api/map-negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room }) });
       n = await res.json();
@@ -138,7 +177,7 @@ const PlayersPage = (() => {
     sock.onclose = () => { if (ws === sock) retry("Connection lost."); };
   }
   function stop() { stopped = true; clearTimeout(timer); if (ws) { const s = ws; ws = null; s.close(); } }
-  return { start, stop, render, room };
+  return { start, stop, render, want, room };
 })();
 if (!window.PLAYERS_NO_START) PlayersPage.start();
 </script>
