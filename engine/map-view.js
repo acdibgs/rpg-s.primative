@@ -3,7 +3,9 @@
 // (src/players.html) by scripts/build-gm.js, so both draw the same map.
 // A map state is { cols, rows, title, hexes: [{ c, r, terrain }], tokens: [{ c, r, label, name, side, down, dead }],
 //   turn: { name, side } or null, area: [[c, r]] (where the party member whose turn it is can move),
-//   want: { c, r } or null (the hex the players ask to move to) } (the GM tool's playersMapState()).
+//   want: { c, r } or null (the hex the players ask to move to),
+//   log: ["R3: Scouty attacks Bear with Bow: roll 23, Good Success, 6 damage.", ...] newest first, at most 10 }
+// (the GM tool's playersMapState()).
 // Nothing here reads anything but its arguments.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -51,6 +53,9 @@
     return st.turn.name ? `${st.turn.name}'s turn` : st.turn.side === "party" ? "A party member's turn" : "The enemies' turn";
   }
 
+  /** The players' combat log as list items, newest first. */
+  function logHtml(st) { return (st.log || []).map(l => `<li>${esc(l)}</li>`).join(""); }
+
   /** A map state for sending: normal hexes left out, so a 12 x 10 map fits one small message. */
   function pack(st) {
     const t = {};
@@ -58,7 +63,8 @@
     return { v: 1, cols: st.cols, rows: st.rows, title: st.title || "", t,
              tokens: st.tokens.map(x => ({ c: x.c, r: x.r, label: x.label, name: x.name, side: x.side, down: !!x.down, dead: !!x.dead })),
              turn: st.turn ? { name: st.turn.name || "", side: st.turn.side } : null,
-             area: (st.area || []).map(([c, r]) => [c, r]), want: st.want ? { c: st.want.c, r: st.want.r } : null };
+             area: (st.area || []).map(([c, r]) => [c, r]), want: st.want ? { c: st.want.c, r: st.want.r } : null,
+             log: (st.log || []).slice(0, 10).map(String) };
   }
   /** Back to a full map state; anything malformed gives null. */
   function unpack(p) {
@@ -71,8 +77,9 @@
     const turn = p.turn && typeof p.turn === "object" ? { name: String(p.turn.name || ""), side: p.turn.side === "party" ? "party" : "enemy" } : null;
     const area = (Array.isArray(p.area) ? p.area : []).filter(h => Array.isArray(h) && inMap(h[0], h[1])).map(h => [h[0], h[1]]);
     const want = p.want && inMap(p.want.c, p.want.r) ? { c: p.want.c, r: p.want.r } : null;
-    return { cols: p.cols, rows: p.rows, title: String(p.title || ""), hexes, tokens, turn, area, want };
+    const log = (Array.isArray(p.log) ? p.log : []).slice(0, 10).map(l => String(l).slice(0, 200));
+    return { cols: p.cols, rows: p.rows, title: String(p.title || ""), hexes, tokens, turn, area, want, log };
   }
 
-  return { FILLS, TERRAIN_NAMES, AREA_FILL, WANT_FILL, svg, keyHtml, turnText, pack, unpack };
+  return { FILLS, TERRAIN_NAMES, AREA_FILL, WANT_FILL, svg, keyHtml, turnText, logHtml, pack, unpack };
 });

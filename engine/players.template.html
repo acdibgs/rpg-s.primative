@@ -14,6 +14,9 @@ h1{ font-size:20px; margin:0 0 4px; }
 #turn .hint{ font-size:13px; font-weight:normal; color:#666; }
 #m svg{ max-width:100%; height:auto; }
 ul{ padding-left:18px; }
+#log{ list-style:none; padding-left:0; font-size:14px; }
+#log li:first-child{ font-weight:bold; }
+h2{ font-size:16px; margin:12px 0 4px; }
 </style>
 </head>
 <body>
@@ -22,6 +25,8 @@ ul{ padding-left:18px; }
 <div id="turn"></div>
 <div id="m"></div>
 <ul id="k"></ul>
+<h2 id="logHead" style="display:none">What happened</h2>
+<ol id="log"></ol>
 <script>
 /* The players' map drawing (engine/map-view.js), inlined by scripts/build-gm.js. */
 /*{{MAPVIEW}}*/
@@ -48,6 +53,8 @@ const PlayersPage = (() => {
       (partyTurn() ? ` <span class="hint">Green: where ${st.turn.name ? "they" : "it"} can move. Click a hex to ask the GM for that move.</span>` : "") : "";
     $("m").innerHTML = MapView.svg(st, partyTurn() ? { click: "PlayersPage.want" } : {});
     $("k").innerHTML = MapView.keyHtml(st);
+    $("log").innerHTML = MapView.logHtml(st);
+    $("logHead").style.display = (st.log || []).length ? "" : "none";
   }
   function render(next) {
     if (!next) return;

@@ -105,6 +105,7 @@ module.exports = [
       ok("the enemy list shows the attack", $("cbEnemies").innerHTML.includes("Bite"));
       startCombat();
       const w = Object.values(C().units).find(u => u.creatureId === "wolf");
+      C().turn = C().order.indexOf(w.id); selectTurnDefaults();   // attacks happen on the attacker's turn (CR-016)
       $("atAttacker").value = w.id; renderAttack();
       ok("the Weapon list names the attack", $("atWeapon").selectedOptions[0].text.startsWith("Bite"));
       ok("the hint shows the notes", $("atHint").innerHTML.includes(creatureById("wolf").notes));
@@ -399,11 +400,13 @@ module.exports = [
       mapMoveAnyway();
       ok("Move anyway makes the move and logs it", S.map.tokens["c:p1"].c === 6 && S.log[0].text === "Map: Brak moves to G1 (6 hexes away). Move anyway (GM): beyond its Movement.");
       ok("the offer is gone after the move", !mapUi.pending && !$("mapSide").innerHTML.includes("mapMoveAnyway()"));
+      C().moved = {};   // a new turn (CR-016: one move a turn)
       mapClick(8, 0);
       ok("a move inside the green area goes through", S.map.tokens["c:p1"].c === 8 && !mapUi.pending);
       mapClick(11, 5); mapSelect("c:p1"); mapSelect("c:p1");
       ok("selecting again drops a refused move", !mapUi.pending);
-      charById("p1").health = 0; commit();
+      charById("p1").health = 0; C().moved = {};   // a new turn (CR-016: one move a turn)
+      commit();
       mapClick(9, 0);
       ok("a token at 0 Health moves only with Move anyway", S.map.tokens["c:p1"].c === 8 && mapUi.pending && $("mapSide").innerHTML.includes("(cannot move)"));`
   },
@@ -495,9 +498,11 @@ module.exports = [
       mapSelect("c:p1"); mapSelect("c:p1");
       mapClick(2, 4);
       ok("a combat move on dry land: no reminder", S.map.tokens["c:p1"].c === 2 && !roll());
+      C().moved = {};   // a new turn (CR-016: one move a turn)
       mapClick(5, 4);
       ok("Movement 7 crosses D, E, F in one combat move, with the reminder", S.map.tokens["c:p1"].c === 5 && roll());
-      charById("p1").movement = 3; commit();
+      charById("p1").movement = 3; C().moved = {};   // a new turn (CR-016: one move a turn)
+      commit();
       mapClick(2, 4);
       ok("Movement 3 cannot cross in one combat move (refused)", S.map.tokens["c:p1"].c === 5 && mapUi.pending);
       mapMoveAnyway();
@@ -695,6 +700,75 @@ module.exports = [
       ok("a hostile Scout added without Throw is warned about in the Threat panel", $("cbSummary").innerHTML.includes("Specialist (Scout): Carries Bow (Throw)"));
       $("npcTemplate").value = "warrior"; renderNpcSpec();
       ok("no warning area for a role with fixed skills", $("npcSpec").style.display === "none");`
+  },
+  {
+    name: "one attack and one move a turn; the players' combat log (CR-016, v0.28)",
+    code: `
+      S.party.push(npcFromTemplate("hunter", "Scouty", "p1", "expert"));
+      commit();
+      mapSelect("c:p1"); mapClick(1, 1);
+      $("cbCreature").value = "bear"; addEnemy(); startCombat();
+      const c = S.combat, sc = Object.keys(c.units).find(id => c.units[id].ref === "p1"), bear = Object.keys(c.units).find(id => id !== sc);
+      mapSelect("u:" + bear); mapClick(4, 1);
+      c.turn = c.order.indexOf(sc); selectTurnDefaults(); commit();
+      const attack = (who, roll, weapon) => { $("atAttacker").value = who; attackerChanged(true); $("atTarget").value = who === sc ? bear : sc;
+        if (weapon) $("atWeapon").value = weapon; $("atRoll").value = roll; doAttack(); };
+      attack(bear, 10);
+      ok("the Bear cannot attack on Scouty's turn", c.log.length === 1 && $("atResult").textContent.includes("Not Bear's turn (it is Scouty's).") && $("atResult").innerHTML.includes("doAttack(true)"));
+      ok("the refused roll is kept for Attack anyway", $("atRoll").value === "10");
+      doAttack(true);
+      ok("Attack anyway makes the attack and logs it", c.log[0].includes("Bear attacks Scouty with Claws") && c.log[0].includes("Attack anyway (GM)."));
+      attack(sc, 90, "spear:throw");
+      ok("Scouty attacks on his turn, the log names the weapon", c.log[0].includes("Scouty attacks Bear with Spear (Throw"));
+      attack(sc, 5, "spear:throw");
+      ok("a second attack in the same turn is refused", $("atResult").textContent.includes("Scouty has already attacked this turn.") && !c.log[0].includes("Roll 5 "));
+      mapSelect("c:p1"); mapSelect("c:p1"); mapClick(1, 2);
+      ok("Scouty moves once", S.map.tokens["c:p1"].r === 2);
+      mapClick(1, 3);
+      ok("a second move in the same turn is refused, with Move anyway", S.map.tokens["c:p1"].r === 2 && $("mapSide").innerHTML.includes("Scouty has already moved this turn.") && $("mapSide").innerHTML.includes("mapMoveAnyway()"));
+      mapMoveAnyway();
+      ok("Move anyway logs a second move", S.map.tokens["c:p1"].r === 3 && S.log[0].text.endsWith("Move anyway (GM): a second move this turn."));
+      nextTurn(); while (c.order[c.turn] !== sc) nextTurn();
+      attack(sc, 95, "spear:throw");
+      ok("after a full round Scouty may attack again", c.log[0].includes("Roll 95 vs"));
+      // The players' log
+      let st = playersMapState();
+      ok("the players' log has moves and attacks, newest first", st.log[0].startsWith("R2: Scouty attacks Bear with Spear: roll 95, ") && st.log.some(l => /^R1: Scouty moves to B3\\.$/.test(l)));
+      ok("an attack line gives roll, tier and damage", st.log.some(l => /^R1: Bear attacks Scouty with Claws: roll 10, [A-Za-z ]+Success, \\d+ damage\\.$/.test(l)));
+      ok("no skill values, Resistance or health in the players' log", !/Throw \\d|Strike \\d|Resistance|->|\\/\\d/.test(st.log.join(" ")));
+      mapUi.tool = "hide"; mapClick(4, 1); mapUi.tool = "move";
+      c.turn = c.order.indexOf(bear); selectTurnDefaults(); commit();
+      attack(bear, 50);
+      st = playersMapState();
+      ok("an unseen attacker is 'Something', with no attack named", st.log[0].startsWith("R2: Something attacks Scouty: roll 50"));
+      mapSelect("u:" + bear); mapClick(4, 2);
+      ok("an unseen move is not in the players' log", playersMapState().log[0] === st.log[0]);
+      ok("the GM log still has everything", c.log[0].includes("Bear attacks Scouty with Claws (Strike"));
+      openPlayersMap.toString(); window.open = window.realOpen; openPlayersMap();
+      ok("the players' window shows the log", playersMapWin.document.getElementById("log").innerHTML.includes("Something attacks Scouty"));
+      playersMapWin.close();
+      for (let i = 0; i < 12; i++) plog("filler " + i);
+      ok("the players see the last 10 lines", playersMapState().log.length === 10 && playersMapState().log[0].endsWith("filler 11"));
+      endCombat();
+      ok("after the fight the players' log is empty", playersMapState().log.length === 0);`
+  },
+  {
+    name: "players' page: the combat log (CR-016, v0.28)",
+    page: "players",
+    room: "m3eb1bd439947eb76",
+    code: FAKE_NET + `
+      await PlayersPage.start();
+      const ws = sockets[0]; ws.open(); ws.recv({ type: "ack", ackId: 1, success: true });
+      const hexes = [0, 1].flatMap(r => [0, 1].map(c => ({ c, r, terrain: "normal" })));
+      const send = st => ws.recv({ type: "message", from: "group", group: ROOM, dataType: "json", data: { type: "map", map: MapView.pack(st) } });
+      send({ cols: 2, rows: 2, title: "Fight, round 2", hexes, tokens: [], turn: null, area: [], log: [] });
+      ok("no log heading before anything happens", document.getElementById("logHead").style.display === "none");
+      send({ cols: 2, rows: 2, title: "Fight, round 2", hexes, tokens: [], turn: null, area: [],
+        log: ["R2: Scouty attacks Bear with Bow: roll 23, Good Success, 6 damage.", "R1: Scouty moves to B2.", "R1: <b>x</b>"] });
+      const log = document.getElementById("log");
+      ok("the log is shown, newest first", document.getElementById("logHead").style.display === "" && log.children.length === 3 && log.children[0].textContent.startsWith("R2: Scouty attacks Bear with Bow"));
+      ok("log text is escaped", log.innerHTML.includes("&lt;b&gt;") && !log.querySelector("b"));
+      PlayersPage.stop();`
   },
   {
     name: "old save files load",

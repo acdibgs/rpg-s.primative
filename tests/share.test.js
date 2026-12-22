@@ -88,6 +88,15 @@ test("turn, green area and the players' request travel in the packed map", () =>
   assert.ok(MapView.svg(back).includes(MapView.AREA_FILL) && MapView.svg(back).includes(MapView.WANT_FILL), "the area and the request are drawn");
 });
 
+test("the players' combat log travels in the packed map: 10 lines at most, escaped when drawn", () => {
+  const st = { cols: 1, rows: 1, title: "", hexes: [{ c: 0, r: 0, terrain: "normal" }], tokens: [], log: Array.from({ length: 14 }, (_, i) => "R1: line " + i) };
+  const back = MapView.unpack(JSON.parse(JSON.stringify(MapView.pack(st))));
+  assert.equal(back.log.length, 10);
+  assert.equal(back.log[0], "R1: line 0");
+  assert.equal(MapView.unpack({ v: 1, cols: 1, rows: 1, tokens: [], log: ["x".repeat(500)] }).log[0].length, 200);
+  assert.equal(MapView.logHtml({ log: ["<i>a</i>"] }), "<li>&lt;i&gt;a&lt;/i&gt;</li>");
+});
+
 test("src/players.html is up to date (npm run build:players)", () => {
   assert.equal(fs.readFileSync(playersFile, "utf8"), renderPlayers());
 });

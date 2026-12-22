@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-22
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: from Ben's third playtest (GM tool v0.27, a bear fight on the river map; no technical issues). Parts 1 and 2 are Ben's; part 3 is something content found in his save.
   1. Players' map (window and online page): show a short combat log of what the players could see. Each move ("scouty moves to D4") and each attack: attacker, target, weapon or attack (e.g. Bow, Claws), the attacker's roll and result tier, and damage dealt. No skill values, Resistance, health totals or hidden enemies (an unseen attacker stays "something"). Newest first, last 10 or so lines. The attack line names a creature's attack ("with Claws") but not a character's weapon, only the skill (Throw 55), so the weapon has to be added.
   2. Encounter replay: a small page (or a GM tool panel) that loads a saved game or exported JSON and steps through one combat round by round on the hex map: the terrain, the token placements and moves from the map log lines, and each attack line, with Back, Next and Play. The save already holds most of it: the map terrain, the placements ("Map: Bear placed at L1") and every move and attack in order. Gaps seen in the log: map lines carry no round number, taking a token off the map is not logged, and the terrain and hidden hexes are saved only as they are at the time of the save. Add to the log what the replay needs; older saves can replay as far as their lines allow.
@@ -33,6 +33,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Rules: none new (one Movement and one Action per turn is in core.md, Per Turn).
 - Touches: `engine/players.template.html`, `engine/map-view.js`, `engine/gm.template.html`, possibly a new replay page, tests, the next GM tool version.
 
+- Decision: 2026-12-22, Accepted (Ben). Part 3: an attack by a unit whose turn it is not, or a second attack in its turn, is refused with "Attack anyway" (logged; for a Ready action or a ruling); a second move in a turn is refused with "Move anyway". Part 1: the players' map (window and online page) shows the last 10 lines of what the players could see, newest first; attack lines now name a character's weapon. Part 2: the replay is a GM tool panel that replays fights recorded from GM tool v0.29 on (a record kept as the fight happens, not read back from log text), so fights from earlier saves cannot be replayed. Applied: parts 1 and 3 in GM tool v0.28; part 2 to follow in v0.29.
 ---
 
 ## CR-015: Online map line in the players' handout; weapon skill hint in the NPC skill picker

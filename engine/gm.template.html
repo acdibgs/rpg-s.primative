@@ -1132,6 +1132,7 @@ function clog(text) { C().log.unshift(`R${C().round}: ${text}`); log(`[${C().nam
 function nextTurn() {
   const c = C(), n = c.order.length;
   if (c.order.every(id => isOut(unitOf(id)))) return;
+  c.turnNo = (c.turnNo || 0) + 1;   // counts turns, so "already attacked / moved this turn" survives re-sorting
   for (let i = 0; i < n; i++) {
     c.turn++;
     if (c.turn >= n) { c.turn = 0; c.round++; }
@@ -1232,11 +1233,33 @@ function renderAttack() {
   $("atHint").innerHTML = hint;
 }
 
-function doAttack() {
+/** CR-016: why an attack is refused (one Action per turn, on your own turn), or "". */
+function attackRefusal(a) {
+  const c = C(), cur = unitOf(c.order[c.turn]);
+  if (cur && a.id !== cur.id) return `Not ${a.name}'s turn (it is ${cur.name}'s).`;
+  if ((c.attacked || {})[a.id] === (c.turnNo || 0)) return `${a.name} has already attacked this turn.`;
+  return "";
+}
+/** Can the players see this unit? Party members always; an enemy when its token stands on a revealed hex. */
+function unitSeen(u) {
+  if (u.side === "party") return true;
+  const p = S.map && S.map.tokens["u:" + u.id];
+  return !!p && !S.map.hidden[hexKey(p.c, p.r)];
+}
+/** A line for the players' combat log (CR-016): what they could see, newest first. */
+function plog(text) { const c = C(); (c.pub = c.pub || []).unshift(`R${c.round}: ${text}`); c.pub.length = Math.min(c.pub.length, 30); }
+const capFirst = x => x.charAt(0).toUpperCase() + x.slice(1);
+function doAttack(anyway) {
   try {
     const c = C(), a = unitOf($("atAttacker").value), t = unitOf($("atTarget").value);
     if (!a || !t) throw new Error("Pick an attacker and a target.");
     if (isOut(a)) throw new Error(`${a.name} cannot act.`);
+    const why = anyway ? "" : attackRefusal(a);
+    if (why) {
+      $("atResult").className = "result bad";
+      $("atResult").innerHTML = `${esc(why)} <button class="small red" onclick="doAttack(true)">Attack anyway</button> <span class="hint">(a Ready action or a ruling; logged)</span>`;
+      return;
+    }
     const weapons = a.ref ? weaponOptions(charById(a.ref)) : a.npc ? a.weapons : [{ value: "natural", mode: "melee", damage: a.damage }];
     const w = weapons.find(x => x.value === $("atWeapon").value) || weapons[0];
     const au = engineUnit(a, w), du = engineUnit(t);
@@ -1250,7 +1273,8 @@ function doAttack() {
                           resistance: E.resistance(du.dodge) + tm.resistanceModifier });
     const damage = r.success ? E.damageFor(au, du, r.step) : 0;
     const attackSkillId = RULES.combat.attackSkills[w.mode];
-    let text = `${a.name} attacks ${t.name}${w.value === "natural" ? " with " + attackName(a) : ""} (${skillName(attackSkillId)} ${skillVal}, ${diffLabel($("atDiff").value)}` +
+    const weaponName = w.value === "natural" ? attackName(a) : (CAT[w.value.split(":")[0]] || {}).name || "";
+    let text = `${a.name} attacks ${t.name}${weaponName ? " with " + weaponName : ""} (${skillName(attackSkillId)} ${skillVal}, ${diffLabel($("atDiff").value)}` +
                `, Resistance ${E.resistance(du.dodge) + tm.resistanceModifier}${tierModifier ? ", tier " + signed(tierModifier) : ""}` +
                `${tm.traits.length ? ", traits: " + tm.traits.join(", ") : ""})\n${describe(r)}`;
     c.engaged[a.id + ">" + t.id] = true;
@@ -1267,6 +1291,14 @@ function doAttack() {
     }
     if ((a.traits || []).includes("packHunter")) c.packTarget = t.id;
     if (a.ref) text += afterRoll(charById(a.ref), attackSkillId, r, $("atPractice").checked);
+    if (anyway) text += "\nAttack anyway (GM).";
+    const cur = c.order[c.turn];
+    if (a.id === cur) (c.attacked = c.attacked || {})[a.id] = c.turnNo || 0;
+    // The players' line: no skills, Resistance or health; an unseen attacker or target is "something".
+    const seenA = unitSeen(a), seenT = unitSeen(t), h = health(t);
+    plog(`${seenA ? a.name : "Something"} attacks ${seenT ? t.name : "something"}${seenA && weaponName ? " with " + weaponName : ""}: roll ${r.roll}, ` +
+         (r.pushedDown ? "a miss" : TIER_NAMES[r.tier]) + (r.success ? `, ${damage} damage` : "") +
+         (seenT && r.success && (h.dead || h.health <= 0) ? `. ${t.name} ${h.dead ? "dies" : "is down"}` : "") + ".");
     show("atResult", text, r.success);
     clog(text.replace(/\n/g, " | "));
     commit();
@@ -2189,7 +2221,8 @@ function playersMapState() {
     ? hexesReachable(tp, tt.movement, tt).filter(h => !m.hidden[hexKey(h.c, h.r)]).map(h => [h.c, h.r]) : [];
   const w = mapWant();
   const want = w && !m.hidden[hexKey(w.c, w.r)] ? { c: w.c, r: w.r } : null;
-  return { cols: m.cols, rows: m.rows, title: c && !c.ended ? `${c.name}, round ${c.round}` : "", hexes, tokens: shown, turn, area, want };
+  const log = c && !c.ended ? (c.pub || []).slice(0, 10) : [];
+  return { cols: m.cols, rows: m.rows, title: c && !c.ended ? `${c.name}, round ${c.round}` : "", hexes, tokens: shown, turn, area, want, log };
 }
 /** The players' move request for the party member whose turn it is (online map), or null. */
 function mapWant() { const w = mapUi.want, tk = turnTokenKey(); return w && w.key === tk && S.map.tokens[tk] ? w : null; }
@@ -2255,7 +2288,7 @@ function renderMap() {
         return `<tr><td>${esc(t.name)}</td><td>${d} hex${d === 1 ? "" : "es"}</td><td class="hint">${bands.join("; ")}</td></tr>`;
       }).join("")}</table>` : "";
       const pend = mapUi.pending && mapUi.pending.key === sel.key ? mapUi.pending : null;
-      if (pend) side += `<div class="warn">${hexLabel(pend.c, pend.r)} is beyond ${esc(sel.name)}'s Movement this turn${sel.down || sel.dead ? " (cannot move)" : ""}.</div><button class="small red" onclick="mapMoveAnyway()">Move anyway</button> `;
+      if (pend) side += `<div class="warn">${pend.why === "moved" ? `${esc(sel.name)} has already moved this turn.` : `${hexLabel(pend.c, pend.r)} is beyond ${esc(sel.name)}'s Movement this turn${sel.down || sel.dead ? " (cannot move)" : ""}.`}</div><button class="small red" onclick="mapMoveAnyway()">Move anyway</button> `;
       if (!mayMove) { const cur = tokens.find(t => t.key === turnKey); side += `<div class="warn">Not ${esc(sel.name)}'s turn: only ${esc(cur ? cur.name : "the unit whose turn it is")} can move now.</div>`; }
       side += `<button class="small grey" onclick="mapRemove('${sel.key}')">Take off the map</button>`;
     } else side += `<div class="hint">Click a hex to place ${esc(sel.name)}.</div>`;
@@ -2279,8 +2312,9 @@ function mapClick(c, r) {
   const from = m.tokens[sel.key], turnKey = turnTokenKey();
   if (from && turnKey && sel.key !== turnKey) return renderMap();   // in combat only the unit whose turn it is moves (placing is always allowed)
   // In combat a move stays inside the green area (CR-014); the GM can still make it with Move anyway.
-  if (from && turnKey && (sel.down || sel.dead || !hexesReachable(from, sel.movement, sel).some(h => h.c === c && h.r === r))) {
-    mapUi.pending = { key: sel.key, c, r };
+  const moved = from && turnKey && (C().moved || {})[sel.key] === (C().turnNo || 0);
+  if (from && turnKey && (moved || sel.down || sel.dead || !hexesReachable(from, sel.movement, sel).some(h => h.c === c && h.r === r))) {
+    mapUi.pending = { key: sel.key, c, r, why: moved ? "moved" : "far" };
     return renderMap();
   }
   mapMoveToken(sel, c, r, "", !!turnKey);
@@ -2302,6 +2336,16 @@ function mapMoveToken(sel, c, r, note, limited) {
   m.tokens[sel.key] = { c, r };
   mapUi.pending = null;
   if (mapUi.want && mapUi.want.key === sel.key) mapUi.want = null;
+  const cb = C();
+  if (cb && !cb.ended) {
+    if (from && sel.key === turnTokenKey()) (cb.moved = cb.moved || {})[sel.key] = cb.turnNo || 0;
+    // The players' line: a move they could see (into view, or out of it), or an enemy appearing.
+    const vis = p => p && !m.hidden[hexKey(p.c, p.r)], to = { c, r };
+    if (from && vis(to)) plog(`${sel.name} moves to ${hexLabel(c, r)}.`);
+    else if (from && vis(from) && sel.side === "enemy") plog(`${sel.name} moves out of sight.`);
+    else if (from && vis(from)) plog(`${sel.name} moves to ${hexLabel(c, r)}.`);
+    else if (!from && vis(to) && sel.side === "enemy") plog(`${sel.name} appears at ${hexLabel(c, r)}.`);
+  }
   log(from ? `Map: ${sel.name} moves to ${hexLabel(c, r)} (${hexDistance(from, { c, r })} hexes away).${note}${intoDeep ? " Deep water: River Crossing Move roll (calm or swollen, encounters rules)." : ""}` : `Map: ${sel.name} placed at ${hexLabel(c, r)}.`);
   commit();
 }
@@ -2309,7 +2353,7 @@ function mapMoveToken(sel, c, r, note, limited) {
 function mapMoveAnyway() {
   const p = mapUi.pending, sel = p && mapTokens().find(t => t.key === p.key);
   if (!sel) { mapUi.pending = null; return renderMap(); }
-  mapMoveToken(sel, p.c, p.r, " Move anyway (GM): beyond its Movement.");
+  mapMoveToken(sel, p.c, p.r, p.why === "moved" ? " Move anyway (GM): a second move this turn." : " Move anyway (GM): beyond its Movement.");
 }
 function mapRemove(key) { delete S.map.tokens[key]; mapUi.sel = null; commit(); }
 function mapAll(hide) {
@@ -2329,14 +2373,14 @@ function openPlayersMap() {
     playersMapWin.document.open();
     playersMapWin.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Map</title>
       <style>body{ font-family:Georgia,serif; background:#faf7f0; color:#222; margin:16px; } h1{ font-size:20px; margin:0 0 8px; } ul{ padding-left:18px; }</style>
-      </head><body><h1 id="t">Map</h1><div id="turn"></div><div id="m"></div><ul id="k"></ul></body></html>`);
+      </head><body><h1 id="t">Map</h1><div id="turn"></div><div id="m"></div><ul id="k"></ul><ol id="log" style="list-style:none;padding-left:0;font-size:14px"></ol></body></html>`);
     playersMapWin.document.close();
   }
   updatePlayersMap();
   playersMapWin.focus();
 }
 function playersMapHtml(st) {
-  return { title: st.title || "Map", turn: MapView.turnText(st), svg: mapSvg(st), key: MapView.keyHtml(st) };
+  return { title: st.title || "Map", turn: MapView.turnText(st), svg: mapSvg(st), key: MapView.keyHtml(st), log: MapView.logHtml(st) };
 }
 
 /*
@@ -2436,6 +2480,7 @@ function updatePlayersMap() {
   if (!d.getElementById("m")) return;
   d.getElementById("t").textContent = h.title;
   if (d.getElementById("turn")) d.getElementById("turn").textContent = h.turn;
+  if (d.getElementById("log")) d.getElementById("log").innerHTML = h.log;
   d.getElementById("m").innerHTML = h.svg;
   d.getElementById("k").innerHTML = h.key;
 }
