@@ -1,0 +1,9 @@
+{
+  "name": "rpg-s-api",
+  "private": true,
+  "description": "Azure Static Web Apps functions for the site: the online players' map (GM tool Route 2)",
+  "main": "src/functions/*.js",
+  "dependencies": {
+    "@azure/functions": "^4.5.0"
+  }
+}

@@ -4,6 +4,8 @@
 // equipment, packages, NPC templates, skills, worlds, campaigns) as JSON, so the result is one
 // self-contained HTML file that works offline. Writes src/tools/gmv<version>.html
 // and refuses to overwrite an existing version (old versions are never edited).
+// Also writes src/players.html, the players' page of the online map (Route 2), from
+// engine/players.template.html (unversioned: players keep one link; a test checks it is current).
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
@@ -36,6 +38,21 @@ function loadGameData() {
   };
 }
 
+/** engine/map-view.js, checked for inlining. */
+function mapView() {
+  const js = fs.readFileSync(path.join(root, "engine/map-view.js"), "utf8");
+  if (js.includes("</script")) throw new Error("map-view.js must not contain </script");
+  return js;
+}
+/** The players' page (src/players.html) as text. */
+function renderPlayers() {
+  const t = fs.readFileSync(path.join(root, "engine/players.template.html"), "utf8");
+  if (t.split("/*{{MAPVIEW}}*/").length !== 2) throw new Error("players template has no /*{{MAPVIEW}}*/");
+  return t.replace("/*{{MAPVIEW}}*/", () => mapView());
+}
+const playersFile = path.join(root, "src/players.html");
+function buildPlayers(out = playersFile) { fs.writeFileSync(out, renderPlayers()); return { out }; }
+
 function build(version, outDir = path.join(root, "src/tools")) {
   const out = path.join(outDir, `gmv${version}.html`);
   const existing = [out, path.join(outDir, "archive", `gmv${version}.html`)].find(p => fs.existsSync(p));
@@ -56,6 +73,7 @@ function build(version, outDir = path.join(root, "src/tools")) {
   let html = template;
   html = fill(html, "{{VERSION}}", version);
   html = fill(html, "/*{{ENGINE}}*/", engine);
+  html = fill(html, "/*{{MAPVIEW}}*/", mapView());
   html = fill(html, "/*{{JSYAML}}*/", `/*! js-yaml ${jsyamlPkg.version}, MIT License, https://github.com/nodeca/js-yaml */\n` + jsyaml);
   html = fill(html, "/*{{RULES}}*/null", json(loadRules()));
   html = fill(html, "/*{{DATA}}*/null", json(loadGameData()));
@@ -63,7 +81,7 @@ function build(version, outDir = path.join(root, "src/tools")) {
   return { out, bytes: html.length };
 }
 
-module.exports = { loadGameData, build };
+module.exports = { loadGameData, build, renderPlayers, buildPlayers, playersFile };
 
 if (require.main === module) {
   const version = process.argv[2];
@@ -74,6 +92,7 @@ if (require.main === module) {
   try {
     const { out, bytes } = build(version);
     console.log(`Wrote ${path.relative(root, out)} (${bytes} bytes)`);
+    console.log(`Wrote ${path.relative(root, buildPlayers().out)} (the players' map page)`);
     const index = require("./build-index").build();
     console.log(`Wrote ${path.relative(root, index.out)} (links the latest tools)`);
   } catch (e) {

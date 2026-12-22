@@ -3,13 +3,15 @@
 // Chrome) and runs each scenario in tests/ui/gm-scenarios.js inside the page
 // through the DevTools protocol. Needs Edge or Chrome on this machine, so it
 // is separate from npm test. Set UI_BROWSER to a browser path to choose one.
+// A scenario with page: "players" runs in the players' map page (src/players.html)
+// instead, opened with ?room=<scenario.room>, without its automatic start.
 "use strict";
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawn } = require("child_process");
 const { pathToFileURL } = require("url");
-const { build } = require("./build-gm");
+const { build, buildPlayers } = require("./build-gm");
 const scenarios = require("../tests/ui/gm-scenarios");
 
 const CANDIDATES = [
@@ -53,6 +55,7 @@ async function main() {
   const profile = path.join(dir, "profile");
   const { out } = build("0.00", dir);
   const url = pathToFileURL(out).href;
+  const playersUrl = pathToFileURL(buildPlayers(path.join(dir, "players.html")).out).href;
   const proc = spawn(browser, ["--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
     "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
   let failed = 0;
@@ -74,6 +77,21 @@ async function main() {
     };
 
     for (const sc of scenarios) {
+      if (sc.page === "players") {
+        // The players' page: stop it starting on its own, so the scenario can stub the network first.
+        const { identifier } = await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: "window.PLAYERS_NO_START = true;" });
+        await cdp.send("Page.enable");
+        await cdp.send("Page.navigate", { url: playersUrl + "?room=" + (sc.room || "") });
+        for (let i = 0; i < 100; i++) { if (await evaluate("typeof PlayersPage !== 'undefined' && document.readyState === 'complete'").catch(() => false)) break; await sleep(100); }
+        await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+        let checks;
+        try {
+          checks = await evaluate(`(async () => { const checks = []; const ok = (name, pass) => checks.push([name, !!pass]); ${sc.code}\n return checks; })()`);
+        } catch (e) { checks = [["runs without error: " + e.message.split("\n")[0], false]]; }
+        for (const [name, pass] of checks) { if (!pass) failed++; console.log(`${pass ? "  ok  " : "  FAIL"} ${sc.name}: ${name}`); }
+        if (!checks.length) { failed++; console.log(`  FAIL ${sc.name}: no checks ran`); }
+        continue;
+      }
       // A fresh tool for each scenario: empty storage, then load the page.
       await cdp.send("Page.navigate", { url });
       for (let i = 0; i < 100; i++) { if (await evaluate("typeof S !== 'undefined' && typeof renderAll === 'function' && document.readyState === 'complete'").catch(() => false)) break; await sleep(100); }

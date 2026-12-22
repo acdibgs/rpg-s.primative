@@ -1,0 +1,80 @@
+// The online players' map (GM tool Route 2): tokens from api/src/share.js, the
+// shared map drawing (engine/map-view.js) and the generated players' page.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("crypto");
+const fs = require("fs");
+const share = require("../api/src/share");
+const MapView = require("../engine/map-view");
+const { renderPlayers, playersFile } = require("../scripts/build-gm");
+
+const SECRET = "0123456789abcdef0123456789abcdef";
+const ROOM = "m3eb1bd439947eb76";   // the GM tool's shareRoomFor(SECRET) gives the same (tests/ui/gm-scenarios.js)
+const CS = "Endpoint=https://example.webpubsub.azure.com;AccessKey=dGVzdGtleQ==;Version=1.0;";
+
+const claims = url => {
+  const token = decodeURIComponent(new URL(url).searchParams.get("access_token"));
+  const [h, b, sig] = token.split(".");
+  const want = crypto.createHmac("sha256", "dGVzdGtleQ==").update(`${h}.${b}`).digest("base64url");
+  assert.equal(sig, want, "signed with the AccessKey (HS256)");
+  return JSON.parse(Buffer.from(b, "base64url").toString());
+};
+
+test("the room code is the first 16 hex of the secret's SHA-256", () => {
+  assert.equal(share.roomFor(SECRET), ROOM);
+  assert.throws(() => share.roomFor("short"));
+});
+
+test("the GM may send to the room and hear hello; nothing else", () => {
+  const now = Date.UTC(2026, 11, 21, 20);
+  const n = share.negotiate({ gm: SECRET }, CS, now);
+  assert.equal(n.role, "gm");
+  assert.equal(n.room, ROOM);
+  assert.equal(n.send, ROOM);
+  assert.equal(n.listen, ROOM + "-hello");
+  assert.ok(n.url.startsWith("wss://example.webpubsub.azure.com/client/hubs/map?access_token="));
+  const c = claims(n.url);
+  assert.equal(c.aud, "https://example.webpubsub.azure.com/client/hubs/map");
+  assert.deepEqual(c.role, [`webpubsub.joinLeaveGroup.${ROOM}-hello`, `webpubsub.sendToGroup.${ROOM}`]);
+  assert.equal(c.exp - c.iat, 12 * 3600, "a token lasts one session (12 hours)");
+});
+
+test("a player may only hear the room and say hello", () => {
+  const n = share.negotiate({ room: ROOM }, CS);
+  assert.equal(n.role, "player");
+  assert.equal(n.listen, ROOM);
+  assert.equal(n.send, ROOM + "-hello");
+  assert.deepEqual(claims(n.url).role, [`webpubsub.joinLeaveGroup.${ROOM}`, `webpubsub.sendToGroup.${ROOM}-hello`]);
+});
+
+test("bad requests are refused with 400", () => {
+  for (const body of [null, {}, { gm: "abc" }, { room: "nope" }, { room: ROOM.toUpperCase() }, { gm: 5 }]) {
+    assert.throws(() => share.negotiate(body, CS), e => e.status === 400, JSON.stringify(body));
+  }
+  assert.throws(() => share.negotiate({ room: ROOM }, "Endpoint=https://x"), /AccessKey/);
+});
+
+test("a connection string with a Port keeps it", () => {
+  assert.deepEqual(share.parseConnection("Endpoint=http://localhost;Port=8080;AccessKey=k;Version=1.0;"), { endpoint: "http://localhost:8080", key: "k" });
+});
+
+test("a packed map carries only what the players' map shows, and unpacks to the same", () => {
+  const st = { cols: 3, rows: 2, title: "Fight, round 2",
+    hexes: [0, 1].flatMap(r => [0, 1, 2].map(c => ({ c, r, terrain: c === 1 && r === 0 ? "deep" : c === 2 ? "fog" : "normal" }))),
+    tokens: [{ c: 0, r: 1, label: "W1", name: "Wolf 1", side: "enemy", down: false, dead: false, health: 12, secret: "x" }] };
+  const p = MapView.pack(st);
+  assert.deepEqual(Object.keys(p.t).sort(), ["1,0", "2,0", "2,1"], "normal hexes are left out");
+  assert.ok(!/health|secret/.test(JSON.stringify(p)), "only position, label, name, side and down/dead go out");
+  const back = MapView.unpack(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(back.hexes, st.hexes);
+  assert.deepEqual(back.tokens, [{ c: 0, r: 1, label: "W1", name: "Wolf 1", side: "enemy", down: false, dead: false }]);
+  assert.equal(MapView.unpack({ v: 2 }), null);
+  assert.equal(MapView.unpack({ v: 1, cols: 1000, rows: 2, tokens: [] }), null);
+  assert.equal(MapView.unpack({ v: 1, cols: 2, rows: 2, t: { "0,0": "lava" }, tokens: [] }).hexes[0].terrain, "normal", "unknown ground draws as normal");
+  assert.ok(MapView.svg(back).startsWith("<svg") && !MapView.svg(back).includes("onclick"));
+});
+
+test("src/players.html is up to date (npm run build:players)", () => {
+  assert.equal(fs.readFileSync(playersFile, "utf8"), renderPlayers());
+});

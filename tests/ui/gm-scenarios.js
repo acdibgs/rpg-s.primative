@@ -12,6 +12,26 @@ const START = `
     $("cpPick").value = "the_crossing"; startCampaign(); S.camp.autoRoll = false; commit();
   };`;
 
+// A stand-in for the map service: fetch answers /api/map-negotiate, WebSocket records what is sent.
+const FAKE_NET = `
+  const ROOM = "m3eb1bd439947eb76", SECRET = "0123456789abcdef0123456789abcdef";
+  const sockets = [], fetched = [];
+  class FakeWS {
+    constructor(url, proto) { this.url = url; this.proto = proto; this.sent = []; this.readyState = 0; sockets.push(this); }
+    send(t) { this.sent.push(JSON.parse(t)); }
+    close() { this.readyState = 3; this.closed = true; }
+    open() { this.readyState = 1; if (this.onopen) this.onopen(); }
+    recv(m) { if (this.onmessage) this.onmessage({ data: JSON.stringify(m) }); }
+  }
+  window.WebSocket = FakeWS;
+  window.fetch = async (u, o) => {
+    const body = JSON.parse(o.body), gm = !!body.gm;
+    fetched.push({ u, body });
+    return { ok: true, status: 200, json: async () => ({ url: "wss://example/client/hubs/map?access_token=t", room: ROOM, role: gm ? "gm" : "player",
+      listen: gm ? ROOM + "-hello" : ROOM, send: gm ? ROOM : ROOM + "-hello" }) };
+  };
+  const tick = ms => new Promise(r => setTimeout(r, ms));`;
+
 module.exports = [
   {
     name: "builder and party",
@@ -482,6 +502,83 @@ module.exports = [
       ok("Movement 3 cannot cross in one combat move (refused)", S.map.tokens["c:p1"].c === 5 && mapUi.pending);
       mapMoveAnyway();
       ok("Move anyway across the river reminds of the roll", S.map.tokens["c:p1"].c === 2 && roll() && S.log[0].text.includes("Move anyway"));`
+  },
+  {
+    name: "online players' map: the GM side (Route 2, v0.25)",
+    code: `
+      renderAll();
+      ok("the room code matches the server's (api/src/share.js)", await shareRoomFor("0123456789abcdef0123456789abcdef") === "m3eb1bd439947eb76");
+      await shareStart();
+      ok("a local copy of the tool explains that sharing online needs the site", $("mapShare").textContent.includes("Open the GM tool from the site") && !(S.share && S.share.on));
+      ` + FAKE_NET + `
+      shareOnline = () => true;
+      shareLink = room => "https://site.example/players.html?room=" + room;
+      S.party.push(npcFromTemplate("warrior", "Brak", "p1", "expert"));
+      S.share = { secret: SECRET };
+      commit();
+      await shareStart(); await tick(20);
+      ok("it asks the function for a GM connection with the secret", fetched[0].u === "/api/map-negotiate" && fetched[0].body.gm === SECRET);
+      const ws = sockets[0];
+      ok("it connects with the Web PubSub JSON protocol", ws.proto === "json.webpubsub.azure.v1");
+      ws.open();
+      ok("it joins the hello group", ws.sent[0].type === "joinGroup" && ws.sent[0].group === ROOM + "-hello");
+      ws.recv({ type: "ack", ackId: 1, success: true });
+      const last = () => ws.sent[ws.sent.length - 1];
+      ok("once joined it sends the map to the room", last().type === "sendToGroup" && last().group === ROOM && last().data.type === "map" && last().data.map.cols === 12);
+      ok("the players' link and Stop button are shown", $("shareLinkBox").value === "https://site.example/players.html?room=" + ROOM && $("shareBtn").textContent === "Stop sharing online");
+      ok("nothing sent carries the secret, health or skills", !JSON.stringify(ws.sent).includes(SECRET) && !/health|skills|movement/i.test(JSON.stringify(ws.sent)));
+      let n = ws.sent.length;
+      mapSelect("c:p1"); mapClick(2, 2); await tick(400);
+      ok("a map change is sent once things settle", ws.sent.length === n + 1 && last().data.map.tokens.some(t => t.name === "Brak" && t.c === 2));
+      n = ws.sent.length; renderAll(); await tick(400);
+      ok("a redraw with no change sends nothing", ws.sent.length === n);
+      ws.recv({ type: "message", from: "group", group: ROOM + "-hello", dataType: "json", data: { type: "hello" } });
+      ok("a player's hello gets the map at once", ws.sent.length === n + 1 && last().data.type === "map");
+      mapUi.tool = "hide"; mapClick(2, 2); mapUi.tool = "move"; await tick(400);
+      ok("hiding a hex sends mist there and drops the token on it", last().data.map.t["2,2"] === "fog" && !last().data.map.tokens.some(t => t.name === "Brak"));
+      shareStop();
+      ok("Stop closes the connection and keeps the secret for next time", ws.closed && !S.share.on && S.share.secret === SECRET && $("shareBtn").textContent === "Share online");
+      await shareStart(); await tick(20);
+      const ws2 = sockets[1]; ws2.open(); ws2.recv({ type: "ack", ackId: 1, success: true });
+      ok("starting again uses the same link", fetched[1].body.gm === SECRET && $("shareLinkBox").value.endsWith(ROOM));
+      ws2.onclose();
+      ok("a lost connection is retried", $("mapShare").textContent.includes("Connection lost") && share.timer);
+      clearTimeout(share.timer);
+      shareNewLink(); await tick(20);
+      ok("New link makes a new secret and room", S.share.secret !== SECRET && !$("shareLinkBox").value.endsWith(ROOM));
+      shareStop();`
+  },
+  {
+    name: "online players' map: the players' page (Route 2, v0.25)",
+    page: "players",
+    room: "m3eb1bd439947eb76",
+    code: FAKE_NET + `
+      ok("the page reads the room code from its link", PlayersPage.room === ROOM);
+      await PlayersPage.start();
+      ok("it asks the function for a player connection with the room code", fetched[0].body.room === ROOM && !fetched[0].body.gm);
+      const ws = sockets[0];
+      ws.open();
+      ok("it joins the room", ws.sent[0].type === "joinGroup" && ws.sent[0].group === ROOM);
+      ws.recv({ type: "ack", ackId: 1, success: true });
+      ok("once joined it says hello to the GM", ws.sent[1].type === "sendToGroup" && ws.sent[1].group === ROOM + "-hello" && ws.sent[1].data.type === "hello");
+      const hexes = [0, 1].flatMap(r => [0, 1, 2].map(c => ({ c, r, terrain: c === 2 ? "deep" : "normal" })));
+      const map = MapView.pack({ cols: 3, rows: 2, title: "Fight, round 1", hexes, tokens: [{ c: 0, r: 0, label: "W1", name: "Wolf 1", side: "enemy" }] });
+      ws.recv({ type: "message", from: "group", group: ROOM, dataType: "json", data: { type: "map", map } });
+      ok("the GM's map is drawn with its title and key", document.getElementById("t").textContent === "Fight, round 1" &&
+        document.getElementById("m").innerHTML.includes("<svg") && document.getElementById("k").innerHTML.includes("Wolf 1") && document.getElementById("k").innerHTML.includes("Deep water"));
+      ws.recv({ type: "message", from: "group", group: "someone-else", dataType: "json", data: { type: "map", map: { ...map, title: "Other" } } });
+      ok("a message for another group is ignored", document.getElementById("t").textContent === "Fight, round 1");
+      ws.onclose();
+      ok("a lost connection says so and retries", document.getElementById("s").textContent.includes("Connection lost"));
+      PlayersPage.stop();`
+  },
+  {
+    name: "online players' map: a link with no room (Route 2, v0.25)",
+    page: "players",
+    room: "",
+    code: `
+      await PlayersPage.start();
+      ok("the page asks for the GM's link", document.getElementById("s").textContent.includes("no room code"));`
   },
   {
     name: "old save files load",

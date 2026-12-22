@@ -394,10 +394,12 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
       <option value="reveal">Reveal to players</option>
     </select></label>
     <button class="small" onclick="openPlayersMap()">Open the players' map</button>
+    <button class="small" id="shareBtn" onclick="shareToggle()">Share online</button>
     <button class="small grey" onclick="mapAll(true)">Hide all</button>
     <button class="small grey" onclick="mapAll(false)">Reveal all</button>
     <button class="small grey" onclick="mapClear()">Clear the map</button>
   </div>
+  <div id="mapShare" class="hint"></div>
   <div class="mapwrap"><div id="mapSvg"></div><div id="mapSide"></div></div>
   <div class="hint">Share the players' map window in your call (screen share): it shows terrain and tokens on revealed hexes only, and follows every change.
     Blue shading: hidden from players (they see mist). In a combat a token moves only on its turn and only inside its green area; "Move anyway" makes a longer move (a dash or a ruling) and logs it. The green area is where the selected token can move this turn (core rules, Terrain): the most severe ground it enters sets the hexes for the whole move, by its Movement (Movement 3: normal 3, difficult 2, extreme 1); impassable hexes need a skill (Climb, Jump). Water: shallow is difficult ground and deep is extreme for walkers (entering deep water takes a River Crossing Move roll); for Aquatic creatures water is normal ground, at their water Movement when the whole move is in water.</div>
@@ -542,6 +544,8 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 /*{{ENGINE}}*/
 /* js-yaml, inlined by scripts/build-gm.js (window.jsyaml). */
 /*{{JSYAML}}*/
+/* The players' map drawing (engine/map-view.js, window.MapView), shared with src/players.html. */
+/*{{MAPVIEW}}*/
 </script>
 
 <script>
@@ -2050,8 +2054,7 @@ function plannedAdvance(key) {
  * The players' map is built only from playersMapState() (revealed hexes and the tokens on them), so the same
  * state can later be sent over the network (Route 2) instead of drawn in a local window.
  */
-const MAP_FILLS = { normal: "#f4f1e8", difficult: "#dccb98", extreme: "#b48a52", impassable: "#4b4038", shallow: "#b9d9ef", deep: "#4f86c0", fog: "#b8c2d4" };
-const MAP_TERRAIN_NAMES = { difficult: "Difficult ground", extreme: "Extreme ground", impassable: "Impassable", shallow: "Shallow water", deep: "Deep water", fog: "Not seen yet" };
+const MAP_FILLS = MapView.FILLS, MAP_TERRAIN_NAMES = MapView.TERRAIN_NAMES;
 function freshMap() { return { cols: 12, rows: 10, terrain: {}, hidden: {}, tokens: {} }; }
 const mapUi = { tool: "move", sel: null, pending: null };   // pending: a refused combat move { key, c, r } that "Move anyway" can make
 let playersMapWin = null;
@@ -2144,28 +2147,8 @@ function playersMapState() {
     .map(t => ({ c: m.tokens[t.key].c, r: m.tokens[t.key].r, label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead }));
   return { cols: m.cols, rows: m.rows, title: c && !c.ended ? `${c.name}, round ${c.round}` : "", hexes, tokens: shown };
 }
-/** An SVG of a map state. Uses only its arguments, so the players' page can use it as it is. */
-function mapSvg(st, opt = {}) {
-  const R = 20, W = Math.sqrt(3) * R, pad = 22;
-  const fills = MAP_FILLS;
-  const centre = (c, r) => [pad + W * (c + 0.5 * (r & 1)) + W / 2, pad + 1.5 * R * r + R];
-  const poly = (c, r) => { const [x, y] = centre(c, r); return [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + R * Math.cos(a)).toFixed(1) + "," + (y + R * Math.sin(a)).toFixed(1); }).join(" "); };
-  const width = Math.ceil(pad * 2 + W * (st.cols + 0.5)), height = Math.ceil(pad * 2 + 1.5 * R * (st.rows - 1) + 2 * R);
-  const e = x => String(x).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
-  const marks = opt.marks || {};
-  const hexes = st.hexes.map(h => `<polygon points="${poly(h.c, h.r)}" fill="${fills[h.terrain] || fills.normal}" stroke="#999" stroke-width="1"${opt.click ? ` onclick="${opt.click}(${h.c},${h.r})"` : ""}/>` +
-    (marks[h.c + "," + h.r] ? `<polygon points="${poly(h.c, h.r)}" fill="${marks[h.c + "," + h.r]}" pointer-events="none"/>` : "")).join("");
-  const labels = [...Array(st.cols).keys()].map(c => { const [x] = centre(c, 0); return `<text x="${x.toFixed(1)}" y="12" font-size="10" text-anchor="middle" fill="#888">${String.fromCharCode(65 + c)}</text>`; }).join("") +
-    [...Array(st.rows).keys()].map(r => { const [, y] = centre(0, r); return `<text x="8" y="${(y + 3).toFixed(1)}" font-size="10" text-anchor="middle" fill="#888">${r + 1}</text>`; }).join("");
-  const tokens = st.tokens.map(t => {
-    const [x, y] = centre(t.c, t.r);
-    const fill = t.dead || t.down ? "#888" : t.side === "party" ? "#2b6cb0" : "#c53030";
-    return `<g pointer-events="none"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R * 0.7}" fill="${fill}" stroke="${t.selected ? "#f6c000" : "#fff"}" stroke-width="${t.selected ? 4 : 2}"/>
-      <text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="11" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#fff">${e(t.label)}</text>
-      ${t.dead ? `<path d="M${x - 9} ${y - 9} L${x + 9} ${y + 9} M${x + 9} ${y - 9} L${x - 9} ${y + 9}" stroke="#222" stroke-width="2"/>` : ""}<title>${e(t.name)}</title></g>`;
-  }).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${labels}${hexes}${tokens}</svg>`;
-}
+/** An SVG of a map state (engine/map-view.js, the same drawing the players' page uses). */
+const mapSvg = (st, opt) => MapView.svg(st, opt);
 /** The GM's map: every hex (hidden ones shaded), every placed token, the selected token's Movement. */
 function renderMap() {
   if (!$("mapSvg")) return;
@@ -2206,6 +2189,7 @@ function renderMap() {
   } else if (mapUi.tool === "move") side += `<div class="hint">Click a token to select it, then a hex to move it.</div>`;
   $("mapSide").innerHTML = side;
   updatePlayersMap();
+  shareQueue();
 }
 function mapSelect(key) { mapUi.tool = "move"; mapUi.sel = mapUi.sel === key ? null : key; mapUi.pending = null; renderMap(); }
 function mapClick(c, r) {
@@ -2278,10 +2262,98 @@ function openPlayersMap() {
   playersMapWin.focus();
 }
 function playersMapHtml(st) {
-  return { title: st.title || "Map", svg: mapSvg(st),
-           key: st.tokens.map(t => `<li><b>${esc(t.label)}</b> ${esc(t.name)}${t.dead ? " (dead)" : t.down ? " (down)" : ""}</li>`).join("") +
-             Object.entries(MAP_TERRAIN_NAMES).filter(([k]) => st.hexes.some(h => h.terrain === k))
-               .map(([k, n]) => `<li><span style="display:inline-block;width:14px;height:14px;vertical-align:middle;border:1px solid #999;background:${MAP_FILLS[k]}"></span> ${n}</li>`).join("") };
+  return { title: st.title || "Map", svg: mapSvg(st), key: MapView.keyHtml(st) };
+}
+
+/*
+ * Online players' map (Route 2). The GM tool keeps a secret in S.share; the room code is the
+ * first 16 hex of its SHA-256 (as api/src/share.js). /api/map-negotiate gives a Web PubSub
+ * connection that may send to the room and hear "hello" from players. Players open
+ * /players.html?room=<code>. What is sent is MapView.pack(playersMapState()): nothing more.
+ */
+const share = { ws: null, n: null, joined: false, timer: null, queued: null, wait: 2000, last: "", status: "", room: "" };
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+function shareSecret() { const a = new Uint8Array(16); crypto.getRandomValues(a); return hex(a); }
+async function shareRoomFor(secret) { return "m" + hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret))).slice(0, 16); }
+function shareLink(room) { return new URL("/players.html?room=" + room, location.origin).href; }
+function shareOnline() { return /^https?:$/.test(location.protocol); }
+function shareToggle() { if (S.share && S.share.on) shareStop(); else shareStart(); }
+async function shareStart() {
+  if (!shareOnline()) { share.status = "Open the GM tool from the site to share the map online (this copy is a local file). The players' map window still works."; return renderShare(); }
+  if (!S.share || !/^[0-9a-f]{32}$/.test(S.share.secret || "")) S.share = { secret: shareSecret() };
+  S.share.on = true;
+  save();
+  share.room = await shareRoomFor(S.share.secret);
+  share.wait = 2000;
+  shareConnect();
+}
+function shareStop() {
+  if (S.share) S.share.on = false;
+  save();
+  clearTimeout(share.timer);
+  const ws = share.ws;
+  Object.assign(share, { ws: null, n: null, joined: false, last: "", status: "Not sharing." });
+  if (ws) ws.close();
+  renderShare();
+}
+function shareNewLink() {
+  if (!confirm("Make a new link? Players with the old link stop getting the map.")) return;
+  shareStop();
+  S.share = { secret: shareSecret() };
+  shareStart();
+}
+function shareRetry(why) {
+  if (!S.share || !S.share.on) return;
+  share.status = why + " Trying again in " + Math.round(share.wait / 1000) + " s.";
+  renderShare();
+  clearTimeout(share.timer);
+  share.timer = setTimeout(shareConnect, share.wait);
+  share.wait = Math.min(share.wait * 2, 30000);
+}
+async function shareConnect() {
+  if (!S.share || !S.share.on) return;
+  share.status = "Connecting..."; share.joined = false; renderShare();
+  let n;
+  try {
+    const res = await fetch("/api/map-negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gm: S.share.secret }) });
+    n = await res.json();
+    if (res.status === 503) { share.status = n.error + " See docs/tools.md (Online players' map)."; return renderShare(); }
+    if (!res.ok) throw new Error(n.error || res.status);
+  } catch (e) { return shareRetry("Could not reach the map service (" + e.message + ")."); }
+  if (!S.share || !S.share.on) return;
+  const ws = share.ws = new WebSocket(n.url, "json.webpubsub.azure.v1");
+  share.n = n;
+  ws.onopen = () => ws.send(JSON.stringify({ type: "joinGroup", group: n.listen, ackId: 1 }));
+  ws.onmessage = ev => {
+    let msg;
+    try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    if (msg.type === "ack" && msg.ackId === 1) {
+      if (!msg.success) { share.status = "The map service refused to join the room."; return renderShare(); }
+      share.joined = true; share.wait = 2000; share.status = "Sharing online."; share.last = "";
+      renderShare(); shareSend(true);
+    } else if (msg.type === "message" && msg.group === n.listen && msg.data && msg.data.type === "hello") shareSend(true);
+  };
+  ws.onclose = () => { if (share.ws === ws) { share.ws = null; share.joined = false; shareRetry("Connection lost."); } };
+}
+/** Send the players' map now (force: even if unchanged, for a player who just arrived). */
+function shareSend(force) {
+  if (!share.ws || !share.joined || share.ws.readyState !== 1) return;
+  const map = MapView.pack(playersMapState()), text = JSON.stringify(map);
+  if (!force && text === share.last) return;
+  share.last = text;
+  share.ws.send(JSON.stringify({ type: "sendToGroup", group: share.n.send, dataType: "json", data: { type: "map", map }, noEcho: true }));
+}
+/** After a map change: send once things settle (painting fires many changes). */
+function shareQueue() { if (!share.joined) return; clearTimeout(share.queued); share.queued = setTimeout(() => shareSend(false), 250); }
+function renderShare() {
+  if (!$("mapShare")) return;
+  const on = S.share && S.share.on;
+  $("shareBtn").textContent = on ? "Stop sharing online" : "Share online";
+  $("mapShare").innerHTML = on && share.room
+    ? `Players' link: <input id="shareLinkBox" readonly size="52" value="${esc(shareLink(share.room))}" onclick="this.select()">
+       <button class="small" onclick="navigator.clipboard && navigator.clipboard.writeText($('shareLinkBox').value)">Copy</button>
+       <button class="small grey" onclick="shareNewLink()">New link</button> ${esc(share.status)}`
+    : esc(share.status || "");
 }
 function updatePlayersMap() {
   if (!playersMapWin || playersMapWin.closed) return;
@@ -2787,6 +2859,8 @@ function init() {
   });
   $("atWeapon").onchange = renderAttack;
   renderAll();
+  renderShare();
+  if (S.share && S.share.on) shareStart();   // a reload keeps sharing on the same link
 }
 init();
 </script>

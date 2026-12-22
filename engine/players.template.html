@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map - Primitive RPG</title>
+<!-- Generated from engine/players.template.html by scripts/build-gm.js. Do not edit src/players.html. -->
+<style>
+body{ font-family:Georgia,serif; background:#faf7f0; color:#222; margin:16px; }
+h1{ font-size:20px; margin:0 0 4px; }
+#s{ font-size:13px; color:#666; margin-bottom:8px; }
+#s.err{ color:#b45309; }
+#m svg{ max-width:100%; height:auto; }
+ul{ padding-left:18px; }
+</style>
+</head>
+<body>
+<h1 id="t">Map</h1>
+<div id="s">Connecting...</div>
+<div id="m"></div>
+<ul id="k"></ul>
+<script>
+/* The players' map drawing (engine/map-view.js), inlined by scripts/build-gm.js. */
+/*{{MAPVIEW}}*/
+</script>
+<script>
+// The players' page of the online map (GM tool Route 2). Open it with the link the GM
+// gives: players.html?room=<code>. It asks /api/map-negotiate for a receive-only
+// connection to Azure Web PubSub, says hello (so the GM tool sends the map at once)
+// and redraws the map on every message from the GM. It can show only what the GM tool
+// sends: revealed hexes and the tokens on them.
+"use strict";
+const PlayersPage = (() => {
+  const $ = id => document.getElementById(id);
+  const room = new URLSearchParams(location.search).get("room") || "";
+  let ws = null, timer = null, wait = 2000, stopped = false, ack = 0;
+  const status = (text, err) => { $("s").textContent = text; $("s").className = err ? "err" : ""; };
+
+  function render(st) {
+    if (!st) return;
+    $("t").textContent = st.title || "Map";
+    $("m").innerHTML = MapView.svg(st);
+    $("k").innerHTML = MapView.keyHtml(st);
+    status("Live map. Last change " + new Date().toLocaleTimeString() + ".");
+  }
+  function retry(why) {
+    if (stopped) return;
+    status(why + " Trying again in " + Math.round(wait / 1000) + " s.", true);
+    clearTimeout(timer);
+    timer = setTimeout(start, wait);
+    wait = Math.min(wait * 2, 30000);
+  }
+  async function start() {
+    stopped = false;
+    clearTimeout(timer);
+    if (!/^m[0-9a-f]{16}$/.test(room)) { status("This link has no room code. Ask your GM for the map link.", true); return; }
+    status("Connecting...");
+    let n;
+    try {
+      const res = await fetch("/api/map-negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room }) });
+      n = await res.json();
+      if (!res.ok) throw new Error(n.error || res.status);
+    } catch (e) { return retry("Could not reach the map service (" + e.message + ")."); }
+    if (stopped) return;
+    const sock = ws = new WebSocket(n.url, "json.webpubsub.azure.v1");
+    sock.onopen = () => sock.send(JSON.stringify({ type: "joinGroup", group: n.listen, ackId: ++ack }));
+    sock.onmessage = ev => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type === "ack" && msg.success) {
+        wait = 2000;
+        status("Connected. Waiting for the GM's map...");
+        sock.send(JSON.stringify({ type: "sendToGroup", group: n.send, dataType: "json", data: { type: "hello" }, noEcho: true }));
+      } else if (msg.type === "ack") status("Could not join the room (" + ((msg.error && msg.error.message) || "refused") + ").", true);
+      else if (msg.type === "message" && msg.group === n.listen && msg.data && msg.data.type === "map") render(MapView.unpack(msg.data.map));
+    };
+    sock.onclose = () => { if (ws === sock) retry("Connection lost."); };
+  }
+  function stop() { stopped = true; clearTimeout(timer); if (ws) { const s = ws; ws = null; s.close(); } }
+  return { start, stop, render, room };
+})();
+if (!window.PLAYERS_NO_START) PlayersPage.start();
+</script>
+</body>
+</html>
