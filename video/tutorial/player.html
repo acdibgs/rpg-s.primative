@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Primitive RPG - How to Play (video source)</title>
+<style>
+  body { margin: 0; background: #0d0c0a; color: #efe6d2; font-family: "Segoe UI", sans-serif; }
+  canvas { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  #ui { display: flex; gap: 12px; align-items: center; max-width: 1280px; margin: 8px auto; padding: 0 8px; }
+  #seek { flex: 1; }
+  button { font: inherit; padding: 4px 14px; }
+</style>
+</head>
+<body>
+<canvas id="v" width="1280" height="720"></canvas>
+<div id="ui"><button id="play">Play</button><input id="seek" type="range" min="0" max="1000" value="0"><span id="time">0:00</span></div>
+<!-- build/assets.js is written by build.js: narration audio and art. Without it the video plays silent. -->
+<script src="build/assets.js"></script>
+<script>
+"use strict";
+// ---------- Drawing helpers (used by scenes.js) ----------
+const W = 1280, H = 720;
+const C = { bg: "#1c1914", bg2: "#262019", panel: "#2c261d", ink: "#efe6d2", dim: "#a89b80", ochre: "#d9a441",
+  red: "#cf6b4c", green: "#93b862", blue: "#7fb0cf", line: "#54493a", dark: "#14120e" };
+const FONTS = { head: "Georgia, serif", body: "'Segoe UI', sans-serif" };
+const cv = document.getElementById("v"), g = cv.getContext("2d");
+const IMAGES = {};
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function txt(s, x, y, o = {}) {
+  const { size = 30, color = C.ink, align = "left", font = "body", weight = "", alpha = 1, base = "alphabetic", italic = false } = o;
+  if (alpha <= 0) return 0;
+  g.save(); g.globalAlpha *= alpha; g.fillStyle = color; g.textAlign = align; g.textBaseline = base;
+  g.font = `${italic ? "italic " : ""}${weight} ${size}px ${FONTS[font] || font}`;
+  g.fillText(s, x, y); const w = g.measureText(s).width; g.restore(); return w;
+}
+function measure(s, size = 30, font = "body", weight = "") { g.save(); g.font = `${weight} ${size}px ${FONTS[font] || font}`; const w = g.measureText(s).width; g.restore(); return w; }
+function rrect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function panel(x, y, w, h, o = {}) {
+  const { alpha = 1, fill = C.panel, stroke = C.line, r = 14, lw = 2 } = o;
+  if (alpha <= 0) return;
+  g.save(); g.globalAlpha *= alpha; rrect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } g.restore();
+}
+function chip(s, x, y, o = {}) {
+  const { size = 26, color = C.ink, fill = C.panel, stroke = C.line, alpha = 1, pad = 18, h = size + 20, align = "left", weight = "" } = o;
+  const w = measure(s, size, "body", weight) + pad * 2; const x0 = align === "center" ? x - w / 2 : x;
+  panel(x0, y - h / 2, w, h, { alpha, fill, stroke, r: h / 2 });
+  txt(s, x0 + w / 2, y + 1, { size, color, align: "center", base: "middle", alpha, weight }); return w;
+}
+function head(title, kicker) {
+  if (kicker) txt(kicker.toUpperCase(), 70, 72, { size: 20, color: C.ochre, weight: "600" });
+  txt(title, 70, 118, { size: 46, font: "head", weight: "bold" });
+  g.save(); g.fillStyle = C.ochre; g.globalAlpha = 0.6; g.fillRect(70, 136, 90, 3); g.restore();
+}
+function arrow(x1, y1, x2, y2, o = {}) {
+  const { color = C.dim, alpha = 1, lw = 3, headSize = 12 } = o; if (alpha <= 0) return;
+  g.save(); g.globalAlpha *= alpha; g.strokeStyle = color; g.fillStyle = color; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1); g.beginPath(); g.moveTo(x2, y2);
+  g.lineTo(x2 - headSize * Math.cos(a - 0.45), y2 - headSize * Math.sin(a - 0.45));
+  g.lineTo(x2 - headSize * Math.cos(a + 0.45), y2 - headSize * Math.sin(a + 0.45)); g.closePath(); g.fill(); g.restore();
+}
+/** rows: array of arrays of strings. o.colW widths, o.alpha(rowIndex) -> alpha, o.cell(r,c) -> {color, fill}. */
+function table(x, y, rows, o = {}) {
+  const { colW, rowH = 48, size = 26, headRow = true, alpha = () => 1, cell = () => ({}), align = [] } = o;
+  rows.forEach((row, r) => {
+    const a = alpha(r); if (a <= 0) return; let cx = x; const ry = y + r * rowH;
+    row.forEach((s, c) => {
+      const st = cell(r, c) || {};
+      if (st.fill) panel(cx + 2, ry + 3, colW[c] - 4, rowH - 6, { alpha: a, fill: st.fill, stroke: null, r: 8 });
+      const al = align[c] || "left"; const tx = al === "center" ? cx + colW[c] / 2 : al === "right" ? cx + colW[c] - 14 : cx + 14;
+      txt(s, tx, ry + rowH / 2 + 1, { size: headRow && r === 0 ? size - 4 : size, color: st.color || (headRow && r === 0 ? C.ochre : C.ink), base: "middle", align: al, alpha: a, weight: (headRow && r === 0) || st.bold ? "600" : "" });
+      cx += colW[c];
+    });
+    if (headRow && r === 0) { g.save(); g.globalAlpha = a * 0.7; g.fillStyle = C.line; g.fillRect(x, ry + rowH - 2, colW.reduce((p, q) => p + q, 0), 2); g.restore(); }
+  });
+}
+function hash(k) { const v = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); }
+/** A d100 shown as one die face. prog < 1: tumbling numbers; prog >= 1: the result. */
+function die(x, y, value, prog, o = {}) {
+  const { size = 110, alpha = 1, color = C.ochre, label = "d100" } = o; if (alpha <= 0) return;
+  const rolling = prog < 1; const shown = rolling ? 1 + Math.floor(hash(Math.floor(prog * 24)) * 100) : value;
+  const wob = rolling ? Math.sin(prog * 40) * 0.18 * (1 - prog) : 0;
+  g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.rotate(wob);
+  g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5; const r = i % 2 ? size * 0.5 : size * 0.62; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath();
+  g.fillStyle = "#3a3024"; g.fill(); g.lineWidth = 4; g.strokeStyle = color; g.stroke();
+  g.restore();
+  txt(String(shown), x, y + 4, { size: size * 0.42, align: "center", base: "middle", weight: "bold", alpha, color: rolling ? C.dim : C.ink });
+  if (label) txt(label, x, y + size * 0.62 + 30, { size: 20, align: "center", color: C.dim, alpha });
+}
+function hpBar(x, y, w, cur, max, o = {}) {
+  const { alpha = 1, label = "", h = 30 } = o; if (alpha <= 0) return;
+  const f = clamp(cur / max); const col = f > 0.75 ? C.green : f > 0.5 ? "#c4b45a" : f > 0.25 ? C.ochre : C.red;
+  panel(x, y, w, h, { alpha, fill: C.dark, r: 8 });
+  if (f > 0) panel(x + 3, y + 3, (w - 6) * f, h - 6, { alpha, fill: col, stroke: null, r: 6 });
+  txt(`${Math.round(cur)} / ${max}`, x + w + 14, y + h / 2 + 1, { size: 24, base: "middle", alpha, weight: "600" });
+  if (label) txt(label, x, y - 12, { size: 22, color: C.dim, alpha });
+}
+function img(name, x, y, w, h, o = {}) {
+  const { alpha = 1, sx, sy, sw, sh } = o; const im = IMAGES[name]; if (!im || !im.complete || alpha <= 0) return;
+  g.save(); g.globalAlpha *= alpha;
+  if (sw) g.drawImage(im, sx, sy, sw, sh, x, y, w, h); else g.drawImage(im, x, y, w, h);
+  g.restore();
+}
+/** Pointy-top hex at centre cx, cy with radius r. */
+function hex(cx, cy, r, o = {}) {
+  const { fill = "#2f2a20", stroke = C.line, alpha = 1, lw = 2 } = o; if (alpha <= 0) return;
+  g.save(); g.globalAlpha *= alpha; g.beginPath();
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+  g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); g.restore();
+}
+function hexXY(col, row, ox, oy, r) { const w = Math.sqrt(3) * r; return [ox + col * w + (row % 2 ? w / 2 : 0), oy + row * 1.5 * r]; }
+function token(x, y, s, o = {}) {
+  const { color = C.blue, alpha = 1, r = 24 } = o; if (alpha <= 0) return;
+  g.save(); g.globalAlpha *= alpha; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+  g.lineWidth = 3; g.strokeStyle = C.dark; g.stroke(); g.restore();
+  txt(s, x, y + 1, { size: 20, align: "center", base: "middle", weight: "bold", color: C.dark, alpha });
+}
+function background() {
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, C.bg2); gr.addColorStop(1, C.bg);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.save(); g.globalAlpha = 0.05; g.fillStyle = C.ochre;
+  for (let i = 0; i < 60; i++) { g.beginPath(); g.arc(hash(i) * W, hash(i + 99) * H, 1 + hash(i + 7) * 3, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
+function wrap(s, maxW, size) {
+  const words = s.split(" "); const lines = []; let cur = "";
+  for (const w of words) { const t = cur ? cur + " " + w : w; if (measure(t, size) > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur); return lines;
+}
+function subtitle(s, alpha) {
+  if (!s || alpha <= 0) return; const size = 27; const lines = wrap(s, 1080, size);
+  const h = lines.length * 38 + 22; const y0 = H - 22 - h;
+  panel(80, y0, W - 160, h, { alpha: alpha * 0.85, fill: "rgba(10,9,7,0.82)", stroke: null, r: 10 });
+  lines.forEach((ln, i) => txt(ln, W / 2, y0 + 11 + 19 + i * 38, { size, align: "center", base: "middle", alpha }));
+}
+</script>
+<script src="scenes.js"></script>
+<script>
+"use strict";
+// ---------- Timeline ----------
+const A = (window.ASSETS && window.ASSETS.audio) || {};
+if (window.ASSETS && window.ASSETS.images) for (const [k, src] of Object.entries(window.ASSETS.images)) { const im = new Image(); im.src = src; IMAGES[k] = im; }
+const LEAD = 1.0, GAP = 0.45, SCENE_GAP = 1.1, TAIL = 2.5, FADE = 0.45;
+const capOf = ln => Array.isArray(ln) ? ln[0] : ln;
+let T = LEAD;
+const TL = SCENES.map((sc, si) => {
+  const start = T - (si === 0 ? LEAD : 0);
+  const lines = sc.lines.map((ln, li) => {
+    const a = A[`${si}_${li}`]; const dur = a ? a.dur : capOf(ln).split(" ").length / 2.6;
+    const L = { start: T, dur, cap: capOf(ln), key: `${si}_${li}` }; T += dur + GAP; return L;
+  });
+  T += SCENE_GAP - GAP + (sc.hold || 0);
+  return { start, lines };
+});
+const TOTAL = T + TAIL - SCENE_GAP;
+TL.forEach((s, i) => { s.end = i + 1 < TL.length ? TL[i + 1].start : TOTAL; });
+
+function renderAt(t) {
+  t = clamp(t, 0, TOTAL);
+  let si = TL.findIndex(s => t < s.end); if (si < 0) si = TL.length - 1;
+  const S = TL[si]; const lt = t - S.start;
+  let i = 0; S.lines.forEach((L, k) => { if (t >= L.start) i = k; });
+  const st = { t: lt, i, d: k => t - S.lines[k].start, a: (k, f = 0.5) => clamp((t - S.lines[k].start) / f), p: (k, f) => clamp((t - S.lines[k].start) / f), dur: k => S.lines[k].dur };
+  g.save(); g.clearRect(0, 0, W, H); background();
+  SCENES[si].draw(st);
+  const L = S.lines[i];
+  subtitle(t >= L.start ? L.cap : "", clamp((t - L.start) / 0.2) * clamp((S.end - t) / 0.3));
+  const fade = Math.min(clamp(lt / FADE), clamp((S.end - t) / FADE));
+  if (fade < 1) { g.fillStyle = `rgba(0,0,0,${1 - fade})`; g.fillRect(0, 0, W, H); }
+  g.restore();
+}
+
+// ---------- Audio ----------
+let ac = null; const buffers = {};
+function b64ToBuf(b64) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+async function loadAudio() {
+  if (!ac) ac = new AudioContext();
+  await ac.resume();
+  for (const [k, v] of Object.entries(A)) if (!buffers[k]) buffers[k] = await ac.decodeAudioData(b64ToBuf(v.b64));
+}
+/** Schedules every narration line from position pos; returns the sources. */
+function schedule(pos, base, dest) {
+  const srcs = [];
+  TL.forEach(S => S.lines.forEach(L => {
+    const b = buffers[L.key]; if (!b || L.start + b.duration <= pos) return;
+    const s = ac.createBufferSource(); s.buffer = b; s.connect(dest);
+    if (L.start >= pos) s.start(base + L.start - pos); else s.start(base, pos - L.start);
+    srcs.push(s);
+  }));
+  return srcs;
+}
+
+// ---------- Interactive player ----------
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+let playing = false, pos = 0, base = 0, srcs = [];
+const btn = document.getElementById("play"), seek = document.getElementById("seek"), timeEl = document.getElementById("time");
+function stopSrcs() { srcs.forEach(s => { try { s.stop(); } catch (e) { /* already stopped */ } }); srcs = []; }
+async function play() { await loadAudio(); base = ac.currentTime - pos; srcs = schedule(pos, ac.currentTime, ac.destination); playing = true; btn.textContent = "Pause"; loop(); }
+function pause() { pos = ac.currentTime - base; stopSrcs(); playing = false; btn.textContent = "Play"; }
+function loop() {
+  if (!playing) return; pos = ac.currentTime - base;
+  if (pos >= TOTAL) { pause(); pos = 0; }
+  renderAt(pos); seek.value = Math.round(pos / TOTAL * 1000); timeEl.textContent = `${fmt(pos)} / ${fmt(TOTAL)}`; requestAnimationFrame(loop);
+}
+btn.onclick = () => playing ? pause() : play();
+seek.oninput = () => { const was = playing; if (was) pause(); pos = seek.value / 1000 * TOTAL; renderAt(pos); timeEl.textContent = `${fmt(pos)} / ${fmt(TOTAL)}`; if (was) play(); };
+timeEl.textContent = `0:00 / ${fmt(TOTAL)}`;
+setTimeout(() => renderAt(0), 200);
+
+// ---------- Recording (driven by build.js through DevTools) ----------
+window.sceneTimes = () => TL.map((s, i) => ({ i, start: s.start, end: s.end, title: SCENES[i].title }));
+window.total = () => TOTAL;
+/** Subtitle cues in video time. The recording starts the timeline REC_DELAY seconds in. */
+const REC_DELAY = 0.3;
+window.cues = () => TL.flatMap((S, si) => S.lines.map((L, li) => {
+  const next = S.lines[li + 1];
+  return { start: L.start + REC_DELAY, end: (next ? next.start : Math.min(S.end, L.start + L.dur + 1.0)) + REC_DELAY, text: L.cap, scene: SCENES[si].title };
+}));
+window.still = t => { renderAt(t); return cv.toDataURL("image/png"); };
+window.imagesReady = () => Object.values(IMAGES).every(im => im.complete);
+window.record = async (bitrate = 2500000) => {
+  await loadAudio();
+  const dest = ac.createMediaStreamDestination();
+  const types = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm"];
+  const mimeType = types.find(t => MediaRecorder.isTypeSupported(t));
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 });
+  const chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  renderAt(0);
+  rec.start(1000);
+  const t0 = ac.currentTime + REC_DELAY; schedule(0, t0, dest);
+  await new Promise(done => {
+    const iv = setInterval(() => { const t = ac.currentTime - t0; renderAt(Math.max(0, t)); if (t > TOTAL + 0.3) { clearInterval(iv); done(); } }, 1000 / 30);
+  });
+  rec.stop(); await new Promise(r => { rec.onstop = r; });
+  const blob = new Blob(chunks, { type: mimeType });
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  window._rec = bytes; return { mimeType, size: bytes.length, seconds: TOTAL };
+};
+window.recChunk = (i, n = 4 * 1024 * 1024) => { const part = window._rec.subarray(i * n, (i + 1) * n); let s = ""; for (let k = 0; k < part.length; k += 32768) s += String.fromCharCode.apply(null, part.subarray(k, k + 32768)); return btoa(s); };
+</script>
+</body>
+</html>
