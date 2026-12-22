@@ -404,6 +404,29 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
   <div class="hint">Share the players' map window in your call (screen share): it shows terrain and tokens on revealed hexes only, and follows every change.
     Blue shading: hidden from players (they see mist). In a combat a token moves only on its turn and only inside its green area; "Move anyway" makes a longer move (a dash or a ruling) and logs it. The green area is where the selected token can move this turn (core rules, Terrain): the most severe ground it enters sets the hexes for the whole move, by its Movement (Movement 3: normal 3, difficult 2, extreme 1); impassable hexes need a skill (Climb, Jump). Water: shallow is difficult ground and deep is extreme for walkers (entering deep water takes a River Crossing Move roll); for Aquatic creatures water is normal ground, at their water Movement when the whole move is in water.</div>
 </div>
+
+<div class="panel">
+  <h3>Replays</h3>
+  <div class="form">
+    <label>Fight <select id="rpPick" onchange="rpPick(this.value)"></select></label>
+    <label class="small"><input type="file" accept=".json" onchange="rpLoadFile(this)"> Replays from another save file</label>
+  </div>
+  <div id="rpEmpty" class="hint">No replays yet. Each fight is recorded as it happens and filed here when you clear the combat (the last 10 are kept in the save). Fights from before GM tool v0.29 have no record.</div>
+  <div id="rpView" style="display:none">
+    <div class="form">
+      <button class="small" onclick="rpPause(); rpGo(0)">Start</button>
+      <button class="small" onclick="rpPause(); rpGo(rpUi.step - 1)">Back</button>
+      <button class="small" id="rpPlayBtn" onclick="rpPlay()">Play</button>
+      <button class="small" onclick="rpPause(); rpGo(rpUi.step + 1)">Next</button>
+      <button class="small" onclick="rpPause(); rpGo(Infinity)">End</button>
+      <span id="rpStep"></span>
+      <label><input type="checkbox" id="rpPlayers" onchange="rpUi.players = this.checked; renderReplay()"> Players' view</label>
+      <button class="small grey" onclick="rpDelete()">Delete</button>
+    </div>
+    <div class="mapwrap"><div id="rpSvg"></div><ol id="rpLines" style="list-style:none;padding-left:8px;font-size:13px"></ol></div>
+    <div class="hint">Yellow: who moved or attacked; red: the target; green: whose turn began. Players' view shows only what the players could see (mist on hidden hexes, their combat log lines).</div>
+  </div>
+</div>
 </section>
 
 <!-- ================================================================ HEALING -->
@@ -1109,6 +1132,7 @@ function startCombat() {
   S.combat = { name: $("cbName").value.trim() || "Fight", round: 1, turn: 0, order: [], units, engaged: {}, packTarget: null,
                venom: [], log: [], ended: false };
   sortOrder();
+  recStart();
   setScene(S.combat.name + " (day " + S.day + ")", true);
   clog(`Initiative: ${S.combat.order.map(id => `${unitOf(id).name} ${unitOf(id).init}`).join(", ")}`);
   S.setup.enemies = [];
@@ -1138,6 +1162,7 @@ function nextTurn() {
     if (c.turn >= n) { c.turn = 0; c.round++; }
     if (!isOut(unitOf(c.order[c.turn]))) break;
   }
+  rec({ type: "turn", key: unitKey(unitOf(c.order[c.turn])), name: unitOf(c.order[c.turn]).name });
   selectTurnDefaults();
   commit();
 }
@@ -1233,6 +1258,23 @@ function renderAttack() {
   $("atHint").innerHTML = hint;
 }
 
+/*
+ * Encounter replay (CR-016 part 2, v0.29). A running combat keeps c.rec = { start, events }: the map at the start
+ * (terrain, hidden hexes, token places, and every unit's map key, name, label and side) and then each change with
+ * its round. Clear the combat files it in S.replays (the last REPLAYS_KEPT). Older fights have no record.
+ */
+const REPLAYS_KEPT = 10;
+const unitKey = u => (u.ref ? "c:" + u.ref : "u:" + u.id);
+function recStart() {
+  const c = C(), m = S.map, names = {};
+  for (const t of mapTokens()) names[t.key] = { name: t.name, label: tokenShort(t), side: t.side };
+  c.rec = { start: { cols: m.cols, rows: m.rows, terrain: { ...m.terrain }, hidden: { ...m.hidden },
+                     tokens: JSON.parse(JSON.stringify(m.tokens)), names }, events: [] };
+}
+/** Record one change in the running combat (nothing outside a combat, or in one started before v0.29). */
+function rec(ev) { const c = C(); if (c && !c.ended && c.rec) c.rec.events.push({ round: c.round, ...ev }); }
+const recDown = u => { const h = health(u); return { down: h.health <= 0, dead: !!h.dead || !!u.fled }; };
+
 /** CR-016: why an attack is refused (one Action per turn, on your own turn), or "". */
 function attackRefusal(a) {
   const c = C(), cur = unitOf(c.order[c.turn]);
@@ -1300,17 +1342,19 @@ function doAttack(anyway) {
          (r.pushedDown ? "a miss" : TIER_NAMES[r.tier]) + (r.success ? `, ${damage} damage` : "") +
          (seenT && r.success && (h.dead || h.health <= 0) ? `. ${t.name} ${h.dead ? "dies" : "is down"}` : "") + ".");
     show("atResult", text, r.success);
+    rec({ type: "attack", a: unitKey(a), t: unitKey(t), text: text.split("\n").slice(0, 3).join(" | "), pub: C().pub[0], ...recDown(t) });
     clog(text.replace(/\n/g, " | "));
     commit();
   } catch (e) { show("atResult", e.message, false); }
 }
-function flee(id) { const u = unitOf(id); u.fled = true; clog(`${u.name} flees.`); commit(); }
+function flee(id) { const u = unitOf(id); u.fled = true; rec({ type: "state", key: unitKey(u), text: `${u.name} flees.`, ...recDown(u) }); clog(`${u.name} flees.`); commit(); }
 function setUnitFlag(id, key, on) { unitOf(id)[key] = on; commit(); }
 function adjustUnit(id, delta) {
   const u = unitOf(id), h = health(u);
   if (delta < 0) setHealth(u, E.applyDamage(h, -delta).patient);
   else if (!h.dead) setHealth(u, { ...h, health: Math.min(h.maxHealth, h.health + delta) });
   clog(`${u.name} Health ${h.health} -> ${health(u).health} (GM).`);
+  rec({ type: "state", key: unitKey(u), text: `${u.name} Health ${h.health} -> ${health(u).health} (GM).`, ...recDown(u) });
   commit();
 }
 
@@ -1400,6 +1444,10 @@ function finishCombat() {
   pending.filter(u => E.venomKills(health(u))).forEach(u => doVenom(u.id));   // Incapacitated: the venom kills
   Object.values(c.units).filter(u => u.side === "enemy" && u.creatureId && (health(u).dead || health(u).health <= 0))
     .forEach(u => S.defeated.push({ id: newId("d"), name: u.name, creatureId: u.creatureId, day: S.day }));
+  if (c.rec) {
+    S.replays = [{ id: newId("rp"), name: c.name, day: S.day, rounds: c.round, start: c.rec.start, events: c.rec.events }, ...(S.replays || [])].slice(0, REPLAYS_KEPT);
+    rpUi.pick = S.replays[0].id;
+  }
   S.combat = null;
   S.setup.out = [];
   mapDropEnemies();
@@ -2301,8 +2349,8 @@ function mapSelect(key) { mapUi.tool = "move"; mapUi.sel = mapUi.sel === key ? n
 function mapClick(c, r) {
   const m = S.map, k = hexKey(c, r), tool = mapUi.tool;
   mapUi.pending = null;
-  if (tool === "hide" || tool === "reveal") { if (tool === "hide") m.hidden[k] = true; else delete m.hidden[k]; return commit(); }
-  if (tool !== "move") { if (tool === "normal") delete m.terrain[k]; else m.terrain[k] = tool; return commit(); }
+  if (tool === "hide" || tool === "reveal") { if (tool === "hide") m.hidden[k] = true; else delete m.hidden[k]; rec({ type: tool, k }); return commit(); }
+  if (tool !== "move") { if (tool === "normal") delete m.terrain[k]; else m.terrain[k] = tool; rec({ type: "terrain", k, v: tool }); return commit(); }
   const tokens = mapTokens();
   const here = tokens.find(t => { const p = m.tokens[t.key]; return p && p.c === c && p.r === r; });
   if (here && here.key !== mapUi.sel) { mapUi.sel = here.key; return renderMap(); }
@@ -2336,6 +2384,7 @@ function mapMoveToken(sel, c, r, note, limited) {
   m.tokens[sel.key] = { c, r };
   mapUi.pending = null;
   if (mapUi.want && mapUi.want.key === sel.key) mapUi.want = null;
+  rec(from ? { type: "move", key: sel.key, from: { c: from.c, r: from.r }, to: { c, r }, note: note.trim() } : { type: "place", key: sel.key, to: { c, r } });
   const cb = C();
   if (cb && !cb.ended) {
     if (from && sel.key === turnTokenKey()) (cb.moved = cb.moved || {})[sel.key] = cb.turnNo || 0;
@@ -2355,15 +2404,24 @@ function mapMoveAnyway() {
   if (!sel) { mapUi.pending = null; return renderMap(); }
   mapMoveToken(sel, p.c, p.r, p.why === "moved" ? " Move anyway (GM): a second move this turn." : " Move anyway (GM): beyond its Movement.");
 }
-function mapRemove(key) { delete S.map.tokens[key]; mapUi.sel = null; commit(); }
+function mapRemove(key) {
+  const t = mapTokens().find(x => x.key === key);
+  delete S.map.tokens[key]; mapUi.sel = null;
+  if (t) log(`Map: ${t.name} taken off the map.`);
+  rec({ type: "remove", key });
+  commit();
+}
 function mapAll(hide) {
   S.map.hidden = {};
   if (hide) for (let r = 0; r < S.map.rows; r++) for (let c = 0; c < S.map.cols; c++) S.map.hidden[hexKey(c, r)] = true;
+  rec({ type: "hidden", hidden: { ...S.map.hidden } });
   commit();
 }
 function mapClear() {
   if (!confirm("Clear the map: terrain, hidden hexes and token places?")) return;
-  S.map = freshMap(); mapUi.sel = null; commit();
+  S.map = freshMap(); mapUi.sel = null;
+  rec({ type: "clear" });
+  commit();
 }
 /** The players' map: a window the GM shares in the call. It is redrawn from playersMapState() on every change. */
 function openPlayersMap() {
@@ -2381,6 +2439,102 @@ function openPlayersMap() {
 }
 function playersMapHtml(st) {
   return { title: st.title || "Map", turn: MapView.turnText(st), svg: mapSvg(st), key: MapView.keyHtml(st), log: MapView.logHtml(st) };
+}
+
+// ------------------------------------------------------------ replays
+const rpUi = { pick: null, step: 0, players: false, timer: null, fromFile: [] };
+const rpList = () => [...(S.replays || []), ...rpUi.fromFile];
+const rpCurrent = () => rpList().find(x => x.id === rpUi.pick) || null;
+/** The replay map after the first n events: { st (a map state for mapSvg), marks, ev, round, lines }. */
+function replayAt(rp, n, players) {
+  const z = rp.start, terrain = { ...z.terrain }, hidden = { ...z.hidden }, tokens = JSON.parse(JSON.stringify(z.tokens)), state = {}, lines = [];
+  let round = 1, ev = null;
+  for (const e of rp.events.slice(0, n)) {
+    ev = e; round = e.round || round;
+    if (e.type === "move" || e.type === "place") tokens[e.key] = { ...e.to };
+    else if (e.type === "remove") delete tokens[e.key];
+    else if (e.type === "terrain") { if (e.v === "normal") delete terrain[e.k]; else terrain[e.k] = e.v; }
+    else if (e.type === "hide") hidden[e.k] = true;
+    else if (e.type === "reveal") delete hidden[e.k];
+    else if (e.type === "hidden") { for (const k of Object.keys(hidden)) delete hidden[k]; Object.assign(hidden, e.hidden); }
+    else if (e.type === "clear") { for (const o of [terrain, hidden, tokens]) for (const k of Object.keys(o)) delete o[k]; }
+    if (e.type === "attack") state[e.t] = { down: e.down, dead: e.dead };
+    if (e.type === "state") state[e.key] = { down: e.down, dead: e.dead };
+    const line = replayLine(rp, e, players);
+    if (line) lines.unshift(`R${e.round}: ${line}`);
+  }
+  const hexes = [];
+  for (let r = 0; r < z.rows; r++) for (let c = 0; c < z.cols; c++) {
+    const k = hexKey(c, r);
+    hexes.push({ c, r, terrain: players && hidden[k] ? "fog" : terrain[k] || "normal" });
+  }
+  const shown = Object.entries(tokens).filter(([k, p]) => z.names[k] && !(players && hidden[hexKey(p.c, p.r)]))
+    .map(([k, p]) => ({ c: p.c, r: p.r, label: z.names[k].label, name: z.names[k].name, side: z.names[k].side, ...(state[k] || {}) }));
+  const marks = {};
+  if (!players) for (const k of Object.keys(hidden)) marks[k] = "rgba(110,130,175,0.5)";
+  const at = key => tokens[key] && hexKey(tokens[key].c, tokens[key].r);
+  if (ev && (ev.type === "move" || ev.type === "place")) { if (ev.from) marks[hexKey(ev.from.c, ev.from.r)] = "rgba(246,192,0,0.3)"; marks[hexKey(ev.to.c, ev.to.r)] = MapView.WANT_FILL; }
+  if (ev && ev.type === "attack") { if (at(ev.a)) marks[at(ev.a)] = MapView.WANT_FILL; if (at(ev.t)) marks[at(ev.t)] = "rgba(197,48,48,0.45)"; }
+  if (ev && ev.type === "turn" && at(ev.key)) marks[at(ev.key)] = MapView.AREA_FILL;
+  return { st: { cols: z.cols, rows: z.rows, hexes, tokens: shown }, marks, ev, round, lines };
+}
+/** What one event says: the GM's line, or in the players' view only what the players saw (the players' log line). */
+function replayLine(rp, e, players) {
+  const nm = k => (rp.start.names[k] || {}).name || "?";
+  if (e.type === "attack") return players ? (e.pub || "").replace(/^R\d+: /, "") : e.text;
+  if (e.type === "move") return `${nm(e.key)} moves to ${hexLabel(e.to.c, e.to.r)}${e.note ? " (" + e.note + ")" : ""}.`;
+  if (e.type === "place") return players ? "" : `${nm(e.key)} placed at ${hexLabel(e.to.c, e.to.r)}.`;
+  if (e.type === "remove") return players ? "" : `${nm(e.key)} taken off the map.`;
+  if (e.type === "turn") return `${players && (rp.start.names[e.key] || {}).side === "enemy" ? "An enemy" : e.name}'s turn.`;
+  if (e.type === "state") return players ? "" : e.text;
+  if (players) return "";
+  return { terrain: `Terrain: ${e.k} painted ${e.v}.`, hide: `Hex hidden.`, reveal: `Hex revealed.`, hidden: "Hidden hexes reset.", clear: "Map cleared." }[e.type] || "";
+}
+function rpPick(id) { rpPause(); rpUi.pick = id; rpUi.step = 0; renderReplay(); }
+function rpGo(n) { const rp = rpCurrent(); if (!rp) return; rpUi.step = Math.max(0, Math.min(rp.events.length, n)); renderReplay(); }
+function rpPause() { clearInterval(rpUi.timer); rpUi.timer = null; }
+function rpPlay() {
+  if (rpUi.timer) { rpPause(); return renderReplay(); }
+  const rp = rpCurrent(); if (!rp) return;
+  if (rpUi.step >= rp.events.length) rpUi.step = 0;
+  rpUi.timer = setInterval(() => { const r = rpCurrent(); if (!r || rpUi.step >= r.events.length) { rpPause(); return renderReplay(); } rpUi.step++; renderReplay(); }, 1000);
+  renderReplay();
+}
+function rpDelete() {
+  const rp = rpCurrent();
+  if (!rp || !confirm(`Delete the replay of ${rp.name}?`)) return;
+  rpPause();
+  S.replays = (S.replays || []).filter(x => x.id !== rp.id); rpUi.fromFile = rpUi.fromFile.filter(x => x.id !== rp.id);
+  rpUi.pick = null; commit();
+}
+/** Replays from another save file: added for this session only; the current game is not touched. */
+function rpLoadFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  file.text().then(t => {
+    const data = JSON.parse(t), list = Array.isArray(data.replays) ? data.replays : [];
+    if (!list.length) throw new Error("that save has no replays (fights are recorded from GM tool v0.29 on)");
+    list.forEach((x, i) => rpUi.fromFile.push({ ...x, id: "file" + Date.now() + "-" + i, name: x.name + " (from " + file.name + ")" }));
+    rpUi.pick = rpUi.fromFile[rpUi.fromFile.length - list.length].id; rpUi.step = 0;
+    renderReplay();
+  }).catch(e => alert("Could not load replays: " + e.message));
+  input.value = "";
+}
+function renderReplay() {
+  if (!$("rpPick")) return;
+  const list = rpList();
+  fillSelect($("rpPick"), list.map(x => ({ value: x.id, label: `${x.name}, day ${x.day} (${x.rounds} round${x.rounds === 1 ? "" : "s"}, ${x.events.length} steps)` })));
+  const rp = rpCurrent() || list[0] || null;
+  if (rp) { rpUi.pick = rp.id; $("rpPick").value = rp.id; }
+  $("rpView").style.display = rp ? "" : "none";
+  $("rpEmpty").style.display = rp ? "none" : "";
+  if (!rp) return;
+  const v = replayAt(rp, rpUi.step, rpUi.players);
+  $("rpSvg").innerHTML = mapSvg(v.st, { marks: v.marks });
+  $("rpStep").textContent = `Step ${rpUi.step} of ${rp.events.length}${rpUi.step ? ", round " + v.round : " (the start)"}`;
+  $("rpPlayBtn").textContent = rpUi.timer ? "Pause" : "Play";
+  $("rpPlayers").checked = rpUi.players;
+  $("rpLines").innerHTML = v.lines.slice(0, 12).map((l, i) => `<li${i === 0 ? ' style="font-weight:bold"' : ""}>${esc(l)}</li>`).join("") || "<li class='hint'>The map as the fight began.</li>";
 }
 
 /*
@@ -2957,6 +3111,7 @@ function renderAll() {
   renderCraft();
   renderSession();
   renderLog();
+  renderReplay();
 }
 
 function init() {

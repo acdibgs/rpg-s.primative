@@ -771,6 +771,62 @@ module.exports = [
       PlayersPage.stop();`
   },
   {
+    name: "encounter replay (CR-016 part 2, v0.29)",
+    code: `
+      renderAll();
+      ok("no replays yet", $("rpEmpty").style.display === "" && $("rpView").style.display === "none");
+      S.party.push(npcFromTemplate("hunter", "Scouty", "p1", "expert"));
+      commit();
+      mapUi.tool = "difficult"; mapClick(2, 2); mapUi.tool = "move";
+      mapSelect("c:p1"); mapClick(1, 1);
+      $("cbCreature").value = "bear"; addEnemy(); startCombat();
+      const c = S.combat, sc = Object.keys(c.units).find(id => c.units[id].ref === "p1"), bear = Object.keys(c.units).find(id => id !== sc);
+      ok("the fight starts its record with the map", c.rec && c.rec.start.terrain["2,2"] === "difficult" && c.rec.start.tokens["c:p1"].c === 1 && c.rec.start.names["u:" + bear].name === "Bear");
+      mapSelect("u:" + bear); mapClick(6, 1);                                            // 1 place
+      mapUi.tool = "hide"; mapClick(6, 1); mapUi.tool = "move";                          // 2 hide
+      c.turn = c.order.indexOf(sc); selectTurnDefaults(); commit();
+      mapSelect("c:p1"); mapSelect("c:p1"); mapClick(1, 2);                              // 3 move
+      $("atAttacker").value = sc; attackerChanged(true); $("atTarget").value = bear; $("atWeapon").value = "spear:throw"; $("atRoll").value = 3; doAttack();   // 4 attack
+      nextTurn();                                                                        // 5 turn
+      mapUi.tool = "reveal"; mapClick(6, 1); mapUi.tool = "move";                        // 6 reveal
+      mapRemove("u:" + bear);                                                            // 7 remove
+      ok("taking a token off the map is logged now", S.log[0].text === "Map: Bear taken off the map.");
+      ok("seven steps recorded, each with its round", c.rec.events.map(e => e.type).join() === "place,hide,move,attack,turn,reveal,remove" && c.rec.events.every(e => e.round >= 1));
+      endCombat(); finishCombat();
+      ok("Clear the combat files the fight under Replays", S.replays.length === 1 && S.replays[0].name === "Fight" && $("rpView").style.display === "");
+      const svgTokens = () => ($("rpSvg").innerHTML.match(/<title>[^<]+<\\/title>/g) || []).join();
+      ok("the replay starts at the start: Scouty at B2, no Bear yet", $("rpStep").textContent.includes("Step 0 of 7") && svgTokens() === "<title>Scouty</title>" && $("rpSvg").innerHTML.includes(MapView.FILLS.difficult));
+      rpGo(1);
+      ok("Next: the Bear is placed (marked)", svgTokens().includes("Bear") && $("rpLines").textContent.includes("Bear placed at G2") && $("rpSvg").innerHTML.includes(MapView.WANT_FILL));
+      rpGo(4);
+      ok("step 4 is Scouty's attack, with the GM's line", $("rpLines").children[0].textContent.startsWith("R1: Scouty attacks Bear with Spear (Throw") && $("rpStep").textContent.includes("round 1"));
+      rpUi.players = true; renderReplay();
+      ok("players' view: the hidden Bear is not drawn and the attack line is the players' one", !svgTokens().includes("Bear") && $("rpLines").children[0].textContent.startsWith("R1: Scouty attacks something with Spear: roll 3") && $("rpSvg").innerHTML.includes(MapView.FILLS.fog));
+      ok("players' view leaves out the placing and the hiding", !$("rpLines").textContent.includes("placed") && !$("rpLines").textContent.includes("hidden"));
+      rpUi.players = false; rpGo(6);
+      ok("after the reveal the Bear shows again", svgTokens().includes("Bear"));
+      rpGo(Infinity);
+      ok("End: the Bear is off the map", $("rpStep").textContent.includes("Step 7 of 7") && !svgTokens().includes("Bear"));
+      rpGo(2); rpPlay();
+      ok("Play runs on its own and shows Pause", $("rpPlayBtn").textContent === "Pause");
+      await new Promise(r => setTimeout(r, 1150));
+      ok("one step a second", rpUi.step === 3);
+      rpPlay();
+      ok("Pause stops it", !rpUi.timer && $("rpPlayBtn").textContent === "Play");
+      // The record survives a save file, and replays load from another save without touching this game
+      const saved = JSON.parse(JSON.stringify(S));
+      ok("the replay is in the save", saved.replays[0].events.length === 7);
+      const partyBefore = S.party.length;
+      rpUi.fromFile.push({ ...saved.replays[0], id: "file1", name: "Fight (from old.json)" }); renderReplay();
+      ok("a replay from another save is listed and the party is untouched", [...$("rpPick").options].some(o => o.text.startsWith("Fight (from old.json)")) && S.party.length === partyBefore);
+      rpPick("file1");
+      ok("and it plays", $("rpStep").textContent.includes("Step 0 of 7"));
+      rpDelete();
+      ok("Delete removes the chosen replay", rpList().length === 1);
+      for (let i = 0; i < 11; i++) { $("cbCreature").value = "wolf"; addEnemy(); startCombat(); endCombat(); finishCombat(); }
+      ok("only the last 10 fights are kept", S.replays.length === 10);`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
