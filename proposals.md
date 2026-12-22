@@ -20,6 +20,21 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-016: Combat log on the players' map, and an encounter replay
+
+- Date: 2026-12-22
+- From: content
+- Status: Open
+- Asked: from Ben's third playtest (GM tool v0.27, a bear fight on the river map; no technical issues). Parts 1 and 2 are Ben's; part 3 is something content found in his save.
+  1. Players' map (window and online page): show a short combat log of what the players could see. Each move ("scouty moves to D4") and each attack: attacker, target, weapon or attack (e.g. Bow, Claws), the attacker's roll and result tier, and damage dealt. No skill values, Resistance, health totals or hidden enemies (an unseen attacker stays "something"). Newest first, last 10 or so lines. The attack line names a creature's attack ("with Claws") but not a character's weapon, only the skill (Throw 55), so the weapon has to be added.
+  2. Encounter replay: a small page (or a GM tool panel) that loads a saved game or exported JSON and steps through one combat round by round on the hex map: the terrain, the token placements and moves from the map log lines, and each attack line, with Back, Next and Play. The save already holds most of it: the map terrain, the placements ("Map: Bear placed at L1") and every move and attack in order. Gaps seen in the log: map lines carry no round number, taking a token off the map is not logged, and the terrain and hidden hexes are saved only as they are at the time of the save. Add to the log what the replay needs; older saves can replay as far as their lines allow.
+  3. Bug: more than one attack in a turn. In the save, round 4 has two "Bear attacks warry with Claws" lines (rolls 60 and 74) on one turn; no other round has more than one. `doAttack` in `engine/gm.template.html` does not check whether the attacker has already attacked this turn or whether it is its turn. Refuse a second attack in a turn, or offer "Attack anyway" (logged) like Move anyway. A second move in the same turn is not refused either.
+- Why: players on the online page see tokens move but not why something happened, and Ben wants to review and show past fights.
+- Rules: none new (one Movement and one Action per turn is in core.md, Per Turn).
+- Touches: `engine/players.template.html`, `engine/map-view.js`, `engine/gm.template.html`, possibly a new replay page, tests, the next GM tool version.
+
+---
+
 ## CR-015: Online map line in the players' handout; weapon skill hint in the NPC skill picker
 
 - Date: 2026-12-22
