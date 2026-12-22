@@ -58,7 +58,7 @@ Each player takes one character. Every character has Health 20. A skill not list
 
 ## Fights, Injury and Healing
 
-**Turn order.** At the start of a fight, everyone rolls d100. The lowest roll goes first, and the order stays fixed. On your turn you get one move and one action.
+**Turn order.** At the start of a fight, everyone rolls d100. The lowest roll goes first, and the order stays fixed. On your turn you get one move and one action. If the GM shares an online map, click a hex on your turn to ask to move there.
 
 **Attacking.** Roll Strike up close or Throw at range. Only you roll. A skilled defender lowers your result by a tier or more; below Basic, it's a miss.
 

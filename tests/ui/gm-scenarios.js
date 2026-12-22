@@ -666,6 +666,37 @@ module.exports = [
       PlayersPage.stop();`
   },
   {
+    name: "Specialist weapon skill warning (CR-015, v0.27)",
+    code: `
+      renderAll();
+      $("npcTemplate").value = "specialist:scout"; renderNpcSpec();
+      const gap = () => $("npcGap").textContent;
+      ok("before any pick the Scout is warned about its bow", gap() === "Carries Bow (Throw): Throw is not picked, so it attacks at 15.");
+      $("npcPrimary").value = "survival"; $("npcPrimary").onchange();
+      $("npcSecondary").value = "strike"; $("npcSecondary").onchange();
+      ok("Survival and Strike (the playtest Scout) still warn", gap().includes("Throw is not picked"));
+      const box = document.querySelector('#npcSpec .specSupport[value=throw]'); box.checked = true; box.onchange();
+      ok("Throw as a supporting skill clears the warning", gap() === "");
+      box.checked = false; box.onchange();
+      $("npcComp").value = ""; addNPC();
+      const d = S.party[0];
+      ok("the Scout can still be added (a warning, not a refusal)", d && d.skills.throw === 15);
+      ok("its party card carries the warning", $("partyList").innerHTML.includes("Carries Bow (Throw): Throw is not picked"));
+      ok("and the encounter builder's Threat panel", $("cbSummary").innerHTML.includes(d.name + ": Carries Bow (Throw)"));
+      setSkill(d.id, "throw", 40);
+      ok("raising Throw clears both", !$("partyList").innerHTML.includes("Carries Bow") && !$("cbSummary").innerHTML.includes("Carries Bow"));
+      $("npcTemplate").value = "specialist:crafter"; renderNpcSpec();
+      ok("a Crafter with a club is told about Strike", gap() === "Carries Club (Strike): Strike is not picked, so it attacks at 15.");
+      $("npcTemplate").value = "specialist:healer"; renderNpcSpec();
+      ok("a Healer with a staff likewise", gap().startsWith("Carries Staff (Strike)"));
+      $("cbNpc").value = "specialist:scout"; renderSpecPicker("cbNpc");
+      ok("the hostile picker warns too", $("cbNpcGap").textContent.startsWith("Carries Bow (Throw)"));
+      $("cbNpcPrimary").value = "track"; $("cbNpcSecondary").value = "sneak"; addEnemyNpc();
+      ok("a hostile Scout added without Throw is warned about in the Threat panel", $("cbSummary").innerHTML.includes("Specialist (Scout): Carries Bow (Throw)"));
+      $("npcTemplate").value = "warrior"; renderNpcSpec();
+      ok("no warning area for a role with fixed skills", $("npcSpec").style.display === "none");`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

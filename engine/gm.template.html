@@ -765,6 +765,14 @@ function specialistSkills(ss, picks) {
   out[picks.primary] = ss.primary;
   return out;
 }
+/** CR-015: a Specialist whose weapons all use skills left at the base value ("other"). Returns the warning text, or "". */
+function weaponSkillGap(itemIds, skills, other) {
+  const weapons = [...new Set(itemIds)].map(id => CAT[id]).filter(w => w && w.type === "weapon" && (w.actions || []).length);
+  if (!weapons.length) return "";
+  if (weapons.some(w => w.actions.some(a => (skills[a] || 0) > other))) return "";
+  const uses = [...new Set(weapons.flatMap(w => w.actions))].map(skillName);
+  return `Carries ${weapons.map(w => `${w.name} (${w.actions.map(skillName).join(" or ")})`).join(", ")}: ${uses.join(" or ")} is not picked, so it attacks at ${other}.`;
+}
 /** The Specialist skill picker (prefix "npc": Add NPC on the Party tab; "cbNpc": Add hostile NPC), shown only for a role with a skill structure. */
 function renderSpecPicker(prefix) {
   const role = npcRole($(prefix === "npc" ? "npcTemplate" : "cbNpc").value), ss = role && role.t.skillStructure, box = $(prefix + "Spec");
@@ -777,7 +785,25 @@ function renderSpecPicker(prefix) {
     <div class="form"><label>Primary (${ss.primary}) <select id="${prefix}Primary">${opts}</select></label>
       <label>Secondary (${ss.secondary}) <select id="${prefix}Secondary">${opts}</select></label></div>
     <div class="form"><span>Supporting (${ss.supporting}):</span> ${SKILL_IDS.map(id => `<label><input type="checkbox" class="specSupport" value="${id}"> ${esc(skillName(id))}</label>`).join(" ")}</div>
-    <div class="hint">Every other skill is ${ss.other}.</div>`;
+    <div class="hint">Every other skill is ${ss.other}.</div><div id="${prefix}Gap" class="warn"></div>`;
+  box.querySelectorAll("select, input").forEach(el => { el.onchange = () => renderSpecGap(prefix); });
+  renderSpecGap(prefix);
+}
+/** The weapon warning under a Specialist picker, from the profession's gear and the skills picked so far. */
+function renderSpecGap(prefix) {
+  const role = npcRole($(prefix === "npc" ? "npcTemplate" : "cbNpc").value), ss = role && role.t.skillStructure, el = $(prefix + "Gap");
+  if (!ss || !el) return;
+  const picks = { primary: $(prefix + "Primary").value, secondary: $(prefix + "Secondary").value,
+                  supporting: [...document.querySelectorAll("#" + prefix + "Spec .specSupport:checked")].map(b => b.value) };
+  const skills = { ...blankSkills(ss.other), ...specialistSkills(ss, picks) };
+  delete skills[""];
+  el.textContent = weaponSkillGap(role.prof ? role.t.equipmentByProfession[role.prof] : [], skills, ss.other);
+}
+/** The weapon warning for a Specialist NPC in the party, or "" (none needed, or its skills are not set at all). */
+function specialistGap(c) {
+  if (c.kind !== "npc" || specialistUnset(c)) return "";
+  const t = DATA.npcTemplates.find(x => x.skillStructure && (c.concept || "").startsWith(x.name + " ("));
+  return t ? weaponSkillGap((c.items || []).map(it => it.id), c.skills, t.skillStructure.other) : "";
 }
 const renderNpcSpec = () => renderSpecPicker("npc");
 /** The picks from a Specialist picker, or a message saying what is missing. No skill structure: { picks: undefined }. */
@@ -826,6 +852,7 @@ function renderParty() {
       &nbsp; Armor ${armorOf(c)} &nbsp; Movement ${mv.movement}${mv.oneActionOrMovement ? " (one Action or Movement)" : ""}
       &nbsp; Slots ${slots} <span class="hint">(${cap(mv.loadState)})</span> &nbsp; TL ${charTL(c)}
       ${specialistUnset(c) ? `<div class="warn">Skills not set: every skill is ${specialistUnset(c).other}. Set the primary (${specialistUnset(c).primary}), secondary (${specialistUnset(c).secondary}) and supporting (${specialistUnset(c).supporting}) skills below.</div>` : ""}
+      ${specialistGap(c) ? `<div class="warn">${esc(specialistGap(c))}</div>` : ""}
       <div class="skills">${skills}</div>
       <div style="font-size:13px">${items || "<i>No equipment</i>"}</div>
       <div class="form"><select id="add-${c.id}">${opts}</select>
@@ -1021,6 +1048,13 @@ function renderThreat() {
   }
   S.setup.enemies.filter(e => e.kind === "npc" && !e.picks && npcRole(e.templateId) && npcRole(e.templateId).t.skillStructure)
     .forEach(e => warn.push(`${e.name} is a Specialist with no skills picked: every skill is ${npcRole(e.templateId).t.skillStructure.other}.`));
+  party.filter(c => specialistGap(c)).forEach(c => warn.push(`${c.name}: ${specialistGap(c)}`));
+  S.setup.enemies.filter(e => e.kind === "npc" && e.picks).forEach(e => {
+    const role = npcRole(e.templateId), ss = role && role.t.skillStructure;
+    if (!ss) return;
+    const gap = weaponSkillGap(role.prof ? role.t.equipmentByProfession[role.prof] : [], { ...blankSkills(ss.other), ...specialistSkills(ss, e.picks) }, ss.other);
+    if (gap) warn.push(`${e.name}: ${gap}`);
+  });
   party.filter(specialistUnset).forEach(c => warn.push(`${c.name}'s skills are not set (every skill is ${specialistUnset(c).other}): set them on the Party tab.`));
   if (warn.length) html += `<div class="warn">${warn.map(esc).join("<br>")}</div>`;
   html += `<p class="hint">Bands: up to 75% Easy, 90% Easy to Fair, 110% Fair, 150% Dangerous, above Deadly. Creature TLs are the measured values.</p>`;
