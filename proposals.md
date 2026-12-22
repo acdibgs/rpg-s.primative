@@ -20,6 +20,20 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-015: Online map line in the players' handout; weapon skill hint in the NPC skill picker
+
+- Date: 2026-12-22
+- From: content
+- Status: Open
+- Asked: two small follow-ups from Ben's playtests.
+  1. Players' handout (players' part of `rules/rpg v0.4 training adventure.md`, "Fights, Injury and Healing" > Turn order): after "On your turn you get one move and one action." add "If the GM shares an online map, click a hex on your turn to ask to move there." Content has already added it to the printable handout.
+  2. Specialist skill picker (Add NPC and Add hostile NPC, v0.23+): in the second playtest log, a Scout with a bow was given Survival as primary and Strike as secondary, so its Throw stayed at 15 and it missed every shot after round 1. Suggest the skill that matches the NPC's best weapon (Throw for a bow or thrown spear, Strike for a club or staff), or warn when that skill is left at 15 ("Bow carried, Throw 15").
+- Why: players on the online page need to know they can ask for moves; and a Specialist should not go into a fight unable to use the weapon it carries.
+- Rules: none.
+- Touches: `rules/rpg v0.4 training adventure.md` (players' part, one line), `engine/gm.template.html`, `tests/gm-tool.test.js`, the next GM tool version.
+
+---
+
 ## CR-014: Playtest fixes: Nara's Throw, and moves past a token's Movement
 
 - Date: 2026-12-21
