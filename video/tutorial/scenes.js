@@ -245,7 +245,7 @@ const SCENES = [
       "On your turn, you get one move and one action.",
       "The map is made of hexes. A character moves three hexes on open ground, two on difficult ground, and one on extreme ground.",
       "Some actions, like a long climb or treating a wound, take your whole turn.",
-      "If the GM shares the online map, click a hex on your turn to ask to move there."
+      "If the GM shares an online map, open your own link. On your turn, tap a green hex to ask to move there."
     ],
     draw(st) {
       head("Fights: turns and moving", "Initiative");
@@ -280,7 +280,7 @@ const SCENES = [
         });
       }
       txt("Whole turn: long climb, treating a wound", 570, 540, { size: 22, color: C.dim, alpha: st.a(4) });
-      txt("Online map: click a hex on your turn", 570, 575, { size: 22, color: C.blue, alpha: st.a(5) });
+      txt("Your own link: tap a green hex on your turn", 570, 575, { size: 22, color: C.blue, alpha: st.a(5) });
     }
   },
   {

@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-22
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: in `video/tutorial/scenes.js`, scene "Fights: turns and moving", change the two texts that tell players to click the shared map:
   1. Last narration line (picture 07-06): "If the GM shares the online map, click a hex on your turn to ask to move there." becomes "If the GM shares an online map, open your own link. On your turn, tap a green hex to ask to move there."
   2. Caption on the picture: "Online map: click a hex on your turn" becomes "Your own link: tap a green hex on your turn".
@@ -32,7 +32,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: since GM tool v0.30 (CR-017) the shared map link is view only; move requests come only from a player's own link. The training adventure and the printable handout already say so.
 - Rules: none.
 - Touches: `video/tutorial/scenes.js` and the files built from it.
-- Decision:
+- Decision: Accepted 2026-12-22 (Ben). Both texts changed; toonbee set and videos rebuilt.
 
 ---
 
