@@ -1,6 +1,7 @@
 // Builds the "How to Play" tutorial video.
 //   node video/tutorial/build.js            narration + assets + MP4 (video/tutorial/build/primitive-rpg-how-to-play.mp4)
-//   node video/tutorial/build.js --stills   narration + assets + one PNG per scene (build/stills/) to check the pictures
+//   node video/tutorial/build.js --stills   narration + assets + one PNG per scene (build/stills/) to check the pictures; --part 3 for one part
+//   node video/tutorial/build.js --parts    the short videos instead (PARTS in scenes.js): build/parts/*.mp4 and .vtt; --parts 3,7 for some only
 //   node video/tutorial/build.js --vtt      narration + assets + subtitles only (build/primitive-rpg-how-to-play.vtt and .txt)
 //   node video/tutorial/build.js --toonbee  one PNG per narration line plus its script (build/toonbee/), to voice and assemble in another editor (add --subtitles to keep the captions)
 //   node video/tutorial/build.js --assets   narration + assets only (then open player.html to watch it in a browser)
@@ -12,7 +13,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { spawn, execFileSync } = require("child_process");
 const { pathToFileURL } = require("url");
-const { SCENES } = require("./scenes");
+const { SCENES, PARTS, partCard } = require("./scenes");
 
 const DIR = __dirname, OUT = path.join(DIR, "build"), WAV = path.join(OUT, "wav");
 const args = process.argv.slice(2);
@@ -35,7 +36,8 @@ function wavSeconds(buf) {
 function narrate() {
   fs.mkdirSync(WAV, { recursive: true });
   const jobs = [], clips = [];
-  SCENES.forEach((sc, si) => sc.lines.forEach((ln, li) => {
+  const all = SCENES.map((sc, si) => [String(si), sc]).concat(PARTS.map((p, n) => [`part${n + 1}`, partCard(n + 1)]));
+  all.forEach(([si, sc]) => sc.lines.forEach((ln, li) => {
     const say = Array.isArray(ln) ? ln[1] : ln;
     const id = crypto.createHash("sha1").update(`${VOICE}|${RATE}|${say}`).digest("hex").slice(0, 12);
     const out = path.join(WAV, `${id}.wav`);
@@ -88,10 +90,12 @@ async function withPage(fn) {
 async function stills() {
   const dir = path.join(OUT, "stills"); fs.mkdirSync(dir, { recursive: true });
   await withPage(async ev => {
+    const part = Number(opt("--part", 0));
+    if (part) { await ev(`setPart(${part})`); console.log(`Part ${part}: ${Math.round(await ev("total()"))} s`); }
     const scenes = await ev("sceneTimes()");
     for (const s of scenes) {
       const url = await ev(`still(${s.end - 0.6})`);
-      const f = path.join(dir, `${String(s.i).padStart(2, "0")}-${s.title.replace(/[^A-Za-z]+/g, "-").toLowerCase()}.png`);
+      const f = path.join(dir, `${part ? `part${part}-` : ""}${String(s.i).padStart(2, "0")}-${s.title.replace(/[^A-Za-z]+/g, "-").toLowerCase()}.png`);
       fs.writeFileSync(f, Buffer.from(url.split(",")[1], "base64"));
     }
     console.log(`Stills in ${dir}`);
@@ -127,27 +131,41 @@ const stamp = t => { const ms = Math.round(t * 1000), h = Math.floor(ms / 360000
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`; };
 
 /** Writes the WebVTT subtitles and a plain transcript (one paragraph per scene). */
-async function subtitles(ev) {
+async function subtitles(ev, base = path.join(OUT, "primitive-rpg-how-to-play")) {
   const cues = await ev("cues()");
   const vtt = ["WEBVTT", ""]; cues.forEach((c, n) => vtt.push(String(n + 1), `${stamp(c.start)} --> ${stamp(c.end)}`, c.text, ""));
-  fs.writeFileSync(path.join(OUT, "primitive-rpg-how-to-play.vtt"), vtt.join("\n"));
+  fs.writeFileSync(base + ".vtt", vtt.join("\n"));
   const scenes = []; cues.forEach(c => { if (!scenes.length || scenes[scenes.length - 1].title !== c.scene) scenes.push({ title: c.scene, lines: [] }); scenes[scenes.length - 1].lines.push(c.text); });
-  fs.writeFileSync(path.join(OUT, "primitive-rpg-how-to-play.txt"), "Primitive RPG - How to Play (transcript)\n\n" + scenes.map(s => `${s.title}\n${s.lines.join(" ")}\n`).join("\n"));
-  console.log(`Subtitles: ${cues.length} cues in ${OUT}`);
+  fs.writeFileSync(base + ".txt", "Primitive RPG - How to Play (transcript)\n\n" + scenes.map(s => `${s.title}\n${s.lines.join(" ")}\n`).join("\n"));
+  console.log(`Subtitles: ${cues.length} cues in ${base}.vtt`);
+}
+
+/** Records what the page is set to play into base.mp4 (or .webm), with base.vtt and base.txt. */
+async function recordTo(ev, base) {
+  const total = await ev("total()");
+  await subtitles(ev, base);
+  console.log(`Recording ${Math.round(total)} s in real time...`);
+  const info = await ev(`record(${BITRATE})`);
+  const parts = [];
+  for (let i = 0; i * 4 * 1024 * 1024 < info.size; i++) parts.push(Buffer.from(await ev(`recChunk(${i})`), "base64"));
+  const f = `${base}.${info.mimeType.startsWith("video/mp4") ? "mp4" : "webm"}`;
+  fs.writeFileSync(f, Buffer.concat(parts));
+  console.log(`Saved ${f} (${(info.size / 1048576).toFixed(1)} MB)`);
 }
 
 async function record() {
+  await withPage(ev => recordTo(ev, path.join(OUT, "primitive-rpg-how-to-play")));
+}
+
+async function recordParts(which) {
+  const dir = path.join(OUT, "parts"); fs.mkdirSync(dir, { recursive: true });
   await withPage(async ev => {
-    const total = await ev("total()");
-    await subtitles(ev);
-    console.log(`Recording ${Math.round(total)} s in real time...`);
-    const info = await ev(`record(${BITRATE})`);
-    const parts = [];
-    for (let i = 0; i * 4 * 1024 * 1024 < info.size; i++) parts.push(Buffer.from(await ev(`recChunk(${i})`), "base64"));
-    const ext = info.mimeType.startsWith("video/mp4") ? "mp4" : "webm";
-    const f = path.join(OUT, `primitive-rpg-how-to-play.${ext}`);
-    fs.writeFileSync(f, Buffer.concat(parts));
-    console.log(`Saved ${f} (${(info.size / 1048576).toFixed(1)} MB, ${info.mimeType})`);
+    for (const n of which) {
+      const slug = PARTS[n - 1].title.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+      await ev(`setPart(${n})`);
+      console.log(`Part ${n}: ${PARTS[n - 1].title}`);
+      await recordTo(ev, path.join(dir, `primitive-rpg-${String(n).padStart(2, "0")}-${slug}`));
+    }
   });
 }
 
@@ -156,6 +174,10 @@ async function record() {
   if (args.includes("--assets")) return;
   if (args.includes("--stills")) return stills();
   if (args.includes("--toonbee")) return toonbee();
-  if (args.includes("--vtt")) return withPage(subtitles);
+  if (args.includes("--vtt")) return withPage(ev => subtitles(ev));
+  if (args.includes("--parts")) {
+    const list = opt("--parts", ""); const which = list && !list.startsWith("--") ? list.split(",").map(Number) : PARTS.map((p, i) => i + 1);
+    return recordParts(which);
+  }
   await record();
 })().catch(e => { console.error(e); process.exit(1); });

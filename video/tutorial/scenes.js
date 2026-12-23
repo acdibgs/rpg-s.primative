@@ -530,4 +530,33 @@ const SCENES = [
   }
 ];
 
-if (typeof module !== "undefined") module.exports = { SCENES };
+// The short videos: about a minute each, whole scenes only (first and last scene index).
+const PARTS = [
+  { title: "Welcome", scenes: [0, 1] },
+  { title: "Your character and the roll", scenes: [2, 3] },
+  { title: "Margins and tiers", scenes: [4, 4] },
+  { title: "Difficulty and surroundings", scenes: [5, 5] },
+  { title: "Noticing, turns and moving", scenes: [6, 7] },
+  { title: "Attacking", scenes: [8, 8] },
+  { title: "Damage and health", scenes: [9, 10] },
+  { title: "Healing and getting better", scenes: [11, 12] },
+  { title: "Gear and load", scenes: [13, 13] },
+  { title: "Your first adventure", scenes: [14, 14] }
+];
+
+/** The title card that opens part n (1-based). */
+function partCard(n) {
+  const p = PARTS[n - 1];
+  return {
+    title: `Part ${n}: ${p.title}`,
+    lines: [`Primitive RPG, part ${n}: ${p.title}.`],
+    draw(st) {
+      txt("PRIMITIVE RPG  ·  HOW TO PLAY", W / 2, 230, { size: 22, align: "center", color: C.dim, weight: "600", alpha: clamp(st.t / 0.6) });
+      txt(`Part ${n}`, W / 2, 310, { size: 40, font: "head", align: "center", color: C.ochre, alpha: clamp(st.t / 0.6) });
+      txt(p.title, W / 2, 390, { size: 64, font: "head", weight: "bold", align: "center", alpha: clamp((st.t - 0.2) / 0.6) });
+      wolf(560, 430, 160, 0.35 * clamp(st.t / 1));
+    }
+  };
+}
+
+if (typeof module !== "undefined") module.exports = { SCENES, PARTS, partCard };

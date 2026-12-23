@@ -146,18 +146,32 @@ const A = (window.ASSETS && window.ASSETS.audio) || {};
 if (window.ASSETS && window.ASSETS.images) for (const [k, src] of Object.entries(window.ASSETS.images)) { const im = new Image(); im.src = src; IMAGES[k] = im; }
 const LEAD = 1.0, GAP = 0.45, SCENE_GAP = 1.1, TAIL = 2.5, FADE = 0.45;
 const capOf = ln => Array.isArray(ln) ? ln[0] : ln;
-let T = LEAD;
-const TL = SCENES.map((sc, si) => {
-  const start = T - (si === 0 ? LEAD : 0);
-  const lines = sc.lines.map((ln, li) => {
-    const a = A[`${si}_${li}`]; const dur = a ? a.dur : capOf(ln).split(" ").length / 2.6;
-    const L = { start: T, dur, cap: capOf(ln), key: `${si}_${li}` }; T += dur + GAP; return L;
+// LIST: the scenes being played. Each audio clip is keyed "<key>_<line>": the scene's index in
+// SCENES, or "part<n>" for a part's title card. PART: the part shown (null for the whole video).
+let LIST = [], TL = [], TOTAL = 0, PART = null;
+function buildTimeline(list) {
+  LIST = list; let T = LEAD;
+  TL = list.map((sc, si) => {
+    const start = T - (si === 0 ? LEAD : 0);
+    const lines = sc.lines.map((ln, li) => {
+      const key = `${sc.key}_${li}`, a = A[key]; const dur = a ? a.dur : capOf(ln).split(" ").length / 2.6;
+      const L = { start: T, dur, cap: capOf(ln), key }; T += dur + GAP; return L;
+    });
+    T += SCENE_GAP - GAP + (sc.hold || 0);
+    return { start, lines };
   });
-  T += SCENE_GAP - GAP + (sc.hold || 0);
-  return { start, lines };
-});
-const TOTAL = T + TAIL - SCENE_GAP;
-TL.forEach((s, i) => { s.end = i + 1 < TL.length ? TL[i + 1].start : TOTAL; });
+  TOTAL = T + TAIL - SCENE_GAP;
+  TL.forEach((s, i) => { s.end = i + 1 < TL.length ? TL[i + 1].start : TOTAL; });
+}
+/** The whole video, or part n (1-based) of PARTS: its title card (not for part 1), then its scenes. */
+window.setPart = n => {
+  if (!n) { PART = null; buildTimeline(SCENES.map((sc, i) => Object.assign(Object.create(sc), { key: String(i) }))); return TOTAL; }
+  PART = n; const p = PARTS[n - 1];
+  const scenes = []; for (let i = p.scenes[0]; i <= p.scenes[1]; i++) scenes.push(Object.assign(Object.create(SCENES[i]), { key: String(i) }));
+  if (n > 1) scenes.unshift(Object.assign(partCard(n), { key: `part${n}` }));
+  buildTimeline(scenes); return TOTAL;
+};
+setPart(Number(new URLSearchParams(location.search).get("part")) || 0);
 
 function renderAt(t) {
   t = clamp(t, 0, TOTAL);
@@ -166,7 +180,8 @@ function renderAt(t) {
   let i = 0; S.lines.forEach((L, k) => { if (t >= L.start) i = k; });
   const st = { t: lt, i, d: k => t - S.lines[k].start, a: (k, f = 0.5) => clamp((t - S.lines[k].start) / f), p: (k, f) => clamp((t - S.lines[k].start) / f), dur: k => S.lines[k].dur };
   g.save(); g.clearRect(0, 0, W, H); background();
-  SCENES[si].draw(st);
+  LIST[si].draw(st);
+  if (PART) txt(`Part ${PART} of ${PARTS.length}`, W - 40, 44, { size: 18, align: "right", color: C.dim, alpha: 0.8 });
   const L = S.lines[i];
   if (!window.NO_SUBTITLES) subtitle(t >= L.start ? L.cap : "", clamp((t - L.start) / 0.2) * clamp((S.end - t) / 0.3));
   const fade = Math.min(clamp(lt / FADE), clamp((S.end - t) / FADE));
@@ -212,13 +227,13 @@ timeEl.textContent = `0:00 / ${fmt(TOTAL)}`;
 setTimeout(() => renderAt(0), 200);
 
 // ---------- Recording (driven by build.js through DevTools) ----------
-window.sceneTimes = () => TL.map((s, i) => ({ i, start: s.start, end: s.end, title: SCENES[i].title }));
+window.sceneTimes = () => TL.map((s, i) => ({ i, start: s.start, end: s.end, title: LIST[i].title }));
 window.total = () => TOTAL;
 /** Subtitle cues in video time. The recording starts the timeline REC_DELAY seconds in. */
 const REC_DELAY = 0.3;
 window.cues = () => TL.flatMap((S, si) => S.lines.map((L, li) => {
   const next = S.lines[li + 1];
-  return { start: L.start + REC_DELAY, end: (next ? next.start : Math.min(S.end, L.start + L.dur + 1.0)) + REC_DELAY, text: L.cap, scene: SCENES[si].title };
+  return { start: L.start + REC_DELAY, end: (next ? next.start : Math.min(S.end, L.start + L.dur + 1.0)) + REC_DELAY, text: L.cap, scene: LIST[si].title };
 }));
 window.still = t => { renderAt(t); return cv.toDataURL("image/png"); };
 window.imagesReady = () => Object.values(IMAGES).every(im => im.complete);

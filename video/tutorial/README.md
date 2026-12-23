@@ -9,7 +9,8 @@ A narrated video (about 10 minutes) that teaches the v0.4 rules to new players: 
 
 ```
 node video/tutorial/build.js            # narration + MP4: build/primitive-rpg-how-to-play.mp4
-node video/tutorial/build.js --stills   # one PNG per scene in build/stills, to check the pictures
+node video/tutorial/build.js --parts    # the 10 short videos (about a minute each) with their .vtt: build/parts/
+node video/tutorial/build.js --stills   # one PNG per scene in build/stills, to check the pictures (--part 3 for one part)
 node video/tutorial/build.js --toonbee  # one PNG per narration line, its words in a .txt, and script.md/script.csv in build/toonbee
 node video/tutorial/build.js --assets   # narration only; then open player.html to watch it in a browser
 ```
@@ -17,6 +18,7 @@ node video/tutorial/build.js --assets   # narration only; then open player.html 
 Options: `--voice "Microsoft Zira Desktop"`, `--rate 0` (-10 to 10), `--bitrate 2500000`.
 Needs Windows (for the speech) and Edge or Chrome. Recording runs in real time.
 For another video editor with its own voices (such as Toonbee): `--toonbee` makes clean pictures without captions (add `--subtitles` to keep them). Each picture is the frame as its line ends; voice its .txt and hold the picture for as long as the line takes.
+Parts are listed in `PARTS` at the end of `scenes.js` (whole scenes only). Each part after the first opens with a spoken title card and shows "Part N of 10" in the corner. `--parts 3,7` records only those. Open `player.html?part=3` to watch one in a browser.
 Narration clips are cached by text, so only changed lines are spoken again.
 
 When the rules change, update the numbers and wording in `scenes.js` to match `rules/rpg v0.4 core.md` and the training adventure, then rebuild.
