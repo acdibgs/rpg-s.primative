@@ -5,6 +5,8 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | C | proposals.md | CR-018 in proposals.md (tutorial video: ask to move from your own link) | |
+| 2026-12-22 | C | proposals.md | CR-017 in proposals.md (player page: character and kit, own map, content from the GM) | |
 | 2026-12-22 | C | proposals.md | CR-016 in proposals.md (combat log on the players' map; encounter replay) | |
 | 2026-12-22 | C | proposals.md | CR-015 in proposals.md (online map line in the handout; weapon skill hint in the skill picker) | |
 | 2026-12-21 | U | rules/rpg v0.4 alpine world.md | River crossings are a Move roll; Survival finds a ford or aid (Ben decided) | RULES? |

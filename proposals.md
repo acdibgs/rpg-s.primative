@@ -20,6 +20,22 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-018: Tutorial video: ask to move from your own link
+
+- Date: 2026-12-22
+- From: content
+- Status: Open
+- Asked: in `video/tutorial/scenes.js`, scene "Fights: turns and moving", change the two texts that tell players to click the shared map:
+  1. Last narration line (picture 07-06): "If the GM shares the online map, click a hex on your turn to ask to move there." becomes "If the GM shares an online map, open your own link. On your turn, tap a green hex to ask to move there."
+  2. Caption on the picture: "Online map: click a hex on your turn" becomes "Your own link: tap a green hex on your turn".
+  Then rerun `node video/tutorial/build.js --toonbee` and rebuild the full video and part 5 ("Noticing, turns and moving"), which use the same line.
+- Why: since GM tool v0.30 (CR-017) the shared map link is view only; move requests come only from a player's own link. The training adventure and the printable handout already say so.
+- Rules: none.
+- Touches: `video/tutorial/scenes.js` and the files built from it.
+- Decision:
+
+---
+
 ## CR-017: Player page: character and kit, own map, and content from the GM
 
 - Date: 2026-12-22
