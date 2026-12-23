@@ -1,5 +1,7 @@
 # How to Play: tutorial video
 
+Published: https://youtu.be/qwLwUYCsxTg
+
 A narrated video (about 10 minutes) that teaches the v0.4 rules to new players: the d100 roll, margins and tiers, difficulty and surroundings, noticing, turns and moving, attacking and Resistance, damage, health, healing, practice, gear and slots, and The Lost Hunter.
 
 - `scenes.js`: the narration (one subtitle per line) and the drawing for each scene. Edit this to change the video.
