@@ -17,16 +17,66 @@ ul{ padding-left:18px; }
 #log{ list-style:none; padding-left:0; font-size:14px; }
 #log li:first-child{ font-weight:bold; }
 h2{ font-size:16px; margin:12px 0 4px; }
+.hint{ font-size:13px; color:#666; }
+button{ font:inherit; font-size:14px; padding:4px 10px; border:1px solid #8a7a5a; background:#fff; border-radius:4px; cursor:pointer; }
+button.on{ background:#2b6cb0; color:#fff; border-color:#2b6cb0; }
+select, input, textarea{ font:inherit; font-size:14px; }
+#who{ background:#efe8d8; border-radius:6px; padding:8px 10px; margin-bottom:8px; font-size:15px; }
+#who b{ font-size:17px; }
+#who span.f{ display:inline-block; margin-right:12px; }
+#kit td .hint{ display:block; }
+#kit td.act{ white-space:nowrap; }
+#tabs{ display:flex; gap:6px; margin-bottom:10px; }
+#tabs button{ flex:1; max-width:180px; }
+table{ border-collapse:collapse; font-size:14px; }
+td, th{ padding:4px 6px; border-bottom:1px solid #e2dccd; text-align:left; vertical-align:top; }
+.bar{ display:flex; height:16px; border:1px solid #999; border-radius:3px; overflow:hidden; max-width:420px; margin:4px 0; }
+.bar span{ flex:1; border-right:1px solid rgba(0,0,0,0.15); }
+.skills{ display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; }
+.skills table{ min-width:200px; }
+#flash{ margin:6px 0; font-weight:bold; }
+#flash.bad{ color:#b45309; } #flash.good{ color:#2f7d32; }
+#notes{ width:100%; max-width:600px; min-height:90px; box-sizing:border-box; }
+#ask, #target{ margin:8px 0; padding:8px; border-radius:6px; }
+#ask{ background:#fff8db; } #target{ background:#fbeaea; }
+#order{ font-size:14px; margin:0 0 6px; padding-left:20px; }
+#order .now{ font-weight:bold; } #order .out{ color:#999; text-decoration:line-through; }
+.state-healthy{ color:#2f7d32; } .state-hurt{ color:#8a6d00; } .state-wounded{ color:#b45309; } .state-critical, .state-incapacitated, .state-dead{ color:#b91c1c; }
 </style>
 </head>
 <body>
-<h1 id="t">Map</h1>
 <div id="s">Connecting...</div>
-<div id="turn"></div>
-<div id="m"></div>
-<ul id="k"></ul>
-<h2 id="logHead" style="display:none">What happened</h2>
-<ol id="log"></ol>
+<div id="who" style="display:none"></div>
+<div id="tabs" style="display:none">
+  <button id="tabCharBtn" onclick="PlayersPage.tab('char')">Character</button>
+  <button id="tabMapBtn" onclick="PlayersPage.tab('map')">Map</button>
+</div>
+<div id="tabChar" style="display:none">
+  <div id="flash"></div>
+  <h2>Kit</h2>
+  <div id="kit"></div>
+  <div id="load"></div>
+  <div><button id="undo" style="display:none" onclick="PlayersPage.kit('undo')"></button></div>
+  <h2>Pick up</h2>
+  <input id="pickQ" placeholder="Search equipment and resources" oninput="PlayersPage.drawPick()" size="32">
+  <div id="pick"></div>
+  <h2>Skills</h2>
+  <div class="skills" id="skills"></div>
+  <div class="hint">Health, skills and Practice change only in the GM tool.</div>
+  <h2>My notes</h2>
+  <textarea id="notes" oninput="PlayersPage.notesChanged()"></textarea>
+</div>
+<div id="tabMap">
+  <h1 id="t">Map</h1>
+  <div id="turn"></div>
+  <ol id="order"></ol>
+  <div id="ask" style="display:none"></div>
+  <div id="m"></div>
+  <div id="target" style="display:none"></div>
+  <ul id="k"></ul>
+  <h2 id="logHead" style="display:none">What happened</h2>
+  <ol id="log"></ol>
+</div>
 <script>
 /* The players' map drawing (engine/map-view.js), inlined by scripts/build-gm.js. */
 // The encounter map as players see it: drawing and packing. Plain JS for Node and
@@ -117,46 +167,157 @@ h2{ font-size:16px; margin:12px 0 4px; }
 
 </script>
 <script>
-// The players' page of the online map (GM tool Route 2). Open it with the link the GM
-// gives: players.html?room=<code>. It asks /api/map-negotiate for a receive-only
-// connection to Azure Web PubSub, says hello (so the GM tool sends the map at once)
-// and redraws the map on every message from the GM. It can show only what the GM tool
-// sends: revealed hexes and the tokens on them. On a party member's turn it shows the
-// green area where that character can move; clicking a hex asks the GM for that move.
+// The players' page of the online map (GM tool Route 2). Open it with a link the GM gives:
+//   players.html?room=<code>            the shared map: revealed hexes, tokens, whose turn, what happened.
+//   players.html?room=<code>&me=<group> one player's page (CR-017): also their character and kit
+//                                        (Character tab) and, on their turn, asking for a move.
+// It asks /api/map-negotiate for a connection to Azure Web PubSub, says hello (so the GM tool sends
+// at once) and redraws on every message from the GM. It shows only what the GM tool sends. Kit
+// changes and requests go to the GM tool, which applies them and sends the result back.
 "use strict";
 const PlayersPage = (() => {
   const $ = id => document.getElementById(id);
-  const room = new URLSearchParams(location.search).get("room") || "";
-  let ws = null, n = null, timer = null, wait = 2000, stopped = false, ack = 0, st = null, lastWant = 0;
+  const q = new URLSearchParams(location.search);
+  const room = q.get("room") || "", mine = /^p[0-9a-f]{16}$/.test(q.get("me") || "") ? q.get("me") : "";
+  let ws = null, n = null, timer = null, wait = 2000, stopped = false, ack = 0, st = null, me = null, lastWant = 0;
+  let tabNow = "", pending = null, target = null, flashSeen = 0, notesTimer = null, lastKit = 0;
   const status = (text, err) => { $("s").textContent = text; $("s").className = err ? "err" : ""; };
+  const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const capFirst = x => String(x).charAt(0).toUpperCase() + String(x).slice(1);
+  const hexLabel = (c, r) => String.fromCharCode(65 + c) + (r + 1);
+  const send = data => { if (ws && ws.readyState === 1 && n) ws.send(JSON.stringify({ type: "sendToGroup", group: n.send, dataType: "json", data, noEcho: true })); };
 
   const partyTurn = () => st && st.turn && st.turn.side === "party";
-  function draw() {
+  const myTurn = () => !!(me && me.turn && me.turn.mine);
+  const occupied = (c, r) => st.tokens.some(t => t.c === c && t.r === r);
+  const inArea = (c, r) => (st.area || []).some(([a, b]) => a === c && b === r);
+
+  // ---------------------------------------------------------------- map tab
+  function drawMap() {
+    if (!st) return;
     $("t").textContent = st.title || "Map";
-    const turn = MapView.turnText(st);
-    $("turn").innerHTML = turn ? turn.replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch])) +
-      (partyTurn() ? ` <span class="hint">Green: where ${st.turn.name ? "they" : "it"} can move. Click a hex to ask the GM for that move.</span>` : "") : "";
-    $("m").innerHTML = MapView.svg(st, partyTurn() ? { click: "PlayersPage.want" } : {});
+    if (mine) {
+      $("turn").innerHTML = myTurn() ? `Your turn, round ${me.turn.round} <span class="hint">Tap a green hex, then ask the GM. Tap an enemy to see your attacks.</span>`
+        : esc(MapView.turnText(st)) + (me && me.targets.length ? ` <span class="hint">Tap an enemy to see your attacks.</span>` : "");
+      $("order").innerHTML = me && me.turn ? me.turn.order.map(u => `<li class="${u.now ? "now" : ""}${u.out ? " out" : ""}">${esc(u.name)}${u.me ? " (you)" : ""}</li>`).join("") : "";
+    } else {
+      const turn = MapView.turnText(st);
+      $("turn").innerHTML = turn ? esc(turn) + (partyTurn() ? ` <span class="hint">Green: where ${st.turn.name ? "they" : "it"} can move.</span>` : "") : "";
+      $("order").innerHTML = "";
+    }
+    if (pending && (!myTurn() || !inArea(pending.c, pending.r) || occupied(pending.c, pending.r))) pending = null;
+    const marks = pending ? { [pending.c + "," + pending.r]: MapView.WANT_FILL } : {};
+    const shown = { ...st, tokens: st.tokens.map(t => ({ ...t, selected: !!me && t.side === "party" && t.name === me.name })) };
+    $("m").innerHTML = MapView.svg(shown, mine ? { click: "PlayersPage.tap", marks } : {});
     $("k").innerHTML = MapView.keyHtml(st);
     $("log").innerHTML = MapView.logHtml(st);
     $("logHead").style.display = (st.log || []).length ? "" : "none";
+    $("ask").style.display = pending ? "" : "none";
+    $("ask").innerHTML = pending ? `<button onclick="PlayersPage.want(${pending.c},${pending.r})">Ask the GM: move to ${hexLabel(pending.c, pending.r)}</button> <button onclick="PlayersPage.tap(-1,-1)">Cancel</button>` : "";
+    drawTarget();
+  }
+  /** The enemy tapped: distance, and for each weapon the roll needed (never the enemy's numbers). */
+  function drawTarget() {
+    const t = target && me && me.targets.find(x => x.c === target.c && x.r === target.r);
+    $("target").style.display = t ? "" : "none";
+    if (!t) return;
+    $("target").innerHTML = `<b>${esc(t.name)}</b>: ${t.dist} hex${t.dist === 1 ? "" : "es"} away
+      <table><tr><th>Weapon</th><th>Skill</th><th>Damage</th><th>Range</th><th>Roll</th></tr>${t.attacks.map(a =>
+        `<tr><td>${esc(a.weapon)}</td><td>${esc(a.skill)} ${a.value}</td><td>${a.damage}</td><td>${esc(a.diff || a.note)}</td><td>${a.roll === null ? "-" : a.roll > 0 ? `<b>Roll ${a.roll} or under</b>` : "Cannot succeed"}</td></tr>`).join("")}</table>
+      <div class="hint">Range difficulty applied. The GM adds anything else (cover, ground, the enemy's defence).</div>`;
+  }
+  /** A tap on hex (c, r) of the player's own page: an enemy shows the attacks; on your turn a green hex is the move to ask for. */
+  function tap(c, r) {
+    if (me && me.targets.some(x => x.c === c && x.r === r)) { target = { c, r }; pending = null; }
+    else if (myTurn() && st && inArea(c, r) && !occupied(c, r)) { pending = { c, r }; target = null; }
+    else { pending = null; target = null; }
+    drawMap();
+  }
+  /** Ask the GM to move this player's character to hex (c, r): only on their turn, from their own link. */
+  function want(c, r) {
+    if (!mine || !myTurn() || !st) return;
+    if (!inArea(c, r) || occupied(c, r)) return;
+    if (Date.now() - lastWant < 500) return;   // one request per half second
+    lastWant = Date.now();
+    send({ type: "want", c, r });
+    pending = null;
+    st = { ...st, want: { c, r } };   // shown at once; the GM's next map confirms it
+    drawMap();
+  }
+
+  // ---------------------------------------------------------------- character tab
+  function drawWho() {
+    if (!me) return;
+    $("who").style.display = "";
+    $("who").innerHTML = `<span class="f"><b>${esc(me.name)}</b></span><span class="f">Health <b>${me.health}</b>/${me.maxHealth} <span class="state-${esc(me.state)}">${esc(capFirst(me.state))}</span></span>` +
+      `<span class="f">Movement ${me.movement}${me.oneActionOrMovement ? " (one Action or Movement)" : ""}</span><span class="f">Armor ${me.armor}</span><span class="f">Slots ${me.slots}</span>`;
+  }
+  const LOAD_COLOURS = { unburdened: "#9ccc65", loaded: "#d4e157", encumbered: "#ffb74d", overloaded: "#e57373" };
+  function drawChar() {
+    if (!me) return;
+    const party = me.party.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+    $("kit").innerHTML = me.items.length ? `<table><tr><th>Item</th><th>Slots</th><th></th></tr>${me.items.map((it, i) =>
+      `<tr><td>${esc(it.name)}${it.qty > 1 ? " x" + it.qty : ""}${it.what ? `<span class="hint">${esc(it.what)}</span>` : ""}</td><td>${it.slots}${it.qty > 1 ? " each" : ""}</td>
+       <td class="act">${party ? `<select id="give-${i}">${party}</select> <button onclick="PlayersPage.kit('give','${esc(it.id)}',document.getElementById('give-${i}').value)">Give</button><br>` : ""}<button onclick="PlayersPage.kit('drop','${esc(it.id)}')">Drop</button></td></tr>`).join("")}</table>`
+      : "<p class='hint'>You carry nothing.</p>";
+    const top = Math.max(me.slots, ...me.loads.map(l => l.min)), cells = [];
+    for (let i = 1; i <= top; i++) {
+      const l = me.loads.find(x => i >= x.min && (x.max === null || i <= x.max)) || {};
+      cells.push(`<span style="background:${i <= me.slots ? LOAD_COLOURS[l.id] || "#bbb" : "#fff"}"></span>`);
+    }
+    $("load").innerHTML = `<div class="bar">${cells.join("")}</div>${me.slots} Slots: <b>${esc(capFirst(me.load))}</b>. ${esc(me.loadEffect === "None" ? "No effect." : me.loadEffect + ".")}
+      <span class="hint">(${me.capacity} Slots without penalty)</span>`;
+    $("undo").style.display = me.undo ? "" : "none";
+    $("undo").textContent = me.undo ? "Undo: " + me.undo : "";
+    const groups = [...new Set(me.skills.map(s => s.group))];
+    $("skills").innerHTML = groups.map(g => `<table><tr><th colspan="3">${esc(capFirst(g))}</th></tr>${me.skills.filter(s => s.group === g).map(s =>
+      `<tr><td>${esc(s.name)}</td><td><b>${s.value}</b></td><td class="hint">Practice ${s.practice}/${s.next}</td></tr>`).join("")}</table>`).join("");
+    if (document.activeElement !== $("notes") && !notesTimer) $("notes").value = me.notes;
+    if (me.flash && me.flash.n !== flashSeen) {
+      flashSeen = me.flash.n;
+      $("flash").textContent = me.flash.text; $("flash").className = me.flash.ok ? "good" : "bad";
+    }
+    drawPick();
+  }
+  function drawPick() {
+    if (!me) return;
+    const words = $("pickQ").value.trim().toLowerCase();
+    const hits = words ? me.pick.filter(i => i.name.toLowerCase().includes(words)).slice(0, 8) : [];
+    $("pick").innerHTML = hits.map(i => `<div>${esc(i.name)} <span class="hint">(${i.slots} Slot${i.slots === 1 ? "" : "s"})</span> <button onclick="PlayersPage.kit('pickup','${esc(i.id)}')">Pick up</button></div>`).join("") +
+      (words && !hits.length ? "<div class='hint'>Nothing by that name.</div>" : "");
+  }
+  /** Give, Drop, Pick up or Undo: the GM tool applies it at once and sends the kit back. */
+  function kit(op, item, to) {
+    if (!mine || !me || Date.now() - lastKit < 300) return;   // no double taps
+    lastKit = Date.now();
+    send({ type: "kit", op, item: item || "", to: to || "" });
+    $("flash").textContent = "Sending..."; $("flash").className = "";
+  }
+  function notesChanged() {
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(() => { notesTimer = null; send({ type: "notes", text: $("notes").value.slice(0, 4000) }); }, 800);
+  }
+
+  // ---------------------------------------------------------------- tabs and messages
+  function tab(name) {
+    tabNow = name;
+    $("tabChar").style.display = name === "char" ? "" : "none";
+    $("tabMap").style.display = name === "map" ? "" : "none";
+    $("tabCharBtn").className = name === "char" ? "on" : "";
+    $("tabMapBtn").className = name === "map" ? "on" : "";
   }
   function render(next) {
     if (!next) return;
     st = next;
-    draw();
+    drawMap();
     status("Live map. Last change " + new Date().toLocaleTimeString() + ".");
   }
-  /** Ask the GM to move the party member whose turn it is to hex (c, r). */
-  function want(c, r) {
-    if (!partyTurn() || !ws || ws.readyState !== 1 || !n) return;
-    const h = st.hexes.find(x => x.c === c && x.r === r);
-    if (!h || h.terrain === "fog" || st.tokens.some(t => t.c === c && t.r === r)) return;
-    if (Date.now() - lastWant < 500) return;   // one request per half second
-    lastWant = Date.now();
-    ws.send(JSON.stringify({ type: "sendToGroup", group: n.send, dataType: "json", data: { type: "want", c, r }, noEcho: true }));
-    st = { ...st, want: { c, r } };   // shown at once; the GM's next map confirms it
-    draw();
+  function renderMe(next) {
+    if (!next || next.v !== 1 || !Array.isArray(next.items) || !Array.isArray(next.skills)) return;
+    me = { ...next, party: next.party || [], pick: next.pick || [], targets: next.targets || [], loads: next.loads || [] };
+    $("tabs").style.display = "";
+    if (!tabNow) tab(me.turn ? "map" : "char");
+    drawWho(); drawChar(); drawMap();
   }
   function retry(why) {
     if (stopped) return;
@@ -171,27 +332,31 @@ const PlayersPage = (() => {
     if (!/^m[0-9a-f]{16}$/.test(room)) { status("This link has no room code. Ask your GM for the map link.", true); return; }
     status("Connecting...");
     try {
-      const res = await fetch("/api/map-negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room }) });
+      const res = await fetch("/api/map-negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(mine ? { room, me: mine } : { room }) });
       n = await res.json();
       if (!res.ok) throw new Error(n.error || res.status);
     } catch (e) { return retry("Could not reach the map service (" + e.message + ")."); }
     if (stopped) return;
     const sock = ws = new WebSocket(n.url, "json.webpubsub.azure.v1");
-    sock.onopen = () => sock.send(JSON.stringify({ type: "joinGroup", group: n.listen, ackId: ++ack }));
+    let joined = 0;
+    const groups = mine ? [n.listen, mine] : [n.listen];
+    sock.onopen = () => groups.forEach(g => sock.send(JSON.stringify({ type: "joinGroup", group: g, ackId: ++ack })));
     sock.onmessage = ev => {
       let msg;
       try { msg = JSON.parse(ev.data); } catch (e) { return; }
       if (msg.type === "ack" && msg.success) {
+        if (++joined < groups.length) return;
         wait = 2000;
-        status("Connected. Waiting for the GM's map...");
-        sock.send(JSON.stringify({ type: "sendToGroup", group: n.send, dataType: "json", data: { type: "hello" }, noEcho: true }));
+        status("Connected. Waiting for the GM...");
+        send({ type: "hello" });
       } else if (msg.type === "ack") status("Could not join the room (" + ((msg.error && msg.error.message) || "refused") + ").", true);
       else if (msg.type === "message" && msg.group === n.listen && msg.data && msg.data.type === "map") render(MapView.unpack(msg.data.map));
+      else if (mine && msg.type === "message" && msg.group === mine && msg.data && msg.data.type === "me") renderMe(msg.data.me);
     };
     sock.onclose = () => { if (ws === sock) retry("Connection lost."); };
   }
   function stop() { stopped = true; clearTimeout(timer); if (ws) { const s = ws; ws = null; s.close(); } }
-  return { start, stop, render, want, room };
+  return { start, stop, render, renderMe, want, tap, kit, tab, drawPick, notesChanged, room, mine };
 })();
 if (!window.PLAYERS_NO_START) PlayersPage.start();
 </script>

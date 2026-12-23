@@ -1,4 +1,4 @@
-// POST /api/map-negotiate  { gm: secret } or { room: code }  ->  { url, room, role, listen, send }
+// POST /api/map-negotiate  { gm: secret, players } or { room: code, me }  ->  { url, room, role, listen, send, players | me }
 // Azure Static Web Apps managed function. Needs the app setting WEBPUBSUB_CONNECTION_STRING
 // (an Azure Web PubSub resource, Free tier). See docs/tools.md (Online players' map).
 "use strict";

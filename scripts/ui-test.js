@@ -4,7 +4,7 @@
 // through the DevTools protocol. Needs Edge or Chrome on this machine, so it
 // is separate from npm test. Set UI_BROWSER to a browser path to choose one.
 // A scenario with page: "players" runs in the players' map page (src/players.html)
-// instead, opened with ?room=<scenario.room>, without its automatic start.
+// instead, opened with ?room=<scenario.room> (and &me=<scenario.me>, a player's own link), without its automatic start.
 "use strict";
 const fs = require("fs");
 const os = require("os");
@@ -81,7 +81,7 @@ async function main() {
         // The players' page: stop it starting on its own, so the scenario can stub the network first.
         const { identifier } = await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: "window.PLAYERS_NO_START = true;" });
         await cdp.send("Page.enable");
-        await cdp.send("Page.navigate", { url: playersUrl + "?room=" + (sc.room || "") });
+        await cdp.send("Page.navigate", { url: playersUrl + "?room=" + (sc.room || "") + (sc.me ? "&me=" + sc.me : "") });
         for (let i = 0; i < 100; i++) { if (await evaluate("typeof PlayersPage !== 'undefined' && document.readyState === 'complete'").catch(() => false)) break; await sleep(100); }
         await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
         let checks;

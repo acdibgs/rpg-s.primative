@@ -27,8 +27,10 @@ const FAKE_NET = `
   window.fetch = async (u, o) => {
     const body = JSON.parse(o.body), gm = !!body.gm;
     fetched.push({ u, body });
+    // A player's group is "p" + the key here (the server hashes it: api/src/share.js playerGroup).
+    const players = gm ? Object.fromEntries((body.players || []).map(k => [k, "p" + k])) : undefined;
     return { ok: true, status: 200, json: async () => ({ url: "wss://example/client/hubs/map?access_token=t", room: ROOM, role: gm ? "gm" : "player",
-      listen: gm ? ROOM + "-hello" : ROOM, send: gm ? ROOM : ROOM + "-hello" }) };
+      listen: gm ? ROOM + "-hello" : ROOM, send: gm ? ROOM : ROOM + "-hello", players, me: body.me }) };
   };
   const tick = ms => new Promise(r => setTimeout(r, ms));`;
 
@@ -528,17 +530,18 @@ module.exports = [
       ws.open();
       ok("it joins the hello group", ws.sent[0].type === "joinGroup" && ws.sent[0].group === ROOM + "-hello");
       ws.recv({ type: "ack", ackId: 1, success: true });
-      const last = () => ws.sent[ws.sent.length - 1];
+      const toRoom = () => ws.sent.filter(m => m.group === ROOM), last = () => toRoom()[toRoom().length - 1];
       ok("once joined it sends the map to the room", last().type === "sendToGroup" && last().group === ROOM && last().data.type === "map" && last().data.map.cols === 12);
       ok("the players' link and Stop button are shown", $("shareLinkBox").value === "https://site.example/players.html?room=" + ROOM && $("shareBtn").textContent === "Stop sharing online");
-      ok("nothing sent carries the secret, health or skills", !JSON.stringify(ws.sent).includes(SECRET) && !/health|skills|movement/i.test(JSON.stringify(ws.sent)));
-      let n = ws.sent.length;
+      ok("nothing sent carries the secret; the room's map carries no health or skills", !JSON.stringify(ws.sent).includes(SECRET) && !/health|skills|movement/i.test(JSON.stringify(toRoom())));
+      let n = toRoom().length;
       mapSelect("c:p1"); mapClick(2, 2); await tick(400);
-      ok("a map change is sent once things settle", ws.sent.length === n + 1 && last().data.map.tokens.some(t => t.name === "Brak" && t.c === 2));
+      ok("a map change is sent once things settle", toRoom().length === n + 1 && last().data.map.tokens.some(t => t.name === "Brak" && t.c === 2));
       n = ws.sent.length; renderAll(); await tick(400);
       ok("a redraw with no change sends nothing", ws.sent.length === n);
+      n = toRoom().length;
       ws.recv({ type: "message", from: "group", group: ROOM + "-hello", dataType: "json", data: { type: "hello" } });
-      ok("a player's hello gets the map at once", ws.sent.length === n + 1 && last().data.type === "map");
+      ok("a player's hello gets the map at once", toRoom().length === n + 1 && last().data.type === "map");
       mapUi.tool = "hide"; mapClick(2, 2); mapUi.tool = "move"; await tick(400);
       ok("hiding a hex sends mist there and drops the token on it", last().data.map.t["2,2"] === "fog" && !last().data.map.tokens.some(t => t.name === "Brak"));
       shareStop();
@@ -612,7 +615,7 @@ module.exports = [
       // Sharing, and a request from a player
       S.share = { secret: SECRET }; await shareStart(); await tick(20);
       const ws = sockets[0]; ws.open(); ws.recv({ type: "ack", ackId: 1, success: true });
-      const want = (q, r) => ws.recv({ type: "message", from: "group", group: ROOM + "-hello", dataType: "json", data: { type: "want", c: q, r } });
+      const want = (q, r, from = sharePlayerGroup("p1")) => ws.recv({ type: "message", from: "group", group: ROOM + "-hello", fromUserId: from, dataType: "json", data: { type: "want", c: q, r } });
       want(2, 1);
       ok("a request on the wolf's turn is ignored", !mapUi.want);
       c.turn = c.order.indexOf(b); selectTurnDefaults(); commit();
@@ -620,10 +623,12 @@ module.exports = [
       ok("a request for a hidden hex is ignored", !mapUi.want);
       want(9, 1);
       ok("a request for a hex with a token is ignored", !mapUi.want);
+      want(2, 2, null);
+      ok("a request from the shared map link is ignored (CR-017)", !mapUi.want);
       want(2, 2);
       ok("a request on Brak's turn is shown to the GM", mapUi.want && mapUi.want.c === 2 && $("mapSide").innerHTML.includes("Players' request:</b> Brak to C3 (1 hex)") && $("mapSvg").innerHTML.includes(MapView.WANT_FILL));
       await tick(400);
-      const last = () => ws.sent[ws.sent.length - 1];
+      const toRoom = () => ws.sent.filter(m => m.group === ROOM), last = () => toRoom()[toRoom().length - 1];
       ok("the request goes back out, so every player sees it", last().data.map.want && last().data.map.want.c === 2 && last().data.map.turn.name === "Brak");
       mapWantMove();
       ok("Move there makes the move and clears the request", S.map.tokens["c:p1"].c === 2 && S.map.tokens["c:p1"].r === 2 && !mapUi.want && S.log[0].text.startsWith("Map: Brak moves to C3"));
@@ -635,11 +640,11 @@ module.exports = [
       ok("Clear drops the request", !mapUi.want && !$("mapSide").innerHTML.includes("Players' request"));
       want(3, 2); nextTurn();
       ok("the next turn drops it too", !mapUi.want);
-      ok("nothing sent carries health or skills", !/health|skills|movement/i.test(JSON.stringify(ws.sent)));
+      ok("the room's map carries no health or skills", !/health|skills|movement/i.test(JSON.stringify(toRoom())));
       shareStop();`
   },
   {
-    name: "players' page: whose turn, green area, asking for a move (v0.26)",
+    name: "players' page: whose turn and green area on the shared link, view only (v0.26, CR-017)",
     page: "players",
     room: "m3eb1bd439947eb76",
     code: FAKE_NET + `
@@ -650,22 +655,14 @@ module.exports = [
       const base = { cols: 4, rows: 3, title: "Fight, round 1", hexes, tokens: [{ c: 0, r: 0, label: "KT", name: "Karr the Hunter", side: "party" }] };
       send({ ...base, turn: { name: "Karr the Hunter", side: "party" }, area: [[1, 0], [1, 1]] });
       const $ = id => document.getElementById(id);
-      ok("the page says whose turn it is and how to ask", $("turn").textContent.startsWith("Karr the Hunter's turn") && $("turn").textContent.includes("Click a hex"));
-      ok("the green area is drawn and hexes can be clicked", $("m").innerHTML.includes(MapView.AREA_FILL) && $("m").innerHTML.includes("PlayersPage.want(1,1)"));
+      ok("the page says whose turn it is", $("turn").textContent.startsWith("Karr the Hunter's turn") && $("turn").textContent.includes("Green: where they can move"));
+      ok("the green area is drawn, but the shared map cannot be clicked", $("m").innerHTML.includes(MapView.AREA_FILL) && !$("m").innerHTML.includes("onclick"));
+      ok("no character tabs on the shared link", $("tabs").style.display === "none" && $("who").style.display === "none");
       const n = ws.sent.length;
       PlayersPage.want(1, 1);
-      const last = ws.sent[ws.sent.length - 1];
-      ok("a click asks the GM for that move", ws.sent.length === n + 1 && last.group === ROOM + "-hello" && last.data.type === "want" && last.data.c === 1 && last.data.r === 1);
-      ok("the asked hex is marked at once", $("m").innerHTML.includes(MapView.WANT_FILL));
-      PlayersPage.want(2, 1);
-      ok("a second click within half a second is not sent", ws.sent.length === n + 1);
-      await new Promise(r => setTimeout(r, 550));
-      PlayersPage.want(3, 2); PlayersPage.want(0, 0);
-      ok("mist and occupied hexes cannot be asked for", ws.sent.length === n + 1);
+      ok("and it sends no move requests", ws.sent.length === n);
       send({ ...base, turn: { name: "", side: "enemy" }, area: [] });
-      ok("on the enemies' turn: no name, no area, no clicking", $("turn").textContent === "The enemies' turn" && !$("m").innerHTML.includes(MapView.AREA_FILL) && !$("m").innerHTML.includes("onclick"));
-      PlayersPage.want(1, 1);
-      ok("and no request is sent", ws.sent.length === n + 1);
+      ok("on the enemies' turn: no name, no area", $("turn").textContent === "The enemies' turn" && !$("m").innerHTML.includes(MapView.AREA_FILL));
       send({ ...base, turn: null, area: [] });
       ok("outside combat the turn line is empty", $("turn").textContent === "");
       PlayersPage.stop();`
@@ -825,6 +822,129 @@ module.exports = [
       ok("Delete removes the chosen replay", rpList().length === 1);
       for (let i = 0; i < 11; i++) { $("cbCreature").value = "wolf"; addEnemy(); startCombat(); endCombat(); finishCombat(); }
       ok("only the last 10 fights are kept", S.replays.length === 10);`
+  },
+  {
+    name: "player links: character, kit and turn for each player (CR-017, v0.30)",
+    code: `
+      renderAll();
+      ` + FAKE_NET + `
+      shareOnline = () => true;
+      shareLink = room => "https://site.example/players.html?room=" + room;
+      S.party.push(newCharacter({ id: "p1", name: "Brak", kind: "pc", skills: { ...blankSkills(20), strike: 40 }, items: ["club"] }));
+      S.party.push(newCharacter({ id: "p2", name: "Nara", kind: "pc", skills: { ...blankSkills(20), strike: 30, throw: 25 }, items: ["spear", "rope", "hide_armor"] }));
+      S.share = { secret: SECRET }; commit();
+      await shareStart(); await tick(20);
+      ok("the GM's connection asks for a group for each party member", fetched[0].body.players.length === 2 && fetched[0].body.players.every(k => /^[0-9a-f]{16}$/.test(k)));
+      const ws = sockets[0]; ws.open(); ws.recv({ type: "ack", ackId: 1, success: true });
+      const g1 = sharePlayerGroup("p1"), g2 = sharePlayerGroup("p2");
+      ok("each party member gets their own link", $("shareLink-p2").value === "https://site.example/players.html?room=" + ROOM + "&me=" + g2 && g1 && g1 !== g2);
+      const meOf = g => ws.sent.filter(m => m.group === g && m.data.type === "me").pop().data.me;
+      let me = meOf(g2);
+      ok("Nara's page gets her sheet: Health, Movement, Armor, Slots", me.name === "Nara" && me.health === 20 && me.armor === 1 && me.slots === 5 && me.load === "unburdened" && me.movement === BASE_MOVE);
+      ok("her kit says what each item does", me.items.some(i => i.name === "Spear" && i.what.includes("Damage") && i.what.includes("range 5")) && me.items.some(i => i.name === "Hide Armor" && i.what === "Armor 1"));
+      ok("her 14 skills in three groups, with Practice toward the next point", me.skills.length === 14 && new Set(me.skills.map(x => x.group)).size === 3 && me.skills.find(x => x.id === "throw").next === 26);
+      ok("Brak's page does not carry Nara's sheet", meOf(g1).name === "Brak" && !meOf(g1).items.some(i => i.id === "spear"));
+      const say = (g, data) => ws.recv({ type: "message", from: "group", group: ROOM + "-hello", fromUserId: g, dataType: "json", data });
+      say(g2, { type: "kit", op: "give", item: "rope", to: "p1" }); await tick(20);
+      ok("Give moves the item at once and logs it", !has(charById("p2"), "rope") && has(charById("p1"), "rope") && S.log[0].text === "Nara gives the Rope to Brak (player's page).");
+      me = meOf(g2);
+      ok("her page hears back, with Undo", me.flash.text === "You gave the Rope to Brak." && me.undo === "gives the Rope to Brak" && meOf(g1).items.some(i => i.id === "rope"));
+      say(g2, { type: "kit", op: "undo" }); await tick(20);
+      ok("Undo takes it back", has(charById("p2"), "rope") && !has(charById("p1"), "rope") && S.log[0].text.startsWith("Nara undoes: gives the Rope to Brak"));
+      say(g2, { type: "kit", op: "pickup", item: "canoe" }); await tick(20);
+      me = meOf(g2);
+      ok("Pick up adds from the equipment lists; Slots and load follow", has(charById("p2"), "canoe") && me.slots === 9 && me.load === "loaded");
+      say(g2, { type: "kit", op: "pickup", item: "made_up" }); say(g2, { type: "kit", op: "drop", item: "bow" }); await tick(20);
+      ok("unknown items and items she lacks are refused", meOf(g2).flash.ok === false && !has(charById("p2"), "made_up"));
+      say(g1, { type: "kit", op: "give", item: "spear", to: "p1" }); await tick(20);
+      ok("a page can change only its own character", has(charById("p2"), "spear") && !has(charById("p1"), "spear"));
+      say(undefined, { type: "kit", op: "drop", item: "club" });
+      ok("the shared map link changes nothing", has(charById("p1"), "club"));
+      say(g2, { type: "notes", text: "Owe Brak a rope." });
+      ok("My notes are saved with the character", charById("p2").notes === "Owe Brak a rope.");
+      // A fight: turn order, Your turn, and the numbers to roll
+      mapSelect("c:p1"); mapClick(1, 1); mapSelect("c:p2"); mapClick(1, 2);
+      $("cbCreature").value = "wolf"; addEnemy(); startCombat();
+      const c = S.combat, n2 = Object.keys(c.units).find(id => c.units[id].ref === "p2"), w = Object.keys(c.units).find(id => c.units[id].side === "enemy");
+      mapSelect("u:" + w); mapClick(8, 2);
+      mapUi.tool = "hide"; mapClick(8, 2); mapUi.tool = "move";
+      c.turn = c.order.indexOf(n2); selectTurnDefaults(); commit(); await tick(400);
+      me = meOf(g2);
+      ok("on her turn: Your turn, with the round", me.turn.mine && me.turn.round === 1 && !meOf(g1).turn.mine);
+      ok("the turn order leaves out the unseen wolf", me.turn.order.length === 2 && me.turn.order.some(u => u.me && u.now));
+      ok("an unseen enemy is not a target", me.targets.length === 0);
+      mapUi.tool = "reveal"; mapClick(8, 2); mapUi.tool = "move"; await tick(400);
+      me = meOf(g2);
+      const t = me.targets[0], throwSpear = t && t.attacks.find(a => a.weapon === "Spear" && a.skill === "Throw"), stab = t && t.attacks.find(a => a.weapon === "Spear" && a.skill === "Strike");
+      ok("a seen wolf 7 hexes away: Spear thrown is Difficult, roll 5 or under", t && t.dist === 7 && throwSpear.diff === "Difficult" && throwSpear.roll === 5);
+      ok("and out of reach for Strike and Unarmed", stab.roll === null && stab.note.includes("out of reach") && t.attacks.some(a => a.weapon === "Unarmed" && a.roll === null));
+      ok("it never carries the wolf's numbers", !/dodge|resistance|health|armor/i.test(JSON.stringify(me.targets)));
+      say(g1, { type: "want", c: 2, r: 2 });
+      ok("a move request from Brak on Nara's turn is ignored", !mapUi.want);
+      say(g2, { type: "want", c: 2, r: 2 });
+      ok("Nara's request on her turn reaches the GM", mapUi.want && mapUi.want.key === "c:p2" && $("mapSide").innerHTML.includes("Nara to C3"));
+      S.party.push(newCharacter({ id: "p3", name: "Teva", kind: "pc", skills: blankSkills(20), items: [] })); commit(); await tick(400);
+      ok("a new party member gets a link (the GM's connection is renewed)", sockets.length === 2 && fetched[1].body.players.length === 3);
+      shareStop();`
+  },
+  {
+    name: "players' page: a player's own link (CR-017, v0.30)",
+    page: "players",
+    room: "m3eb1bd439947eb76",
+    me: "p00112233aabbccdd",
+    code: FAKE_NET + `
+      const $ = id => document.getElementById(id), ME = "p00112233aabbccdd";
+      ok("the page reads its player link", PlayersPage.mine === ME);
+      await PlayersPage.start();
+      ok("it asks for a player connection with its group", fetched[0].body.room === ROOM && fetched[0].body.me === ME);
+      const ws = sockets[0]; ws.open();
+      ok("it joins the room and its own group", ws.sent[0].group === ROOM && ws.sent[1].type === "joinGroup" && ws.sent[1].group === ME);
+      ws.recv({ type: "ack", ackId: 1, success: true }); ws.recv({ type: "ack", ackId: 2, success: true });
+      ok("then says hello", ws.sent[2].data.type === "hello");
+      const meMsg = me => ws.recv({ type: "message", from: "group", group: ME, dataType: "json", data: { type: "me", me } });
+      const skills = ["move", "strike", "track"].map((id, i) => ({ id, name: id === "move" ? "Move" : id === "strike" ? "Strike" : "Track", group: i < 2 ? "physical" : "mental", value: 25, practice: 2, next: 26 }));
+      const base = { v: 1, id: "p2", name: "Nara", health: 14, maxHealth: 20, state: "hurt", movement: 3, oneActionOrMovement: false, armor: 1, slots: 7, capacity: 10,
+        load: "loaded", loadEffect: "None", loads: [{ id: "unburdened", min: 0, max: 5 }, { id: "loaded", min: 6, max: 10 }, { id: "encumbered", min: 11, max: 15 }, { id: "overloaded", min: 16, max: null }],
+        items: [{ id: "spear", name: "Spear", qty: 1, slots: 2, what: "Damage 5, reach 2, range 5, Strike, Throw" }, { id: "rope", name: "Rope", qty: 1, slots: 1, what: "" }],
+        skills, notes: "Owe Brak a rope.", party: [{ id: "p1", name: "Brak" }], pick: [{ id: "canoe", name: "Canoe", slots: 4 }, { id: "rope", name: "Rope", slots: 1 }],
+        undo: "", flash: null, turn: null, targets: [] };
+      meMsg(base);
+      ok("the header shows name, Health and state, Movement, Armor and Slots", ["Nara", "Health 14/20", "Hurt", "Movement 3", "Armor 1", "Slots 7"].every(x => $("who").textContent.includes(x)));
+      ok("outside a fight it opens on the Character tab", $("tabChar").style.display === "" && $("tabMap").style.display === "none");
+      ok("the kit lists each item with Give and Drop", $("kit").textContent.includes("Spear") && $("kit").innerHTML.includes("PlayersPage.kit('give','spear'") && $("kit").innerHTML.includes("PlayersPage.kit('drop','rope')"));
+      ok("the slot bar names the load state", $("load").textContent.includes("7 Slots: Loaded") && $("load").querySelectorAll(".bar span").length === 16);
+      ok("skills in their groups with Practice", $("skills").textContent.includes("Physical") && $("skills").textContent.includes("Mental") && $("skills").textContent.includes("Practice 2/26"));
+      ok("notes are filled in", $("notes").value === "Owe Brak a rope.");
+      let n = ws.sent.length;
+      PlayersPage.kit("give", "rope", "p1");
+      const last = () => ws.sent[ws.sent.length - 1];
+      ok("Give sends the request to the GM", ws.sent.length === n + 1 && last().group === ROOM + "-hello" && last().data.type === "kit" && last().data.op === "give" && last().data.to === "p1");
+      meMsg({ ...base, items: [base.items[0]], undo: "gives the Rope to Brak", flash: { n: 1, text: "You gave the Rope to Brak.", ok: true } });
+      ok("the answer shows, with Undo", $("flash").textContent === "You gave the Rope to Brak." && $("undo").textContent === "Undo: gives the Rope to Brak" && !$("kit").textContent.includes("Rope"));
+      $("pickQ").value = "can"; PlayersPage.drawPick();
+      ok("Pick up searches the lists", $("pick").textContent.includes("Canoe") && !$("pick").textContent.includes("Rope"));
+      $("notes").value = "Owe Brak a rope. And a meal."; PlayersPage.notesChanged(); await tick(900);
+      ok("notes are sent after typing stops", last().data.type === "notes" && last().data.text.endsWith("And a meal."));
+      // The map tab in a fight
+      const hexes = [0, 1, 2].flatMap(r => [0, 1, 2, 3, 4, 5, 6, 7].map(c => ({ c, r, terrain: "normal" })));
+      const tokens = [{ c: 0, r: 0, label: "N", name: "Nara", side: "party" }, { c: 7, r: 0, label: "W", name: "Wolf", side: "enemy" }];
+      ws.recv({ type: "message", from: "group", group: ROOM, dataType: "json", data: { type: "map", map: MapView.pack({ cols: 8, rows: 3, title: "Fight, round 2", hexes, tokens, turn: { name: "Nara", side: "party" }, area: [[1, 0], [1, 1]] }) } });
+      const fight = { ...base, turn: { round: 2, mine: true, order: [{ name: "Nara", me: true, now: true, out: false }, { name: "Wolf", me: false, now: false, out: false }] },
+        targets: [{ name: "Wolf", c: 7, r: 0, dist: 7, attacks: [{ weapon: "Spear", skill: "Throw", value: 25, damage: 5, diff: "Difficult", roll: 5, note: "" }, { weapon: "Spear", skill: "Strike", value: 30, damage: 5, diff: "", roll: null, note: "out of reach (reach 2)" }] }] };
+      meMsg(fight); PlayersPage.tab("map");
+      ok("Your turn, round 2, and the turn order", $("turn").textContent.startsWith("Your turn, round 2") && $("order").textContent.includes("Nara (you)") && $("order").textContent.includes("Wolf"));
+      ok("her own token is marked", $("m").innerHTML.includes('stroke="#f6c000"'));
+      n = ws.sent.length;
+      PlayersPage.tap(1, 1);
+      ok("tapping a green hex offers Ask the GM, without sending yet", ws.sent.length === n && $("ask").textContent.includes("Ask the GM: move to B2") && $("m").innerHTML.includes(MapView.WANT_FILL));
+      PlayersPage.want(1, 1);
+      ok("Ask sends the request", last().data.type === "want" && last().data.c === 1 && last().data.r === 1 && $("ask").style.display === "none");
+      PlayersPage.tap(7, 0);
+      ok("tapping the wolf shows distance and the roll for each weapon", $("target").textContent.includes("7 hexes away") && $("target").textContent.includes("Roll 5 or under") && $("target").textContent.includes("out of reach"));
+      n = ws.sent.length;
+      meMsg({ ...fight, turn: { ...fight.turn, mine: false } }); PlayersPage.tap(1, 0); PlayersPage.want(1, 0);
+      ok("not her turn: no asking", ws.sent.length === n && $("ask").style.display === "none" && !$("turn").textContent.startsWith("Your turn"));
+      PlayersPage.stop();`
   },
   {
     name: "old save files load",

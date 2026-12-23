@@ -2282,10 +2282,10 @@ function mapWantMove() {
   mapUi.tool = "move"; mapUi.sel = w.key; mapUi.want = null;
   mapClick(w.c, w.r);
 }
-/** A player's request from the online map: { c, r } for the party member whose turn it is. */
-function shareWant(d) {
+/** A player's request from their own link: { c, r }, accepted only on that character's turn (CR-017). */
+function shareWant(d, charId) {
   const tk = turnTokenKey(), t = tk && mapTokens().find(x => x.key === tk), m = S.map;
-  if (!t || t.side !== "party" || !m.tokens[tk] || !d) return;
+  if (!t || t.side !== "party" || tk !== "c:" + charId || !m.tokens[tk] || !d) return;
   const { c, r } = d;
   if (!Number.isInteger(c) || !Number.isInteger(r) || c < 0 || r < 0 || c >= m.cols || r >= m.rows || m.hidden[hexKey(c, r)]) return;
   if (Object.values(m.tokens).some(p => p.c === c && p.r === r)) return;
@@ -2543,7 +2543,7 @@ function renderReplay() {
  * connection that may send to the room and hear "hello" from players. Players open
  * /players.html?room=<code>. What is sent is MapView.pack(playersMapState()): nothing more.
  */
-const share = { ws: null, n: null, joined: false, timer: null, queued: null, wait: 2000, last: "", status: "", room: "" };
+const share = { ws: null, n: null, joined: false, timer: null, queued: null, wait: 2000, last: "", status: "", room: "", lastMe: {}, flash: {} };
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 function shareSecret() { const a = new Uint8Array(16); crypto.getRandomValues(a); return hex(a); }
 async function shareRoomFor(secret) { return "m" + hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret))).slice(0, 16); }
@@ -2585,16 +2585,18 @@ function shareRetry(why) {
 async function shareConnect() {
   if (!S.share || !S.share.on) return;
   share.status = "Connecting..."; share.joined = false; renderShare();
+  if (share.ws) { const old = share.ws; share.ws = null; old.close(); }
+  sharePlayerKeys();
   let n;
   try {
-    const res = await fetch("/api/map-negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gm: S.share.secret }) });
+    const res = await fetch("/api/map-negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gm: S.share.secret, players: Object.values(S.share.players) }) });
     n = await res.json();
     if (res.status === 503) { share.status = n.error + " See docs/tools.md (Online players' map)."; return renderShare(); }
     if (!res.ok) throw new Error(n.error || res.status);
   } catch (e) { return shareRetry("Could not reach the map service (" + e.message + ")."); }
   if (!S.share || !S.share.on) return;
   const ws = share.ws = new WebSocket(n.url, "json.webpubsub.azure.v1");
-  share.n = n;
+  share.n = n; share.lastMe = {};
   ws.onopen = () => ws.send(JSON.stringify({ type: "joinGroup", group: n.listen, ackId: 1 }));
   ws.onmessage = ev => {
     let msg;
@@ -2603,19 +2605,157 @@ async function shareConnect() {
       if (!msg.success) { share.status = "The map service refused to join the room."; return renderShare(); }
       share.joined = true; share.wait = 2000; share.status = "Sharing online."; share.last = "";
       renderShare(); shareSend(true);
-    } else if (msg.type === "message" && msg.group === n.listen && msg.data && msg.data.type === "hello") shareSend(true);
-    else if (msg.type === "message" && msg.group === n.listen && msg.data && msg.data.type === "want") shareWant(msg.data);
+    } else if (msg.type === "message" && msg.group === n.listen && msg.data) shareHeard(msg.data, msg.fromUserId);
   };
   ws.onclose = () => { if (share.ws === ws) { share.ws = null; share.joined = false; shareRetry("Connection lost."); } };
 }
 /** Send the players' map now (force: even if unchanged, for a player who just arrived). */
 function shareSend(force) {
   if (!share.ws || !share.joined || share.ws.readyState !== 1) return;
+  if (sharePlayerKeys()) return shareConnect();   // a new party member: a new token that may send to their group
   const map = MapView.pack(playersMapState()), text = JSON.stringify(map);
-  if (!force && text === share.last) return;
-  share.last = text;
-  share.ws.send(JSON.stringify({ type: "sendToGroup", group: share.n.send, dataType: "json", data: { type: "map", map }, noEcho: true }));
+  if (force || text !== share.last) {
+    share.last = text;
+    share.ws.send(JSON.stringify({ type: "sendToGroup", group: share.n.send, dataType: "json", data: { type: "map", map }, noEcho: true }));
+  }
+  for (const ch of S.party) {
+    const g = sharePlayerGroup(ch.id);
+    if (!g) continue;
+    const me = playerState(ch), mt = JSON.stringify(me);
+    if (!force && share.lastMe[ch.id] === mt) continue;
+    share.lastMe[ch.id] = mt;
+    share.ws.send(JSON.stringify({ type: "sendToGroup", group: g, dataType: "json", data: { type: "me", me }, noEcho: true }));
+  }
 }
+/*
+ * Player links (CR-017, v0.30). S.share.players gives each party member a key (16 hex); the server derives
+ * their own group from the secret and the key (api/src/share.js playerGroup), and stamps that group on every
+ * message the player's page sends (fromUserId). So a page gets only its own character, and can change only it.
+ */
+const KIT_UNDO_KEPT = 20;
+function shareKey() { const a = new Uint8Array(8); crypto.getRandomValues(a); return hex(a); }
+/** A key for every party member, none for anyone gone. True if the keys changed (the GM's token must then be renewed). */
+function sharePlayerKeys() {
+  if (!S.share) return false;
+  const old = S.share.players || {}, keys = {};
+  for (const ch of S.party) keys[ch.id] = /^[0-9a-f]{16}$/.test(old[ch.id] || "") ? old[ch.id] : shareKey();
+  S.share.players = keys;
+  const have = share.n && share.n.players ? Object.keys(share.n.players).sort().join() : null;
+  return have !== null && have !== Object.values(keys).sort().join();
+}
+const sharePlayerGroup = id => (share.n && share.n.players && S.share && S.share.players && share.n.players[S.share.players[id]]) || "";
+const sharePlayerLink = id => { const g = sharePlayerGroup(id); return g && share.room ? shareLink(share.room) + "&me=" + g : ""; };
+const sharePlayerOf = group => (group && S.party.find(ch => sharePlayerGroup(ch.id) === group)) || null;
+function sharePlayerNewLink(id) {
+  const ch = charById(id);
+  if (!ch || !confirm(`Make a new link for ${ch.name}? The old one stops working.`)) return;
+  S.share.players[id] = shareKey();
+  save();
+  shareConnect();
+}
+/** A message from a players' page. from: the sender's player group (none from the shared map link). */
+function shareHeard(d, from) {
+  const ch = sharePlayerOf(from);
+  if (d.type === "hello") return shareSend(true);
+  if (!ch) return;   // only a player's own link may ask for moves or change kit
+  if (d.type === "want") shareWant(d, ch.id);
+  else if (d.type === "kit") playerKit(ch, d);
+  else if (d.type === "notes" && typeof d.text === "string") { ch.notes = d.text.slice(0, 4000); save(); shareQueue(); }
+}
+const PICKABLE = Object.values(CAT).filter(i => i.id !== "unarmed").sort((a, b) => a.name.localeCompare(b.name));
+/** What an item does, for the player's kit list. */
+function itemWhat(it) {
+  if (it.type === "weapon") return [`Damage ${it.damage}`, it.reach ? `reach ${it.reach}` : "", it.range ? `range ${it.range}` : "", (it.actions || []).map(skillName).join(", ")].filter(Boolean).join(", ");
+  if (it.type === "armor") return `Armor ${it.armor}`;
+  return it.effect || it.purpose || "";
+}
+/** The difficulty of an attack at distance d (core rules, Reach and Range): a difficulty id, or "" if it cannot reach. */
+function attackDifficulty(item, mode, d) {
+  if (mode !== "ranged") return d <= (item.reach || 1) ? "normal" : "";
+  for (const b of RULES.combat.rangeBands) if (b.upTo !== undefined && d <= b.upTo * item.range) return b.difficulty;
+  return "";
+}
+/** Everything one player's page shows (CR-017): their character, their kit, and in a fight their turn and targets.
+ *  Never another character's skills, or an enemy's skills, Resistance, Armor or Health. */
+function playerState(ch) {
+  const slots = slotsOf(ch), mv = E.movementFor({ base: ch.movement, health: ch.health, maxHealth: ch.maxHealth, slots });
+  const load = RULES.encumbrance.states.find(x => x.id === mv.loadState) || {};
+  const out = {
+    v: 1, id: ch.id, name: ch.name, health: ch.health, maxHealth: ch.maxHealth, state: stateOf(ch.health, ch.maxHealth, ch.dead),
+    movement: mv.movement, oneActionOrMovement: !!mv.oneActionOrMovement, armor: armorOf(ch), slots, capacity: RULES.encumbrance.capacity,
+    load: mv.loadState, loadEffect: load.effect || "",
+    loads: RULES.encumbrance.states.map(x => ({ id: x.id, min: x.min, max: x.max === undefined ? null : x.max })),
+    items: (ch.items || []).filter(it => CAT[it.id]).map(it => ({ id: it.id, name: CAT[it.id].name, qty: it.qty, slots: CAT[it.id].slots, what: itemWhat(CAT[it.id]) })),
+    skills: DATA.skills.map(sk => ({ id: sk.id, name: sk.name, group: sk.category, value: ch.skills[sk.id] || 0,
+      practice: (ch.practice || {})[sk.id] || 0, next: E.practiceRequired(ch.skills[sk.id] || 0) })),
+    notes: ch.notes || "",
+    party: S.party.filter(x => x !== ch && !x.dead).map(x => ({ id: x.id, name: x.name })),
+    pick: PICKABLE.map(i => ({ id: i.id, name: i.name, slots: i.slots })),
+    undo: ((S.kitUndo || {})[ch.id] || []).length ? kitText(ch, S.kitUndo[ch.id][S.kitUndo[ch.id].length - 1]) : "",
+    flash: share.flash[ch.id] || null, turn: null, targets: []
+  };
+  const c = C();
+  if (c && !c.ended) {
+    const tk = turnTokenKey();
+    out.turn = { round: c.round, mine: tk === "c:" + ch.id,
+      order: c.order.map(unitOf).filter(u => unitSeen(u)).map(u => ({ name: u.name, me: u.ref === ch.id, now: unitKey(u) === tk, out: isOut(u) })) };
+    const at = S.map.tokens["c:" + ch.id];
+    if (at) for (const u of Object.values(c.units)) {
+      const p = S.map.tokens["u:" + u.id];
+      if (u.side === "party" || !p || S.map.hidden[hexKey(p.c, p.r)] || health(u).dead || u.fled) continue;
+      const d = hexDistance(at, p);
+      out.targets.push({ name: u.name, c: p.c, r: p.r, dist: d, attacks: weaponOptions(ch).map(w => {
+        const [id, action] = w.value.split(":"), item = CAT[id], value = ch.skills[action] || 0, diff = attackDifficulty(item, w.mode, d);
+        const ok = diff && diff !== "impossible";
+        return { weapon: item.name, skill: skillName(action), value, damage: item.damage, diff: ok ? cap(diff) : "",
+                 roll: ok ? value + RULES.resolution.difficultyModifiers[diff] : null,
+                 note: ok ? "" : w.mode === "ranged" ? "too far" : `out of reach (reach ${item.reach || 1})` };
+      }) });
+    }
+  }
+  return out;
+}
+/** A kit change as a line: "gives the Rope to Karr". */
+function kitText(ch, k) {
+  const to = k.to && charById(k.to);
+  return k.op === "give" ? `gives the ${itemName(k.item)} to ${to ? to.name : "someone"}` : k.op === "drop" ? `drops the ${itemName(k.item)}` : `picks up the ${itemName(k.item)}`;
+}
+const kitHas = (ch, id) => (ch.items || []).find(it => it.id === id && it.qty > 0);
+function kitAdd(ch, id) { const it = kitHas(ch, id); if (it) it.qty++; else (ch.items = ch.items || []).push({ id, qty: 1 }); }
+function kitTake(ch, id) { const it = kitHas(ch, id); if (!it) return false; if (it.qty > 1) it.qty--; else ch.items.splice(ch.items.indexOf(it), 1); return true; }
+/** Give, Drop, Pick up or Undo from a player's page: applied at once, logged, and undoable by that player. */
+function playerKit(ch, d) {
+  const say = (text, ok) => { share.flash[ch.id] = { n: (share.flash[ch.id] || { n: 0 }).n + 1, text, ok }; };
+  const undo = (S.kitUndo = S.kitUndo || {})[ch.id] = S.kitUndo[ch.id] || [];
+  const k = { op: d.op, item: String(d.item || ""), to: String(d.to || "") };
+  if (k.op === "undo") {
+    const last = undo[undo.length - 1];
+    if (!last) say("Nothing to undo.", false);
+    else {
+      const to = last.to && charById(last.to);
+      const back = last.op === "give" ? to && kitTake(to, last.item) && (kitAdd(ch, last.item), true)
+        : last.op === "drop" ? (kitAdd(ch, last.item), true) : kitTake(ch, last.item);
+      if (!back) say(`Cannot undo: ${last.op === "give" ? (to ? to.name : "they") + " no longer has" : "you no longer have"} the ${itemName(last.item)}.`, false);
+      else { undo.pop(); log(`${ch.name} undoes: ${kitText(ch, last)} (player's page).`); say(`Undone: you ${kitText(ch, last).replace(/^gives/, "give").replace(/^drops/, "drop").replace(/^picks/, "pick")}.`, true); }
+    }
+  } else if (k.op === "give" || k.op === "drop") {
+    const to = k.op === "give" ? charById(k.to) : null;
+    if (!kitHas(ch, k.item)) say(`You have no ${itemName(k.item)}.`, false);
+    else if (k.op === "give" && (!to || to === ch || to.dead)) say("Pick someone in the party to give it to.", false);
+    else {
+      kitTake(ch, k.item); if (to) kitAdd(to, k.item);
+      undo.push(k); log(`${ch.name} ${kitText(ch, k)} (player's page).`);
+      say(k.op === "give" ? `You gave the ${itemName(k.item)} to ${to.name}.` : `You dropped the ${itemName(k.item)}.`, true);
+    }
+  } else if (k.op === "pickup") {
+    if (!PICKABLE.some(i => i.id === k.item)) say("That is not on the equipment or resources lists.", false);
+    else { kitAdd(ch, k.item); undo.push(k); log(`${ch.name} ${kitText(ch, k)} (player's page).`); say(`You picked up the ${itemName(k.item)}.`, true); }
+  } else return;
+  if (undo.length > KIT_UNDO_KEPT) undo.splice(0, undo.length - KIT_UNDO_KEPT);
+  commit();
+  shareSend(false);
+}
+
 /** After a map change: send once things settle (painting fires many changes). */
 function shareQueue() { if (!share.joined) return; clearTimeout(share.queued); share.queued = setTimeout(() => shareSend(false), 250); }
 function renderShare() {
@@ -2625,7 +2765,11 @@ function renderShare() {
   $("mapShare").innerHTML = on && share.room
     ? `Players' link: <input id="shareLinkBox" readonly size="52" value="${esc(shareLink(share.room))}" onclick="this.select()">
        <button class="small" onclick="navigator.clipboard && navigator.clipboard.writeText($('shareLinkBox').value)">Copy</button>
-       <button class="small grey" onclick="shareNewLink()">New link</button> ${esc(share.status)}`
+       <button class="small grey" onclick="shareNewLink()">New link</button> ${esc(share.status)}
+       <div class="hint">That link shows the map only. Each player's own link (below) also shows their character and kit, and lets them ask for moves on their turn.</div>
+       <table id="sharePlayers">${S.party.map(ch => { const l = sharePlayerLink(ch.id); return `<tr><td>${esc(ch.name)}</td><td>${l
+         ? `<input id="shareLink-${ch.id}" readonly size="60" value="${esc(l)}" onclick="this.select()"> <button class="small" onclick="navigator.clipboard && navigator.clipboard.writeText($('shareLink-${ch.id}').value)">Copy</button> <button class="small grey" onclick="sharePlayerNewLink('${ch.id}')">New link</button>`
+         : "<span class='hint'>Connecting...</span>"}</td></tr>`; }).join("")}</table>`
     : esc(share.status || "");
 }
 function updatePlayersMap() {

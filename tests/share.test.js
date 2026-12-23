@@ -48,6 +48,22 @@ test("a player may only hear the room and say hello", () => {
   assert.deepEqual(claims(n.url).role, [`webpubsub.joinLeaveGroup.${ROOM}`, `webpubsub.sendToGroup.${ROOM}-hello`]);
 });
 
+test("player links (CR-017): the GM may send to each player's group; a player hears the room and their own group", () => {
+  const KEY = "00112233aabbccdd", group = share.playerGroup(SECRET, KEY);
+  assert.equal(group, "p" + crypto.createHash("sha256").update(SECRET + ":" + KEY).digest("hex").slice(0, 16));
+  const gm = share.negotiate({ gm: SECRET, players: [KEY] }, CS);
+  assert.deepEqual(gm.players, { [KEY]: group });
+  assert.deepEqual(claims(gm.url).role, [`webpubsub.joinLeaveGroup.${ROOM}-hello`, `webpubsub.sendToGroup.${ROOM}`, `webpubsub.sendToGroup.${group}`]);
+  const p = share.negotiate({ room: ROOM, me: group }, CS), c = claims(p.url);
+  assert.equal(p.me, group);
+  assert.deepEqual(c.role, [`webpubsub.joinLeaveGroup.${ROOM}`, `webpubsub.joinLeaveGroup.${group}`, `webpubsub.sendToGroup.${ROOM}-hello`]);
+  assert.equal(c.sub, group, "the group is the user id, so the GM tool knows who sent a message");
+  assert.equal(claims(share.negotiate({ room: ROOM }, CS).url).sub, undefined, "the shared link has no user id");
+  for (const body of [{ gm: SECRET, players: ["xyz"] }, { gm: SECRET, players: "k" }, { gm: SECRET, players: Array(13).fill(KEY) }, { room: ROOM, me: "pXYZ" }, { room: ROOM, me: ROOM }]) {
+    assert.throws(() => share.negotiate(body, CS), e => e.status === 400, JSON.stringify(body));
+  }
+});
+
 test("bad requests are refused with 400", () => {
   for (const body of [null, {}, { gm: "abc" }, { room: "nope" }, { room: ROOM.toUpperCase() }, { gm: 5 }]) {
     assert.throws(() => share.negotiate(body, CS), e => e.status === 400, JSON.stringify(body));

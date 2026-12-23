@@ -20,6 +20,35 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-017: Player page: character and kit, own map, and content from the GM
+
+- Date: 2026-12-22
+- From: content
+- Status: Accepted (parts 1 to 3)
+- Asked: a page for each player, on phone and computer, with three tabs. Ben approved the design (22 Dec 2026). Clickable mockup: https://claude.ai/artifact/F7ne8vscwZXgt1zLRFPCVc (private to Ben; everything needed is written below). Suggested order: parts 1 to 3 first, then part 4.
+  1. A link for each player. Today everyone opens the same `/players.html?room=<code>` and gets the same data, so the page cannot know whose character it shows or keep anything private. The GM tool gives each party member their own link, with Copy and New link. A player's link receives only that character's sheet, the players' map and what the GM sent to the party or to that player, and can change only that character. The shared map link keeps working.
+     On every tab the page shows the character's name, current Health and health state, Movement (after health and load), Armor and Slots used.
+  2. Character tab.
+     - Kit: each item with its slots and what it does; a slot bar with the load state (Unburdened, Loaded, Encumbered, Overloaded) and its effect.
+     - Give (to a party member), Drop and Pick up (search the equipment and resources lists), with Undo. These apply straight away, without the GM's OK, and each is logged in the GM tool ("Nara gives the Rope to Karr"). The GM can still change any kit. Slots, Movement and Armor follow at once from the engine.
+     - Skills: all 14 in their three groups, with the value and Practice toward the next point (Practice / next level). Read only: Health, skills and Practice change only in the GM tool.
+     - My notes: free text, saved with the character.
+  3. Map tab: the players' map as it is (revealed hexes, tokens, green area, "What happened"), plus:
+     - "Your turn, round N" when it is this player's turn, and the turn order. An enemy the players cannot see stays unnamed.
+     - Asking for a move takes two steps: tap a green hex, then "Ask the GM: move to E2". Only the player whose turn it is can ask. The GM's answer works as today.
+     - For an enemy on a revealed hex: its distance in hexes, and for each weapon the character carries (and Unarmed) the skill, the damage and the number to roll ("Roll 25 or under"), with the range difficulty applied (Normal, Difficult, Extreme, too far) and reach for Strike. It never shows the enemy's skills, Resistance, Armor or Health.
+  4. From GM tab: what the GM has sent, newest first, each marked Party or Only you, with a New mark and a filter (All, Party, Only me).
+     - The GM tool gets a way to send an item (title, text, optional creature picture from `art/`) to the party or to one player, and to take it back. What the Players' view (CR-007) already allows (met NPCs, visited places, discovered threads' hooks) can be offered as ready-made items, under the same limits: no secrets, GM notes, unseen threads, clocks or real causes not found.
+     - A player can share an "Only you" item with the party.
+     - Players can read it between sessions. That needs storage on the server: the game is saved only in the GM's browser today, so a page opened while the GM tool is closed has nothing to show. How to store it, and what it costs, is for the rules side and Ben to decide.
+- Why: Ben wants players to manage their own character and kit, see the map themselves in an encounter and look back at what the GM gave them. It takes that bookkeeping off the GM and keeps the numbers in one place.
+- Rules: none new. Uses Encumbrance, Health States, Range, Reach, Skill Advancement and Per Turn in core.md, and the equipment data. Kit changes in a fight are not limited by the page: core.md gives no action cost for them, so that stays the GM's call.
+- Decision: 2026-12-22, Ben: parts 1 to 3 accepted, built in GM tool v0.30. Each party member gets their own link; the server derives each player's group from the GM secret, so a page gets only its own character and can change only it. The shared map link is now view only (move requests come only from the player whose turn it is). Kit changes go through the GM tool, so they need it open. Part 4 (From GM tab, readable between sessions) is held back: it needs storage on the server, which is Ben's decision on cost; it stays here until then.
+- Touches: `engine/players.template.html` (or a new page beside it), `engine/map-view.js`, `engine/gm.template.html`, `api/` (a link for each player; storage for part 4), the saved character (notes), tests, `docs/tools.md`, the next GM tool version. Art: none needed; it uses existing drawings.
+- Decision:
+
+---
+
 ## CR-016: Combat log on the players' map, and an encounter replay
 
 - Date: 2026-12-22
