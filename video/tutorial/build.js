@@ -2,6 +2,7 @@
 //   node video/tutorial/build.js            narration + assets + MP4 (video/tutorial/build/primitive-rpg-how-to-play.mp4)
 //   node video/tutorial/build.js --stills   narration + assets + one PNG per scene (build/stills/) to check the pictures
 //   node video/tutorial/build.js --vtt      narration + assets + subtitles only (build/primitive-rpg-how-to-play.vtt and .txt)
+//   node video/tutorial/build.js --toonbee  one PNG per narration line plus its script (build/toonbee/), to voice and assemble in another editor (add --subtitles to keep the captions)
 //   node video/tutorial/build.js --assets   narration + assets only (then open player.html to watch it in a browser)
 // Narration uses Windows speech (tts.ps1); recording uses headless Edge or Chrome (MediaRecorder).
 // Options: --voice "Microsoft Zira Desktop"  --rate 0  --bitrate 2500000
@@ -68,7 +69,7 @@ async function withPage(fn) {
   const browser = [process.env.UI_BROWSER, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].filter(Boolean).find(p => fs.existsSync(p));
   if (!browser) throw new Error("No Edge or Chrome found (set UI_BROWSER)");
   const profile = path.join(OUT, `profile-${process.pid}`);
-  const proc = spawn(browser, ["--headless", "--no-first-run", "--no-default-browser-check", "--autoplay-policy=no-user-gesture-required",
+  const proc = spawn(browser, ["--headless", "--no-first-run", "--no-default-browser-check", "--disable-sync", "--autoplay-policy=no-user-gesture-required",
     "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
     "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--window-size=1300,800", pathToFileURL(path.join(DIR, "player.html")).href], { stdio: "ignore" });
   try {
@@ -76,7 +77,7 @@ async function withPage(fn) {
     for (let i = 0; i < 150 && !fs.existsSync(pf); i++) await sleep(100);
     await sleep(800);
     const port = fs.readFileSync(pf, "utf8").split("\n")[0].trim();
-    const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === "page");
+    const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === "page" && t.url.startsWith("file:"));
     const cdp = await connect(page.webSocketDebuggerUrl);
     const ev = async expr => { const r = await cdp.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text); return r.result.value; };
     for (let i = 0; i < 50 && !(await ev("typeof window.imagesReady === 'function' && window.imagesReady()")); i++) await sleep(100);
@@ -94,6 +95,31 @@ async function stills() {
       fs.writeFileSync(f, Buffer.from(url.split(",")[1], "base64"));
     }
     console.log(`Stills in ${dir}`);
+  });
+}
+
+/** One picture per narration line (the frame as that line ends) and the words to speak over it. */
+async function toonbee() {
+  const dir = path.join(OUT, "toonbee"); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  await withPage(async ev => {
+    for (let i = 0; i < 100 && !(await ev("typeof TL !== \"undefined\"")); i++) await sleep(100);
+    await ev(`window.NO_SUBTITLES = ${!args.includes("--subtitles")}`);
+    const lines = await ev(`TL.flatMap((S, si) => S.lines.map((L, li) => ({ si, li, at: (S.lines[li + 1] ? S.lines[li + 1].start : S.end) - 0.15, cap: L.cap, scene: SCENES[si].title })))`);
+    const csv = ["file,scene,narration"], md = ["# Primitive RPG - How to Play: pictures and narration", "", "One picture per narration line. Voice the words, then show the picture for as long as they take.", ""];
+    let scene = "";
+    for (const L of lines) {
+      const ln = SCENES[L.si].lines[L.li], say = (Array.isArray(ln) ? ln[0] : ln).replace(/\bd100\b/g, "D one hundred");
+      const name = `${String(L.si).padStart(2, "0")}-${String(L.li + 1).padStart(2, "0")}`;
+      fs.writeFileSync(path.join(dir, name + ".png"), Buffer.from((await ev(`still(${L.at})`)).split(",")[1], "base64"));
+      fs.writeFileSync(path.join(dir, name + ".txt"), say + "\n");
+      csv.push([name + ".png", L.scene, say].map(v => `"${v.replace(/"/g, '""')}"`).join(","));
+      if (L.scene !== scene) { md.push(`## ${L.si}. ${L.scene}`, ""); scene = L.scene; }
+      md.push(`- **${name}.png**: ${say}`);
+      if (L.li === SCENES[L.si].lines.length - 1) md.push("");
+    }
+    fs.writeFileSync(path.join(dir, "script.csv"), csv.join("\n") + "\n");
+    fs.writeFileSync(path.join(dir, "script.md"), md.join("\n"));
+    console.log(`${lines.length} pictures and narration lines in ${dir}`);
   });
 }
 
@@ -129,6 +155,7 @@ async function record() {
   narrate();
   if (args.includes("--assets")) return;
   if (args.includes("--stills")) return stills();
+  if (args.includes("--toonbee")) return toonbee();
   if (args.includes("--vtt")) return withPage(subtitles);
   await record();
 })().catch(e => { console.error(e); process.exit(1); });

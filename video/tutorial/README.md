@@ -10,11 +10,13 @@ A narrated video (about 10 minutes) that teaches the v0.4 rules to new players: 
 ```
 node video/tutorial/build.js            # narration + MP4: build/primitive-rpg-how-to-play.mp4
 node video/tutorial/build.js --stills   # one PNG per scene in build/stills, to check the pictures
+node video/tutorial/build.js --toonbee  # one PNG per narration line, its words in a .txt, and script.md/script.csv in build/toonbee
 node video/tutorial/build.js --assets   # narration only; then open player.html to watch it in a browser
 ```
 
 Options: `--voice "Microsoft Zira Desktop"`, `--rate 0` (-10 to 10), `--bitrate 2500000`.
 Needs Windows (for the speech) and Edge or Chrome. Recording runs in real time.
+For another video editor with its own voices (such as Toonbee): `--toonbee` makes clean pictures without captions (add `--subtitles` to keep them). Each picture is the frame as its line ends; voice its .txt and hold the picture for as long as the line takes.
 Narration clips are cached by text, so only changed lines are spoken again.
 
 When the rules change, update the numbers and wording in `scenes.js` to match `rules/rpg v0.4 core.md` and the training adventure, then rebuild.

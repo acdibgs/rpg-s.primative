@@ -168,7 +168,7 @@ function renderAt(t) {
   g.save(); g.clearRect(0, 0, W, H); background();
   SCENES[si].draw(st);
   const L = S.lines[i];
-  subtitle(t >= L.start ? L.cap : "", clamp((t - L.start) / 0.2) * clamp((S.end - t) / 0.3));
+  if (!window.NO_SUBTITLES) subtitle(t >= L.start ? L.cap : "", clamp((t - L.start) / 0.2) * clamp((S.end - t) / 0.3));
   const fade = Math.min(clamp(lt / FADE), clamp((S.end - t) / FADE));
   if (fade < 1) { g.fillStyle = `rgba(0,0,0,${1 - fade})`; g.fillRect(0, 0, W, H); }
   g.restore();
