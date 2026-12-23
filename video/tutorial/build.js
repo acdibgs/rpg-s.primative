@@ -108,7 +108,7 @@ async function toonbee() {
   await withPage(async ev => {
     for (let i = 0; i < 100 && !(await ev("typeof TL !== \"undefined\"")); i++) await sleep(100);
     await ev(`window.NO_SUBTITLES = ${!args.includes("--subtitles")}`);
-    const lines = await ev(`TL.flatMap((S, si) => S.lines.map((L, li) => ({ si, li, at: (S.lines[li + 1] ? S.lines[li + 1].start : S.end) - 0.15, cap: L.cap, scene: SCENES[si].title })))`);
+    const lines = await ev(`TL.flatMap((S, si) => S.lines.map((L, li) => ({ si, li, at: (S.lines[li + 1] ? S.lines[li + 1].start - 0.15 : S.end - 0.6), cap: L.cap, scene: SCENES[si].title })))`);
     const csv = ["file,scene,narration"], md = ["# Primitive RPG - How to Play: pictures and narration", "", "One picture per narration line. Voice the words, then show the picture for as long as they take.", ""];
     let scene = "";
     for (const L of lines) {
