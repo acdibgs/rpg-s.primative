@@ -20,6 +20,50 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-020: Adventure folders, endings that change threads, ready-made battle maps, a shared "How to Play"
+
+- Date: 2026-12-26
+- From: content
+- Status: Open
+- Asked: four format changes, found by drafting a second adventure, "Lamed Cattle at the Ford" (id `lamed_cattle`). It plays out The Crossing's `ford_wolves` thread. They can land one at a time; part 1 first.
+  1. Adventure folders. An adventure is a folder named by its id: `app/data/adventures/<id>/adventure.yaml` (today's schema), with optional `encounters.yaml` (its own fights, today's encounter schema, a list under `encounters:`), `handout.md` (part 4) and `maps/<map id>.yaml` (part 3). `npm run check` and the GM tool build read the folders; the folder name must equal the adventure id; encounter ids stay unique across all files. Today both skip a folder without an error, so please also fail on a folder with no `adventure.yaml`. The Lost Hunter moves to `lost_hunter/adventure.yaml`, and its wolf fight moves out of `sample_encounters.yaml` into its folder. Drawings made for one adventure go in `art/adventures/<id>/` (each still its own art CR); creature art stays shared.
+  2. Endings that change threads. An optional `effects` field on the adventure, keyed like `conclusion`:
+
+     ```yaml
+     effects:
+       success: [{ thread: ford_wolves, status: resolved }]
+       partial: [{ thread: ford_wolves, status: engaged }]
+       failure: [{ thread: ford_wolves, status: engaged, clock: 1 }, { thread: penance, clock: 1 }]
+     ```
+
+     `clock` is steps to add (never past the clock's max). Every key must also be in `conclusion`, and every thread must exist in each campaign whose thread runs the adventure. The GM tool shows the effects next to each End button and applies them when the GM presses it, logging each one. Today every ending sets the thread to resolved, even a failure; an ending with no `effects` keeps doing that, so The Lost Hunter does not change.
+  3. Ready-made battle maps. A map file for the Combat tab's encounter map, and a "Load map" button on a scene that names one (new optional scene field `map: ford`). Suggested format, with hexes named as on the tool's map and terrain names the tool already uses; hexes not listed are normal:
+
+     ```yaml
+     id: ford
+     title: Stone Ford at night
+     cols: 12
+     rows: 10
+     terrain:
+       difficult: [A1, B1, C1]
+       shallow: [I5, J5, K5]
+       deep: [J1, K1]
+     features:
+     - { at: [E3], text: Upper fire }
+     start:
+       party: [E5, F5, E6, F6]
+       lamed_cattle_night: [B3, B7]
+     ```
+
+     `start` gives places for the party and, by encounter id, for the enemies. `features` are labels only (a fire, cattle), with no rules effect; leave them out of the first version if they cost much. The check: hexes are inside the map, no hex has two terrains, no two starts share a hex.
+  4. One shared "How to Play". Move the rules part of The Lost Hunter's handout ("How to Play" and "Fights, Injury and Healing", with the weapon and kit notes) to one shared page that every adventure uses. An adventure's `handout.md` then holds only its own situation, goal, people and characters. The site page and printout of an adventure show its handout and the shared page together, so The Lost Hunter's players still get everything in one place. Where the shared text lives is the rules side's choice.
+- Why: Ben wants to add adventures, and ignored or half-solved side quests should come back into the story. A campaign thread can already run an adventure, but a second one would put its fights in the sample file, repeat the rules in its handout, and have its thread closed even when the party fails.
+- Rules: none new. Part 4 moves rules text without changing it.
+- Touches: `app/schemas/adventures/` (`effects`, `map`, a map schema), `app/data/adventures/`, `app/data/encounters/sample_encounters.yaml`, `scripts/check-data.js`, `scripts/world-check.js`, `scripts/build-gm.js`, `scripts/build-rules.js`, `engine/gm.template.html`, `rules/rpg v0.4 training adventure.md`, `book/book.yaml` (its Lost Hunter chapter), tests, docs, the next GM tool version.
+- Not asked: the adventure itself. Its draft is outside the repo and Ben has not approved the story yet; content adds it once part 1 is in and he has. The draft's adventure and encounter files pass today's schemas and the campaign cross-check.
+
+---
+
 ## CR-019: RPG-Simple logo: subtitle order, and "Simple" upright
 
 - Date: 2026-12-26

@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-26 | C | proposals.md | CR-020 in proposals.md (adventure folders, endings that change threads, battle maps, shared How to Play) | |
 | 2026-12-26 | U | src/rules.html, src/lost-hunter.html, src/bestiary.html | Rebuilt with build:rules and build:bestiary for the new RPG-Simple logo on the covers (Ben approved, this once) | CR-019 |
 | 2026-12-26 | U | art/logos/rpg-simple.svg, art/logos/rpg-simple-light.svg | Rebuilt: subtitle is "SKILLS · ONE ROLL · NOTHING ELSE", "Simple" upright | CR-019 |
 | 2026-12-26 | U | scripts/art/make-logos.js | RPG-Simple logo: new subtitle order, "Simple" no longer italic | CR-019 |
