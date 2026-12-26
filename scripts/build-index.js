@@ -74,9 +74,20 @@ function render(files) {
     `  <h2>The rules</h2>\n` +
     `  <p>The core rules and the companion rules on one page, with contents. Generated from the rules; print it or save it as a PDF.</p>\n` +
     `</a>`,
+    `<a class="card" href="how-to-play.html">\n` +
+    `  <h2>How to Play</h2>\n` +
+    `  <p>What a player needs at the table: rolling, the weapons and kits, fights, injury and healing. Hand it out with any adventure's players' handout.</p>\n` +
+    `</a>`,
     `<a class="card" href="lost-hunter.html">\n` +
     `  <h2>Sample adventure: The Lost Hunter</h2>\n` +
-    `  <p>A first evening for 2 to 4 new players: the players' handout, the GM quick reference and the full adventure.</p>\n` +
+    `  <p>A first evening for 2 to 4 new players: the players' handout and How to Play, the GM quick reference and the full adventure.</p>\n` +
+    `</a>`
+  );
+  // One card for each other adventure with a players' handout (adventure-<id>.html, made by build-rules.js).
+  for (const p of require("./build-rules").allPages().filter(p => p.adventure)) cards.push(
+    `<a class="card" href="${p.out}">\n` +
+    `  <h2>Adventure: ${esc(p.h1)}</h2>\n` +
+    `  <p>The players' handout and How to Play${p.cover.sub ? ". " + esc(p.cover.sub) : "."}</p>\n` +
     `</a>`
   );
   cards.push(

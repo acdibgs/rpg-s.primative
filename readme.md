@@ -90,7 +90,8 @@ primitive-rpg/
 │  └─ adventures/          (one folder per adventure, CR-020)
 │     └─ lost_hunter/
 │        ├─ adventure.yaml
-│        └─ encounters.yaml
+│        ├─ encounters.yaml
+│        └─ handout.md      (the players' handout; page src/lost-hunter.html)
 │
 ├─ engine/
 │  ├─ resolver/

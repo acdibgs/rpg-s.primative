@@ -17,7 +17,8 @@ Never edit a generated file by hand: edit its source and run its build. `npm run
 
 | You changed | Run | It rebuilds |
 |---|---|---|
-| A rules file (`rules/*.md`) | `npm run build:rules` | `src/rules.html`, `src/lost-hunter.html` |
+| A rules file (`rules/*.md`) | `npm run build:rules` | `src/rules.html`, `src/how-to-play.html`, `src/lost-hunter.html`, `src/adventure-<id>.html` |
+| A players' handout (`app/data/adventures/<id>/handout.md`) | `npm run build:rules`; for a new handout also `npm run build:index` | `src/lost-hunter.html` (The Lost Hunter) or `src/adventure-<id>.html`, and its card on the home page |
 | A creature (`app/data/creatures/*.yaml`) | `npm run build:bestiary` | The bestiary cards in `rules/rpg v0.4 beastiary.md`, `src/bestiary.html`, `src/art/creatures/`, and the rules pages |
 | A drawing, background or logo (`scripts/art/`) | `npm run build:art`, then `npm run build:bestiary` | `art/creatures/`, `art/backgrounds/`, `art/logos/`; then the site's copies and pages |
 | The GM tool (`engine/gm.template.html`, `engine/engine.js`, `engine/map-view.js`, `engine/players.template.html`) or data it inlines | `npm run build:gm -- N.NN` (a new version number) | `src/tools/gmvN.NN.html`, `src/players.html`, `src/index.html`; the old version moves to `src/tools/archive/` |
@@ -45,8 +46,10 @@ Azure Static Web Apps deploys the `src` folder on every push to main: https://rp
 | Page | Made by | From |
 |---|---|---|
 | `src/index.html` (home page) | `npm run build:index` (build:gm and build:sim run it too) | `scripts/build-index.js`; links the newest tools in `src/tools/` |
-| `src/rules.html` | `npm run build:rules` | Every rules file except the training adventure; the creature cards become a link to the bestiary |
-| `src/lost-hunter.html` | `npm run build:rules` | `rules/rpg v0.4 training adventure.md` |
+| `src/rules.html` | `npm run build:rules` | Every rules file except How to Play and the training adventure; the creature cards become a link to the bestiary |
+| `src/how-to-play.html` | `npm run build:rules` | `rules/rpg v0.4 how to play.md` (the players' rules, shared by every adventure) |
+| `src/lost-hunter.html` | `npm run build:rules` | `app/data/adventures/lost_hunter/handout.md`, then How to Play, then `rules/rpg v0.4 training adventure.md` |
+| `src/adventure-<id>.html` | `npm run build:rules` | One for each other adventure with a `handout.md`: the handout, then How to Play. A page whose adventure or handout is gone is removed by the build (and fails the check until then) |
 | `src/bestiary.html` | `npm run build:bestiary` | `app/data/creatures/` and `art/creatures/` |
 | `src/tools/gmv*.html`, `src/tools/sim4v*.html` | `npm run build:gm -- N.NN`, `npm run build:sim -- N.NN` | The templates in `engine/` with the engine and data inlined; one self-contained file each |
 | `src/players.html` | `npm run build:players` or build:gm | `engine/players.template.html` |

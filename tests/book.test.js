@@ -12,10 +12,21 @@ const content = B.bookContent(cfg, (id, alt, kind) => `<img class="art-${kind}" 
 test("book.yaml names real rules files and creatures with art", () => {
   const keys = new Set(R.rulesFiles().map(f => f.key));
   for (const ch of cfg.chapters) {
-    assert.ok(keys.has(ch.file), `no rules file ${ch.file}`);
+    for (const key of B.chapterParts(ch)) {
+      const h = R.HANDOUT.exec(key);
+      assert.ok(h ? require("fs").existsSync(R.handoutPart(h[1]).path) : keys.has(key), `no rules file or handout ${key}`);
+    }
     if (ch.art) assert.ok(require("fs").existsSync(`art/creatures/${ch.art}.svg`), `no art for ${ch.art}`);
   }
   for (const k of ["paperback", "ereader"]) for (const p of ["width", "height", "top", "bottom", "inside", "outside", "font"]) assert.strictEqual(typeof cfg.formats[k][p], "number", `${k}.${p}`);
+});
+
+test("book: How to Play first, The Lost Hunter with its handout, every rules file in a chapter", () => {
+  assert.strictEqual(content.chapters[0].title, "How to Play");
+  const lh = content.chapters.find(c => c.title === "The Lost Hunter");
+  assert.ok(lh.html.indexOf("The Situation") < lh.html.indexOf("GM Quick Reference"), "the handout comes before the GM part");
+  const listed = new Set(cfg.chapters.flatMap(B.chapterParts));
+  assert.deepStrictEqual(R.rulesFiles().filter(f => !listed.has(f.key)).map(f => f.file), []);
 });
 
 test("every chapter is in the book, with its sections and no site links", () => {

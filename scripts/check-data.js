@@ -458,12 +458,12 @@ console.log("Art");
   console.log(`  ${svgs.length} creature SVGs, ${Object.keys(BACKGROUNDS).length} backgrounds, ${Object.keys(logos()).length} logos checked`);
 }
 
-// src/rules.html and src/lost-hunter.html are generated from the rules markdown.
+// src/rules.html, how-to-play.html, lost-hunter.html and adventure-<id>.html are generated from the rules markdown and the adventure handouts.
 {
   const R = require("./build-rules");
   const bad = R.stale();
-  for (const f of bad) fail(`src/${f} is out of date with rules/: run npm run build:rules`);
-  if (!bad.length) console.log(`  rules pages: ${R.PAGES.map(p => p.out).join(", ")} up to date`);
+  for (const f of bad) fail(`src/${f} is out of date with rules/ or an adventure handout (or left over): run npm run build:rules`);
+  if (!bad.length) console.log(`  rules pages: ${R.allPages().map(p => p.out).join(", ")} up to date`);
 }
 
 // Bestiary cards and src/bestiary.html are generated from the creature data.

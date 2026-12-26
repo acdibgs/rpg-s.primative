@@ -32,6 +32,8 @@ const BESTIARY_CARDS = /^# Bestiary\s*\n[\s\S]*?<!-- BESTIARY END -->[^\n]*\n?/m
 const CARDS_MARK = "BOOKCREATURECARDS";
 const MAX_PAGES = 15; // index: at most this many page references a term (its main ones first, then the most mentions)
 
+/** A chapter's parts: its file as a list (book.yaml gives one key or a list). */
+function chapterParts(ch) { return Array.isArray(ch.file) ? ch.file : [ch.file]; }
 function loadConfig(file = path.join(bookDir, "book.yaml")) { return yaml.load(fs.readFileSync(file, "utf8")); }
 
 /** A creature's art (three panels), or only its cave-painting panel (L2). */
@@ -159,12 +161,18 @@ function bookContent(cfg = loadConfig(), img = (id, alt, kind) => `<img class="a
   const matcher = termMatcher(indexTerms(cfg, b));
   const ids = new Set(), refs = [];
   const chapters = cfg.chapters.map((ch, k) => {
-    const f = files.find(x => x.key === ch.file);
-    if (!f) throw new Error(`book.yaml: no rules file "${ch.file}"`);
-    let md = dropSections(fs.readFileSync(path.join(root, "rules", f.file), "utf8"), ch.drop);
+    // file: one rules file key, or a list of parts, each a rules file key or handout:<adventure id>.
+    const parts = chapterParts(ch).map(key => {
+      const h = R.HANDOUT.exec(key);
+      const p = h ? R.handoutPart(h[1]) : files.find(x => x.key === key);
+      if (!p || (h && !fs.existsSync(p.path))) throw new Error(`book.yaml: no ${h ? "handout" : "rules file"} "${key}"`);
+      return h ? p : { ...p, src: "rules/" + p.file, path: path.join(root, "rules", p.file) };
+    });
+    const f = { file: parts.map(p => p.src).join(", ") };
+    let md = dropSections(parts.map(p => fs.readFileSync(p.path, "utf8").replace(/\s*$/, "\n")).join("\n"), ch.drop);
     md = md.replace(BESTIARY_CARDS, `# Bestiary\n\nEvery creature, by Threat Level (TL). Native creatures live in the Alps; exotic ones are Ice Age legends or brought in from outside.\n\n${CARDS_MARK}\n`);
     const n = k + 1, id = `ch${n}`;
-    const r = R.renderFile(md, slug(ch.file), ids);
+    const r = R.renderFile(md, slug(Array.isArray(ch.file) ? ch.title : ch.file), ids);
     let html = r.html;
     // One top heading: it is the chapter title, so it goes and the others move up a level.
     if (r.heads.filter(h => h.level === 1).length === 1) {
@@ -598,7 +606,7 @@ async function main() {
   const kinds = only ? [only] : ["paperback", "ereader", "epub"];
   if (kinds.some(k => !["paperback", "ereader", "epub"].includes(k))) throw new Error("--only takes paperback, ereader or epub");
   const cfg = loadConfig();
-  const unlisted = R.rulesFiles().filter(f => !cfg.chapters.some(c => c.file === f.key));
+  const unlisted = R.rulesFiles().filter(f => !cfg.chapters.some(c => chapterParts(c).includes(f.key)));
   if (unlisted.length) console.log(`Note: not in the book (add to book/book.yaml to include): ${unlisted.map(f => f.file).join(", ")}`);
   fs.mkdirSync(outDir, { recursive: true });
   const { session } = require("../video/tutorial/shots");
@@ -615,6 +623,6 @@ async function main() {
   }
 }
 
-module.exports = { splitPre, loadConfig, bookContent, indexTerms, termMatcher, markIndex, indexEntries, dropSections, printHtml, pageTargets, xhtml, zip, unzip, creatureCards };
+module.exports = { splitPre, chapterParts, loadConfig, bookContent, indexTerms, termMatcher, markIndex, indexEntries, dropSections, printHtml, pageTargets, xhtml, zip, unzip, creatureCards };
 
 if (require.main === module) main().catch(e => { console.error(e.message || e); process.exit(1); });

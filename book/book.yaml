@@ -20,10 +20,12 @@ formats:
 
 # The chapters in order: a rules file key (its name without "rpg v0.4 " and ".md"), the chapter title, and the
 # creature whose cave painting opens the chapter (art/creatures/<id>.svg). drop: top-level headings the book
-# leaves out (the core rules' own contents list: the book has its own).
+# leaves out (the core rules' own contents list: the book has its own). file can also be a list of parts, each
+# a rules file key or handout:<adventure id> (app/data/adventures/<id>/handout.md), printed one after another.
 chapters:
+  - { file: how to play, title: How to Play, art: ibex }
   - { file: core, title: Core Rules, art: aurochs, drop: [Table of Contents] }
-  - { file: equipment, title: Equipment, art: ibex }
+  - { file: equipment, title: Equipment, art: boar }
   - { file: crafting, title: Crafting, art: red_deer }
   - { file: encounters, title: Encounters, art: wolf }
   - { file: adventuring, title: Adventuring, art: chamois }
@@ -31,7 +33,7 @@ chapters:
   - { file: beastiary, title: Creatures, art: cave_bear }
   - { file: threat level, title: Threat Level, art: cave_lion }
   - { file: alpine world, title: The Alpine World, art: mammoth }
-  - { file: training adventure, title: The Lost Hunter, art: lynx }
+  - { file: [handout:lost_hunter, training adventure], title: The Lost Hunter, art: lynx }
 
 # The index lists the names in the game data (skills, traits, behaviors, equipment, resources, creatures) and
 # these terms. Each is matched as written (capital letters count), plural too.

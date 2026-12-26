@@ -1,7 +1,12 @@
 // Build the site's reading pages from rules/*.md, one HTML file each (PAGES below):
 //   src/rules.html        the rules: core first, then the companions (the creature cards are left out:
 //                         they are src/bestiary.html, made by build-bestiary.js; the Creature Framework stays)
-//   src/lost-hunter.html  the sample adventure, The Lost Hunter (rules/rpg v0.4 training adventure.md)
+//   src/lost-hunter.html  the sample adventure, The Lost Hunter: its players' handout
+//                         (app/data/adventures/lost_hunter/handout.md), How to Play, then the adventure
+//                         (rules/rpg v0.4 training adventure.md)
+//   src/how-to-play.html  How to Play on its own (rules/rpg v0.4 how to play.md), shared by every adventure
+//   src/adventure-<id>.html  one for each other adventure with a handout.md: the handout, then How to Play
+//                         (CR-020 part 4; made from the adventure folders, so a new handout needs no code)
 //   npm run build:rules
 // The rules markdown stays the source of truth; these pages are generated from it (never edit them by hand).
 // A rules file that no page names goes on the rules page. npm run check fails if a page is out of date;
@@ -11,29 +16,67 @@
 const fs = require("fs");
 const path = require("path");
 const { coverCss, coverHtml } = require("./cover");
+const { loadAdventures } = require("./adventures");
 
 const root = path.join(__dirname, "..");
 const rulesDir = path.join(root, "rules");
-const ORDER = ["core", "equipment", "crafting", "encounters", "adventuring", "npcs", "beastiary", "threat level", "alpine world", "training adventure"];
-// files: rules file keys; null = every rules file no other page names.
+const dataDir = path.join(root, "app", "data");
+const ORDER = ["core", "how to play", "equipment", "crafting", "encounters", "adventuring", "npcs", "beastiary", "threat level", "alpine world", "training adventure"];
+// files: rules file keys, or "handout:<adventure id>" for app/data/adventures/<id>/handout.md;
+// null = every rules file no other page names. The adventure pages are added by allPages().
 const PAGES = [
   { out: "rules.html", files: null, title: "Primitive RPG: the rules", h1: "The rules",
     cover: { kicker: "Rules", title: "The Rules", sub: "The core rules and the companion rules: everything you need to play, in one place.", creatures: ["aurochs", "horse", "ibex", "red_deer"] },
-    lead: "The core rules first, then the companion rules, with contents. Generated from the rules markdown, so it always matches it. The creatures are on their own page, the <a href=\"bestiary.html\">bestiary</a>, and the sample adventure on <a href=\"lost-hunter.html\">The Lost Hunter</a>. Print it or save it as a PDF from your browser." },
-  { out: "lost-hunter.html", files: ["training adventure"], title: "Primitive RPG: The Lost Hunter (sample adventure)", h1: "The Lost Hunter",
+    lead: "The core rules first, then the companion rules, with contents. Generated from the rules markdown, so it always matches it. The creatures are on their own page, the <a href=\"bestiary.html\">bestiary</a>, the players' summary on <a href=\"how-to-play.html\">How to Play</a>, and the sample adventure on <a href=\"lost-hunter.html\">The Lost Hunter</a>. Print it or save it as a PDF from your browser." },
+  { out: "how-to-play.html", files: ["how to play"], title: "Primitive RPG: How to Play", h1: "How to Play",
+    cover: { kicker: "For players", title: "How to Play", sub: "Rolling, weapons and kits, fights, injury and healing: what a player needs at the table.", creatures: ["ibex", "wolf", "chamois"] },
+    lead: "The rules a player needs at the table, shared by every adventure: hand it out with an adventure's players' handout. Generated from the rules markdown. The full rules are on <a href=\"rules.html\">the rules</a> page." },
+  { out: "lost-hunter.html", files: ["handout:lost_hunter", "how to play", "training adventure"], title: "Primitive RPG: The Lost Hunter (sample adventure)", h1: "The Lost Hunter",
     cover: { kicker: "Sample adventure", title: "The Lost Hunter", sub: "A first evening for 2 to 4 new players. A young hunter is missing near the river: find him before dark.", creatures: ["chamois", "wolf", "red_deer"] },
-    lead: "The sample adventure: a first evening for 2 to 4 new players. The players' handout, the GM quick reference and the full adventure. Generated from the rules markdown. The <a href=\"rules.html\">rules</a> and the <a href=\"bestiary.html\">bestiary</a> have their own pages." }
+    lead: "The sample adventure: a first evening for 2 to 4 new players. The players' handout and How to Play, then the GM quick reference and the full adventure. Generated from the rules markdown and the adventure's handout. The <a href=\"rules.html\">rules</a> and the <a href=\"bestiary.html\">bestiary</a> have their own pages." }
 ];
 const outFile = path.join(root, "src", PAGES[0].out);
 const BESTIARY_CARDS = /^# Bestiary\s*\n[\s\S]*?<!-- BESTIARY END -->[^\n]*\n?/m;
 
-/** The rules files of a page. */
-function pageFiles(page, dir = rulesDir) {
-  const all = rulesFiles(dir), named = new Set(PAGES.flatMap(p => p.files || []));
-  return page.files ? page.files.map(k => all.find(f => f.key === k)).filter(Boolean) : all.filter(f => !named.has(f.key));
+const HANDOUT = /^handout:([a-z0-9_]+)$/;
+/** A handout as a page part: { key, file, src, path }. */
+function handoutPart(id, data = dataDir) {
+  const src = `app/data/adventures/${id}/handout.md`;
+  return { key: "handout " + id, file: "handout.md", src, path: path.join(data, "adventures", id, "handout.md") };
+}
+/** The parts of a page: [{ key, file, src, path }], rules files and handouts (a missing handout is left out). */
+function pageFiles(page, dir = rulesDir, data = dataDir) {
+  const all = rulesFiles(dir).map(f => ({ ...f, src: "rules/" + f.file, path: path.join(dir, f.file) }));
+  const named = new Set(PAGES.flatMap(p => p.files || []));
+  if (!page.files) return all.filter(f => !named.has(f.key));
+  return page.files.map(k => {
+    const h = HANDOUT.exec(k);
+    if (h) { const p = handoutPart(h[1], data); return fs.existsSync(p.path) ? p : null; }
+    return all.find(f => f.key === k);
+  }).filter(Boolean);
+}
+/** Creature ids in an adventure's fights that have art, for its cover (at most 4). */
+function adventureCreatures(adv, encounters) {
+  const ids = new Set(), byId = new Map(encounters.map(e => [e.id, e]));
+  const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) { if (k === "creature" && typeof v === "string") ids.add(v); else walk(v); } };
+  for (const s of adv.scenes || []) for (const e of s.encounterIds || []) walk(byId.get(e));
+  return [...ids].filter(id => fs.existsSync(path.join(root, "art", "creatures", id + ".svg"))).slice(0, 4);
+}
+/** Every page: PAGES, then adventure-<id>.html for each adventure with a handout.md that no page in PAGES names. */
+function allPages(data = dataDir) {
+  const named = new Set(PAGES.flatMap(p => p.files || []));
+  const { adventures, encounters } = loadAdventures(data);
+  const extra = adventures.filter(a => a && a.id && !named.has("handout:" + a.id) && fs.existsSync(handoutPart(a.id, data).path)).map(a => {
+    const creatures = adventureCreatures(a, encounters);
+    return { out: `adventure-${a.id.replace(/_/g, "-")}.html`, files: ["handout:" + a.id, "how to play"], adventure: a.id,
+      title: `Primitive RPG: ${a.title} (players' handout)`, h1: a.title,
+      cover: { kicker: "Adventure", title: a.title, sub: a.hook || "", creatures: creatures.length ? creatures : ["red_deer"] },
+      lead: `The players' handout for ${esc(a.title)}${a.players ? `, for ${esc(String(a.players))} players` : ""}, then How to Play. The GM runs the adventure in the GM tool. Generated from the adventure's handout and the rules markdown. The <a href="rules.html">rules</a> and the <a href="bestiary.html">bestiary</a> have their own pages.` };
+  });
+  return [...PAGES, ...extra];
 }
 /** The rules version from the file names ("rpg v0.4 core.md" gives 0.4). */
-function version(docs) { const m = (docs[0] && docs[0].file.match(/^rpg v([\d.]+) /)) || ["", "0.4"]; return m[1]; }
+function version(docs) { for (const d of docs) { const m = d.file.match(/^rpg v([\d.]+) /); if (m) return m[1]; } return "0.4"; }
 /** A file's markdown as a page shows it: the generated creature cards become a link to the bestiary page. */
 function pageMarkdown(md) {
   return md.replace(BESTIARY_CARDS, "# Bestiary\n\nEvery creature's card, with its art, is on the [bestiary page](bestiary.html), generated from the creature data.\n");
@@ -142,9 +185,9 @@ function render(docs, page = PAGES[0]) {
     const subs = p.heads.filter(x => x.level === 2);
     return `<li><a href="#${p.id}">${esc(p.title || p.key)}</a>${subs.length ? `<details><summary>${subs.length} sections</summary><ul>${subs.map(x => `<li><a href="#${x.id}">${esc(x.text)}</a></li>`).join("")}</ul></details>` : ""}</li>`;
   }).join("\n");
-  const body = parts.map(p => `<section class="file" id="${p.id}">\n<p class="src">rules/${esc(p.file)}</p>\n${p.html}\n<p class="top"><a href="#top">Back to the contents</a></p>\n</section>`).join("\n\n");
+  const body = parts.map(p => `<section class="file" id="${p.id}">\n<p class="src">${esc(p.src)}</p>\n${p.html}\n<p class="top"><a href="#top">Back to the contents</a></p>\n</section>`).join("\n\n");
   return `<!DOCTYPE html>
-<!-- Generated by scripts/build-rules.js (npm run build:rules) from rules/${parts.length === 1 ? esc(parts[0].file) : "*.md"}. Do not edit by hand: edit the rules markdown. -->
+<!-- Generated by scripts/build-rules.js (npm run build:rules) from ${page.files ? parts.map(p => esc(p.src)).join(", ") : "rules/*.md"}. Do not edit by hand: edit the rules markdown or the handout. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -188,34 +231,42 @@ ${toc}
 
 ${body}
 
-<footer>Generated from ${parts.length === 1 ? "rules/" + esc(parts[0].file) : "rules/*.md"} by scripts/build-rules.js.</footer>
+<footer>Generated from ${page.files ? parts.map(p => esc(p.src)).join(", ") : "rules/*.md"} by scripts/build-rules.js.</footer>
 </body>
 </html>
 `;
 }
 
-/** A page's rules files with their text (default the rules page). */
+/** A page's parts with their text (default the rules page). */
 function loadDocs(page = PAGES[0], dir = rulesDir) {
-  return pageFiles(page, dir).map(f => ({ ...f, md: fs.readFileSync(path.join(dir, f.file), "utf8") }));
+  return pageFiles(page, dir).map(f => ({ ...f, md: fs.readFileSync(f.path, "utf8") }));
 }
 
 /** Every page: [{ page, out, html }]. */
 function renderAll(dir = rulesDir) {
-  return PAGES.map(page => ({ page, out: path.join(root, "src", page.out), html: render(loadDocs(page, dir), page) }));
+  return allPages().map(page => ({ page, out: path.join(root, "src", page.out), html: render(loadDocs(page, dir), page) }));
 }
 
-/** Page files that are missing or out of date (paths relative to src/). */
+/** Adventure pages in src/ that no adventure makes any more (its folder or handout was removed). */
+function orphans(all = renderAll()) {
+  const made = new Set(all.map(p => p.page.out));
+  return fs.readdirSync(path.join(root, "src")).filter(f => /^adventure-.*\.html$/.test(f) && !made.has(f));
+}
+
+/** Page files that are missing, out of date or left over (paths relative to src/). */
 function stale() {
-  return renderAll().filter(p => !fs.existsSync(p.out) || fs.readFileSync(p.out, "utf8") !== p.html).map(p => p.page.out);
+  const all = renderAll();
+  return [...all.filter(p => !fs.existsSync(p.out) || fs.readFileSync(p.out, "utf8") !== p.html).map(p => p.page.out), ...orphans(all)];
 }
 
 function build() {
   const all = renderAll();
+  for (const f of orphans(all)) fs.unlinkSync(path.join(root, "src", f));
   for (const p of all) fs.writeFileSync(p.out, p.html);
   return all.map(p => ({ out: p.out, bytes: p.html.length }));
 }
 
-module.exports = { ORDER, PAGES, rulesFiles, pageFiles, pageMarkdown, inline, renderFile, render, renderAll, loadDocs, stale, build, outFile };
+module.exports = { ORDER, PAGES, HANDOUT, handoutPart, allPages, adventureCreatures, rulesFiles, pageFiles, pageMarkdown, inline, renderFile, render, renderAll, loadDocs, stale, build, outFile };
 
 if (require.main === module) {
   for (const { out, bytes } of build()) console.log(`Wrote ${path.relative(root, out)} (${Math.round(bytes / 1024)} KB)`);
