@@ -68,11 +68,15 @@ function render(files) {
     for (const r of rest) older.push(`<li><a href="tools/${r.f}">${t.name} v${r.v.text}</a></li>`);
   }
 
-  // Not versioned: the rules page (scripts/build-rules.js) and the bestiary page (scripts/build-bestiary.js).
+  // Not versioned: the rules and sample adventure pages (scripts/build-rules.js) and the bestiary page (scripts/build-bestiary.js).
   cards.push(
     `<a class="card" href="rules.html">\n` +
     `  <h2>The rules</h2>\n` +
-    `  <p>Every rules file on one page, the core rules first, with contents. Generated from the rules; print it or save it as a PDF.</p>\n` +
+    `  <p>The core rules and the companion rules on one page, with contents. Generated from the rules; print it or save it as a PDF.</p>\n` +
+    `</a>`,
+    `<a class="card" href="lost-hunter.html">\n` +
+    `  <h2>Sample adventure: The Lost Hunter</h2>\n` +
+    `  <p>A first evening for 2 to 4 new players: the players' handout, the GM quick reference and the full adventure.</p>\n` +
     `</a>`
   );
   cards.push(

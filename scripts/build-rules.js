@@ -1,9 +1,11 @@
-// Build src/rules.html: every rules file in rules/ on one page, for reading and printing.
+// Build the site's reading pages from rules/*.md, one HTML file each (PAGES below):
+//   src/rules.html        the rules: core first, then the companions (the creature cards are left out:
+//                         they are src/bestiary.html, made by build-bestiary.js; the Creature Framework stays)
+//   src/lost-hunter.html  the sample adventure, The Lost Hunter (rules/rpg v0.4 training adventure.md)
 //   npm run build:rules
-// The rules markdown stays the source of truth; this page is generated from it (never edit it by hand).
-// Order: the core rules first, then the companions as the core rules list them, then any other
-// rules file by name. npm run check fails if the page is out of date; build:bestiary rebuilds it too,
-// since the bestiary cards live in the rules. The converter handles the markdown the rules use:
+// The rules markdown stays the source of truth; these pages are generated from it (never edit them by hand).
+// A rules file that no page names goes on the rules page. npm run check fails if a page is out of date;
+// build:bestiary rebuilds them too. The converter handles the markdown the rules use:
 // headings, paragraphs, lists, tables, code blocks, bold, italic, links, backslash escapes and comments.
 "use strict";
 const fs = require("fs");
@@ -11,8 +13,26 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 const rulesDir = path.join(root, "rules");
-const outFile = path.join(root, "src/rules.html");
 const ORDER = ["core", "equipment", "crafting", "encounters", "adventuring", "npcs", "beastiary", "threat level", "alpine world", "training adventure"];
+// files: rules file keys; null = every rules file no other page names.
+const PAGES = [
+  { out: "rules.html", files: null, title: "Primitive RPG: the rules", h1: "The rules",
+    lead: "The core rules first, then the companion rules, with contents. Generated from the rules markdown, so it always matches it. The creatures are on their own page, the <a href=\"bestiary.html\">bestiary</a>, and the sample adventure on <a href=\"lost-hunter.html\">The Lost Hunter</a>. Print it or save it as a PDF from your browser." },
+  { out: "lost-hunter.html", files: ["training adventure"], title: "Primitive RPG: The Lost Hunter (sample adventure)", h1: "The Lost Hunter",
+    lead: "The sample adventure: a first evening for 2 to 4 new players. The players' handout, the GM quick reference and the full adventure. Generated from the rules markdown. The <a href=\"rules.html\">rules</a> and the <a href=\"bestiary.html\">bestiary</a> have their own pages." }
+];
+const outFile = path.join(root, "src", PAGES[0].out);
+const BESTIARY_CARDS = /^# Bestiary\s*\n[\s\S]*?<!-- BESTIARY END -->[^\n]*\n?/m;
+
+/** The rules files of a page. */
+function pageFiles(page, dir = rulesDir) {
+  const all = rulesFiles(dir), named = new Set(PAGES.flatMap(p => p.files || []));
+  return page.files ? page.files.map(k => all.find(f => f.key === k)).filter(Boolean) : all.filter(f => !named.has(f.key));
+}
+/** A file's markdown as a page shows it: the generated creature cards become a link to the bestiary page. */
+function pageMarkdown(md) {
+  return md.replace(BESTIARY_CARDS, "# Bestiary\n\nEvery creature's card, with its art, is on the [bestiary page](bestiary.html), generated from the creature data.\n");
+}
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const slug = s => s.toLowerCase().replace(/\\/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
@@ -24,13 +44,13 @@ function rulesFiles(dir = rulesDir) {
   return files.sort((a, b) => rank(a) - rank(b) || a.key.localeCompare(b.key));
 }
 
-/** Inline markdown: escapes, code, bold, italic, links (http and https only). */
+/** Inline markdown: escapes, code, bold, italic, links (http and https, or another page of the site). */
 function inline(text) {
   const keep = [];
   const hold = html => "\u0000" + (keep.push(html) - 1) + "\u0000";
   let s = text.replace(/\\([\\`*_{}[\]()#+\-.!|<>~])/g, (m, ch) => hold(esc(ch)));
   s = s.replace(/`([^`]+)`/g, (m, code) => hold(`<code>${esc(code)}</code>`));
-  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, t, url) => hold(`<a href="${esc(url)}">${esc(t)}</a>`));
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|[a-z-]+\.html(?:#[a-z0-9-]+)?)\)/g, (m, t, url) => hold(`<a href="${esc(url)}">${esc(t)}</a>`));
   s = esc(s)
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
     .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1<i>$2</i>");
@@ -100,25 +120,31 @@ function renderFile(md, prefix, ids) {
   return { html: out.join("\n"), title, heads };
 }
 
-/** The whole page from [{ key, file, md }]. */
-function render(docs) {
+/** A whole page from [{ key, file, md }]; page: one of PAGES (default the rules page). */
+function render(docs, page = PAGES[0]) {
   const ids = new Set(), parts = [];
   for (const d of docs) {
-    const r = renderFile(d.md, slug(d.key), ids);
+    const r = renderFile(pageMarkdown(d.md), slug(d.key), ids);
     parts.push({ ...d, ...r, id: slug(d.key) });
   }
-  const toc = parts.map(p => {
+  // One file: its top headings are the contents. Several: one entry per file.
+  const one = parts.length === 1 ? parts[0] : null;
+  const tocOne = one ? one.heads.map((h, i, a) => h.level !== 1 ? "" : (() => {
+    const subs = []; for (let k = i + 1; k < a.length && a[k].level !== 1; k++) if (a[k].level === 2) subs.push(a[k]);
+    return `<li><a href="#${h.id}">${esc(h.text)}</a>${subs.length ? `<details><summary>${subs.length} sections</summary><ul>${subs.map(x => `<li><a href="#${x.id}">${esc(x.text)}</a></li>`).join("")}</ul></details>` : ""}</li>`;
+  })()).filter(Boolean).join("\n") : "";
+  const toc = one ? tocOne : parts.map(p => {
     const subs = p.heads.filter(x => x.level === 2);
     return `<li><a href="#${p.id}">${esc(p.title || p.key)}</a>${subs.length ? `<details><summary>${subs.length} sections</summary><ul>${subs.map(x => `<li><a href="#${x.id}">${esc(x.text)}</a></li>`).join("")}</ul></details>` : ""}</li>`;
   }).join("\n");
   const body = parts.map(p => `<section class="file" id="${p.id}">\n<p class="src">rules/${esc(p.file)}</p>\n${p.html}\n<p class="top"><a href="#top">Back to the contents</a></p>\n</section>`).join("\n\n");
   return `<!DOCTYPE html>
-<!-- Generated by scripts/build-rules.js (npm run build:rules) from rules/*.md. Do not edit by hand: edit the rules markdown. -->
+<!-- Generated by scripts/build-rules.js (npm run build:rules) from rules/${parts.length === 1 ? esc(parts[0].file) : "*.md"}. Do not edit by hand: edit the rules markdown. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Primitive RPG: the rules</title>
+<title>${esc(page.title)}</title>
 <style>
 body{ font-family:Georgia,serif; max-width:860px; margin:auto; padding:20px; color:#222; line-height:1.45; background:#fdfcf8; }
 a{ color:#2563eb; }
@@ -145,8 +171,8 @@ footer{ margin-top:28px; font-size:12px; color:#888; font-family:Arial,sans-seri
 </head>
 <body id="top">
 <p class="nav"><a href="index.html">Primitive RPG</a></p>
-<h1>The rules</h1>
-<p class="lead">Every rules file on one page, the core rules first. Generated from the rules markdown, so it always matches it. Print it or save it as a PDF from your browser.</p>
+<h1>${esc(page.h1)}</h1>
+<p class="lead">${page.lead}</p>
 <nav id="toc"><b>Contents</b>
 <ul>
 ${toc}
@@ -155,26 +181,35 @@ ${toc}
 
 ${body}
 
-<footer>Generated from rules/*.md by scripts/build-rules.js.</footer>
+<footer>Generated from ${parts.length === 1 ? "rules/" + esc(parts[0].file) : "rules/*.md"} by scripts/build-rules.js.</footer>
 </body>
 </html>
 `;
 }
 
-/** The rules files with their text. */
-function loadDocs(dir = rulesDir) {
-  return rulesFiles(dir).map(f => ({ ...f, md: fs.readFileSync(path.join(dir, f.file), "utf8") }));
+/** A page's rules files with their text (default the rules page). */
+function loadDocs(page = PAGES[0], dir = rulesDir) {
+  return pageFiles(page, dir).map(f => ({ ...f, md: fs.readFileSync(path.join(dir, f.file), "utf8") }));
+}
+
+/** Every page: [{ page, out, html }]. */
+function renderAll(dir = rulesDir) {
+  return PAGES.map(page => ({ page, out: path.join(root, "src", page.out), html: render(loadDocs(page, dir), page) }));
+}
+
+/** Page files that are missing or out of date (paths relative to src/). */
+function stale() {
+  return renderAll().filter(p => !fs.existsSync(p.out) || fs.readFileSync(p.out, "utf8") !== p.html).map(p => p.page.out);
 }
 
 function build() {
-  const html = render(loadDocs());
-  fs.writeFileSync(outFile, html);
-  return { out: outFile, bytes: html.length };
+  const all = renderAll();
+  for (const p of all) fs.writeFileSync(p.out, p.html);
+  return all.map(p => ({ out: p.out, bytes: p.html.length }));
 }
 
-module.exports = { ORDER, rulesFiles, inline, renderFile, render, loadDocs, build, outFile };
+module.exports = { ORDER, PAGES, rulesFiles, pageFiles, pageMarkdown, inline, renderFile, render, renderAll, loadDocs, stale, build, outFile };
 
 if (require.main === module) {
-  const { out, bytes } = build();
-  console.log(`Wrote ${path.relative(root, out)} (${Math.round(bytes / 1024)} KB)`);
+  for (const { out, bytes } of build()) console.log(`Wrote ${path.relative(root, out)} (${Math.round(bytes / 1024)} KB)`);
 }
