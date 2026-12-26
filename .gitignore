@@ -3,3 +3,4 @@ node_modules/
 # Tutorial video build output (narration, stills, MP4)
 video/tutorial/build/
 video/gm/build/
+video/players/build/

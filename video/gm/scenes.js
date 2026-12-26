@@ -5,50 +5,13 @@
 //   node video/tutorial/build.js --video gm --parts    the ten parts (build/parts/*.mp4 and .vtt)
 // Each line is one narration clip and one subtitle: a string, or [subtitle, spoken text].
 // draw(st): st.i = current line, st.a(k) = fade-in since line k began (see video/tutorial/scenes.js).
-// Facts from docs/tools.md (GM tool) and rules/rpg v0.4 core.md.
+// Facts from docs/tools.md (GM tool) and rules/rpg v0.4 core.md. shot(), hl(), chips() and chipsRight() are in video/tutorial/player.html.
 "use strict";
 const D100 = "D one hundred";
 const SITE = "rpgprimitive.rolldamage.com", SITE_SAY = "R P G primitive dot roll damage dot com";
 
-// ---------- Screenshots (build/shots, made by capture.js) ----------
-// The PNGs are 1.5 device pixels per CSS pixel; shots.json gives sizes and highlight boxes in CSS pixels.
-const SHOT_SCALE = 1.5;
-function shotInfo(name) { return (window.ASSETS && ASSETS.shots && ASSETS.shots[name]) || { w: 800, h: 400, hl: {} }; }
-/**
- * Draws screenshot `name` fitted into the box (x, y, w, h), centred, on a light card.
- * o.crop = [cx, cy, cw, ch] in CSS pixels (default: the whole shot). Returns the placement for hl().
- */
-function shot(name, x, y, w, h, o = {}) {
-  const { alpha = 1, crop } = o; const info = shotInfo(name);
-  const [cx, cy, cw, ch] = crop || [0, 0, info.w, Math.min(info.h, info.w * h / w * 4)];
-  const s = Math.min(w / cw, h / ch), dw = cw * s, dh = ch * s, dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
-  const geo = { name, s, cx, cy, cw, ch, x: dx, y: dy, w: dw, h: dh };
-  if (alpha <= 0) return geo;
-  g.save(); g.globalAlpha *= alpha; g.shadowColor = "rgba(0,0,0,0.55)"; g.shadowBlur = 24; g.shadowOffsetY = 6;
-  rrect(dx - 8, dy - 8, dw + 16, dh + 16, 10); g.fillStyle = "#fbfaf6"; g.fill(); g.restore();
-  img("shot:" + name, dx, dy, dw, dh, { alpha, sx: cx * SHOT_SCALE, sy: cy * SHOT_SCALE, sw: cw * SHOT_SCALE, sh: ch * SHOT_SCALE });
-  return geo;
-}
-/** An ochre frame around a highlighted control of the shot drawn at geo (key from shots.json). */
-function hl(geo, key, alpha, o = {}) {
-  const b = shotInfo(geo.name).hl[key]; if (!b || alpha <= 0) return;
-  const { pad = 6, label } = o;
-  let x = geo.x + (b[0] - geo.cx) * geo.s - pad, y = geo.y + (b[1] - geo.cy) * geo.s - pad, w = b[2] * geo.s + 2 * pad, h = b[3] * geo.s + 2 * pad;
-  const x1 = Math.min(x + w, geo.x + geo.w + 4), y1 = Math.min(y + h, geo.y + geo.h + 4); x = Math.max(x, geo.x - 4); y = Math.max(y, geo.y - 4); w = x1 - x; h = y1 - y;
-  if (w <= 0 || h <= 0) return;
-  g.save(); g.globalAlpha *= alpha; rrect(x, y, w, h, 8); g.fillStyle = "rgba(217,164,65,0.12)"; g.fill();
-  g.lineWidth = 4; g.strokeStyle = C.ochre; g.stroke(); g.restore();
-  if (label) chip(label, x + w / 2, y - 24, { size: 20, h: 34, align: "center", alpha, color: C.dark, fill: C.ochre, stroke: null, weight: "600" });
-}
 /** Frame area under the heading and above the subtitles. */
 const AREA = { x: 60, y: 165, w: 1160, h: 405 };
-/** A row of chips, each placed after the last. items: [text, opts] */
-function chips(items, x, y, gap = 14) { items.forEach(([s, o]) => { x += chip(s, x, y, o) + gap; }); }
-/** Chips in the heading row, ending at the right edge (clear of the subtitles). */
-function chipsRight(items, y = 108, gap = 14) {
-  const wid = items.map(([s, o]) => measure(s, (o && o.size) || 26, "body", (o && o.weight) || "") + 36);
-  chips(items, 1220 - wid.reduce((a, b) => a + b + gap, -gap), y, gap);
-}
 /** Fade from one shot to the next at line k (0..1 over half a second). */
 const swap = (st, k) => st.a(k, 0.5);
 function wolf(x, y, w, alpha) { img("wolf", x, y, w, w * 0.75, { alpha, sx: 250, sy: 10, sw: 220, sh: 165 }); }
@@ -284,14 +247,4 @@ function partCard(n) {
   };
 }
 
-/** For build.js: the screenshots as images "shot:<name>", their sizes and boxes as ASSETS.shots. */
-function assets(dir) {
-  const fs = require("fs"), path = require("path");
-  const sdir = path.join(dir, "build", "shots"), mf = path.join(sdir, "shots.json");
-  if (!fs.existsSync(mf)) throw new Error("No screenshots: run node video/gm/capture.js first");
-  const shots = JSON.parse(fs.readFileSync(mf, "utf8")), images = {};
-  for (const k of Object.keys(shots)) images["shot:" + k] = "data:image/png;base64," + fs.readFileSync(path.join(sdir, k + ".png")).toString("base64");
-  return { images, shots };
-}
-
-if (typeof module !== "undefined") module.exports = { SCENES, PARTS, partCard, assets, NAME: "primitive-rpg-gm-guide", TITLE: "Primitive RPG - GM Guide", PART_PREFIX: "primitive-rpg-gm" };
+if (typeof module !== "undefined") module.exports = { SCENES, PARTS, partCard, NAME: "primitive-rpg-gm-guide", TITLE: "Primitive RPG - GM Guide", PART_PREFIX: "primitive-rpg-gm" };

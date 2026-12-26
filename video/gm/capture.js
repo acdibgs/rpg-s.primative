@@ -5,22 +5,12 @@
 // and build/shots/shots.json: for each shot its size in CSS pixels and the boxes of the controls the video
 // highlights ({ key: [x, y, w, h] } inside the shot). Rerun it after a GM tool change, then rebuild the video.
 "use strict";
-const fs = require("fs");
 const path = require("path");
-const { spawn } = require("child_process");
 const { pathToFileURL } = require("url");
+const { session, latestGmTool } = require("../tutorial/shots");
 
 const ROOT = path.join(__dirname, "..", ".."), OUT = path.join(__dirname, "build", "shots");
 const SCALE = 1.5;   // device pixels per CSS pixel, so text stays sharp in the video
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-function latestGmTool() {
-  const dir = path.join(ROOT, "src", "tools");
-  const v = f => f.match(/^gmv(\d+)\.(\d+)\.html$/);
-  const files = fs.readdirSync(dir).filter(v).sort((a, b) => { const x = v(a), y = v(b); return x[1] - y[1] || x[2] - y[2]; });
-  if (!files.length) throw new Error("no GM tool in src/tools");
-  return path.join(dir, files[files.length - 1]);
-}
 
 // A stand-in for the site's services, so "Share online" and From GM can be shown without a server.
 const FAKE_NET = `
@@ -112,72 +102,12 @@ const PLAYERS_STEP = { name: "players", setup: FAKE_NET + `
     PlayersPage.tab("fromgm");`,
   clip: ["#who", "#tabs", "#tabFromGm"], pad: 10, hl: { tabs: "#tabs", item: "#fgList .fg" } };
 
-function connect(wsUrl) {
-  return new Promise((resolve, reject) => {
-    const ws = new WebSocket(wsUrl); let id = 0; const pending = new Map();
-    ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.id && pending.has(m.id)) { const { ok, fail } = pending.get(m.id); pending.delete(m.id); m.error ? fail(new Error(m.error.message)) : ok(m.result); } };
-    ws.onerror = () => reject(new Error("cannot connect to the browser"));
-    ws.onopen = () => resolve({ send: (method, params = {}) => new Promise((ok, fail) => { pending.set(++id, { ok, fail }); ws.send(JSON.stringify({ id, method, params })); }), close: () => ws.close() });
-  });
-}
-
 async function main() {
-  const browser = [process.env.UI_BROWSER, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].filter(Boolean).find(p => fs.existsSync(p));
-  if (!browser) throw new Error("No Edge or Chrome found (set UI_BROWSER)");
-  fs.mkdirSync(OUT, { recursive: true });
-  const profile = path.join(__dirname, "build", `profile-${process.pid}`);
-  const proc = spawn(browser, ["--headless", "--no-first-run", "--no-default-browser-check", "--disable-sync", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
-  const manifest = {};
-  try {
-    const pf = path.join(profile, "DevToolsActivePort");
-    for (let i = 0; i < 150 && !fs.existsSync(pf); i++) await sleep(100);
-    await sleep(500);
-    const port = fs.readFileSync(pf, "utf8").split("\n")[0].trim();
-    const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === "page");
-    const cdp = await connect(page.webSocketDebuggerUrl);
-    await cdp.send("Page.enable");
-    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: SCALE, mobile: false });
-    const ev = async expr => {
-      const r = await cdp.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true });
-      if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text);
-      return r.result.value;
-    };
-    const open = async (file, ready, pre) => {
-      let id;
-      if (pre) id = (await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: pre })).identifier;
-      await cdp.send("Page.navigate", { url: file });
-      for (let i = 0; i < 100; i++) { if (await ev(ready).catch(() => false)) break; await sleep(100); }
-      if (id) await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: id });
-    };
-    const shoot = async step => {
-      if (step.setup) await ev(`(async () => { ${step.setup}\n return true; })()`);
-      await sleep(150);
-      const box = await ev(`(() => {
-        const r = el => { const b = el.getBoundingClientRect(); return [b.left + scrollX, b.top + scrollY, b.width, b.height]; };
-        const clip = ${JSON.stringify(step.clip)}, pad = ${step.pad || 0};
-        let c;
-        if (typeof clip[0] === "number") c = clip;
-        else {
-          const rs = clip.map(s => { const el = document.querySelector(s); if (!el) throw new Error("no " + s); return r(el); });
-          const x0 = Math.min(...rs.map(a => a[0])), y0 = Math.min(...rs.map(a => a[1])), x1 = Math.max(...rs.map(a => a[0] + a[2])), y1 = Math.max(...rs.map(a => a[1] + a[3]));
-          c = [Math.max(0, x0 - pad), Math.max(0, y0 - pad), x1 - x0 + 2 * pad, y1 - y0 + 2 * pad];
-        }
-        if (${step.maxH || 0}) c[3] = Math.min(c[3], ${step.maxH || 0});
-        const hl = {};
-        for (const [k, s] of Object.entries(${JSON.stringify(step.hl || {})})) { const el = document.querySelector(s); if (el) { const b = r(el); hl[k] = [b[0] - c[0], b[1] - c[1], b[2], b[3]]; } }
-        return { clip: c, hl };
-      })()`);
-      const [x, y, w, h] = box.clip.map(Math.round);
-      const shot = await cdp.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x, y, width: w, height: h, scale: 1 } });
-      fs.writeFileSync(path.join(OUT, step.name + ".png"), Buffer.from(shot.data, "base64"));
-      manifest[step.name] = { w, h, hl: Object.fromEntries(Object.entries(box.hl).map(([k, v]) => [k, v.map(Math.round)])) };
-      console.log(`  ${step.name}: ${w} x ${h}, highlights ${Object.keys(box.hl).join(", ") || "none"}`);
-    };
-
+  await session({ out: OUT, width: 1280, height: 900, scale: SCALE }, async ({ ev, open, shoot, viewport }) => {
     await open(pathToFileURL(path.join(ROOT, "src", "index.html")).href, "document.readyState === 'complete'");
     await shoot({ name: "home", clip: ["h1", ".card:last-of-type"], pad: 16, hl: { video: ".card", gm: "a[href^='tools/gmv']", rules: "a[href='rules.html']" } });
 
-    const gm = latestGmTool();
+    const gm = latestGmTool(ROOT);
     console.log("GM tool: " + path.relative(ROOT, gm));
     await open(pathToFileURL(gm).href, "typeof S !== 'undefined' && typeof renderAll === 'function' && document.readyState === 'complete'");
     await ev("localStorage.clear(); S = freshState(); window.confirm = () => true; window.alert = () => {}; window.open = () => null; commit(); true");
@@ -185,16 +115,9 @@ async function main() {
 
     await open(pathToFileURL(path.join(ROOT, "src", "players.html")).href + "?room=m3eb1bd439947eb76&me=p00112233aabbccdd",
       "typeof PlayersPage !== 'undefined' && document.readyState === 'complete'", "window.PLAYERS_NO_START = true;");
-    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 720, height: 900, deviceScaleFactor: SCALE, mobile: false });
+    await viewport(720, 900);
     await shoot(PLAYERS_STEP);
-    cdp.close();
-  } finally {
-    proc.kill();
-    await sleep(500);
-    try { fs.rmSync(profile, { recursive: true, force: true }); } catch (e) { /* still locked */ }
-  }
-  fs.writeFileSync(path.join(OUT, "shots.json"), JSON.stringify(manifest, null, 1) + "\n");
-  console.log(`${Object.keys(manifest).length} shots in ${OUT}`);
+  });
 }
 
 main().catch(e => { console.error(e.message); process.exitCode = 1; });

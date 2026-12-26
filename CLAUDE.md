@@ -28,6 +28,7 @@ scripts/   check-data.js (`npm run check`), build-sim.js, build-gm.js, build-ind
 docs/      Details for each area (see above)
 video/     Tutorial video: video/tutorial (scenes.js, build.js, README.md); output in video/tutorial/build/, not in git
            GM Guide video: video/gm (capture.js screenshots the latest GM tool, scenes.js; built by video/tutorial/build.js --video gm; README.md)
+           Player's Page video: video/players (capture.js screenshots src/players.html with the GM tool's own data; --video players; README.md)
 .github/workflows/
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
 content-log.md   Content and art changes, one line each (newest first)

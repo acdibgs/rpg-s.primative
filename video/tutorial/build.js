@@ -7,7 +7,8 @@
 //   node video/tutorial/build.js --assets   narration + assets only (then open player.html to watch it in a browser)
 //   --video gm                               any of the above for another video: video/gm/scenes.js, output in video/gm/build/
 //                                            (open player.html?v=gm to watch it). A scenes.js may export NAME (file name),
-//                                            TITLE (transcript title) and assets(dir) (more images and data for the page).
+//                                            TITLE (transcript title) and assets(dir) (more images and data for the page;
+//                                            default: the screenshots in build/shots from the video's capture.js).
 // Narration uses Windows speech (tts.ps1); recording uses headless Edge or Chrome (MediaRecorder).
 // Options: --voice "Microsoft Zira Desktop"  --rate 0  --bitrate 2500000
 "use strict";
@@ -40,6 +41,18 @@ function wavSeconds(buf) {
   throw new Error("bad WAV file");
 }
 
+/** Screenshots made by a video's capture.js (build/shots): images "shot:<name>", and their sizes and boxes as ASSETS.shots. */
+function shotAssets() {
+  const sdir = path.join(OUT, "shots"), mf = path.join(sdir, "shots.json");
+  if (!fs.existsSync(mf)) {
+    if (fs.existsSync(path.join(VDIR, "capture.js"))) throw new Error(`No screenshots: run node video/${VIDEO}/capture.js first`);
+    return {};
+  }
+  const shots = JSON.parse(fs.readFileSync(mf, "utf8")), images = {};
+  for (const k of Object.keys(shots)) images["shot:" + k] = "data:image/png;base64," + fs.readFileSync(path.join(sdir, k + ".png")).toString("base64");
+  return { images, shots };
+}
+
 function narrate() {
   fs.mkdirSync(WAV, { recursive: true });
   const jobs = [], clips = [];
@@ -61,7 +74,7 @@ function narrate() {
   for (const c of clips) { const buf = fs.readFileSync(c.out); const dur = wavSeconds(buf); total += dur; audio[c.key] = { dur, b64: buf.toString("base64") }; }
   const wolf = fs.readFileSync(path.join(DIR, "..", "..", "art", "creatures", "wolf.svg"));
   const images = { wolf: "data:image/svg+xml;base64," + wolf.toString("base64") };
-  const more = SC.assets ? SC.assets(VDIR) : {};
+  const more = SC.assets ? SC.assets(VDIR) : shotAssets();
   Object.assign(images, more.images || {});
   fs.writeFileSync(path.join(OUT, "assets.js"), "window.ASSETS = " + JSON.stringify({ ...more, audio, images }) + ";\n");
   console.log(`Narration: ${clips.length} lines, ${Math.round(total)} s of speech.`);
