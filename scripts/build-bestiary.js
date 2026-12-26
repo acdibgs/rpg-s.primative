@@ -3,10 +3,12 @@
 // Writes:
 //   - the creature list and cards in rules/rpg v0.4 beastiary.md, between the
 //     BESTIARY START and BESTIARY END markers (the rest of the file is by hand);
-//   - src/bestiary.html, the same cards with the art, for the site.
+//   - src/bestiary.html, the same cards with the art, for the site;
+//   - src/art/creatures/<id>.svg, a copy of each creature's art for the site (the players'
+//     page shows it in From GM items, CR-017 part 4). Only ./src is published.
 // Source of truth: app/data/creatures/*.yaml (stats, attack, notes),
 // app/data/traits and behaviors (names), art/creatures/<id>.svg (art).
-// npm run check fails if either output is out of date.
+// npm run check fails if any output is out of date.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -15,6 +17,7 @@ const yaml = require("js-yaml");
 const root = path.join(__dirname, "..");
 const mdFile = path.join(root, "rules/rpg v0.4 beastiary.md");
 const htmlFile = path.join(root, "src/bestiary.html");
+const artDir = path.join(root, "src/art/creatures");
 const START = "<!-- BESTIARY START: generated from app/data/creatures by npm run build:bestiary. Edit the YAML, not these cards. -->";
 const END = "<!-- BESTIARY END -->";
 
@@ -141,14 +144,34 @@ ${cards}
 `;
 }
 
+/** The site's art files: { "<id>.svg": text } for every creature with art, copied byte for byte. */
+function artFiles(b) {
+  return Object.fromEntries(Object.keys(b.art).sort().map(id => [id + ".svg", fs.readFileSync(path.join(root, "art/creatures", id + ".svg"), "utf8")]));
+}
+/** Problems with src/art/creatures: missing, changed or extra files. */
+function artProblems(b) {
+  const want = artFiles(b), have = fs.existsSync(artDir) ? fs.readdirSync(artDir).filter(f => f.endsWith(".svg")) : [];
+  return [
+    ...Object.keys(want).filter(f => !have.includes(f) || fs.readFileSync(path.join(artDir, f), "utf8") !== want[f]).map(f => f + " is missing or out of date"),
+    ...have.filter(f => !want[f]).map(f => f + " has no creature")
+  ];
+}
+function writeArt(b) {
+  const want = artFiles(b);
+  fs.mkdirSync(artDir, { recursive: true });
+  for (const f of fs.readdirSync(artDir)) if (f.endsWith(".svg") && !want[f]) fs.unlinkSync(path.join(artDir, f));
+  for (const [f, text] of Object.entries(want)) fs.writeFileSync(path.join(artDir, f), text);
+}
+
 function build() {
   const b = loadBestiary();
   fs.writeFileSync(mdFile, updateMarkdown(fs.readFileSync(mdFile, "utf8"), b));
   fs.writeFileSync(htmlFile, renderHtml(b));
+  writeArt(b);
   return { md: mdFile, html: htmlFile, count: b.creatures.length };
 }
 
-module.exports = { loadBestiary, renderMarkdown, updateMarkdown, renderHtml, build, mdFile, htmlFile, START, END };
+module.exports = { loadBestiary, renderMarkdown, updateMarkdown, renderHtml, build, artFiles, artProblems, mdFile, htmlFile, artDir, START, END };
 
 if (require.main === module) {
   const r = build();

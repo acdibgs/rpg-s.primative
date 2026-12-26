@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="aurochs">
+<title>Aurochs</title>
+<desc>Primitive RPG bestiary art for creature id "aurochs". Panels: #aurochs-L1, #aurochs-L2, #aurochs-L3 (glyph alone: #aurochs-glyph).</desc>
+<defs>
+  <filter id="aurochs-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" scale="4"/>
+  </filter>
+  <filter id="aurochs-pigment" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.08" numOctaves="3" seed="8" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="9" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.45" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in"/>
+  </filter>
+  <filter id="aurochs-charcoal" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="10" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="11" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.5 2.1" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+  <linearGradient id="aurochs-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a3a30"/><stop offset="1" stop-color="#2c221c"/>
+  </linearGradient>
+  <linearGradient id="aurochs-fade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0.9"/>
+    <stop offset="0.95" stop-color="#fff" stop-opacity="0.25"/>
+  </linearGradient>
+  <mask id="aurochs-fademask"><rect x="0" y="0" width="240" height="180" fill="url(#aurochs-fade)"/></mask>
+</defs>
+<svg id="aurochs-L1" x="0" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Aurochs: anatomical reconstruction</title>
+  <g transform="translate(10,10)">
+    <line x1="0" y1="140" x2="220" y2="140" stroke="#b9a98f" stroke-width="1"/>
+    <path d="M104 100 L109 120 L112 138 L120 139 L118 120 L114 100 Z" fill="#6b5a4e"/><path d="M176 96 L172 118 L165 137 L173 139 L181 119 L186 100 Z" fill="#6b5a4e"/>
+    <path d="M52 46 C62 40 72 34 86 34 C100 33 112 38 130 42 C150 45 172 44 188 48 C196 50 200 56 200 64 L204 70 C206 85 205 100 207 112 L211 120 L203 119 C201 105 200 90 198 78 C196 88 191 96 190 104 L193 116 L191 138 L182 140 L182 120 C180 110 176 100 170 95 C160 98 140 101 120 101 C110 101 103 104 101 108 L99 138 L90 140 L90 118 C88 108 84 101 80 97 C74 93 66 89 62 83 C58 79 50 83 42 86 C34 90 26 90 22 86 C18 82 18 74 22 70 C28 64 36 56 42 50 C46 46 50 46 52 46 Z" fill="url(#aurochs-shade)"/>
+    <path d="M44 51 C33 47 25 38 25 23 C30 34 39 42 51 46 Z" fill="#2c221c" stroke="#2c221c" stroke-width="1"/><path d="M53 47 C48 38 45 29 48 18 C51 29 55 37 60 44 Z" fill="#2c221c" stroke="#2c221c" stroke-width="1"/><path d="M56 50 C60 48 66 49 68 52 C64 54 59 54 56 50 Z" fill="#2c221c" stroke="#2c221c" stroke-width="1"/>
+    
+    <path d="M84 40 C92 56 92 76 86 94" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/><path d="M178 52 C186 64 186 82 180 96" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/><path d="M106 60 C118 74 140 80 160 76" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <g transform="translate(0,152)" font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+      <line x1="0" y1="0" x2="60" y2="0" stroke="#5a4a3e" stroke-width="1.5"/>
+      <line x1="0" y1="-3" x2="0" y2="3" stroke="#5a4a3e"/><line x1="60" y1="-3" x2="60" y2="3" stroke="#5a4a3e"/>
+      <text x="30" y="12" text-anchor="middle">1 m</text>
+    </g>
+  </g>
+</svg>
+<svg id="aurochs-L2" x="240" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Aurochs: cave painting</title>
+  <g transform="translate(12,8) rotate(-2 110 75)">
+    <g filter="url(#aurochs-pigment)" mask="url(#aurochs-fademask)">
+      <path d="M104 100 L109 120 L112 138 L120 139 L118 120 L114 100 Z" fill="#8B4513" opacity="0.8"/><path d="M176 96 L172 118 L165 137 L173 139 L181 119 L186 100 Z" fill="#8B4513" opacity="0.8"/>
+      <path d="M52 46 C62 40 72 34 86 34 C100 33 112 38 130 42 C150 45 172 44 188 48 C196 50 200 56 200 64 L204 70 C206 85 205 100 207 112 L211 120 L203 119 C201 105 200 90 198 78 C196 88 191 96 190 104 L193 116 L191 138 L182 140 L182 120 C180 110 176 100 170 95 C160 98 140 101 120 101 C110 101 103 104 101 108 L99 138 L90 140 L90 118 C88 108 84 101 80 97 C74 93 66 89 62 83 C58 79 50 83 42 86 C34 90 26 90 22 86 C18 82 18 74 22 70 C28 64 36 56 42 50 C46 46 50 46 52 46 Z" fill="#a54321"/>
+      <path d="M52 46 C62 40 72 34 86 34 C100 33 112 38 130 42 C150 45 172 44 188 48 C196 50 200 56 200 64 L204 70 C206 85 205 100 207 112 L211 120 L203 119 C201 105 200 90 198 78 C196 88 191 96 190 104 L193 116 L191 138 L182 140 L182 120 C180 110 176 100 170 95 C160 98 140 101 120 101 C110 101 103 104 101 108 L99 138 L90 140 L90 118 C88 108 84 101 80 97 C74 93 66 89 62 83 C58 79 50 83 42 86 C34 90 26 90 22 86 C18 82 18 74 22 70 C28 64 36 56 42 50 C46 46 50 46 52 46 Z" fill="#8B4513" opacity="0.55" transform="translate(0,-4) scale(1,0.97)" clip-path="none"/>
+    </g>
+    <g filter="url(#aurochs-charcoal)" fill="none" stroke="#241611" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M52 46 C62 40 72 34 86 34 C100 33 112 38 130 42 C150 45 172 44 188 48 C196 50 200 56 200 64 L204 70 C206 85 205 100 207 112 L211 120 L203 119 C201 105 200 90 198 78 C196 88 191 96 190 104 L193 116 L191 138 L182 140 L182 120 C180 110 176 100 170 95 C160 98 140 101 120 101 C110 101 103 104 101 108 L99 138 L90 140 L90 118 C88 108 84 101 80 97 C74 93 66 89 62 83 C58 79 50 83 42 86 C34 90 26 90 22 86 C18 82 18 74 22 70 C28 64 36 56 42 50 C46 46 50 46 52 46 Z" stroke-width="3.2" stroke-dasharray="70 6 40 14 90 5 30 22"/>
+      <path d="M52 46 C62 40 72 34 86 34 C100 33 112 38 130 42 C150 45 172 44 188 48 C196 50 200 56 200 64 L204 70 C206 85 205 100 207 112 L211 120 L203 119 C201 105 200 90 198 78 C196 88 191 96 190 104 L193 116 L191 138 L182 140 L182 120 C180 110 176 100 170 95 C160 98 140 101 120 101 C110 101 103 104 101 108 L99 138 L90 140 L90 118 C88 108 84 101 80 97 C74 93 66 89 62 83 C58 79 50 83 42 86 C34 90 26 90 22 86 C18 82 18 74 22 70 C28 64 36 56 42 50 C46 46 50 46 52 46 Z" stroke-width="1.4" stroke-dasharray="25 9 60 4" transform="translate(0.8,0.6)"/>
+      <path d="M104 100 L109 120 L112 138 L120 139 L118 120 L114 100 Z" stroke-width="2" stroke-dasharray="18 6"/><path d="M176 96 L172 118 L165 137 L173 139 L181 119 L186 100 Z" stroke-width="2" stroke-dasharray="18 6"/>
+      <path d="M96 108 L84 138" stroke-width="2.4" opacity="0.75"/><path d="M186 104 L198 136" stroke-width="2.4" opacity="0.75"/>
+    </g>
+    <g filter="url(#aurochs-charcoal)">
+      <path d="M44 51 C33 47 25 38 25 23 C30 34 39 42 51 46 Z" fill="#241611" stroke="#241611" stroke-width="2.4" stroke-linejoin="round"/><path d="M53 47 C48 38 45 29 48 18 C51 29 55 37 60 44 Z" fill="#241611" stroke="#241611" stroke-width="2.4" stroke-linejoin="round"/><path d="M56 50 C60 48 66 49 68 52 C64 54 59 54 56 50 Z" fill="#241611" stroke="#241611" stroke-width="2.4" stroke-linejoin="round"/>
+      
+    </g>
+  </g>
+</svg>
+<svg id="aurochs-L3" x="480" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Aurochs: game glyph</title>
+  <svg id="aurochs-glyph" x="30" y="10" width="140" height="140" viewBox="-22 -52 264 264">
+    <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+    <g transform="translate(110 80) scale(0.922) translate(-114.5 -79.0)">
+      <path d="M52 46 C62 40 72 34 86 34 C100 33 112 38 130 42 C150 45 172 44 188 48 C196 50 200 56 200 64 L204 70 C206 85 205 100 207 112 L211 120 L203 119 C201 105 200 90 198 78 C196 88 191 96 190 104 L193 116 L191 138 L182 140 L182 120 C180 110 176 100 170 95 C160 98 140 101 120 101 C110 101 103 104 101 108 L99 138 L90 140 L90 118 C88 108 84 101 80 97 C74 93 66 89 62 83 C58 79 50 83 42 86 C34 90 26 90 22 86 C18 82 18 74 22 70 C28 64 36 56 42 50 C46 46 50 46 52 46 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M44 51 C33 47 25 38 25 23 C30 34 39 42 51 46 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M53 47 C48 38 45 29 48 18 C51 29 55 37 60 44 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M56 50 C60 48 66 49 68 52 C64 54 59 54 56 50 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      
+    </g>
+  </svg>
+  <g font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+    <svg x="190" y="40" width="32" height="32" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+      <g transform="translate(110 80) scale(0.922) translate(-114.5 -79.0)">
+      <path d="M52 46 C62 40 72 34 86 34 C100 33 112 38 130 42 C150 45 172 44 188 48 C196 50 200 56 200 64 L204 70 C206 85 205 100 207 112 L211 120 L203 119 C201 105 200 90 198 78 C196 88 191 96 190 104 L193 116 L191 138 L182 140 L182 120 C180 110 176 100 170 95 C160 98 140 101 120 101 C110 101 103 104 101 108 L99 138 L90 140 L90 118 C88 108 84 101 80 97 C74 93 66 89 62 83 C58 79 50 83 42 86 C34 90 26 90 22 86 C18 82 18 74 22 70 C28 64 36 56 42 50 C46 46 50 46 52 46 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M44 51 C33 47 25 38 25 23 C30 34 39 42 51 46 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M53 47 C48 38 45 29 48 18 C51 29 55 37 60 44 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M56 50 C60 48 66 49 68 52 C64 54 59 54 56 50 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      
+    </g>
+    </svg>
+    <text x="206" y="84" text-anchor="middle">32px</text>
+    <svg x="198" y="100" width="16" height="16" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a"/>
+      <g transform="translate(110 80) scale(0.922) translate(-114.5 -79.0)">
+      <path d="M52 46 C62 40 72 34 86 34 C100 33 112 38 130 42 C150 45 172 44 188 48 C196 50 200 56 200 64 L204 70 C206 85 205 100 207 112 L211 120 L203 119 C201 105 200 90 198 78 C196 88 191 96 190 104 L193 116 L191 138 L182 140 L182 120 C180 110 176 100 170 95 C160 98 140 101 120 101 C110 101 103 104 101 108 L99 138 L90 140 L90 118 C88 108 84 101 80 97 C74 93 66 89 62 83 C58 79 50 83 42 86 C34 90 26 90 22 86 C18 82 18 74 22 70 C28 64 36 56 42 50 C46 46 50 46 52 46 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M44 51 C33 47 25 38 25 23 C30 34 39 42 51 46 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M53 47 C48 38 45 29 48 18 C51 29 55 37 60 44 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M56 50 C60 48 66 49 68 52 C64 54 59 54 56 50 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      
+    </g>
+    </svg>
+    <text x="206" y="128" text-anchor="middle">16px</text>
+  </g>
+</svg>
+<g font-family="Georgia,serif" font-size="10" fill="#5a4a3e"><text x="120" y="195" text-anchor="middle">1 · Anatomical reconstruction</text><text x="360" y="195" text-anchor="middle">2 · Cave painting</text><text x="600" y="195" text-anchor="middle">3 · Game glyph</text></g>
+</svg>

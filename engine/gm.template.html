@@ -400,6 +400,14 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
     <button class="small grey" onclick="mapClear()">Clear the map</button>
   </div>
   <div id="mapShare" class="hint"></div>
+  <div id="fromGmBox" style="display:none; border:1px solid #ddd; border-radius:6px; padding:6px 10px; margin:6px 0;">
+    <b>From GM</b> <span class="hint">Send notes and pictures to the players' pages (their From GM tab). They stay on the server until you take them back or clear them, so players can read them between sessions.</span>
+    <div><label>To <select id="fgTo"></select></label> <label>Ready-made <select id="fgReady" onchange="fromGmUseReady(this.value)"></select></label> <label>Picture <select id="fgArt"></select></label></div>
+    <div><input id="fgTitle" size="60" maxlength="120" placeholder="Title"></div>
+    <div><textarea id="fgText" rows="3" cols="80" maxlength="4000" placeholder="Text"></textarea></div>
+    <div><button class="small" onclick="fromGmSend()">Send</button> <button class="small grey" onclick="fromGmClear()">Clear all</button> <span id="fgMsg"></span></div>
+    <table id="fgList"></table>
+  </div>
   <div class="mapwrap"><div id="mapSvg"></div><div id="mapSide"></div></div>
   <div class="hint">Share the players' map window in your call (screen share): it shows terrain and tokens on revealed hexes only, and follows every change.
     Blue shading: hidden from players (they see mist). In a combat a token moves only on its turn and only inside its green area; "Move anyway" makes a longer move (a dash or a ruling) and logs it. The green area is where the selected token can move this turn (core rules, Terrain): the most severe ground it enters sets the hexes for the whole move, by its Movement (Movement 3: normal 3, difficult 2, extreme 1); impassable hexes need a skill (Climb, Jump). Water: shallow is difficult ground and deep is extreme for walkers (entering deep water takes a River Crossing Move roll); for Aquatic creatures water is normal ground, at their water Movement when the whole move is in water.</div>
@@ -2571,7 +2579,9 @@ function shareStop() {
 function shareNewLink() {
   if (!confirm("Make a new link? Players with the old link stop getting the map.")) return;
   shareStop();
+  const old = S.share && S.share.secret;
   S.share = { secret: shareSecret() };
+  if (/^[0-9a-f]{32}$/.test(old || "")) S.share.adoptFrom = old;   // From GM items move to the new link
   shareStart();
 }
 function shareRetry(why) {
@@ -2597,6 +2607,7 @@ async function shareConnect() {
   if (!S.share || !S.share.on) return;
   const ws = share.ws = new WebSocket(n.url, "json.webpubsub.azure.v1");
   share.n = n; share.lastMe = {};
+  fromGmSync(true);
   ws.onopen = () => ws.send(JSON.stringify({ type: "joinGroup", group: n.listen, ackId: 1 }));
   ws.onmessage = ev => {
     let msg;
@@ -2613,6 +2624,7 @@ async function shareConnect() {
 function shareSend(force) {
   if (!share.ws || !share.joined || share.ws.readyState !== 1) return;
   if (sharePlayerKeys()) return shareConnect();   // a new party member: a new token that may send to their group
+  fromGmSync(false);   // a renamed party member: the players' pages show the new name
   const map = MapView.pack(playersMapState()), text = JSON.stringify(map);
   if (force || text !== share.last) {
     share.last = text;
@@ -2658,6 +2670,7 @@ function shareHeard(d, from) {
   const ch = sharePlayerOf(from);
   if (d.type === "hello") return shareSend(true);
   if (!ch) return;   // only a player's own link may ask for moves or change kit
+  if (d.type === "fromgm") return fromGmRefresh().then(fromGmPing);   // a player shared an item with the party
   if (d.type === "want") shareWant(d, ch.id);
   else if (d.type === "kit") playerKit(ch, d);
   else if (d.type === "notes" && typeof d.text === "string") { ch.notes = d.text.slice(0, 4000); save(); shareQueue(); }
@@ -2762,6 +2775,7 @@ function renderShare() {
   if (!$("mapShare")) return;
   const on = S.share && S.share.on;
   $("shareBtn").textContent = on ? "Stop sharing online" : "Share online";
+  renderFromGm();
   $("mapShare").innerHTML = on && share.room
     ? `Players' link: <input id="shareLinkBox" readonly size="52" value="${esc(shareLink(share.room))}" onclick="this.select()">
        <button class="small" onclick="navigator.clipboard && navigator.clipboard.writeText($('shareLinkBox').value)">Copy</button>
@@ -2772,6 +2786,131 @@ function renderShare() {
          : "<span class='hint'>Connecting...</span>"}</td></tr>`; }).join("")}</table>`
     : esc(share.status || "");
 }
+/*
+ * From GM (CR-017 part 4, v0.31). Items for the players' pages: a title, text, an optional creature
+ * picture (src/art/creatures, published by npm run build:bestiary), to the party or to one character.
+ * Kept on the server by /api/from-gm (api/src/inbox.js, Azure Table Storage) until the GM takes them
+ * back or clears them (Ben decided), so players read them between sessions without the GM tool open.
+ * The GM tool syncs the roster (each player link's key, character id and name) on connecting and when
+ * a name changes; the server only lets a link on the roster read. After any change the tool sends
+ * { type: "fromgm" } to the room so open pages read the list again. A new room link (New link above)
+ * asks the server to move the old room's items to the new room (S.share.adoptFrom).
+ */
+const fromGm = { items: [], status: "", synced: "" };
+async function fromGmCall(body) {
+  const res = await fetch("/api/from-gm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let j = {};
+  try { j = await res.json(); } catch (e) { /* not JSON */ }
+  if (!res.ok) throw Object.assign(new Error(j.error || "error " + res.status), { status: res.status });
+  return j;
+}
+const fromGmRoster = () => S.party.filter(ch => S.share && S.share.players && S.share.players[ch.id]).map(ch => ({ key: S.share.players[ch.id], id: ch.id, name: ch.name }));
+const fromGmOn = () => !!(S.share && S.share.on && shareOnline() && /^[0-9a-f]{32}$/.test(S.share.secret || ""));
+const fromGmFail = e => { fromGm.status = e.status === 503 ? e.message + " See docs/tools.md (From GM)." : "Could not reach From GM (" + e.message + ")."; };
+/** Tell the server who the players are (force: even if unchanged); first move items from an old room link. */
+async function fromGmSync(force) {
+  if (!fromGmOn()) return;
+  const roster = fromGmRoster(), sig = S.share.secret + JSON.stringify(roster);
+  if (!force && sig === fromGm.synced) return;
+  fromGm.synced = sig;
+  try {
+    if (S.share.adoptFrom) {
+      const a = await fromGmCall({ gm: S.share.secret, op: "adopt", old: S.share.adoptFrom });
+      delete S.share.adoptFrom; save();
+      if (a.moved) log(`From GM: ${a.moved} item${a.moved === 1 ? "" : "s"} moved to the new link.`);
+    }
+    const r = await fromGmCall({ gm: S.share.secret, op: "sync", players: roster });
+    fromGm.items = Array.isArray(r.items) ? r.items : [];
+    fromGm.status = "";
+  } catch (e) { fromGm.synced = ""; fromGmFail(e); }
+  renderFromGm();
+}
+async function fromGmRefresh() {
+  if (!fromGmOn()) return;
+  try { const r = await fromGmCall({ gm: S.share.secret, op: "list" }); fromGm.items = Array.isArray(r.items) ? r.items : []; fromGm.status = ""; }
+  catch (e) { fromGmFail(e); }
+  renderFromGm();
+}
+/** Open pages read the list again. */
+function fromGmPing() {
+  if (share.ws && share.joined && share.ws.readyState === 1) share.ws.send(JSON.stringify({ type: "sendToGroup", group: share.n.send, dataType: "json", data: { type: "fromgm" }, noEcho: true }));
+}
+const fromGmTo = to => to === "party" ? "the party" : (charById(to) || { name: "someone no longer in the party" }).name;
+async function fromGmSend() {
+  const item = { title: $("fgTitle").value.trim(), text: $("fgText").value.trim(), art: $("fgArt").value, to: $("fgTo").value };
+  if (!item.title) return show("fgMsg", "Give it a title.", false);
+  try {
+    const r = await fromGmCall({ gm: S.share.secret, op: "send", item });
+    fromGm.items.unshift(r.item);
+    log(`From GM: "${r.item.title}" sent to ${fromGmTo(r.item.to)}.`);
+    $("fgTitle").value = ""; $("fgText").value = ""; $("fgArt").value = ""; $("fgReady").value = "";
+    show("fgMsg", `Sent to ${fromGmTo(r.item.to)}.`, true);
+    fromGmPing(); commit();
+  } catch (e) { show("fgMsg", e.message, false); }
+}
+async function fromGmRemove(id) {
+  const it = fromGm.items.find(x => x.id === id);
+  try {
+    await fromGmCall({ gm: S.share.secret, op: "remove", id });
+    fromGm.items = fromGm.items.filter(x => x.id !== id);
+    if (it) log(`From GM: "${it.title}" taken back.`);
+    show("fgMsg", "Taken back.", true);
+    fromGmPing(); commit();
+  } catch (e) { show("fgMsg", e.message, false); }
+}
+async function fromGmClear() {
+  if (!fromGm.items.length) return show("fgMsg", "Nothing to clear.", false);
+  if (!confirm(`Clear all ${fromGm.items.length} items sent to the players? Their pages will no longer show them.`)) return;
+  try {
+    const r = await fromGmCall({ gm: S.share.secret, op: "clear" });
+    fromGm.items = [];
+    log(`From GM: cleared (${r.removed} item${r.removed === 1 ? "" : "s"}).`);
+    show("fgMsg", "Cleared.", true);
+    fromGmPing(); commit();
+  } catch (e) { show("fgMsg", e.message, false); }
+}
+/** Ready-made items: what the Players' view (CR-007) shows, under the same limits:
+ *  no secrets, GM notes, unseen threads, clocks, or real causes not yet worked out. */
+function fromGmReady() {
+  if (!S.camp || !S.camp.active) return [];
+  const places = (S.camp.locations || []).filter(l => l.visited), out = [];
+  const roleLabel = n => { const r = npcRole(npcRoleKey(n)); return r ? r.t.name : ""; };
+  for (const n of (S.camp.npcs || []).filter(n => n.status && n.status !== "unmet"))
+    out.push({ group: "People", title: n.name, text: [roleLabel(n), n.status !== "met" ? n.status : "", n.location && places.some(l => l.id === n.location) ? "last seen at " + locationName(n.location) : ""].filter(Boolean).join(", ") });
+  for (const l of places) out.push({ group: "Places", title: l.name, text: [l.kind || "", bandName(l.band)].filter(Boolean).join(", ") });
+  for (const x of (S.camp.threads || []).filter(x => x.status !== "unseen"))
+    out.push({ group: "What is going on", title: x.name.replace(/ \(arc\)$/, "") + (x.status === "resolved" ? " (over)" : ""), text: x.hook || "" });
+  for (const sg of (S.camp.signs || []).filter(sg => sg.shown)) {
+    const found = (sg.reads || []).find(r => r.success);
+    out.push({ group: "Signs", title: sg.text, text: [sg.location && places.some(l => l.id === sg.location) ? "At " + locationName(sg.location) + "." : "", "The folk say: " + folkSay(sg), found ? found.who + " worked out: " + sg.realCause : ""].filter(Boolean).join("\n") });
+  }
+  return out;
+}
+function fromGmUseReady(i) {
+  const r = fromGmReady()[Number(i)];
+  if (!r || i === "") return;
+  $("fgTitle").value = r.title.slice(0, 120); $("fgText").value = r.text;
+}
+function renderFromGm() {
+  const box = $("fromGmBox");
+  if (!box) return;
+  const on = fromGmOn();
+  box.style.display = on ? "" : "none";
+  if (!on) return;
+  fillSelect($("fgTo"), [{ value: "party", label: "The party" }, ...S.party.filter(ch => !ch.dead).map(ch => ({ value: ch.id, label: "Only " + ch.name }))], "party");
+  const ready = fromGmReady();
+  fillSelect($("fgReady"), [{ value: "", label: ready.length ? "(choose)" : "(start a campaign)" }, ...ready.map((r, i) => ({ value: String(i), label: r.group + ": " + r.title }))], "");
+  fillSelect($("fgArt"), [{ value: "", label: "None" }, ...DATA.creatures.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => ({ value: c.id, label: c.name }))], "");
+  if (fromGm.status) show("fgMsg", fromGm.status, false);
+  const art = id => (DATA.creatures.find(c => c.id === id) || { name: id }).name;
+  $("fgList").innerHTML = fromGm.items.length
+    ? `<tr><th>Sent</th><th>To</th><th>Title</th><th></th></tr>` + fromGm.items.map(it => `<tr><td class="hint">${esc(new Date(it.at).toLocaleString())}</td>
+        <td>${esc(it.to === "party" ? "Party" : "Only " + fromGmTo(it.to))}${it.sharedBy ? ` <span class="hint">(shared by ${esc(it.sharedBy)})</span>` : ""}</td>
+        <td><b>${esc(it.title)}</b>${it.art ? ` <span class="hint">[${esc(art(it.art))}]</span>` : ""}${it.text ? `<div class="hint">${esc(it.text.length > 140 ? it.text.slice(0, 140) + "..." : it.text)}</div>` : ""}</td>
+        <td><button class="small grey" onclick="fromGmRemove('${esc(it.id)}')">Take back</button></td></tr>`).join("")
+    : "<tr><td class='hint'>Nothing sent yet.</td></tr>";
+}
+
 function updatePlayersMap() {
   if (!playersMapWin || playersMapWin.closed) return;
   const d = playersMapWin.document, h = playersMapHtml(playersMapState());
@@ -3256,6 +3395,7 @@ function renderAll() {
   renderSession();
   renderLog();
   renderReplay();
+  renderFromGm();
 }
 
 function init() {

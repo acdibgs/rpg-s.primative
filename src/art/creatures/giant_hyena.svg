@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="giant_hyena">
+<title>Giant Hyena</title>
+<desc>Primitive RPG bestiary art for creature id "giant_hyena". Panels: #giant_hyena-L1, #giant_hyena-L2, #giant_hyena-L3 (glyph alone: #giant_hyena-glyph).</desc>
+<defs>
+  <filter id="giant_hyena-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="139"/>
+    <feDisplacementMap in="SourceGraphic" scale="4"/>
+  </filter>
+  <filter id="giant_hyena-pigment" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.08" numOctaves="3" seed="140" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="141" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.45" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in"/>
+  </filter>
+  <filter id="giant_hyena-charcoal" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="142" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="143" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.5 2.1" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+  <linearGradient id="giant_hyena-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a3a30"/><stop offset="1" stop-color="#2c221c"/>
+  </linearGradient>
+  <linearGradient id="giant_hyena-fade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0.9"/>
+    <stop offset="0.95" stop-color="#fff" stop-opacity="0.25"/>
+  </linearGradient>
+  <mask id="giant_hyena-fademask"><rect x="0" y="0" width="240" height="180" fill="url(#giant_hyena-fade)"/></mask>
+</defs>
+<svg id="giant_hyena-L1" x="0" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Giant Hyena: anatomical reconstruction</title>
+  <g transform="translate(10,10)">
+    <line x1="0" y1="140" x2="220" y2="140" stroke="#b9a98f" stroke-width="1"/>
+    <path d="M112 102 L118 122 L120 139 L127 139 L124 120 L120 102 Z" fill="#6b5a4e"/><path d="M162 104 L156 122 L150 138 L157 140 L164 124 L170 106 Z" fill="#6b5a4e"/>
+    <path d="M18 76 C20 70 26 66 34 64 C40 58 46 54 52 52 C54 46 60 44 64 48 C66 50 66 52 64 54 C72 50 84 44 96 44 C120 48 150 58 170 66 C176 68 180 72 180 76 L186 82 L182 86 L178 82 C178 92 176 98 176 104 L180 120 L178 140 L170 140 L170 122 C168 114 164 108 158 106 C140 106 124 104 110 102 C108 108 106 114 106 120 L104 140 L96 140 L96 120 C94 110 90 102 86 98 C78 94 72 88 66 84 C58 84 50 84 42 84 C32 84 24 82 20 80 C18 79 18 78 18 76 Z" fill="url(#giant_hyena-shade)"/>
+    <path d="M54 50 C54 44 60 42 64 48 C60 50 58 50 54 50 Z" fill="#2c221c" stroke="#2c221c" stroke-width="1"/>
+    <path d="M70 50 L67 42 M80 46 L79 38 M90 44 L91 36 M100 45 L102 38" fill="none" stroke="#2c221c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 62 L121 64 M134 66 L135 68 M148 70 L149 72 M126 78 L127 80 M142 82 L143 84 M112 74 L113 76" fill="none" stroke="#2c221c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M96 50 C102 66 100 84 92 98" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/><path d="M168 70 C174 80 172 94 166 104" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <g transform="translate(0,152)" font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+      <line x1="0" y1="0" x2="96" y2="0" stroke="#5a4a3e" stroke-width="1.5"/>
+      <line x1="0" y1="-3" x2="0" y2="3" stroke="#5a4a3e"/><line x1="96" y1="-3" x2="96" y2="3" stroke="#5a4a3e"/>
+      <text x="48" y="12" text-anchor="middle">1 m</text>
+    </g>
+  </g>
+</svg>
+<svg id="giant_hyena-L2" x="240" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Giant Hyena: cave painting</title>
+  <g transform="translate(12,8) rotate(-2 110 75)">
+    <g filter="url(#giant_hyena-pigment)" mask="url(#giant_hyena-fademask)">
+      <path d="M112 102 L118 122 L120 139 L127 139 L124 120 L120 102 Z" fill="#8B4513" opacity="0.8"/><path d="M162 104 L156 122 L150 138 L157 140 L164 124 L170 106 Z" fill="#8B4513" opacity="0.8"/>
+      <path d="M18 76 C20 70 26 66 34 64 C40 58 46 54 52 52 C54 46 60 44 64 48 C66 50 66 52 64 54 C72 50 84 44 96 44 C120 48 150 58 170 66 C176 68 180 72 180 76 L186 82 L182 86 L178 82 C178 92 176 98 176 104 L180 120 L178 140 L170 140 L170 122 C168 114 164 108 158 106 C140 106 124 104 110 102 C108 108 106 114 106 120 L104 140 L96 140 L96 120 C94 110 90 102 86 98 C78 94 72 88 66 84 C58 84 50 84 42 84 C32 84 24 82 20 80 C18 79 18 78 18 76 Z" fill="#a54321"/>
+      <path d="M18 76 C20 70 26 66 34 64 C40 58 46 54 52 52 C54 46 60 44 64 48 C66 50 66 52 64 54 C72 50 84 44 96 44 C120 48 150 58 170 66 C176 68 180 72 180 76 L186 82 L182 86 L178 82 C178 92 176 98 176 104 L180 120 L178 140 L170 140 L170 122 C168 114 164 108 158 106 C140 106 124 104 110 102 C108 108 106 114 106 120 L104 140 L96 140 L96 120 C94 110 90 102 86 98 C78 94 72 88 66 84 C58 84 50 84 42 84 C32 84 24 82 20 80 C18 79 18 78 18 76 Z" fill="#8B4513" opacity="0.55" transform="translate(0,-4) scale(1,0.97)" clip-path="none"/>
+    </g>
+    <g filter="url(#giant_hyena-charcoal)" fill="none" stroke="#241611" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 76 C20 70 26 66 34 64 C40 58 46 54 52 52 C54 46 60 44 64 48 C66 50 66 52 64 54 C72 50 84 44 96 44 C120 48 150 58 170 66 C176 68 180 72 180 76 L186 82 L182 86 L178 82 C178 92 176 98 176 104 L180 120 L178 140 L170 140 L170 122 C168 114 164 108 158 106 C140 106 124 104 110 102 C108 108 106 114 106 120 L104 140 L96 140 L96 120 C94 110 90 102 86 98 C78 94 72 88 66 84 C58 84 50 84 42 84 C32 84 24 82 20 80 C18 79 18 78 18 76 Z" stroke-width="3.2" stroke-dasharray="70 6 40 14 90 5 30 22"/>
+      <path d="M18 76 C20 70 26 66 34 64 C40 58 46 54 52 52 C54 46 60 44 64 48 C66 50 66 52 64 54 C72 50 84 44 96 44 C120 48 150 58 170 66 C176 68 180 72 180 76 L186 82 L182 86 L178 82 C178 92 176 98 176 104 L180 120 L178 140 L170 140 L170 122 C168 114 164 108 158 106 C140 106 124 104 110 102 C108 108 106 114 106 120 L104 140 L96 140 L96 120 C94 110 90 102 86 98 C78 94 72 88 66 84 C58 84 50 84 42 84 C32 84 24 82 20 80 C18 79 18 78 18 76 Z" stroke-width="1.4" stroke-dasharray="25 9 60 4" transform="translate(0.8,0.6)"/>
+      <path d="M112 102 L118 122 L120 139 L127 139 L124 120 L120 102 Z" stroke-width="2" stroke-dasharray="18 6"/><path d="M162 104 L156 122 L150 138 L157 140 L164 124 L170 106 Z" stroke-width="2" stroke-dasharray="18 6"/>
+      <path d="M98 120 L88 140" stroke-width="2.4" opacity="0.75"/><path d="M174 116 L186 136" stroke-width="2.4" opacity="0.75"/>
+    </g>
+    <g filter="url(#giant_hyena-charcoal)">
+      <path d="M54 50 C54 44 60 42 64 48 C60 50 58 50 54 50 Z" fill="#241611" stroke="#241611" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M70 50 L67 42 M80 46 L79 38 M90 44 L91 36 M100 45 L102 38" fill="none" stroke="#241611" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 62 L121 64 M134 66 L135 68 M148 70 L149 72 M126 78 L127 80 M142 82 L143 84 M112 74 L113 76" fill="none" stroke="#241611" stroke-width="3.9000000000000004" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+<svg id="giant_hyena-L3" x="480" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Giant Hyena: game glyph</title>
+  <svg id="giant_hyena-glyph" x="30" y="10" width="140" height="140" viewBox="-22 -52 264 264">
+    <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+    <g transform="translate(110 80) scale(1.060) translate(-102.0 -88.0)">
+      <path d="M18 76 C20 70 26 66 34 64 C40 58 46 54 52 52 C54 46 60 44 64 48 C66 50 66 52 64 54 C72 50 84 44 96 44 C120 48 150 58 170 66 C176 68 180 72 180 76 L186 82 L182 86 L178 82 C178 92 176 98 176 104 L180 120 L178 140 L170 140 L170 122 C168 114 164 108 158 106 C140 106 124 104 110 102 C108 108 106 114 106 120 L104 140 L96 140 L96 120 C94 110 90 102 86 98 C78 94 72 88 66 84 C58 84 50 84 42 84 C32 84 24 82 20 80 C18 79 18 78 18 76 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M54 50 C54 44 60 42 64 48 C60 50 58 50 54 50 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M70 50 L67 42 M80 46 L79 38 M90 44 L91 36 M100 45 L102 38" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 62 L121 64 M134 66 L135 68 M148 70 L149 72 M126 78 L127 80 M142 82 L143 84 M112 74 L113 76" fill="none" stroke="#241611" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <g font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+    <svg x="190" y="40" width="32" height="32" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+      <g transform="translate(110 80) scale(1.060) translate(-102.0 -88.0)">
+      <path d="M18 76 C20 70 26 66 34 64 C40 58 46 54 52 52 C54 46 60 44 64 48 C66 50 66 52 64 54 C72 50 84 44 96 44 C120 48 150 58 170 66 C176 68 180 72 180 76 L186 82 L182 86 L178 82 C178 92 176 98 176 104 L180 120 L178 140 L170 140 L170 122 C168 114 164 108 158 106 C140 106 124 104 110 102 C108 108 106 114 106 120 L104 140 L96 140 L96 120 C94 110 90 102 86 98 C78 94 72 88 66 84 C58 84 50 84 42 84 C32 84 24 82 20 80 C18 79 18 78 18 76 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M54 50 C54 44 60 42 64 48 C60 50 58 50 54 50 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M70 50 L67 42 M80 46 L79 38 M90 44 L91 36 M100 45 L102 38" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 62 L121 64 M134 66 L135 68 M148 70 L149 72 M126 78 L127 80 M142 82 L143 84 M112 74 L113 76" fill="none" stroke="#241611" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="84" text-anchor="middle">32px</text>
+    <svg x="198" y="100" width="16" height="16" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a"/>
+      <g transform="translate(110 80) scale(1.060) translate(-102.0 -88.0)">
+      <path d="M18 76 C20 70 26 66 34 64 C40 58 46 54 52 52 C54 46 60 44 64 48 C66 50 66 52 64 54 C72 50 84 44 96 44 C120 48 150 58 170 66 C176 68 180 72 180 76 L186 82 L182 86 L178 82 C178 92 176 98 176 104 L180 120 L178 140 L170 140 L170 122 C168 114 164 108 158 106 C140 106 124 104 110 102 C108 108 106 114 106 120 L104 140 L96 140 L96 120 C94 110 90 102 86 98 C78 94 72 88 66 84 C58 84 50 84 42 84 C32 84 24 82 20 80 C18 79 18 78 18 76 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M54 50 C54 44 60 42 64 48 C60 50 58 50 54 50 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M70 50 L67 42 M80 46 L79 38 M90 44 L91 36 M100 45 L102 38" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 62 L121 64 M134 66 L135 68 M148 70 L149 72 M126 78 L127 80 M142 82 L143 84 M112 74 L113 76" fill="none" stroke="#241611" stroke-width="6.6000000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="128" text-anchor="middle">16px</text>
+  </g>
+</svg>
+<g font-family="Georgia,serif" font-size="10" fill="#5a4a3e"><text x="120" y="195" text-anchor="middle">1 · Anatomical reconstruction</text><text x="360" y="195" text-anchor="middle">2 · Cave painting</text><text x="600" y="195" text-anchor="middle">3 · Game glyph</text></g>
+</svg>

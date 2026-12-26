@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="terror_moa">
+<title>Terror Moa</title>
+<desc>Primitive RPG bestiary art for creature id "terror_moa". Panels: #terror_moa-L1, #terror_moa-L2, #terror_moa-L3 (glyph alone: #terror_moa-glyph).</desc>
+<defs>
+  <filter id="terror_moa-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="194"/>
+    <feDisplacementMap in="SourceGraphic" scale="4"/>
+  </filter>
+  <filter id="terror_moa-pigment" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.08" numOctaves="3" seed="195" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="196" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.45" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in"/>
+  </filter>
+  <filter id="terror_moa-charcoal" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="197" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="198" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.5 2.1" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+  <linearGradient id="terror_moa-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a3a30"/><stop offset="1" stop-color="#2c221c"/>
+  </linearGradient>
+  <linearGradient id="terror_moa-fade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0.9"/>
+    <stop offset="0.95" stop-color="#fff" stop-opacity="0.25"/>
+  </linearGradient>
+  <mask id="terror_moa-fademask"><rect x="0" y="0" width="240" height="180" fill="url(#terror_moa-fade)"/></mask>
+</defs>
+<svg id="terror_moa-L1" x="0" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Terror Moa: anatomical reconstruction</title>
+  <g transform="translate(10,10)">
+    <line x1="0" y1="140" x2="220" y2="140" stroke="#b9a98f" stroke-width="1"/>
+    
+    <path d="M 42.7 28.7 C 47.2 24.5 53.7 20.3 61.7 20.3 C 67.7 20.3 71.2 24.5 70.5 30.8 C 70.8 45.5 79.6 56.0 92.9 62.3 C 110.6 47.6 141.3 41.3 170.8 45.5 C 192.3 49.7 204.9 62.3 205.2 77.0 L 210.5 83.3 L 200.2 85.4 C 190.8 98.0 174.3 102.2 160.3 102.2 L 161.4 110.6 L 153.4 127.4 L 156.2 137.9 L 166.0 140.0 L 148.0 140.0 L 142.5 135.8 L 145.7 125.3 L 150.1 104.3 C 140.1 104.3 128.3 102.2 120.8 98.0 L 121.6 108.5 L 111.7 125.3 L 112.2 137.9 L 122.0 140.0 L 102.0 140.0 L 98.5 135.8 L 103.9 123.2 L 110.8 98.0 C 101.5 91.7 94.7 81.2 89.9 70.7 C 82.9 62.3 72.1 51.8 67.3 41.3 C 64.0 35.0 58.2 32.9 52.2 32.9 C 48.2 32.9 44.5 30.8 42.7 28.7 Z" fill="url(#terror_moa-shade)"/>
+    
+    <path d="M 154.3 102.2 L 151.2 111.7 M 166.6 100.1 L 167.5 109.5 M 179.0 95.9 L 182.1 104.3 M 134.3 102.2 L 131.4 110.6 M 191.8 89.6 L 197.0 95.9" fill="none" stroke="#2c221c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M 42.7 28.7 L 34.2 32.9 M 42.6 29.8 L 37.2 24.5" fill="none" stroke="#2c221c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 109.4 58.1 C 127.2 77.0 156.7 81.2 183.4 74.9" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <g transform="translate(0,152)" font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+      <line x1="0" y1="0" x2="60" y2="0" stroke="#5a4a3e" stroke-width="1.5"/>
+      <line x1="0" y1="-3" x2="0" y2="3" stroke="#5a4a3e"/><line x1="60" y1="-3" x2="60" y2="3" stroke="#5a4a3e"/>
+      <text x="30" y="12" text-anchor="middle">1 m</text>
+    </g>
+  </g>
+</svg>
+<svg id="terror_moa-L2" x="240" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Terror Moa: cave painting</title>
+  <g transform="translate(12,8) rotate(-2 110 75)">
+    <g filter="url(#terror_moa-pigment)" mask="url(#terror_moa-fademask)">
+      
+      <path d="M 42.7 28.7 C 47.2 24.5 53.7 20.3 61.7 20.3 C 67.7 20.3 71.2 24.5 70.5 30.8 C 70.8 45.5 79.6 56.0 92.9 62.3 C 110.6 47.6 141.3 41.3 170.8 45.5 C 192.3 49.7 204.9 62.3 205.2 77.0 L 210.5 83.3 L 200.2 85.4 C 190.8 98.0 174.3 102.2 160.3 102.2 L 161.4 110.6 L 153.4 127.4 L 156.2 137.9 L 166.0 140.0 L 148.0 140.0 L 142.5 135.8 L 145.7 125.3 L 150.1 104.3 C 140.1 104.3 128.3 102.2 120.8 98.0 L 121.6 108.5 L 111.7 125.3 L 112.2 137.9 L 122.0 140.0 L 102.0 140.0 L 98.5 135.8 L 103.9 123.2 L 110.8 98.0 C 101.5 91.7 94.7 81.2 89.9 70.7 C 82.9 62.3 72.1 51.8 67.3 41.3 C 64.0 35.0 58.2 32.9 52.2 32.9 C 48.2 32.9 44.5 30.8 42.7 28.7 Z" fill="#a54321"/>
+      <path d="M 42.7 28.7 C 47.2 24.5 53.7 20.3 61.7 20.3 C 67.7 20.3 71.2 24.5 70.5 30.8 C 70.8 45.5 79.6 56.0 92.9 62.3 C 110.6 47.6 141.3 41.3 170.8 45.5 C 192.3 49.7 204.9 62.3 205.2 77.0 L 210.5 83.3 L 200.2 85.4 C 190.8 98.0 174.3 102.2 160.3 102.2 L 161.4 110.6 L 153.4 127.4 L 156.2 137.9 L 166.0 140.0 L 148.0 140.0 L 142.5 135.8 L 145.7 125.3 L 150.1 104.3 C 140.1 104.3 128.3 102.2 120.8 98.0 L 121.6 108.5 L 111.7 125.3 L 112.2 137.9 L 122.0 140.0 L 102.0 140.0 L 98.5 135.8 L 103.9 123.2 L 110.8 98.0 C 101.5 91.7 94.7 81.2 89.9 70.7 C 82.9 62.3 72.1 51.8 67.3 41.3 C 64.0 35.0 58.2 32.9 52.2 32.9 C 48.2 32.9 44.5 30.8 42.7 28.7 Z" fill="#8B4513" opacity="0.55" transform="translate(0,-4) scale(1,0.97)" clip-path="none"/>
+    </g>
+    <g filter="url(#terror_moa-charcoal)" fill="none" stroke="#241611" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 42.7 28.7 C 47.2 24.5 53.7 20.3 61.7 20.3 C 67.7 20.3 71.2 24.5 70.5 30.8 C 70.8 45.5 79.6 56.0 92.9 62.3 C 110.6 47.6 141.3 41.3 170.8 45.5 C 192.3 49.7 204.9 62.3 205.2 77.0 L 210.5 83.3 L 200.2 85.4 C 190.8 98.0 174.3 102.2 160.3 102.2 L 161.4 110.6 L 153.4 127.4 L 156.2 137.9 L 166.0 140.0 L 148.0 140.0 L 142.5 135.8 L 145.7 125.3 L 150.1 104.3 C 140.1 104.3 128.3 102.2 120.8 98.0 L 121.6 108.5 L 111.7 125.3 L 112.2 137.9 L 122.0 140.0 L 102.0 140.0 L 98.5 135.8 L 103.9 123.2 L 110.8 98.0 C 101.5 91.7 94.7 81.2 89.9 70.7 C 82.9 62.3 72.1 51.8 67.3 41.3 C 64.0 35.0 58.2 32.9 52.2 32.9 C 48.2 32.9 44.5 30.8 42.7 28.7 Z" stroke-width="3.2" stroke-dasharray="70 6 40 14 90 5 30 22"/>
+      <path d="M 42.7 28.7 C 47.2 24.5 53.7 20.3 61.7 20.3 C 67.7 20.3 71.2 24.5 70.5 30.8 C 70.8 45.5 79.6 56.0 92.9 62.3 C 110.6 47.6 141.3 41.3 170.8 45.5 C 192.3 49.7 204.9 62.3 205.2 77.0 L 210.5 83.3 L 200.2 85.4 C 190.8 98.0 174.3 102.2 160.3 102.2 L 161.4 110.6 L 153.4 127.4 L 156.2 137.9 L 166.0 140.0 L 148.0 140.0 L 142.5 135.8 L 145.7 125.3 L 150.1 104.3 C 140.1 104.3 128.3 102.2 120.8 98.0 L 121.6 108.5 L 111.7 125.3 L 112.2 137.9 L 122.0 140.0 L 102.0 140.0 L 98.5 135.8 L 103.9 123.2 L 110.8 98.0 C 101.5 91.7 94.7 81.2 89.9 70.7 C 82.9 62.3 72.1 51.8 67.3 41.3 C 64.0 35.0 58.2 32.9 52.2 32.9 C 48.2 32.9 44.5 30.8 42.7 28.7 Z" stroke-width="1.4" stroke-dasharray="25 9 60 4" transform="translate(0.8,0.6)"/>
+      
+      <path d="M 150.1 104.3 L 132.7 133.7" stroke-width="2.4" opacity="0.75"/><path d="M 110.8 98.0 L 87.9 123.2" stroke-width="2.4" opacity="0.75"/>
+    </g>
+    <g filter="url(#terror_moa-charcoal)">
+      
+      <path d="M 154.3 102.2 L 151.2 111.7 M 166.6 100.1 L 167.5 109.5 M 179.0 95.9 L 182.1 104.3 M 134.3 102.2 L 131.4 110.6 M 191.8 89.6 L 197.0 95.9" fill="none" stroke="#241611" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M 42.7 28.7 L 34.2 32.9 M 42.6 29.8 L 37.2 24.5" fill="none" stroke="#241611" stroke-width="2.08" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+<svg id="terror_moa-L3" x="480" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Terror Moa: game glyph</title>
+  <svg id="terror_moa-glyph" x="30" y="10" width="140" height="140" viewBox="-22 -52 264 264">
+    <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+    <g transform="translate(110 80) scale(1.010) translate(-122.3 -80.2)">
+      <path d="M 42.7 28.7 C 47.2 24.5 53.7 20.3 61.7 20.3 C 67.7 20.3 71.2 24.5 70.5 30.8 C 70.8 45.5 79.6 56.0 92.9 62.3 C 110.6 47.6 141.3 41.3 170.8 45.5 C 192.3 49.7 204.9 62.3 205.2 77.0 L 210.5 83.3 L 200.2 85.4 C 190.8 98.0 174.3 102.2 160.3 102.2 L 161.4 110.6 L 153.4 127.4 L 156.2 137.9 L 166.0 140.0 L 148.0 140.0 L 142.5 135.8 L 145.7 125.3 L 150.1 104.3 C 140.1 104.3 128.3 102.2 120.8 98.0 L 121.6 108.5 L 111.7 125.3 L 112.2 137.9 L 122.0 140.0 L 102.0 140.0 L 98.5 135.8 L 103.9 123.2 L 110.8 98.0 C 101.5 91.7 94.7 81.2 89.9 70.7 C 82.9 62.3 72.1 51.8 67.3 41.3 C 64.0 35.0 58.2 32.9 52.2 32.9 C 48.2 32.9 44.5 30.8 42.7 28.7 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      
+      <path d="M 154.3 102.2 L 151.2 111.7 M 166.6 100.1 L 167.5 109.5 M 179.0 95.9 L 182.1 104.3 M 134.3 102.2 L 131.4 110.6 M 191.8 89.6 L 197.0 95.9" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M 42.7 28.7 L 34.2 32.9 M 42.6 29.8 L 37.2 24.5" fill="none" stroke="#241611" stroke-width="3.5200000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <g font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+    <svg x="190" y="40" width="32" height="32" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+      <g transform="translate(110 80) scale(1.010) translate(-122.3 -80.2)">
+      <path d="M 42.7 28.7 C 47.2 24.5 53.7 20.3 61.7 20.3 C 67.7 20.3 71.2 24.5 70.5 30.8 C 70.8 45.5 79.6 56.0 92.9 62.3 C 110.6 47.6 141.3 41.3 170.8 45.5 C 192.3 49.7 204.9 62.3 205.2 77.0 L 210.5 83.3 L 200.2 85.4 C 190.8 98.0 174.3 102.2 160.3 102.2 L 161.4 110.6 L 153.4 127.4 L 156.2 137.9 L 166.0 140.0 L 148.0 140.0 L 142.5 135.8 L 145.7 125.3 L 150.1 104.3 C 140.1 104.3 128.3 102.2 120.8 98.0 L 121.6 108.5 L 111.7 125.3 L 112.2 137.9 L 122.0 140.0 L 102.0 140.0 L 98.5 135.8 L 103.9 123.2 L 110.8 98.0 C 101.5 91.7 94.7 81.2 89.9 70.7 C 82.9 62.3 72.1 51.8 67.3 41.3 C 64.0 35.0 58.2 32.9 52.2 32.9 C 48.2 32.9 44.5 30.8 42.7 28.7 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      
+      <path d="M 154.3 102.2 L 151.2 111.7 M 166.6 100.1 L 167.5 109.5 M 179.0 95.9 L 182.1 104.3 M 134.3 102.2 L 131.4 110.6 M 191.8 89.6 L 197.0 95.9" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M 42.7 28.7 L 34.2 32.9 M 42.6 29.8 L 37.2 24.5" fill="none" stroke="#241611" stroke-width="3.5200000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="84" text-anchor="middle">32px</text>
+    <svg x="198" y="100" width="16" height="16" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a"/>
+      <g transform="translate(110 80) scale(1.010) translate(-122.3 -80.2)">
+      <path d="M 42.7 28.7 C 47.2 24.5 53.7 20.3 61.7 20.3 C 67.7 20.3 71.2 24.5 70.5 30.8 C 70.8 45.5 79.6 56.0 92.9 62.3 C 110.6 47.6 141.3 41.3 170.8 45.5 C 192.3 49.7 204.9 62.3 205.2 77.0 L 210.5 83.3 L 200.2 85.4 C 190.8 98.0 174.3 102.2 160.3 102.2 L 161.4 110.6 L 153.4 127.4 L 156.2 137.9 L 166.0 140.0 L 148.0 140.0 L 142.5 135.8 L 145.7 125.3 L 150.1 104.3 C 140.1 104.3 128.3 102.2 120.8 98.0 L 121.6 108.5 L 111.7 125.3 L 112.2 137.9 L 122.0 140.0 L 102.0 140.0 L 98.5 135.8 L 103.9 123.2 L 110.8 98.0 C 101.5 91.7 94.7 81.2 89.9 70.7 C 82.9 62.3 72.1 51.8 67.3 41.3 C 64.0 35.0 58.2 32.9 52.2 32.9 C 48.2 32.9 44.5 30.8 42.7 28.7 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      
+      <path d="M 154.3 102.2 L 151.2 111.7 M 166.6 100.1 L 167.5 109.5 M 179.0 95.9 L 182.1 104.3 M 134.3 102.2 L 131.4 110.6 M 191.8 89.6 L 197.0 95.9" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M 42.7 28.7 L 34.2 32.9 M 42.6 29.8 L 37.2 24.5" fill="none" stroke="#241611" stroke-width="3.5200000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="128" text-anchor="middle">16px</text>
+  </g>
+</svg>
+<g font-family="Georgia,serif" font-size="10" fill="#5a4a3e"><text x="120" y="195" text-anchor="middle">1 · Anatomical reconstruction</text><text x="360" y="195" text-anchor="middle">2 · Cave painting</text><text x="600" y="195" text-anchor="middle">3 · Game glyph</text></g>
+</svg>

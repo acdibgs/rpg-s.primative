@@ -41,6 +41,14 @@ td, th{ padding:4px 6px; border-bottom:1px solid #e2dccd; text-align:left; verti
 #ask{ background:#fff8db; } #target{ background:#fbeaea; }
 #order{ font-size:14px; margin:0 0 6px; padding-left:20px; }
 #order .now{ font-weight:bold; } #order .out{ color:#999; text-decoration:line-through; }
+#fgFilter{ margin:0 0 8px; }
+.fg{ background:#fff; border:1px solid #e2dccd; border-radius:6px; padding:8px 10px; margin:0 0 8px; }
+.fg h3{ font-size:16px; margin:0 0 2px; }
+.fg .meta{ font-size:12px; color:#666; margin-bottom:4px; }
+.fg .new{ background:#2b6cb0; color:#fff; border-radius:3px; padding:0 5px; font-size:11px; margin-left:6px; vertical-align:middle; }
+.fg .text{ font-size:15px; line-height:1.4; }
+.fg .art{ width:240px; max-width:100%; aspect-ratio:240/180; overflow:hidden; margin:6px 0; border-radius:4px; }
+.fg .art img{ width:300%; margin-left:-100%; display:block; }
 .state-healthy{ color:#2f7d32; } .state-hurt{ color:#8a6d00; } .state-wounded{ color:#b45309; } .state-critical, .state-incapacitated, .state-dead{ color:#b91c1c; }
 </style>
 </head>
@@ -50,8 +58,15 @@ td, th{ padding:4px 6px; border-bottom:1px solid #e2dccd; text-align:left; verti
 <div id="tabs" style="display:none">
   <button id="tabCharBtn" onclick="PlayersPage.tab('char')">Character</button>
   <button id="tabMapBtn" onclick="PlayersPage.tab('map')">Map</button>
+  <button id="tabFgBtn" onclick="PlayersPage.tab('fromgm')">From GM</button>
+</div>
+<div id="tabFromGm" style="display:none">
+  <div id="fgFilter"><button id="fgAll" onclick="PlayersPage.filter('all')">All</button> <button id="fgParty" onclick="PlayersPage.filter('party')">Party</button> <button id="fgMe" onclick="PlayersPage.filter('me')">Only me</button></div>
+  <div id="fgMsg" class="hint"></div>
+  <div id="fgList"></div>
 </div>
 <div id="tabChar" style="display:none">
+  <p id="charWait" class="hint">Your character shows here while the GM tool is open.</p>
   <div id="flash"></div>
   <h2>Kit</h2>
   <div id="kit"></div>
@@ -89,6 +104,9 @@ td, th{ padding:4px 6px; border-bottom:1px solid #e2dccd; text-align:left; verti
 // It asks /api/map-negotiate for a connection to Azure Web PubSub, says hello (so the GM tool sends
 // at once) and redraws on every message from the GM. It shows only what the GM tool sends. Kit
 // changes and requests go to the GM tool, which applies them and sends the result back.
+// From GM (CR-017 part 4): on a player's own link the From GM tab reads /api/from-gm (kept on the server,
+// api/src/inbox.js), so it works between sessions with the GM tool closed; it reads again when the GM
+// tool says { type: "fromgm" }. Items seen on this device are remembered in localStorage (the New mark).
 "use strict";
 const PlayersPage = (() => {
   const $ = id => document.getElementById(id);
@@ -96,6 +114,8 @@ const PlayersPage = (() => {
   const room = q.get("room") || "", mine = /^p[0-9a-f]{16}$/.test(q.get("me") || "") ? q.get("me") : "";
   let ws = null, n = null, timer = null, wait = 2000, stopped = false, ack = 0, st = null, me = null, lastWant = 0;
   let tabNow = "", pending = null, target = null, flashSeen = 0, notesTimer = null, lastKit = 0;
+  let inbox = null, inboxErr = "", fgFilter = "all", fresh = new Set(), lastShare = 0;
+  const SEEN_KEY = "fromgm-seen-" + mine;
   const status = (text, err) => { $("s").textContent = text; $("s").className = err ? "err" : ""; };
   const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const capFirst = x => String(x).charAt(0).toUpperCase() + String(x).slice(1);
@@ -169,6 +189,7 @@ const PlayersPage = (() => {
   }
   const LOAD_COLOURS = { unburdened: "#9ccc65", loaded: "#d4e157", encumbered: "#ffb74d", overloaded: "#e57373" };
   function drawChar() {
+    $("charWait").style.display = me ? "none" : "";
     if (!me) return;
     const party = me.party.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
     $("kit").innerHTML = me.items.length ? `<table><tr><th>Item</th><th>Slots</th><th></th></tr>${me.items.map((it, i) =>
@@ -213,13 +234,62 @@ const PlayersPage = (() => {
     notesTimer = setTimeout(() => { notesTimer = null; send({ type: "notes", text: $("notes").value.slice(0, 4000) }); }, 800);
   }
 
+  // ---------------------------------------------------------------- from GM tab
+  const seen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]")); } catch (e) { return new Set(); } };
+  const markSeen = ids => { const s = seen(); ids.forEach(id => s.add(id)); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...s].slice(-500))); } catch (e) { /* storage blocked */ } };
+  const unseen = () => (inbox || []).filter(it => !seen().has(it.id)).length;
+  const fgCall = async body => {
+    const res = await fetch("/api/from-gm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room, me: mine, ...body }) });
+    let j = {};
+    try { j = await res.json(); } catch (e) { /* not JSON */ }
+    if (!res.ok) throw Object.assign(new Error(j.error || "error " + res.status), { status: res.status });
+    return j;
+  };
+  /** Read what the GM has sent (the party's items and this player's). */
+  async function loadInbox() {
+    if (!mine || !/^m[0-9a-f]{16}$/.test(room)) return;
+    try { const r = await fgCall({ op: "list" }); inbox = Array.isArray(r.items) ? r.items : []; inboxErr = ""; }
+    catch (e) { inboxErr = e.status === 503 ? "From GM is not set up on this site yet." : e.status === 403 ? e.message : "Could not read From GM (" + e.message + ")."; }
+    if (!tabNow && inbox && unseen()) tab("fromgm");
+    drawInbox();
+  }
+  function drawInbox() {
+    const n = unseen();
+    $("tabFgBtn").textContent = n && tabNow !== "fromgm" ? `From GM (${n} new)` : "From GM";
+    ["all", "party", "me"].forEach(k => { $("fg" + (k === "all" ? "All" : k === "party" ? "Party" : "Me")).className = fgFilter === k ? "on" : ""; });
+    $("fgMsg").textContent = inboxErr || (inbox && !inbox.length ? "Nothing from the GM yet." : "");
+    if (!inbox) { $("fgList").innerHTML = ""; return; }
+    if (tabNow === "fromgm") { inbox.filter(it => !seen().has(it.id)).forEach(it => fresh.add(it.id)); markSeen(inbox.map(it => it.id)); }
+    const shown = inbox.filter(it => fgFilter === "all" || it.to === fgFilter);
+    $("fgList").innerHTML = shown.map(it => `<div class="fg">
+      <h3>${esc(it.title)}${fresh.has(it.id) ? '<span class="new">New</span>' : ""}</h3>
+      <div class="meta">${it.to === "me" ? "Only you" : "Party"}${it.sharedBy ? " · shared by " + esc(it.sharedBy) : ""} · ${esc(new Date(it.at).toLocaleString())}</div>
+      ${/^[a-z_]{1,40}$/.test(it.art || "") ? `<div class="art"><img src="/art/creatures/${it.art}.svg" alt=""></div>` : ""}
+      ${it.text ? `<div class="text">${esc(it.text).replace(/\n/g, "<br>")}</div>` : ""}
+      ${it.to === "me" ? `<div><button onclick="PlayersPage.shareItem('${esc(it.id)}')">Share with the party</button></div>` : ""}
+    </div>`).join("") || (inbox.length ? "<p class='hint'>Nothing here with this filter.</p>" : "");
+  }
+  function filter(k) { fgFilter = k; drawInbox(); }
+  /** Share an item sent to this player alone with the whole party. */
+  async function shareItem(id) {
+    if (!mine || Date.now() - lastShare < 500) return;
+    lastShare = Date.now();
+    try { await fgCall({ op: "share", id }); send({ type: "fromgm" }); }
+    catch (e) { inboxErr = e.message; }
+    await loadInbox();
+  }
+
   // ---------------------------------------------------------------- tabs and messages
   function tab(name) {
     tabNow = name;
     $("tabChar").style.display = name === "char" ? "" : "none";
     $("tabMap").style.display = name === "map" ? "" : "none";
+    $("tabFromGm").style.display = name === "fromgm" ? "" : "none";
     $("tabCharBtn").className = name === "char" ? "on" : "";
     $("tabMapBtn").className = name === "map" ? "on" : "";
+    $("tabFgBtn").className = name === "fromgm" ? "on" : "";
+    if (name !== "fromgm") fresh = new Set();
+    drawInbox();
   }
   function render(next) {
     if (!next) return;
@@ -246,6 +316,13 @@ const PlayersPage = (() => {
     clearTimeout(timer);
     if (!/^m[0-9a-f]{16}$/.test(room)) { status("This link has no room code. Ask your GM for the map link.", true); return; }
     status("Connecting...");
+    if (mine) {   // a player's own link: the tabs at once, and From GM read from the server (it works with the GM tool closed)
+      $("tabs").style.display = "";
+      if (inbox === null) {
+        loadInbox();
+        setTimeout(() => { if (!tabNow) tab(me ? (me.turn ? "map" : "char") : "fromgm"); }, 2500);
+      }
+    }
     try {
       const res = await fetch("/api/map-negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(mine ? { room, me: mine } : { room }) });
       n = await res.json();
@@ -267,11 +344,12 @@ const PlayersPage = (() => {
       } else if (msg.type === "ack") status("Could not join the room (" + ((msg.error && msg.error.message) || "refused") + ").", true);
       else if (msg.type === "message" && msg.group === n.listen && msg.data && msg.data.type === "map") render(MapView.unpack(msg.data.map));
       else if (mine && msg.type === "message" && msg.group === mine && msg.data && msg.data.type === "me") renderMe(msg.data.me);
+      else if (mine && msg.type === "message" && msg.group === n.listen && msg.data && msg.data.type === "fromgm") loadInbox();
     };
     sock.onclose = () => { if (ws === sock) retry("Connection lost."); };
   }
   function stop() { stopped = true; clearTimeout(timer); if (ws) { const s = ws; ws = null; s.close(); } }
-  return { start, stop, render, renderMe, want, tap, kit, tab, drawPick, notesChanged, room, mine };
+  return { start, stop, render, renderMe, want, tap, kit, tab, drawPick, notesChanged, filter, shareItem, loadInbox, room, mine };
 })();
 if (!window.PLAYERS_NO_START) PlayersPage.start();
 </script>

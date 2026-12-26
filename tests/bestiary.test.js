@@ -13,6 +13,11 @@ test("the bestiary markdown and page match the creature data (npm run build:best
   assert.equal(fs.readFileSync(B.htmlFile, "utf8"), B.renderHtml(b));
 });
 
+test("the site has a copy of every creature's art (src/art/creatures, npm run build:bestiary)", () => {
+  assert.deepEqual(B.artProblems(b), []);
+  assert.equal(Object.keys(B.artFiles(b)).length, b.creatures.length);
+});
+
 test("a card shows the YAML: list by TL, stats, water movement, skills, attack, notes", () => {
   const md = B.renderMarkdown(b, "\n");
   const tls = b.creatures.map(c => c.tl);

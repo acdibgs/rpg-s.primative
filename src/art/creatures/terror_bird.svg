@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="terror_bird">
+<title>Terror Bird</title>
+<desc>Primitive RPG bestiary art for creature id "terror_bird". Panels: #terror_bird-L1, #terror_bird-L2, #terror_bird-L3 (glyph alone: #terror_bird-glyph).</desc>
+<defs>
+  <filter id="terror_bird-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="205"/>
+    <feDisplacementMap in="SourceGraphic" scale="4"/>
+  </filter>
+  <filter id="terror_bird-pigment" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.08" numOctaves="3" seed="206" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="207" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.45" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in"/>
+  </filter>
+  <filter id="terror_bird-charcoal" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="208" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="209" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.5 2.1" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+  <linearGradient id="terror_bird-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a3a30"/><stop offset="1" stop-color="#2c221c"/>
+  </linearGradient>
+  <linearGradient id="terror_bird-fade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0.9"/>
+    <stop offset="0.95" stop-color="#fff" stop-opacity="0.25"/>
+  </linearGradient>
+  <mask id="terror_bird-fademask"><rect x="0" y="0" width="240" height="180" fill="url(#terror_bird-fade)"/></mask>
+</defs>
+<svg id="terror_bird-L1" x="0" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Terror Bird: anatomical reconstruction</title>
+  <g transform="translate(10,10)">
+    <line x1="0" y1="140" x2="220" y2="140" stroke="#b9a98f" stroke-width="1"/>
+    
+    <path d="M12 40 C10 34 14 30 20 30 C30 26 44 20 56 20 C66 20 72 26 72 34 C74 48 80 58 94 64 C120 56 150 56 170 62 L196 64 L200 70 L180 74 C176 84 166 90 156 92 L158 104 L150 120 L154 138 L164 140 L146 140 L142 136 L142 120 L146 96 C136 96 124 94 116 92 L118 102 L112 120 L116 138 L126 140 L106 140 L102 136 L102 120 L106 92 C98 88 90 80 86 72 C78 64 70 56 66 48 C60 44 52 44 44 46 C34 48 22 46 16 44 C14 43 12 42 12 40 Z" fill="url(#terror_bird-shade)"/>
+    <path d="M120 66 C130 61 145 64 151 73 C140 75 128 73 120 66 Z" fill="#2c221c" stroke="#2c221c" stroke-width="1"/>
+    <path d="M20 38 L46 38" fill="none" stroke="#2c221c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 140 L98 140 M146 140 L138 140" fill="none" stroke="#2c221c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 66 C120 82 146 84 168 72" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <g transform="translate(0,152)" font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+      <line x1="0" y1="0" x2="60" y2="0" stroke="#5a4a3e" stroke-width="1.5"/>
+      <line x1="0" y1="-3" x2="0" y2="3" stroke="#5a4a3e"/><line x1="60" y1="-3" x2="60" y2="3" stroke="#5a4a3e"/>
+      <text x="30" y="12" text-anchor="middle">1 m</text>
+    </g>
+  </g>
+</svg>
+<svg id="terror_bird-L2" x="240" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Terror Bird: cave painting</title>
+  <g transform="translate(12,8) rotate(-2 110 75)">
+    <g filter="url(#terror_bird-pigment)" mask="url(#terror_bird-fademask)">
+      
+      <path d="M12 40 C10 34 14 30 20 30 C30 26 44 20 56 20 C66 20 72 26 72 34 C74 48 80 58 94 64 C120 56 150 56 170 62 L196 64 L200 70 L180 74 C176 84 166 90 156 92 L158 104 L150 120 L154 138 L164 140 L146 140 L142 136 L142 120 L146 96 C136 96 124 94 116 92 L118 102 L112 120 L116 138 L126 140 L106 140 L102 136 L102 120 L106 92 C98 88 90 80 86 72 C78 64 70 56 66 48 C60 44 52 44 44 46 C34 48 22 46 16 44 C14 43 12 42 12 40 Z" fill="#a54321"/>
+      <path d="M12 40 C10 34 14 30 20 30 C30 26 44 20 56 20 C66 20 72 26 72 34 C74 48 80 58 94 64 C120 56 150 56 170 62 L196 64 L200 70 L180 74 C176 84 166 90 156 92 L158 104 L150 120 L154 138 L164 140 L146 140 L142 136 L142 120 L146 96 C136 96 124 94 116 92 L118 102 L112 120 L116 138 L126 140 L106 140 L102 136 L102 120 L106 92 C98 88 90 80 86 72 C78 64 70 56 66 48 C60 44 52 44 44 46 C34 48 22 46 16 44 C14 43 12 42 12 40 Z" fill="#8B4513" opacity="0.55" transform="translate(0,-4) scale(1,0.97)" clip-path="none"/>
+    </g>
+    <g filter="url(#terror_bird-charcoal)" fill="none" stroke="#241611" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 40 C10 34 14 30 20 30 C30 26 44 20 56 20 C66 20 72 26 72 34 C74 48 80 58 94 64 C120 56 150 56 170 62 L196 64 L200 70 L180 74 C176 84 166 90 156 92 L158 104 L150 120 L154 138 L164 140 L146 140 L142 136 L142 120 L146 96 C136 96 124 94 116 92 L118 102 L112 120 L116 138 L126 140 L106 140 L102 136 L102 120 L106 92 C98 88 90 80 86 72 C78 64 70 56 66 48 C60 44 52 44 44 46 C34 48 22 46 16 44 C14 43 12 42 12 40 Z" stroke-width="3.2" stroke-dasharray="70 6 40 14 90 5 30 22"/>
+      <path d="M12 40 C10 34 14 30 20 30 C30 26 44 20 56 20 C66 20 72 26 72 34 C74 48 80 58 94 64 C120 56 150 56 170 62 L196 64 L200 70 L180 74 C176 84 166 90 156 92 L158 104 L150 120 L154 138 L164 140 L146 140 L142 136 L142 120 L146 96 C136 96 124 94 116 92 L118 102 L112 120 L116 138 L126 140 L106 140 L102 136 L102 120 L106 92 C98 88 90 80 86 72 C78 64 70 56 66 48 C60 44 52 44 44 46 C34 48 22 46 16 44 C14 43 12 42 12 40 Z" stroke-width="1.4" stroke-dasharray="25 9 60 4" transform="translate(0.8,0.6)"/>
+      
+      <path d="M146 98 L134 134" stroke-width="2.4" opacity="0.75"/><path d="M106 94 L92 128" stroke-width="2.4" opacity="0.75"/>
+    </g>
+    <g filter="url(#terror_bird-charcoal)">
+      <path d="M120 66 C130 61 145 64 151 73 C140 75 128 73 120 66 Z" fill="#241611" stroke="#241611" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M20 38 L46 38" fill="none" stroke="#241611" stroke-width="1.8199999999999998" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 140 L98 140 M146 140 L138 140" fill="none" stroke="#241611" stroke-width="2.08" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+<svg id="terror_bird-L3" x="480" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Terror Bird: game glyph</title>
+  <svg id="terror_bird-glyph" x="30" y="10" width="140" height="140" viewBox="-22 -52 264 264">
+    <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+    <g transform="translate(110 80) scale(0.937) translate(-105.0 -80.0)">
+      <path d="M12 40 C10 34 14 30 20 30 C30 26 44 20 56 20 C66 20 72 26 72 34 C74 48 80 58 94 64 C120 56 150 56 170 62 L196 64 L200 70 L180 74 C176 84 166 90 156 92 L158 104 L150 120 L154 138 L164 140 L146 140 L142 136 L142 120 L146 96 C136 96 124 94 116 92 L118 102 L112 120 L116 138 L126 140 L106 140 L102 136 L102 120 L106 92 C98 88 90 80 86 72 C78 64 70 56 66 48 C60 44 52 44 44 46 C34 48 22 46 16 44 C14 43 12 42 12 40 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M120 66 C130 61 145 64 151 73 C140 75 128 73 120 66 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M20 38 L46 38" fill="none" stroke="#241611" stroke-width="3.08" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 140 L98 140 M146 140 L138 140" fill="none" stroke="#241611" stroke-width="3.5200000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <g font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+    <svg x="190" y="40" width="32" height="32" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+      <g transform="translate(110 80) scale(0.937) translate(-105.0 -80.0)">
+      <path d="M12 40 C10 34 14 30 20 30 C30 26 44 20 56 20 C66 20 72 26 72 34 C74 48 80 58 94 64 C120 56 150 56 170 62 L196 64 L200 70 L180 74 C176 84 166 90 156 92 L158 104 L150 120 L154 138 L164 140 L146 140 L142 136 L142 120 L146 96 C136 96 124 94 116 92 L118 102 L112 120 L116 138 L126 140 L106 140 L102 136 L102 120 L106 92 C98 88 90 80 86 72 C78 64 70 56 66 48 C60 44 52 44 44 46 C34 48 22 46 16 44 C14 43 12 42 12 40 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M120 66 C130 61 145 64 151 73 C140 75 128 73 120 66 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M20 38 L46 38" fill="none" stroke="#241611" stroke-width="3.08" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 140 L98 140 M146 140 L138 140" fill="none" stroke="#241611" stroke-width="3.5200000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="84" text-anchor="middle">32px</text>
+    <svg x="198" y="100" width="16" height="16" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a"/>
+      <g transform="translate(110 80) scale(0.937) translate(-105.0 -80.0)">
+      <path d="M12 40 C10 34 14 30 20 30 C30 26 44 20 56 20 C66 20 72 26 72 34 C74 48 80 58 94 64 C120 56 150 56 170 62 L196 64 L200 70 L180 74 C176 84 166 90 156 92 L158 104 L150 120 L154 138 L164 140 L146 140 L142 136 L142 120 L146 96 C136 96 124 94 116 92 L118 102 L112 120 L116 138 L126 140 L106 140 L102 136 L102 120 L106 92 C98 88 90 80 86 72 C78 64 70 56 66 48 C60 44 52 44 44 46 C34 48 22 46 16 44 C14 43 12 42 12 40 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M120 66 C130 61 145 64 151 73 C140 75 128 73 120 66 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M20 38 L46 38" fill="none" stroke="#241611" stroke-width="3.08" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 140 L98 140 M146 140 L138 140" fill="none" stroke="#241611" stroke-width="3.5200000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="128" text-anchor="middle">16px</text>
+  </g>
+</svg>
+<g font-family="Georgia,serif" font-size="10" fill="#5a4a3e"><text x="120" y="195" text-anchor="middle">1 · Anatomical reconstruction</text><text x="360" y="195" text-anchor="middle">2 · Cave painting</text><text x="600" y="195" text-anchor="middle">3 · Game glyph</text></g>
+</svg>

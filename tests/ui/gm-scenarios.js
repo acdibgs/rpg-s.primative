@@ -13,6 +13,8 @@ const START = `
   };`;
 
 // A stand-in for the map service: fetch answers /api/map-negotiate, WebSocket records what is sent.
+// It also answers /api/from-gm (CR-017 part 4) from the list inbox.items, recording calls in inbox.calls
+// (the real rules are api/src/inbox.js, tested in tests/inbox.test.js); inbox.status 503 = not set up.
 const FAKE_NET = `
   const ROOM = "m3eb1bd439947eb76", SECRET = "0123456789abcdef0123456789abcdef";
   const sockets = [], fetched = [];
@@ -24,8 +26,24 @@ const FAKE_NET = `
     recv(m) { if (this.onmessage) this.onmessage({ data: JSON.stringify(m) }); }
   }
   window.WebSocket = FakeWS;
+  const inbox = { calls: [], items: [], status: 200, n: 0 };
+  const inboxAnswer = b => {
+    if (b.gm) {
+      if (b.op === "send") { const item = { id: "fg" + String(++inbox.n).padStart(4, "0"), ...b.item, at: Date.now(), sharedBy: "" }; inbox.items.unshift(item); return { item }; }
+      if (b.op === "remove") { inbox.items = inbox.items.filter(i => i.id !== b.id); return { removed: b.id }; }
+      if (b.op === "clear") { const removed = inbox.items.length; inbox.items = []; return { removed }; }
+      return { moved: 0, items: inbox.items };
+    }
+    if (b.op === "share") { const it = inbox.items.find(i => i.id === b.id); it.to = "party"; it.sharedBy = "Nara"; return { item: it }; }
+    return { name: "Nara", items: inbox.items };
+  };
   window.fetch = async (u, o) => {
     const body = JSON.parse(o.body), gm = !!body.gm;
+    if (String(u).includes("/api/from-gm")) {
+      inbox.calls.push(body);
+      if (inbox.status !== 200) return { ok: false, status: inbox.status, json: async () => ({ error: "From GM is not set up on this site (STORAGE_CONNECTION_STRING is missing)." }) };
+      return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(inboxAnswer(body))) };
+    }
     fetched.push({ u, body });
     // A player's group is "p" + the key here (the server hashes it: api/src/share.js playerGroup).
     const players = gm ? Object.fromEntries((body.players || []).map(k => [k, "p" + k])) : undefined;
@@ -944,6 +962,96 @@ module.exports = [
       n = ws.sent.length;
       meMsg({ ...fight, turn: { ...fight.turn, mine: false } }); PlayersPage.tap(1, 0); PlayersPage.want(1, 0);
       ok("not her turn: no asking", ws.sent.length === n && $("ask").style.display === "none" && !$("turn").textContent.startsWith("Your turn"));
+      PlayersPage.stop();`
+  },
+  {
+    name: "From GM: send, ready-made items, take back, clear, new link (CR-017 part 4, v0.31)",
+    code: START + FAKE_NET + `
+      shareOnline = () => true;
+      shareLink = room => "https://site.example/players.html?room=" + room;
+      startCrossing();
+      S.party.push(newCharacter({ id: "p1", name: "Brak", kind: "pc", skills: blankSkills(20), items: [] }));
+      S.party.push(newCharacter({ id: "p2", name: "Nara", kind: "pc", skills: blankSkills(20), items: [] }));
+      S.share = { secret: SECRET }; commit();
+      ok("no From GM panel before sharing", $("fromGmBox").style.display === "none");
+      await shareStart(); await tick(20);
+      const ws = sockets[0]; ws.open(); ws.recv({ type: "ack", ackId: 1, success: true }); await tick(20);
+      const sync = inbox.calls.find(c => c.op === "sync");
+      ok("connecting syncs the roster: key, character and name for each player", sync && sync.gm === SECRET && sync.players.length === 2 && sync.players.some(p => p.id === "p2" && p.name === "Nara" && /^[0-9a-f]{16}$/.test(p.key)));
+      ok("the From GM panel shows while sharing, to the party or one player", $("fromGmBox").style.display === "" && $("fgTo").innerHTML.includes("Only Nara") && $("fgArt").innerHTML.includes("Wolf"));
+      $("fgTo").value = "p2"; $("fgTitle").value = "A dream"; $("fgText").value = "You saw a white wolf."; $("fgArt").value = "wolf";
+      await fromGmSend();
+      const sent = inbox.calls.find(c => c.op === "send");
+      ok("Send goes to the server: title, text, picture and character", sent && sent.gm === SECRET && sent.item.to === "p2" && sent.item.art === "wolf" && sent.item.text === "You saw a white wolf.");
+      ok("it is listed and logged, and open pages are told", $("fgList").textContent.includes("A dream") && $("fgList").textContent.includes("Only Nara") && S.log[0].text === 'From GM: "A dream" sent to Nara.' && ws.sent.some(m => m.group === ROOM && m.data && m.data.type === "fromgm"));
+      ok("the form is cleared for the next one", $("fgTitle").value === "" && $("fgText").value === "" && $("fgArt").value === "");
+      await fromGmSend();
+      ok("a title is needed", $("fgMsg").textContent.includes("title") && inbox.calls.filter(c => c.op === "send").length === 1);
+      await fromGmRemove(inbox.items[0].id);
+      ok("Take back removes it", inbox.items.length === 0 && S.log[0].text === 'From GM: "A dream" taken back.' && $("fgList").textContent.includes("Nothing sent yet"));
+      // Ready-made items keep the Players' view limits
+      const met = S.camp.npcs[0], unmet = S.camp.npcs[1], seen = S.camp.threads[0], hidden = S.camp.threads[1];
+      met.status = "met"; met.secret = "SECRET-TEXT"; unmet.status = "unmet"; seen.status = "discovered"; hidden.status = "unseen"; hidden.hook = "HIDDEN-HOOK";
+      renderFromGm();
+      const ready = fromGmReady(), all = JSON.stringify(ready);
+      ok("ready-made: people met and threads found", ready.some(r => r.title === met.name) && ready.some(r => r.group === "What is going on" && r.title.startsWith(seen.name.replace(/ \\(arc\\)$/, ""))));
+      ok("never the unmet, secrets or unseen threads", !ready.some(r => r.title === unmet.name) && !all.includes("SECRET-TEXT") && !all.includes("HIDDEN-HOOK"));
+      fromGmUseReady(String(ready.findIndex(r => r.title === met.name)));
+      ok("choosing one fills the title and text", $("fgTitle").value === met.name);
+      $("fgTo").value = "party"; await fromGmSend();
+      $("fgTitle").value = "The ford"; await fromGmSend();
+      await fromGmClear();
+      ok("Clear all empties the list (after asking)", inbox.items.length === 0 && inbox.calls.some(c => c.op === "clear") && S.log[0].text === "From GM: cleared (2 items).");
+      const n = inbox.calls.length;
+      ws.recv({ type: "message", from: "group", group: ROOM + "-hello", fromUserId: sharePlayerGroup("p2"), dataType: "json", data: { type: "fromgm" } }); await tick(20);
+      ok("a player sharing an item: the tool reads the list again and tells the pages", inbox.calls.length === n + 1 && inbox.calls[n].op === "list" && ws.sent.filter(m => m.data && m.data.type === "fromgm").length >= 5);
+      charById("p2").name = "Nara Swift"; shareSend(false); await tick(20);
+      ok("a renamed character is synced again", inbox.calls.filter(c => c.op === "sync").pop().players.some(p => p.name === "Nara Swift"));
+      shareNewLink(); await tick(50);
+      const adopt = inbox.calls.find(c => c.op === "adopt");
+      ok("a new room link moves the items to the new room", adopt && adopt.old === SECRET && adopt.gm === S.share.secret && adopt.gm !== SECRET && !S.share.adoptFrom);
+      inbox.status = 503; fromGm.synced = ""; await fromGmSync(true);
+      ok("not set up on the site: the panel says so", $("fgMsg").textContent.includes("not set up") && $("fgMsg").textContent.includes("docs/tools.md"));
+      shareStop();
+      ok("stopping sharing hides the panel", $("fromGmBox").style.display === "none");`
+  },
+  {
+    name: "players' page: the From GM tab (CR-017 part 4, v0.31)",
+    page: "players",
+    room: "m3eb1bd439947eb76",
+    me: "p00112233aabbccdd",
+    code: FAKE_NET + `
+      const $ = id => document.getElementById(id), ME = "p00112233aabbccdd";
+      localStorage.removeItem("fromgm-seen-" + ME);
+      inbox.items = [{ id: "fg0002", title: "A dream", text: "You saw\\na white wolf.", art: "wolf", at: 2000, to: "me", sharedBy: "" },
+                     { id: "fg0001", title: "The ford", text: "Waist deep.", art: "", at: 1000, to: "party", sharedBy: "" }];
+      await PlayersPage.start(); await tick(50);
+      ok("it reads From GM from the server with its own link", inbox.calls[0] && inbox.calls[0].room === ROOM && inbox.calls[0].me === ME && inbox.calls[0].op === "list");
+      ok("tabs show at once; new items open the From GM tab", $("tabs").style.display === "" && $("tabFromGm").style.display === "" && $("tabFgBtn").className === "on");
+      const cards = [...$("fgList").querySelectorAll(".fg")];
+      ok("newest first, marked Only you and Party, with New", cards.length === 2 && cards[0].textContent.includes("A dream") && cards[0].textContent.includes("Only you") && cards[1].textContent.includes("Party") && $("fgList").querySelectorAll(".new").length === 2);
+      ok("the picture is the creature's art on the site", $("fgList").innerHTML.includes('src="/art/creatures/wolf.svg"'));
+      ok("line breaks are kept, and only own items can be shared", $("fgList").innerHTML.includes("You saw<br>a white wolf.") && $("fgList").querySelectorAll("button").length === 1);
+      PlayersPage.tab("char");
+      ok("with the GM tool closed the Character tab says so", $("charWait").style.display === "");
+      PlayersPage.tab("fromgm");
+      ok("items seen before lose the New mark", $("fgList").querySelectorAll(".new").length === 0 && $("tabFgBtn").textContent === "From GM");
+      PlayersPage.filter("party");
+      ok("the Party filter", $("fgList").textContent.includes("The ford") && !$("fgList").textContent.includes("A dream"));
+      PlayersPage.filter("me");
+      ok("the Only me filter", !$("fgList").textContent.includes("The ford") && $("fgList").textContent.includes("A dream"));
+      PlayersPage.filter("all");
+      await tick(20);
+      const ws = sockets[0]; ws.open(); ws.recv({ type: "ack", ackId: 1, success: true }); ws.recv({ type: "ack", ackId: 2, success: true });
+      await PlayersPage.shareItem("fg0002");
+      ok("Share with the party: the server is asked and the GM tool told", inbox.calls.some(c => c.op === "share" && c.id === "fg0002" && c.me === ME) && ws.sent.some(m => m.group === ROOM + "-hello" && m.data.type === "fromgm"));
+      ok("it now shows as the party's, shared by Nara", $("fgList").textContent.includes("shared by Nara") && $("fgList").querySelectorAll("button").length === 0);
+      PlayersPage.tab("char");
+      inbox.items.unshift({ id: "fg0003", title: "Signs at the ford", text: "", art: "", at: 3000, to: "party", sharedBy: "" });
+      ws.recv({ type: "message", from: "group", group: ROOM, dataType: "json", data: { type: "fromgm" } }); await tick(50);
+      ok("the GM tool's word reads the list again; the tab counts the new one", $("tabFgBtn").textContent === "From GM (1 new)");
+      inbox.status = 503; await PlayersPage.loadInbox();
+      ok("not set up on the site: it says so", $("fgMsg").textContent.includes("not set up"));
       PlayersPage.stop();`
   },
   {

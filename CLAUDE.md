@@ -22,6 +22,7 @@ src/       The site (Azure deploys ./src on every push to main): index.html and 
 engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js, sim.template.html and gm.template.html (tool sources)
            map-view.js (map drawing shared by the GM tool and src/players.html), players.template.html (the online players' map page)
 api/       Azure Static Web Apps function for the online players' map (Route 2): src/share.js (tokens, tested), src/functions/mapNegotiate.js
+           From GM (CR-017 part 4): src/inbox.js (the rules, tested), src/functions/fromGm.js (Azure Table Storage, setting STORAGE_CONNECTION_STRING)
 tests/     Tests (node:test). Run `npm test`.
 scripts/   check-data.js (`npm run check`), build-sim.js, build-gm.js, build-index.js, build-bestiary.js, world-check.js, text-check.js, art/
 docs/      Details for each area (see above)
@@ -78,6 +79,7 @@ Current TLs are the `tl:` fields in `app/data/creatures/*.yaml` (the list is in 
 - `npm test` must pass after any engine, rules YAML or tool change. After a GM tool change also run `npm run test:ui` (browser scenarios in tests/ui/, needs Edge or Chrome) and add a scenario for the new feature.
 - GitHub runs `npm run check` and `npm test` on every push to main; if either fails, the site is not deployed.
 - Generated files, never edited by hand: `src/index.html`, `src/bestiary.html`, `src/players.html` (from engine/players.template.html: `npm run build:players`, also run by build:gm), the bestiary list and cards (between the markers), `art/creatures/*.svg`, `src/tools/*.html`.
+- Also generated: `src/art/creatures/*.svg` (copies of art/creatures for the site, written by `npm run build:bestiary`).
 - Data: every creature is `origin: native` or `exotic`; the creature schema is strict (add any new field to the schema). Rules markdown first, then the YAML.
 
 ## Two editors: rules and content

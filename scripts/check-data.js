@@ -454,7 +454,8 @@ console.log("Art");
   try { if (B.updateMarkdown(md, b) !== md) fail("bestiary cards are out of date with app/data/creatures: run npm run build:bestiary"); }
   catch (e) { fail("bestiary: " + e.message); }
   if (!fs.existsSync(B.htmlFile) || read(B.htmlFile) !== B.renderHtml(b)) fail("src/bestiary.html is out of date: run npm run build:bestiary");
-  console.log(`  bestiary: ${b.creatures.length} generated cards up to date`);
+  for (const p of B.artProblems(b)) fail("src/art/creatures/" + p + ": run npm run build:bestiary");
+  console.log(`  bestiary: ${b.creatures.length} generated cards and site art up to date`);
 }
 
 // Text files: UTF-8 without BOM, one kind of line ending per file.

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="mammoth">
+<title>Mammoth</title>
+<desc>Primitive RPG bestiary art for creature id "mammoth". Panels: #mammoth-L1, #mammoth-L2, #mammoth-L3 (glyph alone: #mammoth-glyph).</desc>
+<defs>
+  <filter id="mammoth-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="84"/>
+    <feDisplacementMap in="SourceGraphic" scale="4"/>
+  </filter>
+  <filter id="mammoth-pigment" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.08" numOctaves="3" seed="85" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="86" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.45" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in"/>
+  </filter>
+  <filter id="mammoth-charcoal" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="87" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="88" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.5 2.1" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+  <linearGradient id="mammoth-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a3a30"/><stop offset="1" stop-color="#2c221c"/>
+  </linearGradient>
+  <linearGradient id="mammoth-fade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0.9"/>
+    <stop offset="0.95" stop-color="#fff" stop-opacity="0.25"/>
+  </linearGradient>
+  <mask id="mammoth-fademask"><rect x="0" y="0" width="240" height="180" fill="url(#mammoth-fade)"/></mask>
+</defs>
+<svg id="mammoth-L1" x="0" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Mammoth: anatomical reconstruction</title>
+  <g transform="translate(10,10)">
+    <line x1="0" y1="140" x2="220" y2="140" stroke="#b9a98f" stroke-width="1"/>
+    <path d="M110 104 L112 138 L126 139 L124 104 Z" fill="#6b5a4e"/><path d="M160 104 L158 138 L172 139 L172 104 Z" fill="#6b5a4e"/>
+    <path d="M40 50 C46 30 66 24 80 32 C86 36 90 38 96 36 C110 28 126 30 140 36 C160 44 176 54 186 70 C190 78 190 86 188 92 L192 96 L190 100 L187 98 C186 100 184 102 184 104 L186 138 L168 140 L168 104 L160 108 L154 100 L146 110 L140 100 L132 110 L126 100 L118 110 L112 100 L106 108 L104 104 L104 138 L86 140 L86 104 C80 98 74 94 68 90 C60 98 56 106 54 116 C52 126 50 134 46 138 L40 138 C42 130 44 120 44 110 C44 98 40 88 36 78 C34 66 36 56 40 50 Z" fill="url(#mammoth-shade)"/>
+    <path d="M70 52 C76 50 80 56 76 62 C72 62 70 58 70 52 Z" fill="#2c221c" stroke="#2c221c" stroke-width="1"/>
+    <path d="M54 92 C34 98 22 112 25 125 C27 131 33 131 35 126" fill="none" stroke="#2c221c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 104 L90 112 M98 104 L98 114 M176 100 L178 110 M182 96 L186 106" fill="none" stroke="#2c221c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 40 C108 60 106 84 98 102" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/><path d="M176 62 C184 76 182 92 176 102" fill="none" stroke="#8c7a6a" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <g transform="translate(0,152)" font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+      <line x1="0" y1="0" x2="34" y2="0" stroke="#5a4a3e" stroke-width="1.5"/>
+      <line x1="0" y1="-3" x2="0" y2="3" stroke="#5a4a3e"/><line x1="34" y1="-3" x2="34" y2="3" stroke="#5a4a3e"/>
+      <text x="17" y="12" text-anchor="middle">1 m</text>
+    </g>
+  </g>
+</svg>
+<svg id="mammoth-L2" x="240" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Mammoth: cave painting</title>
+  <g transform="translate(12,8) rotate(-2 110 75)">
+    <g filter="url(#mammoth-pigment)" mask="url(#mammoth-fademask)">
+      <path d="M110 104 L112 138 L126 139 L124 104 Z" fill="#8B4513" opacity="0.8"/><path d="M160 104 L158 138 L172 139 L172 104 Z" fill="#8B4513" opacity="0.8"/>
+      <path d="M40 50 C46 30 66 24 80 32 C86 36 90 38 96 36 C110 28 126 30 140 36 C160 44 176 54 186 70 C190 78 190 86 188 92 L192 96 L190 100 L187 98 C186 100 184 102 184 104 L186 138 L168 140 L168 104 L160 108 L154 100 L146 110 L140 100 L132 110 L126 100 L118 110 L112 100 L106 108 L104 104 L104 138 L86 140 L86 104 C80 98 74 94 68 90 C60 98 56 106 54 116 C52 126 50 134 46 138 L40 138 C42 130 44 120 44 110 C44 98 40 88 36 78 C34 66 36 56 40 50 Z" fill="#a54321"/>
+      <path d="M40 50 C46 30 66 24 80 32 C86 36 90 38 96 36 C110 28 126 30 140 36 C160 44 176 54 186 70 C190 78 190 86 188 92 L192 96 L190 100 L187 98 C186 100 184 102 184 104 L186 138 L168 140 L168 104 L160 108 L154 100 L146 110 L140 100 L132 110 L126 100 L118 110 L112 100 L106 108 L104 104 L104 138 L86 140 L86 104 C80 98 74 94 68 90 C60 98 56 106 54 116 C52 126 50 134 46 138 L40 138 C42 130 44 120 44 110 C44 98 40 88 36 78 C34 66 36 56 40 50 Z" fill="#8B4513" opacity="0.55" transform="translate(0,-4) scale(1,0.97)" clip-path="none"/>
+    </g>
+    <g filter="url(#mammoth-charcoal)" fill="none" stroke="#241611" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M40 50 C46 30 66 24 80 32 C86 36 90 38 96 36 C110 28 126 30 140 36 C160 44 176 54 186 70 C190 78 190 86 188 92 L192 96 L190 100 L187 98 C186 100 184 102 184 104 L186 138 L168 140 L168 104 L160 108 L154 100 L146 110 L140 100 L132 110 L126 100 L118 110 L112 100 L106 108 L104 104 L104 138 L86 140 L86 104 C80 98 74 94 68 90 C60 98 56 106 54 116 C52 126 50 134 46 138 L40 138 C42 130 44 120 44 110 C44 98 40 88 36 78 C34 66 36 56 40 50 Z" stroke-width="3.2" stroke-dasharray="70 6 40 14 90 5 30 22"/>
+      <path d="M40 50 C46 30 66 24 80 32 C86 36 90 38 96 36 C110 28 126 30 140 36 C160 44 176 54 186 70 C190 78 190 86 188 92 L192 96 L190 100 L187 98 C186 100 184 102 184 104 L186 138 L168 140 L168 104 L160 108 L154 100 L146 110 L140 100 L132 110 L126 100 L118 110 L112 100 L106 108 L104 104 L104 138 L86 140 L86 104 C80 98 74 94 68 90 C60 98 56 106 54 116 C52 126 50 134 46 138 L40 138 C42 130 44 120 44 110 C44 98 40 88 36 78 C34 66 36 56 40 50 Z" stroke-width="1.4" stroke-dasharray="25 9 60 4" transform="translate(0.8,0.6)"/>
+      <path d="M110 104 L112 138 L126 139 L124 104 Z" stroke-width="2" stroke-dasharray="18 6"/><path d="M160 104 L158 138 L172 139 L172 104 Z" stroke-width="2" stroke-dasharray="18 6"/>
+      <path d="M88 116 L80 140" stroke-width="2.4" opacity="0.75"/><path d="M184 112 L192 138" stroke-width="2.4" opacity="0.75"/>
+    </g>
+    <g filter="url(#mammoth-charcoal)">
+      <path d="M70 52 C76 50 80 56 76 62 C72 62 70 58 70 52 Z" fill="#241611" stroke="#241611" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M54 92 C34 98 22 112 25 125 C27 131 33 131 35 126" fill="none" stroke="#241611" stroke-width="5.8500000000000005" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 104 L90 112 M98 104 L98 114 M176 100 L178 110 M182 96 L186 106" fill="none" stroke="#241611" stroke-width="2.08" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+<svg id="mammoth-L3" x="480" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Mammoth: game glyph</title>
+  <svg id="mammoth-glyph" x="30" y="10" width="140" height="140" viewBox="-22 -52 264 264">
+    <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+    <g transform="translate(110 80) scale(1.047) translate(-107.0 -82.0)">
+      <path d="M40 50 C46 30 66 24 80 32 C86 36 90 38 96 36 C110 28 126 30 140 36 C160 44 176 54 186 70 C190 78 190 86 188 92 L192 96 L190 100 L187 98 C186 100 184 102 184 104 L186 138 L168 140 L168 104 L160 108 L154 100 L146 110 L140 100 L132 110 L126 100 L118 110 L112 100 L106 108 L104 104 L104 138 L86 140 L86 104 C80 98 74 94 68 90 C60 98 56 106 54 116 C52 126 50 134 46 138 L40 138 C42 130 44 120 44 110 C44 98 40 88 36 78 C34 66 36 56 40 50 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M70 52 C76 50 80 56 76 62 C72 62 70 58 70 52 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M54 92 C34 98 22 112 25 125 C27 131 33 131 35 126" fill="none" stroke="#241611" stroke-width="9.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 104 L90 112 M98 104 L98 114 M176 100 L178 110 M182 96 L186 106" fill="none" stroke="#241611" stroke-width="3.5200000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <g font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+    <svg x="190" y="40" width="32" height="32" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+      <g transform="translate(110 80) scale(1.047) translate(-107.0 -82.0)">
+      <path d="M40 50 C46 30 66 24 80 32 C86 36 90 38 96 36 C110 28 126 30 140 36 C160 44 176 54 186 70 C190 78 190 86 188 92 L192 96 L190 100 L187 98 C186 100 184 102 184 104 L186 138 L168 140 L168 104 L160 108 L154 100 L146 110 L140 100 L132 110 L126 100 L118 110 L112 100 L106 108 L104 104 L104 138 L86 140 L86 104 C80 98 74 94 68 90 C60 98 56 106 54 116 C52 126 50 134 46 138 L40 138 C42 130 44 120 44 110 C44 98 40 88 36 78 C34 66 36 56 40 50 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M70 52 C76 50 80 56 76 62 C72 62 70 58 70 52 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M54 92 C34 98 22 112 25 125 C27 131 33 131 35 126" fill="none" stroke="#241611" stroke-width="9.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 104 L90 112 M98 104 L98 114 M176 100 L178 110 M182 96 L186 106" fill="none" stroke="#241611" stroke-width="3.5200000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="84" text-anchor="middle">32px</text>
+    <svg x="198" y="100" width="16" height="16" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a"/>
+      <g transform="translate(110 80) scale(1.047) translate(-107.0 -82.0)">
+      <path d="M40 50 C46 30 66 24 80 32 C86 36 90 38 96 36 C110 28 126 30 140 36 C160 44 176 54 186 70 C190 78 190 86 188 92 L192 96 L190 100 L187 98 C186 100 184 102 184 104 L186 138 L168 140 L168 104 L160 108 L154 100 L146 110 L140 100 L132 110 L126 100 L118 110 L112 100 L106 108 L104 104 L104 138 L86 140 L86 104 C80 98 74 94 68 90 C60 98 56 106 54 116 C52 126 50 134 46 138 L40 138 C42 130 44 120 44 110 C44 98 40 88 36 78 C34 66 36 56 40 50 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M70 52 C76 50 80 56 76 62 C72 62 70 58 70 52 Z" fill="#241611" stroke="#241611" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M54 92 C34 98 22 112 25 125 C27 131 33 131 35 126" fill="none" stroke="#241611" stroke-width="9.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 104 L90 112 M98 104 L98 114 M176 100 L178 110 M182 96 L186 106" fill="none" stroke="#241611" stroke-width="3.5200000000000005" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="128" text-anchor="middle">16px</text>
+  </g>
+</svg>
+<g font-family="Georgia,serif" font-size="10" fill="#5a4a3e"><text x="120" y="195" text-anchor="middle">1 · Anatomical reconstruction</text><text x="360" y="195" text-anchor="middle">2 · Cave painting</text><text x="600" y="195" text-anchor="middle">3 · Game glyph</text></g>
+</svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="snake">
+<title>Snake</title>
+<desc>Primitive RPG bestiary art for creature id "snake". Panels: #snake-L1, #snake-L2, #snake-L3 (glyph alone: #snake-glyph).</desc>
+<defs>
+  <filter id="snake-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="216"/>
+    <feDisplacementMap in="SourceGraphic" scale="4"/>
+  </filter>
+  <filter id="snake-pigment" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.08" numOctaves="3" seed="217" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="218" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.45" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in"/>
+  </filter>
+  <filter id="snake-charcoal" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="219" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="220" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.5 2.1" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+  <linearGradient id="snake-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a3a30"/><stop offset="1" stop-color="#2c221c"/>
+  </linearGradient>
+  <linearGradient id="snake-fade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0.9"/>
+    <stop offset="0.95" stop-color="#fff" stop-opacity="0.25"/>
+  </linearGradient>
+  <mask id="snake-fademask"><rect x="0" y="0" width="240" height="180" fill="url(#snake-fade)"/></mask>
+</defs>
+<svg id="snake-L1" x="0" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Snake: anatomical reconstruction</title>
+  <g transform="translate(10,10)">
+    <line x1="0" y1="140" x2="220" y2="140" stroke="#b9a98f" stroke-width="1"/>
+    
+    <path d="M205.5 115.5 L196.8 122.4 L184.7 127.7 L170.0 130.0 L154.0 125.4 L136.2 115.9 L115.6 111.5 L95.5 118.0 L80.6 126.2 L70.1 125.9 L62.3 119.4 L57.4 104.9 L53.8 88.8 L47.6 75.2 L38.9 66.2 L28.7 64.0 L20.0 66.5 L20.0 73.5 L27.3 76.0 L33.1 77.8 L40.4 80.8 L46.2 91.2 L48.6 107.1 L53.7 124.6 L65.9 136.1 L83.4 137.8 L100.5 130.0 L116.4 124.5 L131.8 128.1 L150.0 136.6 L170.0 140.0 L187.3 134.3 L199.2 125.6 L206.5 116.5 Z" fill="url(#snake-shade)"/>
+    
+    <path d="M20 70 L10 69 L5 65 M10 69 L5 73" fill="none" stroke="#2c221c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 124 L146 130 M122 119 L126 126 M104 120 L104 128 M88 127 L86 134" fill="none" stroke="#2c221c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <g transform="translate(0,152)" font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+      <line x1="0" y1="0" x2="140" y2="0" stroke="#5a4a3e" stroke-width="1.5"/>
+      <line x1="0" y1="-3" x2="0" y2="3" stroke="#5a4a3e"/><line x1="140" y1="-3" x2="140" y2="3" stroke="#5a4a3e"/>
+      <text x="70" y="12" text-anchor="middle">1 m</text>
+    </g>
+  </g>
+</svg>
+<svg id="snake-L2" x="240" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Snake: cave painting</title>
+  <g transform="translate(12,8) rotate(-2 110 75)">
+    <g filter="url(#snake-pigment)" mask="url(#snake-fademask)">
+      
+      <path d="M205.5 115.5 L196.8 122.4 L184.7 127.7 L170.0 130.0 L154.0 125.4 L136.2 115.9 L115.6 111.5 L95.5 118.0 L80.6 126.2 L70.1 125.9 L62.3 119.4 L57.4 104.9 L53.8 88.8 L47.6 75.2 L38.9 66.2 L28.7 64.0 L20.0 66.5 L20.0 73.5 L27.3 76.0 L33.1 77.8 L40.4 80.8 L46.2 91.2 L48.6 107.1 L53.7 124.6 L65.9 136.1 L83.4 137.8 L100.5 130.0 L116.4 124.5 L131.8 128.1 L150.0 136.6 L170.0 140.0 L187.3 134.3 L199.2 125.6 L206.5 116.5 Z" fill="#a54321"/>
+      <path d="M205.5 115.5 L196.8 122.4 L184.7 127.7 L170.0 130.0 L154.0 125.4 L136.2 115.9 L115.6 111.5 L95.5 118.0 L80.6 126.2 L70.1 125.9 L62.3 119.4 L57.4 104.9 L53.8 88.8 L47.6 75.2 L38.9 66.2 L28.7 64.0 L20.0 66.5 L20.0 73.5 L27.3 76.0 L33.1 77.8 L40.4 80.8 L46.2 91.2 L48.6 107.1 L53.7 124.6 L65.9 136.1 L83.4 137.8 L100.5 130.0 L116.4 124.5 L131.8 128.1 L150.0 136.6 L170.0 140.0 L187.3 134.3 L199.2 125.6 L206.5 116.5 Z" fill="#8B4513" opacity="0.55" transform="translate(0,-4) scale(1,0.97)" clip-path="none"/>
+    </g>
+    <g filter="url(#snake-charcoal)" fill="none" stroke="#241611" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M205.5 115.5 L196.8 122.4 L184.7 127.7 L170.0 130.0 L154.0 125.4 L136.2 115.9 L115.6 111.5 L95.5 118.0 L80.6 126.2 L70.1 125.9 L62.3 119.4 L57.4 104.9 L53.8 88.8 L47.6 75.2 L38.9 66.2 L28.7 64.0 L20.0 66.5 L20.0 73.5 L27.3 76.0 L33.1 77.8 L40.4 80.8 L46.2 91.2 L48.6 107.1 L53.7 124.6 L65.9 136.1 L83.4 137.8 L100.5 130.0 L116.4 124.5 L131.8 128.1 L150.0 136.6 L170.0 140.0 L187.3 134.3 L199.2 125.6 L206.5 116.5 Z" stroke-width="3.2" stroke-dasharray="70 6 40 14 90 5 30 22"/>
+      <path d="M205.5 115.5 L196.8 122.4 L184.7 127.7 L170.0 130.0 L154.0 125.4 L136.2 115.9 L115.6 111.5 L95.5 118.0 L80.6 126.2 L70.1 125.9 L62.3 119.4 L57.4 104.9 L53.8 88.8 L47.6 75.2 L38.9 66.2 L28.7 64.0 L20.0 66.5 L20.0 73.5 L27.3 76.0 L33.1 77.8 L40.4 80.8 L46.2 91.2 L48.6 107.1 L53.7 124.6 L65.9 136.1 L83.4 137.8 L100.5 130.0 L116.4 124.5 L131.8 128.1 L150.0 136.6 L170.0 140.0 L187.3 134.3 L199.2 125.6 L206.5 116.5 Z" stroke-width="1.4" stroke-dasharray="25 9 60 4" transform="translate(0.8,0.6)"/>
+      
+      
+    </g>
+    <g filter="url(#snake-charcoal)">
+      
+      <path d="M20 70 L10 69 L5 65 M10 69 L5 73" fill="none" stroke="#241611" stroke-width="1.8199999999999998" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 124 L146 130 M122 119 L126 126 M104 120 L104 128 M88 127 L86 134" fill="none" stroke="#241611" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+<svg id="snake-L3" x="480" y="0" width="240" height="180" viewBox="0 0 240 180">
+  <title>Snake: game glyph</title>
+  <svg id="snake-glyph" x="30" y="10" width="140" height="140" viewBox="-22 -52 264 264">
+    <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+    <g transform="translate(110 80) scale(0.883) translate(-105.8 -102.0)">
+      <path d="M205.5 115.5 L196.8 122.4 L184.7 127.7 L170.0 130.0 L154.0 125.4 L136.2 115.9 L115.6 111.5 L95.5 118.0 L80.6 126.2 L70.1 125.9 L62.3 119.4 L57.4 104.9 L53.8 88.8 L47.6 75.2 L38.9 66.2 L28.7 64.0 L20.0 66.5 L20.0 73.5 L27.3 76.0 L33.1 77.8 L40.4 80.8 L46.2 91.2 L48.6 107.1 L53.7 124.6 L65.9 136.1 L83.4 137.8 L100.5 130.0 L116.4 124.5 L131.8 128.1 L150.0 136.6 L170.0 140.0 L187.3 134.3 L199.2 125.6 L206.5 116.5 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      
+      <path d="M20 70 L10 69 L5 65 M10 69 L5 73" fill="none" stroke="#241611" stroke-width="3.08" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 124 L146 130 M122 119 L126 126 M104 120 L104 128 M88 127 L86 134" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <g font-family="Georgia,serif" font-size="8" fill="#5a4a3e">
+    <svg x="190" y="40" width="32" height="32" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a" stroke="#a54321" stroke-width="10"/>
+      <g transform="translate(110 80) scale(0.883) translate(-105.8 -102.0)">
+      <path d="M205.5 115.5 L196.8 122.4 L184.7 127.7 L170.0 130.0 L154.0 125.4 L136.2 115.9 L115.6 111.5 L95.5 118.0 L80.6 126.2 L70.1 125.9 L62.3 119.4 L57.4 104.9 L53.8 88.8 L47.6 75.2 L38.9 66.2 L28.7 64.0 L20.0 66.5 L20.0 73.5 L27.3 76.0 L33.1 77.8 L40.4 80.8 L46.2 91.2 L48.6 107.1 L53.7 124.6 L65.9 136.1 L83.4 137.8 L100.5 130.0 L116.4 124.5 L131.8 128.1 L150.0 136.6 L170.0 140.0 L187.3 134.3 L199.2 125.6 L206.5 116.5 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      
+      <path d="M20 70 L10 69 L5 65 M10 69 L5 73" fill="none" stroke="#241611" stroke-width="3.08" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 124 L146 130 M122 119 L126 126 M104 120 L104 128 M88 127 L86 134" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="84" text-anchor="middle">32px</text>
+    <svg x="198" y="100" width="16" height="16" viewBox="-22 -52 264 264">
+      <circle cx="110" cy="80" r="118" fill="#c89d6a"/>
+      <g transform="translate(110 80) scale(0.883) translate(-105.8 -102.0)">
+      <path d="M205.5 115.5 L196.8 122.4 L184.7 127.7 L170.0 130.0 L154.0 125.4 L136.2 115.9 L115.6 111.5 L95.5 118.0 L80.6 126.2 L70.1 125.9 L62.3 119.4 L57.4 104.9 L53.8 88.8 L47.6 75.2 L38.9 66.2 L28.7 64.0 L20.0 66.5 L20.0 73.5 L27.3 76.0 L33.1 77.8 L40.4 80.8 L46.2 91.2 L48.6 107.1 L53.7 124.6 L65.9 136.1 L83.4 137.8 L100.5 130.0 L116.4 124.5 L131.8 128.1 L150.0 136.6 L170.0 140.0 L187.3 134.3 L199.2 125.6 L206.5 116.5 Z" fill="#241611" stroke="#241611" stroke-width="5" stroke-linejoin="round"/>
+      
+      <path d="M20 70 L10 69 L5 65 M10 69 L5 73" fill="none" stroke="#241611" stroke-width="3.08" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 124 L146 130 M122 119 L126 126 M104 120 L104 128 M88 127 L86 134" fill="none" stroke="#241611" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    </svg>
+    <text x="206" y="128" text-anchor="middle">16px</text>
+  </g>
+</svg>
+<g font-family="Georgia,serif" font-size="10" fill="#5a4a3e"><text x="120" y="195" text-anchor="middle">1 · Anatomical reconstruction</text><text x="360" y="195" text-anchor="middle">2 · Cave painting</text><text x="600" y="195" text-anchor="middle">3 · Game glyph</text></g>
+</svg>
