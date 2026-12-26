@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-26
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: four format changes, found by drafting a second adventure, "Lamed Cattle at the Ford" (id `lamed_cattle`). It plays out The Crossing's `ford_wolves` thread. They can land one at a time; part 1 first.
   1. Adventure folders. An adventure is a folder named by its id: `app/data/adventures/<id>/adventure.yaml` (today's schema), with optional `encounters.yaml` (its own fights, today's encounter schema, a list under `encounters:`), `handout.md` (part 4) and `maps/<map id>.yaml` (part 3). `npm run check` and the GM tool build read the folders; the folder name must equal the adventure id; encounter ids stay unique across all files. Today both skip a folder without an error, so please also fail on a folder with no `adventure.yaml`. The Lost Hunter moves to `lost_hunter/adventure.yaml`, and its wolf fight moves out of `sample_encounters.yaml` into its folder. Drawings made for one adventure go in `art/adventures/<id>/` (each still its own art CR); creature art stays shared.
   2. Endings that change threads. An optional `effects` field on the adventure, keyed like `conclusion`:
@@ -60,7 +60,8 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: Ben wants to add adventures, and ignored or half-solved side quests should come back into the story. A campaign thread can already run an adventure, but a second one would put its fights in the sample file, repeat the rules in its handout, and have its thread closed even when the party fails.
 - Rules: none new. Part 4 moves rules text without changing it.
 - Touches: `app/schemas/adventures/` (`effects`, `map`, a map schema), `app/data/adventures/`, `app/data/encounters/sample_encounters.yaml`, `scripts/check-data.js`, `scripts/world-check.js`, `scripts/build-gm.js`, `scripts/build-rules.js`, `engine/gm.template.html`, `rules/rpg v0.4 training adventure.md`, `book/book.yaml` (its Lost Hunter chapter), tests, docs, the next GM tool version.
-- Not asked: the adventure itself. Its draft is outside the repo and Ben has not approved the story yet; content adds it once part 1 is in and he has. The draft's adventure and encounter files pass today's schemas and the campaign cross-check.
+- Not asked: the adventure itself. Its draft is outside the repo. Ben approved the story on 2026-12-26; content adds it once part 1 is in. The draft's adventure and encounter files pass today's schemas and the campaign cross-check.
+- Decision: 2026-12-26, Accepted (Ben), all four parts. Status recorded by content at Ben's word; not built yet, the rules side does the work.
 
 ---
 
