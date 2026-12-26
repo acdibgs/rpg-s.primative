@@ -4,3 +4,6 @@ node_modules/
 video/tutorial/build/
 video/gm/build/
 video/players/build/
+
+# Book build output (PDFs, EPUB)
+book/build/
