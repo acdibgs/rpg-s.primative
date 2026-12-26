@@ -10,6 +10,7 @@
     "build:gm": "node scripts/build-gm.js",
     "build:index": "node scripts/build-index.js",
     "build:bestiary": "node scripts/build-bestiary.js",
+    "build:rules": "node scripts/build-rules.js",
     "build:art": "node scripts/art/build-svg.js art/creatures && node scripts/art/make-backgrounds.js art/backgrounds",
     "build:players": "node -e \"console.log(require('./scripts/build-gm').buildPlayers().out)\""
   },

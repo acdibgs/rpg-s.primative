@@ -446,6 +446,13 @@ console.log("Art");
   console.log(`  ${svgs.length} creature SVGs, ${Object.keys(BACKGROUNDS).length} backgrounds checked`);
 }
 
+// src/rules.html is generated from the rules markdown.
+{
+  const R = require("./build-rules");
+  if (!fs.existsSync(R.outFile) || read(R.outFile) !== R.render(R.loadDocs())) fail("src/rules.html is out of date with rules/: run npm run build:rules");
+  else console.log(`  rules page: ${R.rulesFiles().length} rules files, up to date`);
+}
+
 // Bestiary cards and src/bestiary.html are generated from the creature data.
 {
   const B = require("./build-bestiary");

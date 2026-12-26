@@ -68,7 +68,13 @@ function render(files) {
     for (const r of rest) older.push(`<li><a href="tools/${r.f}">${t.name} v${r.v.text}</a></li>`);
   }
 
-  // Not versioned: the bestiary page (scripts/build-bestiary.js).
+  // Not versioned: the rules page (scripts/build-rules.js) and the bestiary page (scripts/build-bestiary.js).
+  cards.push(
+    `<a class="card" href="rules.html">\n` +
+    `  <h2>The rules</h2>\n` +
+    `  <p>Every rules file on one page, the core rules first, with contents. Generated from the rules; print it or save it as a PDF.</p>\n` +
+    `</a>`
+  );
   cards.push(
     `<a class="card" href="bestiary.html">\n` +
     `  <h2>Bestiary</h2>\n` +

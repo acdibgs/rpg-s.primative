@@ -168,6 +168,7 @@ function build() {
   fs.writeFileSync(mdFile, updateMarkdown(fs.readFileSync(mdFile, "utf8"), b));
   fs.writeFileSync(htmlFile, renderHtml(b));
   writeArt(b);
+  require("./build-rules").build();   // the bestiary cards are part of the rules page
   return { md: mdFile, html: htmlFile, count: b.creatures.length };
 }
 
