@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
-const { render, listTools, indexFile, toolsDir } = require("../scripts/build-index");
+const { VIDEO, render, listTools, indexFile, toolsDir } = require("../scripts/build-index");
 
 test("src/index.html is up to date (run npm run build:index)", () => {
   assert.equal(fs.readFileSync(indexFile, "utf8"), render(listTools()));
@@ -21,6 +21,12 @@ test("index links the latest version of each tool, by number not by name", () =>
   assert.match(html, /GM Tool <span class="ver">v0\.10</);
   assert.match(render(["gmv0.04.html"]), />v0\.04</);   // version shown as written
   assert.doesNotMatch(older, /apply-threat-update/, "the retired helper is not listed");
+});
+
+test("the How to Play video is the first card and opens in a new tab", () => {
+  const first = render(["gmv0.10.html"]).split('<a class="card"')[1];
+  assert.match(first, new RegExp('^ href="' + VIDEO.url.replace(/\./g, "\\.") + '" target="_blank" rel="noopener"'));
+  assert.match(first, /How to Play \(video\)/);
 });
 
 test("every link points to a file that exists", () => {
