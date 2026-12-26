@@ -10,6 +10,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const { coverCss, coverHtml } = require("./cover");
 
 const root = path.join(__dirname, "..");
 const rulesDir = path.join(root, "rules");
@@ -17,8 +18,10 @@ const ORDER = ["core", "equipment", "crafting", "encounters", "adventuring", "np
 // files: rules file keys; null = every rules file no other page names.
 const PAGES = [
   { out: "rules.html", files: null, title: "Primitive RPG: the rules", h1: "The rules",
+    cover: { kicker: "Rules", title: "The Rules", sub: "The core rules and the companion rules: everything you need to play, in one place.", creatures: ["aurochs", "horse", "ibex", "red_deer"] },
     lead: "The core rules first, then the companion rules, with contents. Generated from the rules markdown, so it always matches it. The creatures are on their own page, the <a href=\"bestiary.html\">bestiary</a>, and the sample adventure on <a href=\"lost-hunter.html\">The Lost Hunter</a>. Print it or save it as a PDF from your browser." },
   { out: "lost-hunter.html", files: ["training adventure"], title: "Primitive RPG: The Lost Hunter (sample adventure)", h1: "The Lost Hunter",
+    cover: { kicker: "Sample adventure", title: "The Lost Hunter", sub: "A first evening for 2 to 4 new players. A young hunter is missing near the river: find him before dark.", creatures: ["chamois", "wolf", "red_deer"] },
     lead: "The sample adventure: a first evening for 2 to 4 new players. The players' handout, the GM quick reference and the full adventure. Generated from the rules markdown. The <a href=\"rules.html\">rules</a> and the <a href=\"bestiary.html\">bestiary</a> have their own pages." }
 ];
 const outFile = path.join(root, "src", PAGES[0].out);
@@ -29,6 +32,8 @@ function pageFiles(page, dir = rulesDir) {
   const all = rulesFiles(dir), named = new Set(PAGES.flatMap(p => p.files || []));
   return page.files ? page.files.map(k => all.find(f => f.key === k)).filter(Boolean) : all.filter(f => !named.has(f.key));
 }
+/** The rules version from the file names ("rpg v0.4 core.md" gives 0.4). */
+function version(docs) { const m = (docs[0] && docs[0].file.match(/^rpg v([\d.]+) /)) || ["", "0.4"]; return m[1]; }
 /** A file's markdown as a page shows it: the generated creature cards become a link to the bestiary page. */
 function pageMarkdown(md) {
   return md.replace(BESTIARY_CARDS, "# Bestiary\n\nEvery creature's card, with its art, is on the [bestiary page](bestiary.html), generated from the creature data.\n");
@@ -166,10 +171,12 @@ pre{ background:#f5f2ea; border:1px solid #e2dccd; border-radius:4px; padding:8p
 code{ background:#f5f2ea; padding:0 3px; border-radius:3px; }
 hr{ border:0; border-top:1px solid #e2dccd; margin:18px 0; }
 footer{ margin-top:28px; font-size:12px; color:#888; font-family:Arial,sans-serif; }
+${coverCss()}
 @media print{ body{ background:none; max-width:none; } #toc details, .top, .nav{ display:none; } h2{ page-break-before:always; } a{ color:inherit; text-decoration:none; } }
 </style>
 </head>
 <body id="top">
+${coverHtml({ ...page.cover, kicker: `Primitive RPG · ${page.cover.kicker} · v${version(docs)}` })}
 <p class="nav"><a href="index.html">Primitive RPG</a></p>
 <h1>${esc(page.h1)}</h1>
 <p class="lead">${page.lead}</p>

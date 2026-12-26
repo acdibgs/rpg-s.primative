@@ -443,7 +443,12 @@ console.log("Art");
     if (!fs.existsSync(file)) fail(`art/backgrounds/${name}.svg is missing`);
     else if (read(file).replace(/\r\n/g, "\n") !== bg(name, base, f, tint, alpha, cracks, seed)) stale(`art/backgrounds/${name}.svg`);
   }
-  console.log(`  ${svgs.length} creature SVGs, ${Object.keys(BACKGROUNDS).length} backgrounds checked`);
+  const { logos } = require("./art/make-logos");
+  for (const [f, text] of Object.entries(logos())) {
+    const file = path.join(root, "art", "logos", f);
+    if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) stale("art/logos/" + f);
+  }
+  console.log(`  ${svgs.length} creature SVGs, ${Object.keys(BACKGROUNDS).length} backgrounds, ${Object.keys(logos()).length} logos checked`);
 }
 
 // src/rules.html and src/lost-hunter.html are generated from the rules markdown.

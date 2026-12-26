@@ -7,6 +7,8 @@ Layout:
     scripts/art/build-svg.js            renders creatures.js into the SVGs
     art/backgrounds/<name>.svg        swappable backgrounds (cave-wall, limestone, ochre-rock, parchment)
     scripts/art/make-backgrounds.js    renders the background samples
+    art/logos/<name>.svg              the logos: rolldamage (publisher) and rpg-simple (game system); <name>-light.svg for dark backgrounds
+    scripts/art/make-logos.js          renders the logos
 
 - File name = the creature's id in app/data/creatures, exactly (snake_case: `cave_bear`, `dire_wolf_alpha`). The keys in creatures.js are the same ids.
 - Each SVG has panels with ids `<id>-L1` (anatomy), `<id>-L2` (cave painting), `<id>-L3` (glyph panel) and `<id>-glyph` (glyph alone), so a build step can pull one level out for a card, a map token or the rulebook.

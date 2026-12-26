@@ -128,9 +128,11 @@ table{ border-collapse:collapse; font-size:14px; }
 th{ text-align:left; font-weight:normal; color:#555; padding:1px 12px 1px 0; }
 td{ font-weight:bold; padding:1px 0; }
 footer{ margin-top:28px; font-size:12px; color:#888; }
+${require("./cover").coverCss()}
 </style>
 </head>
 <body>
+${require("./cover").coverHtml({ kicker: "Primitive RPG · Bestiary", title: "Bestiary", sub: `${b.creatures.length} creatures of the Copper Age Alps, and the legends beyond them, by Threat Level.`, creatures: ["mammoth", "cave_lion", "cave_bear", "saber_toothed_cat"] })}
 <p><a href="index.html">Primitive RPG</a></p>
 <h1>Bestiary</h1>
 <p class="lead">${b.creatures.length} creatures by Threat Level (TL). Native creatures live in the Alps; exotic ones are Ice Age legends or brought in from outside. Rules for traits, behavior and harvesting are in the bestiary rules.</p>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 200" width="690" height="200">
+<title>RPG-Simple</title>
+<defs>
+  <filter id="rs-light-paint" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04 0.09" numOctaves="3" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="6"/>
+  </filter>
+  <filter id="rs-light-stone" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.85  0 0 0 0.10 0"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+</defs>
+<circle cx="100" cy="100" r="88" fill="#4a3d31"/>
+<circle cx="100" cy="100" r="88" fill="#fff" filter="url(#rs-light-stone)"/>
+<circle cx="100" cy="100" r="88" fill="none" stroke="#e0a043" stroke-width="5" stroke-dasharray="16 7" opacity="0.8"/>
+<g filter="url(#rs-light-paint)">
+  <polygon points="100.0,40.4 154.0,83.6 148.0,124.4 100.0,155.6 52.0,124.4 46.0,83.6" fill="none" stroke="#e0a043" stroke-width="8" stroke-linejoin="round"/>
+  <polygon points="100.0,40.4 130.0,98.0 100.0,119.6 70.0,98.0" fill="none" stroke="#e0a043" stroke-width="8" stroke-linejoin="round"/>
+  <line x1="130.0" y1="98.0" x2="154.0" y2="83.6" stroke="#e0a043" stroke-width="8" stroke-linecap="round"/>
+  <line x1="130.0" y1="98.0" x2="148.0" y2="124.4" stroke="#e0a043" stroke-width="8" stroke-linecap="round"/>
+  <line x1="100.0" y1="119.6" x2="100.0" y2="155.6" stroke="#e0a043" stroke-width="8" stroke-linecap="round"/>
+  <line x1="70.0" y1="98.0" x2="52.0" y2="124.4" stroke="#e0a043" stroke-width="8" stroke-linecap="round"/>
+  <line x1="70.0" y1="98.0" x2="46.0" y2="83.6" stroke="#e0a043" stroke-width="8" stroke-linecap="round"/>
+</g>
+<text x="212" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="84" textLength="458" lengthAdjust="spacingAndGlyphs">
+  <tspan font-weight="bold" fill="#e0a043">RPG</tspan><tspan fill="#c9b896">-</tspan><tspan font-style="italic" fill="#f2e8d5">Simple</tspan>
+</text>
+<text x="216" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#c9b896" textLength="452" lengthAdjust="spacingAndGlyphs">ONE ROLL · SKILLS · NOTHING ELSE</text>
+</svg>

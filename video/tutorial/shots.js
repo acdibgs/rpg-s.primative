@@ -100,7 +100,7 @@ async function session(opts, fn) {
       manifest[step.name] = { w, h, hl: Object.fromEntries(Object.entries(box.hl).map(([k, v]) => [k, v.map(Math.round)])) };
       console.log(`  ${step.name}: ${w} x ${h}, highlights ${Object.keys(box.hl).join(", ") || "none"}`);
     };
-    await fn({ ev, open, shoot, viewport, url: server && server.url, manifest });
+    await fn({ ev, open, shoot, viewport, url: server && server.url, manifest, cdp });
     cdp.close();
   } finally {
     proc.kill();

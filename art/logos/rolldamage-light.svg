@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 200" width="790" height="200">
+<title>rolldamage</title>
+<defs>
+  <filter id="rd-light-rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" scale="5"/>
+  </filter>
+</defs>
+<g filter="url(#rd-light-rough)">
+  <polygon points="100.0,14.0 112.9,51.7 137.0,35.9 135.4,64.6 174.5,57.0 148.3,87.1 174.0,100.0 148.3,112.9 174.5,143.0 135.4,135.4 137.0,164.1 112.9,148.3 100.0,186.0 87.1,148.3 63.0,164.1 64.6,135.4 25.5,143.0 51.7,112.9 26.0,100.0 51.7,87.1 25.5,57.0 64.6,64.6 63.0,35.9 87.1,51.7" fill="#e0a043"/>
+</g>
+<g transform="rotate(-14 100 100)">
+  <polygon points="100.0,43.4 153.1,85.8 147.2,126.0 100.0,156.6 52.8,126.0 46.9,85.8" fill="#e0573b" stroke="#f2e8d5" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="100.0,43.4 129.5,100.0 100.0,121.2 70.5,100.0" fill="none" stroke="#f2e8d5" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="129.5" y1="100.0" x2="153.1" y2="85.8" stroke="#f2e8d5" stroke-width="4" stroke-linecap="round"/>
+  <line x1="129.5" y1="100.0" x2="147.2" y2="126.0" stroke="#f2e8d5" stroke-width="4" stroke-linecap="round"/>
+  <line x1="100.0" y1="121.2" x2="100.0" y2="156.6" stroke="#f2e8d5" stroke-width="4" stroke-linecap="round"/>
+  <line x1="70.5" y1="100.0" x2="52.8" y2="126.0" stroke="#f2e8d5" stroke-width="4" stroke-linecap="round"/>
+  <line x1="70.5" y1="100.0" x2="46.9" y2="85.8" stroke="#f2e8d5" stroke-width="4" stroke-linecap="round"/>
+  <text x="100" y="92.92" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="bold" fill="#f2e8d5" text-anchor="middle" dominant-baseline="middle">00</text>
+</g>
+<text x="205" y="128" font-family="'Arial Black', 'Segoe UI Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="80" textLength="556" lengthAdjust="spacingAndGlyphs">
+  <tspan fill="#f2e8d5">roll</tspan><tspan fill="#e0573b">damage</tspan>
+</text>
+<rect x="209" y="146" width="556" height="6" rx="3" fill="#e0a043"/>
+</svg>
