@@ -5,6 +5,9 @@
 //   node video/tutorial/build.js --vtt      narration + assets + subtitles only (build/primitive-rpg-how-to-play.vtt and .txt)
 //   node video/tutorial/build.js --toonbee  one PNG per narration line plus its script (build/toonbee/), to voice and assemble in another editor (add --subtitles to keep the captions)
 //   node video/tutorial/build.js --assets   narration + assets only (then open player.html to watch it in a browser)
+//   --video gm                               any of the above for another video: video/gm/scenes.js, output in video/gm/build/
+//                                            (open player.html?v=gm to watch it). A scenes.js may export NAME (file name),
+//                                            TITLE (transcript title) and assets(dir) (more images and data for the page).
 // Narration uses Windows speech (tts.ps1); recording uses headless Edge or Chrome (MediaRecorder).
 // Options: --voice "Microsoft Zira Desktop"  --rate 0  --bitrate 2500000
 "use strict";
@@ -13,11 +16,15 @@ const path = require("path");
 const crypto = require("crypto");
 const { spawn, execFileSync } = require("child_process");
 const { pathToFileURL } = require("url");
-const { SCENES, PARTS, partCard } = require("./scenes");
 
-const DIR = __dirname, OUT = path.join(DIR, "build"), WAV = path.join(OUT, "wav");
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
+const VIDEO = opt("--video", "tutorial");
+if (!/^[a-z]+$/.test(VIDEO)) throw new Error("--video: a folder name under video/, like gm");
+const DIR = __dirname, VDIR = path.join(DIR, "..", VIDEO), OUT = path.join(VDIR, "build"), WAV = path.join(OUT, "wav");
+const SC = require(path.join(VDIR, "scenes.js")), { SCENES, PARTS, partCard } = SC;
+const NAME = SC.NAME || "primitive-rpg-how-to-play", TITLE = SC.TITLE || "Primitive RPG - How to Play", PART_PREFIX = SC.PART_PREFIX || "primitive-rpg";
+const PLAYER = pathToFileURL(path.join(DIR, "player.html")).href + (VIDEO === "tutorial" ? "" : `?v=${VIDEO}`);
 const VOICE = opt("--voice", "Microsoft David Desktop"), RATE = Number(opt("--rate", 0)), BITRATE = Number(opt("--bitrate", 2500000));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -54,7 +61,9 @@ function narrate() {
   for (const c of clips) { const buf = fs.readFileSync(c.out); const dur = wavSeconds(buf); total += dur; audio[c.key] = { dur, b64: buf.toString("base64") }; }
   const wolf = fs.readFileSync(path.join(DIR, "..", "..", "art", "creatures", "wolf.svg"));
   const images = { wolf: "data:image/svg+xml;base64," + wolf.toString("base64") };
-  fs.writeFileSync(path.join(OUT, "assets.js"), "window.ASSETS = " + JSON.stringify({ audio, images }) + ";\n");
+  const more = SC.assets ? SC.assets(VDIR) : {};
+  Object.assign(images, more.images || {});
+  fs.writeFileSync(path.join(OUT, "assets.js"), "window.ASSETS = " + JSON.stringify({ ...more, audio, images }) + ";\n");
   console.log(`Narration: ${clips.length} lines, ${Math.round(total)} s of speech.`);
 }
 
@@ -73,7 +82,7 @@ async function withPage(fn) {
   const profile = path.join(OUT, `profile-${process.pid}`);
   const proc = spawn(browser, ["--headless", "--no-first-run", "--no-default-browser-check", "--disable-sync", "--autoplay-policy=no-user-gesture-required",
     "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
-    "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--window-size=1300,800", pathToFileURL(path.join(DIR, "player.html")).href], { stdio: "ignore" });
+    "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--window-size=1300,800", PLAYER], { stdio: "ignore" });
   try {
     const pf = path.join(profile, "DevToolsActivePort");
     for (let i = 0; i < 150 && !fs.existsSync(pf); i++) await sleep(100);
@@ -109,7 +118,7 @@ async function toonbee() {
     for (let i = 0; i < 100 && !(await ev("typeof TL !== \"undefined\"")); i++) await sleep(100);
     await ev(`window.NO_SUBTITLES = ${!args.includes("--subtitles")}`);
     const lines = await ev(`TL.flatMap((S, si) => S.lines.map((L, li) => ({ si, li, at: (S.lines[li + 1] ? S.lines[li + 1].start - 0.15 : S.end - 0.6), cap: L.cap, scene: SCENES[si].title })))`);
-    const csv = ["file,scene,narration"], md = ["# Primitive RPG - How to Play: pictures and narration", "", "One picture per narration line. Voice the words, then show the picture for as long as they take.", ""];
+    const csv = ["file,scene,narration"], md = [`# ${TITLE}: pictures and narration`, "", "One picture per narration line. Voice the words, then show the picture for as long as they take.", ""];
     let scene = "";
     for (const L of lines) {
       const ln = SCENES[L.si].lines[L.li], say = (Array.isArray(ln) ? ln[0] : ln).replace(/\bd100\b/g, "D one hundred");
@@ -131,12 +140,12 @@ const stamp = t => { const ms = Math.round(t * 1000), h = Math.floor(ms / 360000
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`; };
 
 /** Writes the WebVTT subtitles and a plain transcript (one paragraph per scene). */
-async function subtitles(ev, base = path.join(OUT, "primitive-rpg-how-to-play")) {
+async function subtitles(ev, base = path.join(OUT, NAME)) {
   const cues = await ev("cues()");
   const vtt = ["WEBVTT", ""]; cues.forEach((c, n) => vtt.push(String(n + 1), `${stamp(c.start)} --> ${stamp(c.end)}`, c.text, ""));
   fs.writeFileSync(base + ".vtt", vtt.join("\n"));
   const scenes = []; cues.forEach(c => { if (!scenes.length || scenes[scenes.length - 1].title !== c.scene) scenes.push({ title: c.scene, lines: [] }); scenes[scenes.length - 1].lines.push(c.text); });
-  fs.writeFileSync(base + ".txt", "Primitive RPG - How to Play (transcript)\n\n" + scenes.map(s => `${s.title}\n${s.lines.join(" ")}\n`).join("\n"));
+  fs.writeFileSync(base + ".txt", `${TITLE} (transcript)\n\n` + scenes.map(s => `${s.title}\n${s.lines.join(" ")}\n`).join("\n"));
   console.log(`Subtitles: ${cues.length} cues in ${base}.vtt`);
 }
 
@@ -154,7 +163,7 @@ async function recordTo(ev, base) {
 }
 
 async function record() {
-  await withPage(ev => recordTo(ev, path.join(OUT, "primitive-rpg-how-to-play")));
+  await withPage(ev => recordTo(ev, path.join(OUT, NAME)));
 }
 
 async function recordParts(which) {
@@ -164,7 +173,7 @@ async function recordParts(which) {
       const slug = PARTS[n - 1].title.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
       await ev(`setPart(${n})`);
       console.log(`Part ${n}: ${PARTS[n - 1].title}`);
-      await recordTo(ev, path.join(dir, `primitive-rpg-${String(n).padStart(2, "0")}-${slug}`));
+      await recordTo(ev, path.join(dir, `${PART_PREFIX}-${String(n).padStart(2, "0")}-${slug}`));
     }
   });
 }

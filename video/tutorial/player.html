@@ -15,7 +15,11 @@
 <canvas id="v" width="1280" height="720"></canvas>
 <div id="ui"><button id="play">Play</button><input id="seek" type="range" min="0" max="1000" value="0"><span id="time">0:00</span></div>
 <!-- build/assets.js is written by build.js: narration audio and art. Without it the video plays silent. -->
-<script src="build/assets.js"></script>
+<script>
+// ?v=gm plays another video: ../gm/scenes.js with ../gm/build/assets.js (default: this folder's tutorial).
+window.VIDEO_DIR = (v => /^[a-z]+$/.test(v || "") ? `../${v}/` : "")(new URLSearchParams(location.search).get("v"));
+document.write(`<script src="${VIDEO_DIR}build/assets.js"><\/script>`);
+</script>
 <script>
 "use strict";
 // ---------- Drawing helpers (used by scenes.js) ----------
@@ -138,7 +142,7 @@ function subtitle(s, alpha) {
   lines.forEach((ln, i) => txt(ln, W / 2, y0 + 11 + 19 + i * 38, { size, align: "center", base: "middle", alpha }));
 }
 </script>
-<script src="scenes.js"></script>
+<script>document.write(`<script src="${VIDEO_DIR}scenes.js"><\/script>`);</script>
 <script>
 "use strict";
 // ---------- Timeline ----------

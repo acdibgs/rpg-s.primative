@@ -27,6 +27,7 @@ tests/     Tests (node:test). Run `npm test`.
 scripts/   check-data.js (`npm run check`), build-sim.js, build-gm.js, build-index.js, build-bestiary.js, world-check.js, text-check.js, art/
 docs/      Details for each area (see above)
 video/     Tutorial video: video/tutorial (scenes.js, build.js, README.md); output in video/tutorial/build/, not in git
+           GM Guide video: video/gm (capture.js screenshots the latest GM tool, scenes.js; built by video/tutorial/build.js --video gm; README.md)
 .github/workflows/
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
 content-log.md   Content and art changes, one line each (newest first)
