@@ -22,6 +22,7 @@ Never edit a generated file by hand: edit its source and run its build. `npm run
 | A drawing, background or logo (`scripts/art/`) | `npm run build:art`, then `npm run build:bestiary` | `art/creatures/`, `art/backgrounds/`, `art/logos/`; then the site's copies and pages |
 | The GM tool (`engine/gm.template.html`, `engine/engine.js`, `engine/map-view.js`, `engine/players.template.html`) or data it inlines | `npm run build:gm -- N.NN` (a new version number) | `src/tools/gmvN.NN.html`, `src/players.html`, `src/index.html`; the old version moves to `src/tools/archive/` |
 | The simulator (`engine/sim.template.html`, `engine/engine.js`) | `npm run build:sim -- N.NN` | `src/tools/sim4vN.NN.html`, `src/index.html` |
+| An adventure or encounter (`app/data/adventures/<id>/`, `app/data/encounters/`) | `npm run check`, then `npm run build:gm -- N.NN` for the GM tool to have it | `src/tools/gmvN.NN.html` (the tool inlines adventures and encounters) |
 | The home page (`scripts/build-index.js`) | `npm run build:index` | `src/index.html` |
 | The players' page only | `npm run build:players` | `src/players.html` (build:gm also does this) |
 | Anything you want in the book | `npm run build:book` | `book/build/` (not in git) |

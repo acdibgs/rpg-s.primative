@@ -87,8 +87,10 @@ primitive-rpg/
 │  ├─ encounters/
 │  │  └─ sample_encounters.yaml
 │  │
-│  └─ adventures/
-│     └─ lost_hunter.yaml
+│  └─ adventures/          (one folder per adventure, CR-020)
+│     └─ lost_hunter/
+│        ├─ adventure.yaml
+│        └─ encounters.yaml
 │
 ├─ engine/
 │  ├─ resolver/

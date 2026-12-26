@@ -11,6 +11,7 @@ const { checkWorld, checkCampaign } = require("../scripts/world-check");
 
 const root = path.join(__dirname, "..");
 const data = rel => yaml.load(fs.readFileSync(path.join(root, "app/data", rel), "utf8"));
+const ADV = require("../scripts/adventures").loadAdventures(path.join(root, "app/data"));
 const yamlFiles = dir => fs.readdirSync(path.join(root, "app/data", dir)).filter(f => f.endsWith(".yaml"));
 
 const world = data("world/alpine.yaml");
@@ -24,8 +25,8 @@ const ctx = {
   hazardById: new Map(hazards.hazards.map(h => [h.id, h])),
   severities: hazards.severities,
   worlds: new Map([[world.id, world]]),
-  adventureIds: new Set(yamlFiles("adventures").map(f => data("adventures/" + f).id)),
-  adventureById: new Map(yamlFiles("adventures").map(f => data("adventures/" + f)).map(a => [a.id, a]))
+  adventureIds: new Set(ADV.adventures.map(a => a.id)),
+  adventureById: new Map(ADV.adventures.map(a => [a.id, a]))
 };
 const copy = x => JSON.parse(JSON.stringify(x));
 const cell = (w, table, from, season) => w.encounterTables.find(t => t.id === table).rows.find(r => r.from === from).results[season];

@@ -95,18 +95,18 @@ const crafting = loadYaml("crafting/recipes.yaml");
 const npcFiles = fs.readdirSync(path.join(dataDir, "npc_templates")).filter(f => f.endsWith(".yaml") && f !== "competence.yaml").sort();
 const npcTemplates = npcFiles.map(f => loadYaml("npc_templates/" + f));
 const hazardData = loadYaml("hazards/hazards.yaml");
-const encounters = loadYaml("encounters/sample_encounters.yaml").encounters;
-const adventureFiles = fs.readdirSync(path.join(dataDir, "adventures")).filter(f => f.endsWith(".yaml")).sort();
-const adventures = adventureFiles.map(f => loadYaml("adventures/" + f));
+// Adventures are folders (CR-020); encounters come from the shared file and each adventure's encounters.yaml.
+const advData = require("./adventures").loadAdventures(dataDir, loadYaml);
+const { adventures, encounters } = advData;
+advData.problems.forEach(fail);
 validate("equipment/utility.schema.json", utilities, "utilities");
 validate("equipment/resource.schema.json", resources, "resources");
 validate("crafting/recipe.schema.json", crafting.recipes, "recipes");
 validate("actors/npc-template.schema.json", npcTemplates, "npc templates");
 validate("encounters/hazard.schema.json", hazardData.hazards, "hazards");
-validate("encounters/encounter.schema.json", encounters, "encounters");
+for (const ef of advData.encounterFiles) validate("encounters/encounter.schema.json", ef.encounters, ef.rel);
 validate("adventures/adventure.schema.json", adventures, "adventures");
 npcFiles.forEach((f, i) => { if (npcTemplates[i].id + ".yaml" !== f) fail(`npc_templates/${f}: id "${npcTemplates[i].id}" does not match the file name`); });
-adventureFiles.forEach((f, i) => { if (adventures[i].id + ".yaml" !== f) fail(`adventures/${f}: id "${adventures[i].id}" does not match the file name`); });
 
 // --------------------------------------------------------------- TL drift
 
@@ -325,6 +325,8 @@ for (const a of adventures) {
     (s.encounterIds || []).forEach(x => need(new Set(encounterById.keys()), x, "encounter", `${a.id} scene ${s.id}`));
   }
   for (const c of a.characters || []) c.equipment.forEach(e => need(carryIds, e, "equipment", `${a.id} ${c.name}`));
+  // Endings that change threads (CR-020): every key is an ending the adventure has.
+  for (const k of Object.keys(a.effects || {})) if (!(a.conclusion || {})[k]) fail(`${a.id}: effects "${k}" is not an ending in conclusion (${Object.keys(a.conclusion || {}).join(", ") || "none"})`);
   if (a.harvest) {
     skillsIn(a.harvest.skills, `${a.id} harvest`);
     Object.keys(a.harvest.resources).forEach(r => need(harvestIds, r, "harvest resource", `${a.id} harvest`));

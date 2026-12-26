@@ -1742,18 +1742,36 @@ function recordScene(tid, scid, key) {
   else { ss.result = key; ss.status = "done"; log(`${sc.name}: ${cap(key)}: ${sc.outcomes[key]}.`); }
   commit();
 }
+/** What an ending does to threads (CR-020): the adventure's effects for it, or null (the thread is resolved). */
+const endingEffects = (a, key) => (a.effects || {})[key] || null;
+/** An ending's effects in words, for the End button. */
+function effectsText(t, a, key) {
+  const list = endingEffects(a, key);
+  if (!list) return `${t.name}: resolved`;
+  return list.map(ef => {
+    const th = threadById(ef.thread), name = th ? th.name : ef.thread;
+    return name + ": " + [ef.status, ef.clock ? `clock +${ef.clock}` : ""].filter(Boolean).join(", ") + (th ? "" : " (not in this campaign)");
+  }).join("; ");
+}
 function endAdventure(tid, key) {
   const t = threadById(tid), a = adventureById(t.adventure), st = advState(t);
   st.ending = key;
   for (const ss of Object.values(st.scenes)) if (ss.status === "current") ss.status = "done";
   log(`Adventure ${a.title} ends: ${key}: ${(a.conclusion[key] || []).join("; ")}.`);
-  if (t.status !== "resolved") { log(`Thread ${t.name}: ${t.status} -> resolved.`); t.status = "resolved"; }
+  const list = endingEffects(a, key);
+  if (!list) { if (t.status !== "resolved") { log(`Thread ${t.name}: ${t.status} -> resolved.`); t.status = "resolved"; } }
+  else for (const ef of list) {
+    const th = threadById(ef.thread);
+    if (!th) { log(`Ending effect skipped: this campaign has no thread "${ef.thread}".`); continue; }
+    if (ef.status && th.status !== ef.status) { log(`Thread ${th.name}: ${th.status} -> ${ef.status}.`); th.status = ef.status; }
+    if (ef.clock && th.clock) moveClock(th.id, ef.clock, true);
+  }
   commit();
 }
 function reopenAdventure(tid) {
   const t = threadById(tid), st = advState(t);
   delete st.ending;
-  log(`Adventure ${adventureById(t.adventure).title}: ending cleared (the thread status is left as it is).`);
+  log(`Adventure ${adventureById(t.adventure).title}: ending cleared (thread statuses and clocks are left as they are).`);
   commit();
 }
 /** A follow-up hook becomes a new unseen thread of the campaign (it goes into the downloaded campaign file). */
@@ -1803,7 +1821,7 @@ function adventureBlock(t) {
   const harvest = h ? `<div class="hint">Harvest (${esc(h.when || "")}): ${esc((h.skills || []).map(skillName).join(" or "))};
     ${esc(Object.entries(h.resources || {}).map(([k, v]) => k + " " + v).join(", "))}. ${esc(h.notes || "")}</div>` : "";
   const ending = Object.entries(a.conclusion || {}).map(([k, items]) => `<div><span class="hint">${esc(cap(k))}:</span> ${k === st.ending ? "<b>" + esc(items.join("; ")) + "</b>" : esc(items.join("; "))}
-      ${st.ending ? "" : `<button class="small" onclick="endAdventure('${t.id}', '${k}')">End: ${esc(k)}</button>`}</div>`).join("");
+      ${st.ending ? "" : `<button class="small" onclick="endAdventure('${t.id}', '${k}')">End: ${esc(k)}</button> <span class="hint">(${esc(effectsText(t, a, k))})</span>`}</div>`).join("");
   const made = st.hookThreads || [];
   const hooks = (a.followUpHooks || []).length ? `<div><span class="hint">Follow-up hooks:</span><ul>${a.followUpHooks.map((x, i) => `<li>${esc(x)}
       ${made.includes(i) ? '<span class="hint">(thread made)</span>' : st.ending ? `<button class="small" onclick="hookThread('${t.id}', ${i})">Make a thread</button>` : ""}</li>`).join("")}</ul></div>` : "";

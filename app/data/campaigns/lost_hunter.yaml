@@ -1,5 +1,5 @@
 # The Lost Hunter as a one-day campaign, so the GM tool can run the training
-# adventure (app/data/adventures/lost_hunter.yaml, from rules/rpg v0.4
+# adventure (app/data/adventures/lost_hunter/adventure.yaml, from rules/rpg v0.4
 # training adventure.md). The thread's clock counts the time lost on failed
 # scenes ("lose time"); the adventure asks to bring Tarr home before dark.
 id: lost_hunter

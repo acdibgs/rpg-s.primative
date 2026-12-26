@@ -1,5 +1,6 @@
 # The Lost Hunter, from rules/rpg v0.4 training adventure.md.
 # A short introductory adventure: 2-4 first-time players, one session.
+# Its fights are in encounters.yaml beside this file.
 id: lost_hunter
 title: The Lost Hunter
 type: mixed

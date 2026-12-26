@@ -28,8 +28,9 @@ function loadGameData() {
     npcTemplates,
     worlds: optionalDir("world"),          // setting tables (CR-005)
     campaigns: optionalDir("campaigns"),
-    adventures: optionalDir("adventures"),     // scenes and pre-generated characters
-    encounters: readYaml("encounters/sample_encounters.yaml").encounters,
+    // Adventures (one folder each, CR-020) with their scenes and pre-generated characters; encounters from the
+    // shared file and each adventure's own.
+    ...(({ adventures, encounters }) => ({ adventures, encounters }))(require("./adventures").loadAdventures(dataDir)),
     competence: readYaml("npc_templates/competence.yaml").competence,   // NPC tiers (npcs.md)
     generators: readYaml("generators/npc.yaml"),                        // d8 relationship, d10 motivation
     catalog: loadRules.loadCatalog(),

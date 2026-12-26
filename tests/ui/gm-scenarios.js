@@ -270,6 +270,27 @@ module.exports = [
       ok("progress survives a save and load", html().includes("Ended: success") && sceneHtml(2).includes("done: Success"));`
   },
   {
+    name: "adventure endings that change threads (v0.32, CR-020)",
+    code: `
+      renderAll();
+      $("cpPick").value = "lost_hunter"; startCampaign(); S.camp.autoRoll = false; commit();
+      const adv = adventureById("lost_hunter");
+      adv.effects = { failure: [{ thread: "find_tarr", status: "engaged", clock: 1 }, { thread: "no_such_thread", clock: 1 }] };
+      renderAll();
+      const html = () => $("cpThreads").innerHTML;
+      ok("an ending without effects says it resolves the thread", html().includes('End: success</button> <span class="hint">(Find Tarr: resolved)</span>'));
+      ok("an ending with effects lists them, and a thread the campaign lacks", html().includes("(Find Tarr: engaged, clock +1; no_such_thread: clock +1 (not in this campaign))"));
+      endAdventure("find_tarr", "failure");
+      const t = threadById("find_tarr");
+      ok("the effects apply: status and clock, not resolved", t.status === "engaged" && t.clock.now === 1);
+      ok("each is logged, the missing thread is skipped", S.log.some(l => l.text.includes("Thread Find Tarr: clock 1/3")) && S.log.some(l => l.text.includes('Ending effect skipped: this campaign has no thread "no_such_thread"')));
+      reopenAdventure("find_tarr");
+      ok("clearing the ending leaves the thread as it is", t.status === "engaged" && t.clock.now === 1 && S.log.some(l => l.text.includes("thread statuses and clocks are left as they are")));
+      t.clock.now = 3; endAdventure("find_tarr", "failure");
+      ok("a clock never goes past its max", t.clock.now === 3);
+      delete adv.effects;`
+  },
+  {
     name: "encounter map (v0.17)",
     code: `
       renderAll();

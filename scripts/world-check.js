@@ -188,6 +188,8 @@ function checkCampaign(c, ctx) {
     need(ctx.adventureIds, t.adventure, "adventure", where);
     const adv = t.adventure && ctx.adventureById && ctx.adventureById.get(t.adventure);
     for (const sc of (adv && adv.scenes) || []) need(locations, sc.location, "location", `${where} adventure ${adv.id} scene ${sc.id}`);
+    // The threads an ending changes (CR-020) must be in every campaign that runs the adventure.
+    for (const [k, list] of Object.entries((adv && adv.effects) || {})) for (const ef of list) need(threads, ef.thread, "thread", `${where} adventure ${adv.id} effects ${k}`);
     (t.npcs || []).forEach(x => need(npcs, x, "npc", where));
     (t.locations || []).forEach(x => need(locations, x, "location", where));
     (t.signs || []).forEach(x => need(signs, x, "sign", where));
