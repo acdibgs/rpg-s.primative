@@ -18,7 +18,7 @@ app/
   schemas/ JSON schemas for the data
 art/       Bestiary art: creatures/<creature id>.svg and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
 maps/      Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
-src/       The site (Azure deploys ./src on every push to main): index.html and bestiary.html (generated), tools/ (latest simulator sim4v0.58.html, latest GM tool gmv0.13.html), tools/archive/ (older versions)
+src/       The site (Azure deploys ./src on every push to main): index.html and bestiary.html (generated), tools/ (only the latest of each tool: the simulator sim4v<version>.html and the GM tool gmv<version>.html; the home page links them), tools/archive/ (older versions)
 engine/    Rules engine: engine.js (plain JS, Node and browser), load-rules.js, sim.template.html and gm.template.html (tool sources)
            map-view.js (map drawing shared by the GM tool and src/players.html), players.template.html (the online players' map page)
 api/       Azure Static Web Apps function for the online players' map (Route 2): src/share.js (tokens, tested), src/functions/mapNegotiate.js
