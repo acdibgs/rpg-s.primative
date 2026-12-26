@@ -8,6 +8,7 @@ Details live in `docs/`; read the one for the area you work in:
 - `docs/engine.md`: the engine API and the rules decisions built into it (recovery, advancement, crafting, copper, harvesting, hazards, health scaling, traits, venom, behavior, NPC competence).
 - `docs/tools.md`: building the simulator and GM tool, versions and the archive, the site, every GM tool feature and the choices made in the tool.
 - `docs/data.md`: data fields, the world and campaign checks, schemas, generated files (bestiary, art), TL numbers, settled items.
+- `docs/build.md`: building the content: what to run after an edit, every generated file (site pages, art, tools, the book, the videos), what each build needs, and what is in git.
 
 ## Layout
 

@@ -1,0 +1,129 @@
+# Building the content
+
+How every generated file is made: the site pages, the art, the tools, the book and the videos. What to run after an edit, what each build needs, and where its output goes.
+
+Never edit a generated file by hand: edit its source and run its build. `npm run check` fails when a generated file in git no longer matches its source.
+
+## What you need
+
+| For | Needs |
+|---|---|
+| Everything | Node (24 is in use) and `npm install` once (also after `package.json` changes) |
+| The book, the video screenshots, `npm run test:ui` | Microsoft Edge or Google Chrome (found by itself; or set `UI_BROWSER` to its path) |
+| Video narration | Windows with the "Microsoft David Desktop" voice (built in) |
+| Recording videos to MP4 | Edge or Chrome (headless, records in real time) |
+
+## After an edit: what to run
+
+| You changed | Run | It rebuilds |
+|---|---|---|
+| A rules file (`rules/*.md`) | `npm run build:rules` | `src/rules.html`, `src/lost-hunter.html` |
+| A creature (`app/data/creatures/*.yaml`) | `npm run build:bestiary` | The bestiary cards in `rules/rpg v0.4 beastiary.md`, `src/bestiary.html`, `src/art/creatures/`, and the rules pages |
+| A drawing, background or logo (`scripts/art/`) | `npm run build:art`, then `npm run build:bestiary` | `art/creatures/`, `art/backgrounds/`, `art/logos/`; then the site's copies and pages |
+| The GM tool (`engine/gm.template.html`, `engine/engine.js`, `engine/map-view.js`, `engine/players.template.html`) or data it inlines | `npm run build:gm -- N.NN` (a new version number) | `src/tools/gmvN.NN.html`, `src/players.html`, `src/index.html`; the old version moves to `src/tools/archive/` |
+| The simulator (`engine/sim.template.html`, `engine/engine.js`) | `npm run build:sim -- N.NN` | `src/tools/sim4vN.NN.html`, `src/index.html` |
+| The home page (`scripts/build-index.js`) | `npm run build:index` | `src/index.html` |
+| The players' page only | `npm run build:players` | `src/players.html` (build:gm also does this) |
+| Anything you want in the book | `npm run build:book` | `book/build/` (not in git) |
+| A video's scenes or the screens it shows | See Videos below | `video/<name>/build/` (not in git) |
+
+Then, every time:
+
+```
+npm run check     # must end with "All OK"
+npm test          # must pass
+npm run test:ui   # after a GM tool change (needs Edge or Chrome)
+```
+
+GitHub runs `npm run check` and `npm test` on every push to main and deploys `src/` only if both pass.
+
+## The site (src/)
+
+Azure Static Web Apps deploys the `src` folder on every push to main: https://rpgprimitive.rolldamage.com.
+
+| Page | Made by | From |
+|---|---|---|
+| `src/index.html` (home page) | `npm run build:index` (build:gm and build:sim run it too) | `scripts/build-index.js`; links the newest tools in `src/tools/` |
+| `src/rules.html` | `npm run build:rules` | Every rules file except the training adventure; the creature cards become a link to the bestiary |
+| `src/lost-hunter.html` | `npm run build:rules` | `rules/rpg v0.4 training adventure.md` |
+| `src/bestiary.html` | `npm run build:bestiary` | `app/data/creatures/` and `art/creatures/` |
+| `src/tools/gmv*.html`, `src/tools/sim4v*.html` | `npm run build:gm -- N.NN`, `npm run build:sim -- N.NN` | The templates in `engine/` with the engine and data inlined; one self-contained file each |
+| `src/players.html` | `npm run build:players` or build:gm | `engine/players.template.html` |
+| `src/art/creatures/*.svg` | `npm run build:bestiary` | Copies of `art/creatures/` (the players' page shows them) |
+
+The rules, adventure and bestiary pages open with a cover sheet (`scripts/cover.js`): the logos, the title and a frieze of cave paintings, all inlined so a saved page keeps them.
+
+Tool versions: each build is a new version number; a build refuses to overwrite an existing one, and older versions are never edited.
+
+## Art (art/)
+
+`npm run build:art` runs three generators. Their output is in git, and `npm run check` compares it with the generators.
+
+| Output | Generator |
+|---|---|
+| `art/creatures/<id>.svg` (three panels: reconstruction, cave painting, glyph) | `scripts/art/build-svg.js` with the drawings in `scripts/art/creatures.js` |
+| `art/backgrounds/*.svg` | `scripts/art/make-backgrounds.js` |
+| `art/logos/` (rolldamage and rpg-simple, each with a `-light` version for dark backgrounds) | `scripts/art/make-logos.js` |
+
+After build:art, run `npm run build:bestiary` so the site's copies and the pages with art match. Details: `art/README.md`.
+
+## The book (book/)
+
+`npm run build:book` makes the Primitive RPG book from `rules/*.md` and the creature data. Output goes to `book/build/`, which is not in git. It takes under a minute and needs Edge or Chrome.
+
+| File | For |
+|---|---|
+| `primitive-rpg-v0.4-paperback-6x9.pdf` | Printing as a paperback: mirrored margins, chapters on right-hand pages, fonts embedded |
+| `primitive-rpg-v0.4-ereader.pdf` | E-ink readers and tablets that show PDFs (4.5 x 6 in) |
+| `primitive-rpg-v0.4.epub` | Kindle (KDP and Send to Kindle take EPUB), Kobo, Apple Books |
+| `primitive-rpg-v0.4-cover.png` | The ebook cover, 1600 x 2560 |
+
+`npm run build:book -- --only paperback` (or `ereader`, `epub`) makes one of them.
+
+Every form has a title page, contents and an index. The PDFs also have running headers (the chapter on left pages, the section on right pages) and footers (page number, the book's name or the site).
+
+The settings are in `book/book.yaml`: title, author, copyright, ISBNs, page sizes and margins, chapter order with each chapter's title and opening picture, sections to leave out, and extra index terms. The index also lists every name in the game data.
+
+A new rules file is not in the book until it is added to `chapters` in book.yaml; the build says so.
+
+The build checks its own output: page numbers against a second layout, content wider than the page, EPUB files as XML, and every EPUB link. CI does not build the book (it needs a browser). `tests/book.test.js` covers the content, the index and the EPUB pieces.
+
+Before publishing, fill in the author, copyright and ISBNs, and check the EPUB with EPUBCheck (needs Java) or Kindle Previewer. A paperback also needs a cover with spine and back. Details: `book/README.md`.
+
+## Videos (video/)
+
+One script, `video/tutorial/build.js`, builds all three videos. Output goes to `video/<name>/build/`, which is not in git.
+
+| Video | Scenes | Screenshots first |
+|---|---|---|
+| How to Play (on YouTube) | `video/tutorial/scenes.js` | None (drawn in the page) |
+| GM Guide (draft) | `video/gm/scenes.js` | `node video/gm/capture.js` (screenshots of the newest GM tool) |
+| Player's Page (draft) | `video/players/scenes.js` | `node video/players/capture.js` (screenshots of `src/players.html`) |
+
+```
+node video/gm/capture.js                               # screenshots, only for gm and players
+node video/tutorial/build.js --video gm --stills       # one picture per scene to check (--part 3: one part and its length)
+node video/tutorial/build.js --video gm --parts        # the short parts with their .vtt captions: build/parts/
+node video/tutorial/build.js --video gm                # the whole video in one MP4
+node video/tutorial/build.js --video gm --toonbee      # pictures and narration lines for another video editor
+```
+
+Leave out `--video` for How to Play, or use `--video players`. To watch one in a browser without recording, open `video/tutorial/player.html?v=gm`.
+
+Keep each part under 60 seconds: `--stills --part N` prints its length.
+
+Re-capture the screenshots after a GM tool or players' page change that shows in a video. Details: the README in each video folder.
+
+## In git or not
+
+| In git (generated, checked by `npm run check` or a test) | Not in git (build output) |
+|---|---|
+| `src/*.html`, `src/tools/`, `src/art/creatures/` | `book/build/` |
+| `art/creatures/`, `art/backgrounds/`, `art/logos/` | `video/*/build/` |
+| The bestiary cards in `rules/rpg v0.4 beastiary.md` | `node_modules/` |
+
+## Who runs what
+
+- **Rules session:** owns `scripts/`, `engine/`, `tests/` and the tools. It makes new tool versions and changes the build scripts.
+- **Content session:** edits rules text, creature data and maps, and runs the builds that its edits need (`build:rules`, `build:bestiary`), then `npm run check`. It does not edit `scripts/` (a change there is a CR in `proposals.md`).
+- **Either session:** can edit `book/book.yaml` (titles, credits, chapter order, index terms) and run `build:book` and the video builds; their output stays out of git.
