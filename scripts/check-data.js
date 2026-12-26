@@ -106,6 +106,7 @@ validate("actors/npc-template.schema.json", npcTemplates, "npc templates");
 validate("encounters/hazard.schema.json", hazardData.hazards, "hazards");
 for (const ef of advData.encounterFiles) validate("encounters/encounter.schema.json", ef.encounters, ef.rel);
 validate("adventures/adventure.schema.json", adventures, "adventures");
+for (const m of advData.maps) validate("adventures/map.schema.json", [m.map], m.rel);
 npcFiles.forEach((f, i) => { if (npcTemplates[i].id + ".yaml" !== f) fail(`npc_templates/${f}: id "${npcTemplates[i].id}" does not match the file name`); });
 
 // --------------------------------------------------------------- TL drift
@@ -325,6 +326,10 @@ for (const a of adventures) {
     (s.encounterIds || []).forEach(x => need(new Set(encounterById.keys()), x, "encounter", `${a.id} scene ${s.id}`));
   }
   for (const c of a.characters || []) c.equipment.forEach(e => need(carryIds, e, "equipment", `${a.id} ${c.name}`));
+  // Ready-made battle maps (CR-020): a scene's map is one of the adventure's; each map fits together.
+  const myMaps = advData.maps.filter(m => m.adventure === a.id);
+  for (const s of a.scenes) if (s.map !== undefined && !myMaps.some(m => m.map.id === s.map)) fail(`${a.id} scene ${s.id}: no map "${s.map}" in adventures/${a.id}/maps`);
+  for (const m of myMaps) for (const p of require("./adventures").mapProblems(m.map, new Set(encounterById.keys()))) fail(`${m.rel}: ${p}`);
   // Endings that change threads (CR-020): every key is an ending the adventure has.
   for (const k of Object.keys(a.effects || {})) if (!(a.conclusion || {})[k]) fail(`${a.id}: effects "${k}" is not an ending in conclusion (${Object.keys(a.conclusion || {}).join(", ") || "none"})`);
   if (a.harvest) {

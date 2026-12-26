@@ -30,7 +30,11 @@ function loadGameData() {
     campaigns: optionalDir("campaigns"),
     // Adventures (one folder each, CR-020) with their scenes and pre-generated characters; encounters from the
     // shared file and each adventure's own.
-    ...(({ adventures, encounters }) => ({ adventures, encounters }))(require("./adventures").loadAdventures(dataDir)),
+    // Each adventure carries its ready-made battle maps by id (CR-020 part 3).
+    ...(({ adventures, encounters, maps }) => ({
+      adventures: adventures.map(a => ({ ...a, maps: Object.fromEntries(maps.filter(m => m.adventure === a.id).map(m => [m.map.id, m.map])) })),
+      encounters
+    }))(require("./adventures").loadAdventures(dataDir)),
     competence: readYaml("npc_templates/competence.yaml").competence,   // NPC tiers (npcs.md)
     generators: readYaml("generators/npc.yaml"),                        // d8 relationship, d10 motivation
     catalog: loadRules.loadCatalog(),

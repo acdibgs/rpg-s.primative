@@ -93,3 +93,52 @@ test("campaign check: every thread an ending changes must be in a campaign that 
   assert.equal(out.length, 1);
   assert.match(out[0], /adventure lost_hunter effects failure: unknown thread "penance"/);
 });
+
+test("maps: the loader reads maps/<id>.yaml and refuses a wrong id or a file that is not .yaml", () => {
+  const dir = tempData({
+    "adventures/ford/adventure.yaml": "id: ford\ntitle: T\ntype: mixed\nscenes: [{ id: s, name: S, type: climax }]\n",
+    "adventures/ford/maps/ford.yaml": "id: ford\ntitle: Ford\ncols: 12\nrows: 10\n",
+    "adventures/ford/maps/other.yaml": "id: elsewhere\ntitle: X\ncols: 12\nrows: 10\n",
+    "adventures/ford/maps/notes.txt": "x"
+  });
+  try {
+    const d = loadAdventures(dir);
+    assert.deepEqual(d.maps.map(m => [m.adventure, m.map.id]), [["ford", "ford"], ["ford", "elsewhere"]]);
+    assert.ok(d.problems.some(p => p.includes('maps/other.yaml: id "elsewhere" is not the file name')));
+    assert.ok(d.problems.some(p => p.includes("maps/notes.txt: a map is a .yaml file")));
+    assert.equal(d.problems.length, 2);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("map problems: outside the map, two kinds of ground, shared or impassable starts, unknown start keys", () => {
+  const { mapProblems, parseHex } = require("../scripts/adventures");
+  assert.deepEqual(parseHex("E3"), { c: 4, r: 2 });
+  assert.deepEqual(parseHex("L10"), { c: 11, r: 9 });
+  assert.equal(parseHex("e3"), null);
+  const good = { id: "ford", title: "Ford", cols: 12, rows: 10, terrain: { difficult: ["A1", "B1"], shallow: ["I5"], impassable: ["C3"] },
+                 features: [{ at: ["E3"], text: "Upper fire" }], start: { party: ["E5", "F5"], night: ["B3", "B7"] } };
+  assert.deepEqual(mapProblems(good, new Set(["night"])), []);
+  const bad = { ...good, terrain: { difficult: ["A1", "M1"], deep: ["A1"], impassable: ["C3"] }, features: [{ at: ["A11"], text: "Far" }],
+                start: { party: ["E5", "C3"], night: ["E5"], wolves: ["B2"] } };
+  const out = mapProblems(bad, new Set(["night"]));
+  for (const want of ["terrain difficult: M1 is outside the map (12 x 10)", "A1 is both difficult and deep", 'feature "Far": A11 is outside the map',
+                      "start party: C3 is impassable", "start: E5 is used by both party and night", 'start: "wolves" is not party or an encounter id'])
+    assert.ok(out.includes(want), `${want}\n got: ${out.join("\n")}`);
+  assert.equal(out.length, 6);
+});
+
+test("map schema: required fields, hex names, sizes, the five kinds of ground", () => {
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".json") ? [path.join(d, e.name)] : []);
+  for (const f of walk(path.join(root, "app/schemas"))) ajv.addSchema(JSON.parse(fs.readFileSync(f, "utf8")));
+  const v = ajv.getSchema("adventures/map.schema.json");
+  const m = { id: "ford", title: "Stone Ford at night", cols: 12, rows: 10, terrain: { difficult: ["A1"], shallow: ["I5"], deep: ["J1"] },
+              features: [{ at: ["E3"], text: "Upper fire" }], start: { party: ["E5"], lamed_cattle_night: ["B3", "B7"] } };
+  assert.ok(v(m), JSON.stringify(v.errors));
+  assert.ok(!v({ ...m, terrain: { mud: ["A1"] } }), "only the tool's terrain names");
+  assert.ok(!v({ ...m, start: { party: ["e5"] } }), "hexes are a capital letter and a row");
+  assert.ok(!v({ ...m, cols: 27 }), "at most 26 columns (A to Z)");
+  assert.ok(!v({ ...m, features: [{ at: ["E3"] }] }), "a feature needs its text");
+  const { title, ...noTitle } = m;
+  assert.ok(!v(noTitle), "a title is required");
+});

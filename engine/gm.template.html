@@ -1139,11 +1139,12 @@ function startCombat() {
   mapDropEnemies();
   S.combat = { name: $("cbName").value.trim() || "Fight", round: 1, turn: 0, order: [], units, engaged: {}, packTarget: null,
                venom: [], log: [], ended: false };
+  mapPlaceStartEnemies(units);
   sortOrder();
   recStart();
   setScene(S.combat.name + " (day " + S.day + ")", true);
   clog(`Initiative: ${S.combat.order.map(id => `${unitOf(id).name} ${unitOf(id).init}`).join(", ")}`);
-  S.setup.enemies = [];
+  S.setup.enemies = []; delete S.setup.encounterId;
   selectTurnDefaults();
   commit();
 }
@@ -1276,7 +1277,7 @@ const unitKey = u => (u.ref ? "c:" + u.ref : "u:" + u.id);
 function recStart() {
   const c = C(), m = S.map, names = {};
   for (const t of mapTokens()) names[t.key] = { name: t.name, label: tokenShort(t), side: t.side };
-  c.rec = { start: { cols: m.cols, rows: m.rows, terrain: { ...m.terrain }, hidden: { ...m.hidden },
+  c.rec = { start: { cols: m.cols, rows: m.rows, terrain: { ...m.terrain }, hidden: { ...m.hidden }, features: (m.features || []).map(f => ({ ...f })),
                      tokens: JSON.parse(JSON.stringify(m.tokens)), names }, events: [] };
 }
 /** Record one change in the running combat (nothing outside a combat, or in one started before v0.29). */
@@ -1800,6 +1801,7 @@ function adventureBlock(t) {
       current ? "<b>Current scene</b>" : `<button class="small green" onclick="startAdventureScene('${a.id}', '${sc.id}', '${t.id}')">${done ? "Start again" : "Start this scene"}${place ? " (party to " + esc(place.name) + ")" : ""}</button>`,
       ...(sc.primarySkills || []).filter(sk => !covered.has(sk)).map(sk => `<button class="small" onclick="sceneCheck('${t.id}', '${sc.id}', '${sk}', '${diff}')">${esc(skillName(sk))} (${esc(cap(diff))})</button>`),
       ...hazards.map(h => `<button class="small" onclick="sceneHazard('${t.id}', '${sc.id}', '${h}')">${esc(E.hazard(h).name)}</button>`),
+      sc.map && (a.maps || {})[sc.map] ? `<button class="small" onclick="loadAdventureMap('${a.id}', '${sc.map}')">Load map: ${esc(a.maps[sc.map].title)}</button>` : "",
       ...encounters.map(e => `<button class="small red" onclick="sendEncounter('${e}')">${esc(encounterById(e).name)} to Combat</button>`),
       sc.losesTime && t.clock ? (t.clock.now < t.clock.max
         ? `<button class="small grey" onclick="moveClock('${t.id}', 1)">Lose time (${esc(t.name)} clock ${t.clock.now}/${t.clock.max})</button>`
@@ -1861,6 +1863,7 @@ function sendEncounter(id) {
   for (const o of e.opposition || []) if (o.creature && creatureById(o.creature))
     for (let i = 0; i < (o.count || 1); i++) S.setup.enemies.push({ kind: "creature", creatureId: o.creature, name: creatureById(o.creature).name });
   numberEnemies();
+  S.setup.encounterId = id;   // a loaded map may have start hexes for it (CR-020)
   $("cbName").value = e.name;
   commit();
   switchTab("combat");
@@ -2296,7 +2299,8 @@ function playersMapState() {
   const w = mapWant();
   const want = w && !m.hidden[hexKey(w.c, w.r)] ? { c: w.c, r: w.r } : null;
   const log = c && !c.ended ? (c.pub || []).slice(0, 10) : [];
-  return { cols: m.cols, rows: m.rows, title: c && !c.ended ? `${c.name}, round ${c.round}` : "", hexes, tokens: shown, turn, area, want, log };
+  const features = (m.features || []).filter(f => !m.hidden[hexKey(f.c, f.r)]);
+  return { cols: m.cols, rows: m.rows, title: c && !c.ended ? `${c.name}, round ${c.round}` : "", hexes, tokens: shown, turn, area, want, log, features };
 }
 /** The players' move request for the party member whose turn it is (online map), or null. */
 function mapWant() { const w = mapUi.want, tk = turnTokenKey(); return w && w.key === tk && S.map.tokens[tk] ? w : null; }
@@ -2336,7 +2340,7 @@ function renderMap() {
   const want = mapWant();
   if (want) marks[hexKey(want.c, want.r)] = MapView.WANT_FILL;
   const placed = tokens.filter(t => m.tokens[t.key]).map(t => ({ ...m.tokens[t.key], label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead, selected: t.key === mapUi.sel }));
-  $("mapSvg").innerHTML = mapSvg({ cols: m.cols, rows: m.rows, hexes, tokens: placed }, { click: "mapClick", marks });
+  $("mapSvg").innerHTML = mapSvg({ cols: m.cols, rows: m.rows, hexes, tokens: placed, features: m.features || [] }, { click: "mapClick", marks });
   // Side: tokens to place, and the selected token's distances
   const unplaced = tokens.filter(t => !m.tokens[t.key]);
   let side = "";
@@ -2443,6 +2447,40 @@ function mapAll(hide) {
   rec({ type: "hidden", hidden: { ...S.map.hidden } });
   commit();
 }
+/** "E3" as { c, r } (the map's hex names), or null. */
+function parseHex(s) { const m = /^([A-Z])([1-9][0-9]?)$/.exec(String(s)); return m ? { c: m[1].charCodeAt(0) - 65, r: Number(m[2]) - 1 } : null; }
+/**
+ * Load an adventure's ready-made battle map (CR-020 part 3): its size, terrain and features replace the map, and the
+ * party stands on the party start hexes in party order. The enemies' start hexes wait for the fight: Start the
+ * fight places the enemies of the encounter sent to Combat there (mapPlaceStartEnemies). Not during a fight.
+ */
+function loadAdventureMap(advId, mapId) {
+  const a = adventureById(advId), d = a && (a.maps || {})[mapId];
+  if (!d) return;
+  if (C() && !C().ended) { alert("Load the map before the fight: clear the combat first."); return; }
+  const m = S.map || freshMap();
+  if ((Object.keys(m.terrain).length || Object.keys(m.tokens).length) && !confirm(`Load the map "${d.title}"? It replaces the terrain, hidden hexes and token places.`)) return;
+  const hexes = list => (list || []).map(parseHex).filter(h => h && h.c < d.cols && h.r < d.rows);
+  const map = { ...freshMap(), cols: d.cols, rows: d.rows, title: d.title, from: advId + "/" + mapId,
+                features: (d.features || []).flatMap(f => hexes(f.at).map(h => ({ ...h, text: f.text }))), start: {} };
+  for (const [kind, list] of Object.entries(d.terrain || {})) for (const h of hexes(list)) map.terrain[hexKey(h.c, h.r)] = kind;
+  for (const [who, list] of Object.entries(d.start || {})) map.start[who] = hexes(list);
+  const party = S.party.filter(x => !x.dead), spots = map.start.party || [];
+  party.slice(0, spots.length).forEach((ch, i) => { map.tokens["c:" + ch.id] = { ...spots[i] }; });
+  S.map = map; mapUi.sel = null;
+  log(`Map loaded: ${d.title} (${d.cols} x ${d.rows})${spots.length && party.length ? `, ${Math.min(spots.length, party.length)} of the party at their start` : ""}.`);
+  commit();
+}
+/** At the start of a fight: the enemies of the encounter sent to Combat go to the loaded map's start hexes for it, in order. */
+function mapPlaceStartEnemies(units) {
+  const id = S.setup.encounterId, spots = (S.map && S.map.start && id && S.map.start[id]) || [];
+  if (!spots.length) return;
+  const used = new Set(Object.values(S.map.tokens).map(p => hexKey(p.c, p.r)));
+  const free = spots.filter(h => !used.has(hexKey(h.c, h.r)));
+  const enemies = Object.values(units).filter(u => u.side === "enemy");
+  enemies.slice(0, free.length).forEach((u, i) => { S.map.tokens["u:" + u.id] = { ...free[i] }; });
+  log(`${Math.min(free.length, enemies.length)} of ${enemies.length} enemies placed at their start on the map${S.map.title ? " " + S.map.title : ""}.`);
+}
 function mapClear() {
   if (!confirm("Clear the map: terrain, hidden hexes and token places?")) return;
   S.map = freshMap(); mapUi.sel = null;
@@ -2474,7 +2512,7 @@ const rpCurrent = () => rpList().find(x => x.id === rpUi.pick) || null;
 /** The replay map after the first n events: { st (a map state for mapSvg), marks, ev, round, lines }. */
 function replayAt(rp, n, players) {
   const z = rp.start, terrain = { ...z.terrain }, hidden = { ...z.hidden }, tokens = JSON.parse(JSON.stringify(z.tokens)), state = {}, lines = [];
-  let round = 1, ev = null;
+  let round = 1, ev = null, cleared = false;
   for (const e of rp.events.slice(0, n)) {
     ev = e; round = e.round || round;
     if (e.type === "move" || e.type === "place") tokens[e.key] = { ...e.to };
@@ -2483,7 +2521,7 @@ function replayAt(rp, n, players) {
     else if (e.type === "hide") hidden[e.k] = true;
     else if (e.type === "reveal") delete hidden[e.k];
     else if (e.type === "hidden") { for (const k of Object.keys(hidden)) delete hidden[k]; Object.assign(hidden, e.hidden); }
-    else if (e.type === "clear") { for (const o of [terrain, hidden, tokens]) for (const k of Object.keys(o)) delete o[k]; }
+    else if (e.type === "clear") { for (const o of [terrain, hidden, tokens]) for (const k of Object.keys(o)) delete o[k]; cleared = true; }
     if (e.type === "attack") state[e.t] = { down: e.down, dead: e.dead };
     if (e.type === "state") state[e.key] = { down: e.down, dead: e.dead };
     const line = replayLine(rp, e, players);
@@ -2502,7 +2540,8 @@ function replayAt(rp, n, players) {
   if (ev && (ev.type === "move" || ev.type === "place")) { if (ev.from) marks[hexKey(ev.from.c, ev.from.r)] = "rgba(246,192,0,0.3)"; marks[hexKey(ev.to.c, ev.to.r)] = MapView.WANT_FILL; }
   if (ev && ev.type === "attack") { if (at(ev.a)) marks[at(ev.a)] = MapView.WANT_FILL; if (at(ev.t)) marks[at(ev.t)] = "rgba(197,48,48,0.45)"; }
   if (ev && ev.type === "turn" && at(ev.key)) marks[at(ev.key)] = MapView.AREA_FILL;
-  return { st: { cols: z.cols, rows: z.rows, hexes, tokens: shown }, marks, ev, round, lines };
+  const features = cleared ? [] : (z.features || []).filter(f => !(players && hidden[hexKey(f.c, f.r)]));
+  return { st: { cols: z.cols, rows: z.rows, hexes, tokens: shown, features }, marks, ev, round, lines };
 }
 /** What one event says: the GM's line, or in the players' view only what the players saw (the players' log line). */
 function replayLine(rp, e, players) {

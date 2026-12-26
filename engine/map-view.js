@@ -30,6 +30,9 @@
       (marks[h.c + "," + h.r] ? `<polygon points="${poly(h.c, h.r)}" fill="${marks[h.c + "," + h.r]}" pointer-events="none"/>` : "")).join("");
     const labels = [...Array(st.cols).keys()].map(c => { const [x] = centre(c, 0); return `<text x="${x.toFixed(1)}" y="12" font-size="10" text-anchor="middle" fill="#888">${String.fromCharCode(65 + c)}</text>`; }).join("") +
       [...Array(st.rows).keys()].map(r => { const [, y] = centre(0, r); return `<text x="8" y="${(y + 3).toFixed(1)}" font-size="10" text-anchor="middle" fill="#888">${r + 1}</text>`; }).join("");
+    // Features (CR-020): labels from a ready-made map (a fire, cattle), small, near the top of the hex, above the ground.
+    const features = (st.features || []).map(f => { const [x, y] = centre(f.c, f.r);
+      return `<text x="${x.toFixed(1)}" y="${(y - 11).toFixed(1)}" font-size="7.5" font-family="sans-serif" text-anchor="middle" fill="#3b2f1e" stroke="#fff" stroke-width="2.5" paint-order="stroke" pointer-events="none">${esc(f.text)}<title>${esc(f.text)}</title></text>`; }).join("");
     const tokens = st.tokens.map(t => {
       const [x, y] = centre(t.c, t.r);
       const fill = t.dead || t.down ? "#888" : t.side === "party" ? "#2b6cb0" : "#c53030";
@@ -37,14 +40,16 @@
       <text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="11" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#fff">${esc(t.label)}</text>
       ${t.dead ? `<path d="M${x - 9} ${y - 9} L${x + 9} ${y + 9} M${x + 9} ${y - 9} L${x - 9} ${y + 9}" stroke="#222" stroke-width="2"/>` : ""}<title>${esc(t.name)}</title></g>`;
     }).join("");
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${labels}${hexes}${tokens}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${labels}${hexes}${features}${tokens}</svg>`;
   }
 
   /** The key under the map: the tokens shown, then the kinds of ground on the map. */
   function keyHtml(st) {
+    const hex = f => String.fromCharCode(65 + f.c) + (f.r + 1);
     return st.tokens.map(t => `<li><b>${esc(t.label)}</b> ${esc(t.name)}${t.dead ? " (dead)" : t.down ? " (down)" : ""}</li>`).join("") +
       Object.entries(TERRAIN_NAMES).filter(([k]) => st.hexes.some(h => h.terrain === k))
-        .map(([k, n]) => `<li><span style="display:inline-block;width:14px;height:14px;vertical-align:middle;border:1px solid #999;background:${FILLS[k]}"></span> ${n}</li>`).join("");
+        .map(([k, n]) => `<li><span style="display:inline-block;width:14px;height:14px;vertical-align:middle;border:1px solid #999;background:${FILLS[k]}"></span> ${n}</li>`).join("") +
+      (st.features || []).map(f => `<li>${hex(f)}: ${esc(f.text)}</li>`).join("");
   }
 
   /** The line under the title: whose turn it is ("" outside combat). A name the players cannot see is left out. */
@@ -64,7 +69,7 @@
              tokens: st.tokens.map(x => ({ c: x.c, r: x.r, label: x.label, name: x.name, side: x.side, down: !!x.down, dead: !!x.dead })),
              turn: st.turn ? { name: st.turn.name || "", side: st.turn.side } : null,
              area: (st.area || []).map(([c, r]) => [c, r]), want: st.want ? { c: st.want.c, r: st.want.r } : null,
-             log: (st.log || []).slice(0, 10).map(String) };
+             log: (st.log || []).slice(0, 10).map(String), f: (st.features || []).slice(0, 40).map(x => [x.c, x.r, String(x.text)]) };
   }
   /** Back to a full map state; anything malformed gives null. */
   function unpack(p) {
@@ -78,7 +83,8 @@
     const area = (Array.isArray(p.area) ? p.area : []).filter(h => Array.isArray(h) && inMap(h[0], h[1])).map(h => [h[0], h[1]]);
     const want = p.want && inMap(p.want.c, p.want.r) ? { c: p.want.c, r: p.want.r } : null;
     const log = (Array.isArray(p.log) ? p.log : []).slice(0, 10).map(l => String(l).slice(0, 200));
-    return { cols: p.cols, rows: p.rows, title: String(p.title || ""), hexes, tokens, turn, area, want, log };
+    const features = (Array.isArray(p.f) ? p.f : []).slice(0, 40).filter(x => Array.isArray(x) && inMap(x[0], x[1])).map(x => ({ c: x[0], r: x[1], text: String(x[2] || "").slice(0, 40) }));
+    return { cols: p.cols, rows: p.rows, title: String(p.title || ""), hexes, tokens, turn, area, want, log, features };
   }
 
   return { FILLS, TERRAIN_NAMES, AREA_FILL, WANT_FILL, svg, keyHtml, turnText, logHtml, pack, unpack };

@@ -291,6 +291,37 @@ module.exports = [
       delete adv.effects;`
   },
   {
+    name: "ready-made battle maps (v0.33, CR-020)",
+    code: `
+      renderAll();
+      $("cpPick").value = "lost_hunter"; startCampaign(); S.camp.autoRoll = false; commit();
+      addPregens();
+      const adv = adventureById("lost_hunter"), sc = adv.scenes.find(s => s.id === "the_wolf");
+      adv.maps = { rise: { id: "rise", title: "The rocky rise", cols: 14, rows: 9, terrain: { difficult: ["D4", "E4"], deep: ["A1"] },
+                           features: [{ at: ["G2", "H2"], text: "Tarr" }], start: { party: ["B8", "C8", "D8"], lost_hunter_wolf: ["G4"] } } };
+      sc.map = "rise"; renderAll();
+      ok("a scene with a map offers Load map", $("cpThreads").innerHTML.includes("Load map: The rocky rise"));
+      loadAdventureMap("lost_hunter", "rise");
+      ok("the map takes its size, terrain and features", S.map.cols === 14 && S.map.rows === 9 && S.map.terrain["3,3"] === "difficult" && S.map.terrain["0,0"] === "deep" && S.map.features.length === 2);
+      const placed = S.party.filter(ch => S.map.tokens["c:" + ch.id]);
+      ok("three party members stand at the three start hexes, the fourth waits to be placed", placed.length === 3 && S.map.tokens["c:" + S.party[0].id].c === 1 && S.map.tokens["c:" + S.party[0].id].r === 7 && !S.map.tokens["c:" + S.party[3].id]);
+      ok("loading is logged", S.log.some(l => l.text === "Map loaded: The rocky rise (14 x 9), 3 of the party at their start."));
+      ok("the features are drawn on the GM's map", $("mapSvg").innerHTML.includes(">Tarr<"));
+      sendEncounter("lost_hunter_wolf"); startCombat();
+      const wolf = Object.values(C().units).find(u => u.side === "enemy"), wp = S.map.tokens["u:" + wolf.id];
+      ok("starting the fight puts the wolf on its start hex", wp && wp.c === 6 && wp.r === 3 && S.log.some(l => l.text.includes("1 of 1 enemies placed at their start")));
+      ok("the replay starts with the wolf in place and the features", C().rec.start.tokens["u:" + wolf.id].c === 6 && C().rec.start.features.length === 2);
+      S.map.hidden[hexKey(7, 1)] = true;
+      ok("players see only the features on revealed hexes", playersMapState().features.length === 1);
+      const p = MapView.unpack(MapView.pack(playersMapState()));
+      ok("features travel to the players' page and its key", p.features.length === 1 && p.features[0].text === "Tarr" && MapView.keyHtml(p).includes("G2: Tarr"));
+      let said = "";
+      window.alert = m => { said = m; };
+      loadAdventureMap("lost_hunter", "rise");
+      ok("loading during a fight is refused", said.includes("before the fight") && S.map.tokens["u:" + wolf.id]);
+      delete adv.maps; delete sc.map;`
+  },
+  {
     name: "encounter map (v0.17)",
     code: `
       renderAll();
