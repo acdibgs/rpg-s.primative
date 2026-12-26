@@ -25,6 +25,14 @@ input[type=number]{ width:60px; }
 input.roll{ width:50px; }
 button{ padding:6px 12px; border:none; border-radius:6px; cursor:pointer; margin:2px; background:#3b82f6; color:white; }
 button.small{ padding:2px 8px; font-size:12px; }
+.savemenu{ position:absolute; right:0; top:26px; z-index:30; width:300px; display:flex; flex-direction:column; align-items:stretch; gap:2px; background:white; border:1px solid #ccc; border-radius:8px; padding:8px; box-shadow:0 4px 14px rgba(0,0,0,.15); }
+.savemenu .hint{ margin:0 0 6px; }
+.savewarn{ background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; border-radius:8px; padding:6px 10px; margin:-4px 0 10px; font-size:14px; }
+.dlg-back{ position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:50; display:flex; align-items:flex-start; justify-content:center; padding-top:80px; }
+.dlg{ background:white; border-radius:10px; padding:14px 18px; max-width:620px; width:92%; box-shadow:0 8px 30px rgba(0,0,0,.25); }
+.dlg table{ width:100%; border-collapse:collapse; margin:8px 0 12px; font-size:14px; }
+.dlg th, .dlg td{ border:1px solid #e5e7eb; padding:4px 8px; text-align:left; vertical-align:top; }
+.dlg .why{ color:#991b1b; }
 button.grey{ background:#9ca3af; }
 button.red{ background:#dc2626; }
 button.green{ background:#16a34a; }
@@ -68,11 +76,21 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
   <button class="small" onclick="newScene()">New scene</button>
   <span class="hint">Practice: at most 1 per skill per scene.</span>
   <span style="flex:1"></span>
-  <button class="small green" onclick="exportState()">Save to file</button>
+  <span id="saveBox" style="position:relative"><button class="small green" onclick="exportState()">Save to file</button>
+    <span id="saveMenu" class="savemenu" style="display:none">
+      <button class="small green" onclick="saveToFile(true)">Save the whole game</button>
+      <span class="hint">Includes your online map and player links: anyone with this file can run your online map.</span>
+      <button class="small" onclick="saveToFile(false)">Save a copy without online links</button>
+      <span class="hint">For someone else: they get their own links if they share.</span>
+      <button class="small grey" onclick="$('saveMenu').style.display='none'">Cancel</button>
+    </span></span>
   <label style="cursor:pointer;background:#16a34a;color:white;padding:2px 8px;border-radius:6px;font-size:12px;margin:2px">Load file
     <input type="file" accept=".json" hidden onchange="importState(this)"></label>
   <button class="small red" onclick="resetAll()">Reset</button>
 </div>
+<div id="saveWarn" class="savewarn" style="display:none"><b>Changes are not being saved in this browser.</b> <span id="saveWarnWhy"></span> Save to file to keep them.
+  <button class="small green" onclick="exportState()">Save to file</button></div>
+<div id="loadDialog" class="dlg-back" style="display:none"><div class="dlg" id="loadDialogBody"></div></div>
 
 <nav>
   <button data-tab="party" class="on">Party</button>
@@ -652,7 +670,14 @@ function load() {
   try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || freshState(); } catch (e) { S = freshState(); }
   S = { ...freshState(), ...S };
 }
-function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* file:// may block storage */ } }
+/** Saves to the browser. A save that fails (store full or blocked) shows a warning that stays until one works (CR-021 part 3). */
+let saveFailed = "";
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); saveFailed = ""; }
+  catch (e) { saveFailed = /quota/i.test((e && e.name) + " " + (e && e.message)) ? "The browser's storage is full." : "The browser refused to store them" + (e && e.message ? " (" + e.message + ")." : "."); }
+  const w = $("saveWarn");
+  if (w) { w.style.display = saveFailed ? "" : "none"; $("saveWarnWhy").textContent = saveFailed; }
+}
 const newId = p => p + (S.nextId++);
 
 function log(text) {
@@ -3404,25 +3429,105 @@ function endSession() {
 // ------------------------------------------------------------ scenes, files, log
 function setScene(name, quiet) { S.scene = name || ("Scene " + S.sceneNo); if (!quiet) { log(`Scene: ${S.scene}.`); commit(); } }
 function newScene() { S.sceneNo++; setScene("Scene " + S.sceneNo); }
+// ---- save files (CR-021). SAVEFILE START: pure functions, tested in tests/gm-tool.test.js.
+const SAVE_FORMAT = 1;
+/** The _save block a file starts with: format, GM tool version, when, and the campaign. */
+function saveMeta(state, tool, campaignTitle, now) {
+  const id = state.camp && state.camp.campaignId;
+  return { format: SAVE_FORMAT, tool, saved: new Date(now).toISOString(), campaign: id ? { id, title: campaignTitle || id } : null };
+}
+/** <campaign id>-day<N>.json, or primitive-rpg-day<N>.json without a campaign. */
+function saveFileName(state) {
+  const id = String((state.camp && state.camp.campaignId) || "primitive-rpg").replace(/[^A-Za-z0-9_-]+/g, "-");
+  return `${id}-day${state.day}.json`;
+}
+/** The file's text: _save first, then the game; links false leaves out the online links (share). */
+function saveText(state, meta, links) {
+  const game = { ...state };
+  delete game._save;
+  if (!links) delete game.share;
+  return JSON.stringify({ _save: meta, ...game }, null, 1);
+}
+/** A file's text as { ok: true, data, meta } (meta null in older files) or { ok: false, why }. */
+function readSave(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return { ok: false, why: "This is not a save file: it is not JSON, or it is damaged (" + e.message + ")." }; }
+  if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.party)) return { ok: false, why: "This is JSON, but not a GM tool save file (it has no party)." };
+  const meta = data._save && typeof data._save === "object" ? data._save : null;
+  const game = { ...data };
+  delete game._save;
+  return { ok: true, data: game, meta };
+}
+/** What a game holds, for the load dialog: { campaign, day, party, saved, tool, newer }. */
+function saveSummary(game, meta, titleOf) {
+  const id = game.camp && game.camp.campaignId;
+  return {
+    campaign: id ? (titleOf(id, game) || (meta && meta.campaign && meta.campaign.title) || id) : (game.camp && game.camp.active ? "A campaign without a story" : "No campaign"),
+    day: game.day || 1,
+    party: (game.party || []).map(c => c && c.name).filter(Boolean),
+    saved: meta && meta.saved ? meta.saved : "",
+    tool: meta && meta.tool ? meta.tool : "",
+    newer: !!(meta && meta.format > SAVE_FORMAT)
+  };
+}
+/** A game worth asking about before it is replaced: it has a party or a log. */
+function gameInProgress(state) { return !!(state && ((state.party && state.party.length) || (state.log && state.log.length))); }
+// SAVEFILE END
+
+const TOOL_VERSION = "{{VERSION}}";
+const campaignTitleOf = (id, game) => { const c = [...((game && game.loadedCampaigns) || []), ...DATA.campaigns].find(x => x.id === id); return c ? c.title : ""; };
+/** Save to file: with online links there is a choice (CR-021 part 5); without, it saves at once. */
 function exportState() {
-  const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+  if (S.share && S.share.secret) { const m = $("saveMenu"); m.style.display = m.style.display === "none" ? "" : "none"; return; }
+  saveToFile(true);
+}
+function saveToFile(links) {
+  $("saveMenu").style.display = "none";
+  const meta = saveMeta(S, TOOL_VERSION, campaignTitleOf(S.camp && S.camp.campaignId, S), Date.now());
+  const blob = new Blob([saveText(S, meta, links)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `primitive-rpg-campaign-day${S.day}.json`;
+  a.download = links ? saveFileName(S) : saveFileName(S).replace(/\.json$/, "-copy.json");
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return a.download;
 }
 function importState(input) {
   const f = input.files[0];
-  if (!f) return;
-  f.text().then(t => {
-    const data = JSON.parse(t);
-    if (!Array.isArray(data.party)) throw new Error("Not a GM tool save file.");
-    S = { ...freshState(), ...data };
-    log(`Loaded ${f.name}.`);
-    commit();
-  }).catch(e => alert("Could not load: " + e.message));
   input.value = "";
+  if (f) f.text().then(t => loadSaveText(t, f.name));
+}
+/** Load file (CR-021 part 2): a bad file changes nothing and says why; a game in progress is shown beside the file first. */
+let pendingLoad = null;
+function loadSaveText(text, name) {
+  const r = readSave(text);
+  if (!r.ok) { pendingLoad = null; return showLoadDialog(`<h3>Could not load ${esc(name)}</h3><p class="why">${esc(r.why)}</p><p>Your game is unchanged.</p><button onclick="closeLoadDialog()">Close</button>`); }
+  pendingLoad = { data: r.data, name };
+  if (!gameInProgress(S)) return loadPending();
+  const a = saveSummary(r.data, r.meta, campaignTitleOf), b = saveSummary(S, null, campaignTitleOf);
+  const when = s => s ? new Date(s).toLocaleString() : "not recorded (an older file)";
+  const row = (k, x, y) => `<tr><th>${k}</th><td>${x}</td><td>${y}</td></tr>`;
+  showLoadDialog(`<h3>Load ${esc(name)}?</h3>
+<p>Loading replaces the game in this browser. There is no undo.</p>
+<table><tr><th></th><th>In the file</th><th>Your game now (replaced)</th></tr>
+${row("Campaign", esc(a.campaign), esc(b.campaign))}
+${row("Day", a.day, b.day)}
+${row("Party", esc(a.party.join(", ") || "none"), esc(b.party.join(", ") || "none"))}
+${row("Saved", esc(when(a.saved)) + (a.tool ? " by GM tool v" + esc(a.tool) : ""), "in this browser")}
+</table>${a.newer ? '<p class="why">This file was made by a newer GM tool; some of it may not load.</p>' : ""}
+<button class="green" onclick="loadPending()">Load</button>
+<button onclick="saveToFile(true); loadPending()">Save the current game first</button>
+<button class="grey" onclick="closeLoadDialog()">Cancel</button>`);
+}
+function showLoadDialog(html) { $("loadDialogBody").innerHTML = html; $("loadDialog").style.display = ""; }
+function closeLoadDialog() { pendingLoad = null; $("loadDialog").style.display = "none"; }
+function loadPending() {
+  if (!pendingLoad) return;
+  const { data, name } = pendingLoad;
+  closeLoadDialog();
+  S = { ...freshState(), ...data };
+  log(`Loaded ${name}.`);
+  commit();
 }
 function resetAll() {
   if (!confirm("Erase the party, stores, combat and log? (Save to file first if you want to keep them.)")) return;

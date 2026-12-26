@@ -1107,6 +1107,64 @@ module.exports = [
       PlayersPage.stop();`
   },
   {
+    name: "save files: metadata, safe loading, failed saves, a copy without links (v0.34, CR-021)",
+    code: `
+      const $ = id => document.getElementById(id);
+      const tick = ms => new Promise(r => setTimeout(r, ms));
+      const files = [], realClick = HTMLAnchorElement.prototype.click, realUrl = URL.createObjectURL, realSet = Storage.prototype.setItem;
+      URL.createObjectURL = b => { files.push({ blob: b }); return "blob:x"; };
+      HTMLAnchorElement.prototype.click = function () { files[files.length - 1].name = this.download; };
+      try {
+        // Part 3: a save that fails shows a warning until one works.
+        Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); };
+        commit();
+        ok("a failed save shows the warning, saying the storage is full", $("saveWarn").style.display === "" && $("saveWarnWhy").textContent.includes("full"));
+        Storage.prototype.setItem = realSet; commit();
+        ok("the next save that works hides it", $("saveWarn").style.display === "none");
+        // Part 4: Save to file, no online links: saves at once with the _save block.
+        S = freshState(); S.day = 5; log("Something happened."); commit();
+        exportState(); await tick(10);
+        const f1 = JSON.parse(await files[0].blob.text());
+        ok("no online links: saved at once, named by the day", files[0].name === "primitive-rpg-day5.json" && $("saveMenu").style.display === "none");
+        ok("the file starts with _save: format, tool version, date", Object.keys(f1)[0] === "_save" && f1._save.format === 1 && f1._save.tool === TOOL_VERSION && !isNaN(Date.parse(f1._save.saved)) && f1._save.campaign === null);
+        // Part 5: with online links, a choice.
+        S.share = { secret: "a".repeat(32), players: { p1: "b".repeat(16) } };
+        exportState();
+        ok("with online links, Save to file asks which", $("saveMenu").style.display === "" && $("saveMenu").textContent.includes("anyone with this file can run your online map"));
+        saveToFile(false); await tick(10);
+        const f2 = JSON.parse(await files[1].blob.text());
+        ok("the copy leaves out the links and is named -copy", f2.share === undefined && files[1].name === "primitive-rpg-day5-copy.json" && S.share.secret === "a".repeat(32));
+        exportState(); saveToFile(true); await tick(10);
+        ok("the whole game keeps them", JSON.parse(await files[2].blob.text()).share.secret === "a".repeat(32));
+        delete S.share; commit();
+        // Part 2: a bad file changes nothing and says why.
+        const before = JSON.stringify(S);
+        loadSaveText("{oops", "broken.json");
+        ok("a damaged file: says why, game unchanged", $("loadDialog").style.display === "" && $("loadDialogBody").textContent.includes("not JSON") && JSON.stringify(S) === before);
+        closeLoadDialog();
+        loadSaveText(JSON.stringify({ day: 2 }), "other.json");
+        ok("JSON that is not a save: says so", $("loadDialogBody").textContent.includes("not a GM tool save file") && JSON.stringify(S) === before);
+        closeLoadDialog();
+        // A good file over a game in progress: shown side by side first.
+        const file = JSON.stringify({ _save: { format: 1, tool: "0.34", saved: "2026-12-26T12:00:00.000Z", campaign: null }, ...freshState(), day: 9, party: [{ id: "c1", name: "Sela" }] });
+        loadSaveText(file, "sela.json");
+        const box = $("loadDialogBody").textContent;
+        ok("the dialog shows the file and the game it replaces", box.includes("In the file") && box.includes("Sela") && box.includes("by GM tool v0.34") && box.includes("replaced") && JSON.stringify(S) === before);
+        closeLoadDialog();
+        ok("Cancel changes nothing", $("loadDialog").style.display === "none" && S.day === 5);
+        loadSaveText(file, "sela.json");
+        [...$("loadDialogBody").querySelectorAll("button")].find(b => b.textContent === "Save the current game first").click(); await tick(10);
+        ok("Save the current game first: downloads it, then loads", files[3].name === "primitive-rpg-day5.json" && JSON.parse(await files[3].blob.text()).day === 5 && S.day === 9 && S.party[0].name === "Sela");
+        ok("the loaded game has no _save block, and the log says so", S._save === undefined && S.log[0].text === "Loaded sela.json." && $("loadDialog").style.display === "none");
+        // Nothing in progress: loads at once; an old file without _save loads.
+        S = freshState(); commit();
+        loadSaveText(JSON.stringify({ day: 3, party: [] }), "old.json");
+        ok("a fresh game loads at once, and an old file loads", $("loadDialog").style.display === "none" && S.day === 3);
+      } finally {
+        HTMLAnchorElement.prototype.click = realClick; URL.createObjectURL = realUrl; Storage.prototype.setItem = realSet;
+      }`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
