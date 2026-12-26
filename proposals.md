@@ -20,6 +20,19 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-019: RPG-Simple logo: subtitle order, and "Simple" upright
+
+- Date: 2026-12-26
+- From: art
+- Status: Accepted
+- Asked: in `scripts/art/make-logos.js`, the RPG-Simple logo: the subtitle "ONE ROLL · SKILLS · NOTHING ELSE" becomes "SKILLS · ONE ROLL · NOTHING ELSE", and the word "Simple" is set upright instead of italic. Both inks (`rpg-simple.svg` and `rpg-simple-light.svg`). Then `npm run build:art`.
+- Why: Ben asked for the wording; italic lettering does not convey "simple".
+- Rules: none.
+- Touches: `scripts/art/make-logos.js`, `art/logos/rpg-simple.svg`, `art/logos/rpg-simple-light.svg`. The site pages with the cover (`src/rules.html`, `src/lost-hunter.html`, `src/bestiary.html`) have the logo built in and need `npm run build:rules` and `npm run build:bestiary`.
+- Decision: Accepted 2026-12-26 (Ben asked for it directly).
+
+---
+
 ## CR-018: Tutorial video: ask to move from your own link
 
 - Date: 2026-12-22

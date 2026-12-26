@@ -24,7 +24,7 @@
   <line x1="70.0" y1="98.0" x2="46.0" y2="83.6" stroke="#c27a22" stroke-width="8" stroke-linecap="round"/>
 </g>
 <text x="212" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="84" textLength="458" lengthAdjust="spacingAndGlyphs">
-  <tspan font-weight="bold" fill="#c27a22">RPG</tspan><tspan fill="#6b5a45">-</tspan><tspan font-style="italic" fill="#2b2118">Simple</tspan>
+  <tspan font-weight="bold" fill="#c27a22">RPG</tspan><tspan fill="#6b5a45">-</tspan><tspan fill="#2b2118">Simple</tspan>
 </text>
-<text x="216" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#6b5a45" textLength="452" lengthAdjust="spacingAndGlyphs">ONE ROLL · SKILLS · NOTHING ELSE</text>
+<text x="216" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#6b5a45" textLength="452" lengthAdjust="spacingAndGlyphs">SKILLS · ONE ROLL · NOTHING ELSE</text>
 </svg>

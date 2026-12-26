@@ -80,9 +80,9 @@ function rpgSimple(c, id) {
   ${d10(100, 98, 120, "none", c.ochre, 8)}
 </g>
 <text x="212" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="84" textLength="458" lengthAdjust="spacingAndGlyphs">
-  <tspan font-weight="bold" fill="${c.ochre}">RPG</tspan><tspan fill="${c.soft}">-</tspan><tspan font-style="italic" fill="${c.ink}">Simple</tspan>
+  <tspan font-weight="bold" fill="${c.ochre}">RPG</tspan><tspan fill="${c.soft}">-</tspan><tspan fill="${c.ink}">Simple</tspan>
 </text>
-<text x="216" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="${c.soft}" textLength="452" lengthAdjust="spacingAndGlyphs">ONE ROLL · SKILLS · NOTHING ELSE</text>
+<text x="216" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="${c.soft}" textLength="452" lengthAdjust="spacingAndGlyphs">SKILLS · ONE ROLL · NOTHING ELSE</text>
 </svg>
 `;
 }
