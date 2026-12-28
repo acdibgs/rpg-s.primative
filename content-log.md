@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-28 | C | proposals.md | CR-033 in proposals.md (paste a character's code into the combat simulator) | |
 | 2026-12-27 | C | proposals.md | CR-030 in proposals.md (people in an encounter file, not only creatures) | |
 | 2026-12-27 | C | proposals.md | CR-029 in proposals.md (move the dev folder out of OneDrive) | |
 | 2026-12-27 | C | proposals.md | CR-028 in proposals.md (settings and adventures in progress on branches; the merge is the continuity check) | |

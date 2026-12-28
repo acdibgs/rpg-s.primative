@@ -20,6 +20,28 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-033: Paste a character's code into the combat simulator
+
+- Date: 2026-12-28
+- From: content (asked by Ben)
+- Status: Open
+- Asked: the simulator takes the code that the character page makes (CR-032), so nobody has to type a character's numbers in by hand.
+  1. On each side, next to "Add from YAML": "Add from a character code", with a box to paste into and a button. It also reads the page's saved character file.
+  2. Several codes in one paste, for example a whole party copied from a chat, add one member each. A code that cannot be read is named, and the others are still added.
+  3. The member gets the character's name, Health, Dodge, best armor, and one weapon: its damage, with the skill that weapon uses (Strike, Throw or Shoot) entered as Strike.
+  4. The weapon is the one that gives the character their TL, so the TL matches the one on the character page. If several give the same TL, take the one with the highest skill, then the highest damage. The member shows the weapon's name, and a menu offers the character's other weapons and Unarmed.
+  5. A gun ticks "Firearms" and sets the member's Gun to repeating or single shot.
+  6. The message under the side says what was added, with the setting and the weapon. If the character breaks the creation rules, it says how, and adds them anyway: the simulator is for trying things out.
+  7. After that it is a normal member. Every number can be changed by hand.
+- Not in this request: kits, healing, spare weapons used in the same fight, load, horses, range or strategy. The simulator stays a toe-to-toe fight. The code's format does not change, and the simulator does not make codes.
+- For the rules side: the code holds the player's choices, not the results. The simulator holds no setting today, so it needs each setting's skills and gear, as the character page has them (`bundles()` in `scripts/build-create.js`). Like the GM tool, it then needs a new version when those change. A code from a setting it does not know is refused with a clear message.
+- Why: a player or GM can see at once how a new party does against a fight. It also makes it easy to test quick starts. For The West 1884 that took a separate script, which showed that a new Drover, Deputy, Scout and Doctor beat two hired guns only about 13% of the time.
+- Rules: none new. The reading, the creation check and the TL are already in `engine/character-code.js` and `engine/engine.js`.
+- Touches: `engine/sim.template.html`, `scripts/build-sim.js`, perhaps `engine/engine.js` (to say which weapon gives the TL), tests, `docs/tools.md`, the simulator's text on the home page, the next simulator version.
+- Decision:
+
+---
+
 ## CR-032: Character creator for players
 
 - Date: 2026-12-28
