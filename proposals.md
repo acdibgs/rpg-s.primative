@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-28
 - From: rules
-- Status: Open
+- Status: Accepted
 - Asked: one agreed place to say who made a setting or an adventure, and where AI was used. The continuity check (CR-028) asks for it, and today there is nowhere to put it.
   1. A `credits` text in each `setting.yaml` and each `adventure.yaml`: one to three plain sentences on who made the text and the art, and what AI did. For example (Ben settles the wording):
 
@@ -44,7 +44,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: readers should know how the game was made, and Ben will not hide the use of AI (CR-024). One field, shown by the builds, saves deciding it again for every adventure.
 - Rules: none.
 - Touches: `core/schemas/settings/setting.schema.json`, `core/schemas/adventures/adventure.schema.json`, `setting.yaml` and The Lost Hunter's `adventure.yaml`, `scripts/build-rules.js`, `scripts/build-index.js`, `scripts/build-bestiary.js`, `scripts/build-book.js`, `engine/gm.template.html`, tests, `docs/data.md`, `docs/build.md`, the pull request template, the next GM tool version.
-- Decision:
+- Decision: 2026-12-28, Accepted (Ben), with the example's wording for Primitive and The Lost Hunter, without his name. Built 2026-12-28 by the rules side: scripts/credits.js, GM tool v0.41. For the branches: merge `main`, add `credits` (and `sources`), then run build:rules, build:index and build:bestiary.
 
 ---
 

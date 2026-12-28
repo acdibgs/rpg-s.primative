@@ -2109,6 +2109,7 @@ function adventureBlock(t) {
     ${harvest}
     ${ending || hooks ? `<div class="adv-ending"><b>After the last scene</b>${ending}${hooks}
       ${st.ending ? `<button class="small grey" onclick="reopenAdventure('${t.id}')">Clear the ending</button>` : ""}</div>` : ""}
+    ${a.credits ? `<div class="hint">Credits: ${esc(a.credits)}</div>` : ""}
   </details>`;
 }
 /** An adventure scene starts: a new tool scene with its name (Practice can be earned again), the party moves to its

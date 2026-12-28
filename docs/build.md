@@ -24,6 +24,7 @@ Never edit a generated file by hand: edit its source and run its build. `npm run
 | The GM tool (`engine/gm.template.html`, `engine/engine.js`, `engine/map-view.js`, `engine/players.template.html`) or data it inlines | `npm run build:gm -- N.NN` (a new version number) | `src/tools/gmvN.NN.html`, `src/players.html`, `src/index.html`; the old version moves to `src/tools/archive/` |
 | The simulator (`engine/sim.template.html`, `engine/engine.js`) | `npm run build:sim -- N.NN` | `src/tools/sim4vN.NN.html`, `src/index.html` |
 | An adventure or encounter (`settings/primitive/adventures/<id>/`, `settings/primitive/data/encounters/`) | `npm run check`, then `npm run build:gm -- N.NN` for the GM tool to have it | `src/tools/gmvN.NN.html` (the tool inlines adventures and encounters) |
+| Credits or sources (`setting.yaml`, `adventure.yaml`) | `npm run build:rules`, `npm run build:index`, `npm run build:bestiary`; the GM tool has an adventure's credits from its next version | The foot of the site's pages; the book's copyright page has the setting's |
 | The home page (`scripts/build-index.js`) | `npm run build:index` | `src/index.html` |
 | The players' page only | `npm run build:players` | `src/players.html` (build:gm also does this) |
 | Anything you want in the book | `npm run build:book` | `book/build/` (not in git) |

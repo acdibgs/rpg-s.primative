@@ -14,13 +14,13 @@
 - [ ] Threat Levels are measured in the simulator, not only estimated.
 - [ ] It has been played at least once, and what went wrong is fixed.
 - [ ] For a historical setting: sources are listed, invented parts are marked, and the people it portrays have been treated with care.
-- [ ] Art and text are credited, with AI use stated.
+- [ ] Art and text are credited, with AI use stated (`credits` and `sources` in `setting.yaml` or `adventure.yaml`).
 - [ ] Ben has read it from start to finish.
 
 ## Played
 
 <!-- When, with how many players, and what was changed afterwards. -->
 
-## Sources and credits
+## What is invented
 
-<!-- Sources, what is invented, who made the art and text, and where AI was used. -->
+<!-- Invented people, places and events. Players do not read this. Sources and credits go in the YAML. -->

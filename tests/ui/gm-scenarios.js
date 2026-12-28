@@ -187,6 +187,7 @@ module.exports = [
       renderAll();
       $("cpPick").value = "lost_hunter"; startCampaign(); S.camp.autoRoll = false; commit();
       ok("the campaign starts in the spring Valley", today().season === "spring" && today().band === "valley");
+      ok("the adventure ends with its credits (v0.41, CR-031)", $("cpThreads").textContent.includes("Credits: Published by RollDamage."));
       ok("the thread shows the five scenes of the adventure", $("cpThreads").innerHTML.includes("Adventure: The Lost Hunter") && ($("cpThreads").innerHTML.match(/<li><b>Scene /g) || []).length === 5);
       ok("the pre-generated characters can be added", $("cpCampaign").innerHTML.includes("Add the pre-generated characters (4)"));
       addPregens();

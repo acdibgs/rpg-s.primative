@@ -106,7 +106,7 @@ h1{ margin:8px 0 4px; }
 .ver{ font-size:13px; color:#6b7280; font-weight:normal; }
 details{ margin-top:20px; font-size:14px; }
 summary{ cursor:pointer; color:#555; }
-footer{ margin-top:28px; font-size:12px; color:#888; }
+footer, .note{ margin-top:28px; font-size:12px; color:#888; }
 </style>
 </head>
 <body>
@@ -123,8 +123,9 @@ ${older.join("\n")}
 </ul>
 </details>
 
-<footer>Old versions are kept unchanged for reference in tools/archive. Use the latest.</footer>
-`}</body>
+<p class="note">Old versions are kept unchanged for reference in tools/archive. Use the latest.</p>
+`}<footer>${require("./credits").creditsHtml(layout.setting, { sources: false })}</footer>
+</body>
 </html>
 `;
 }
