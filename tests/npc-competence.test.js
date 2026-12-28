@@ -1,4 +1,4 @@
-// NPC competence tiers on role templates (rules/rpg v0.4 npcs.md, Competence
+// NPC competence tiers on role templates (core/rules/rpg v0.4 npcs.md, Competence
 // Tiers): the listed skills shift together so the best equals the tier.
 // Run: npm test
 const test = require("node:test");
@@ -10,7 +10,7 @@ const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
 const engine = RpgSimpleEngine.create(loadRules());
-const data = f => yaml.load(fs.readFileSync(path.join(__dirname, "../app/data/npc_templates", f), "utf8"));
+const data = f => require("../engine/layout").readYaml("npc_templates/" + f);
 const tier = id => data("competence.yaml").competence.find(c => c.id === id).primarySkill;
 
 test("an Expert Warrior shifts the Warrior's skills by +25 (the npcs.md example)", () => {

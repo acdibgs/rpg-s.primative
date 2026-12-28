@@ -8,33 +8,31 @@
 // engine/players.template.html (unversioned: players keep one link; a test checks it is current).
 const fs = require("fs");
 const path = require("path");
-const yaml = require("js-yaml");
 const loadRules = require("../engine/load-rules");
 
 const root = path.join(__dirname, "..");
-const dataDir = path.join(root, "app/data");
-const readYaml = file => yaml.load(fs.readFileSync(path.join(dataDir, file), "utf8"));
+const layout = require("../engine/layout");
+const readYaml = layout.readYaml;
 
 /** Game data the GM tool needs besides the rules. */
 function loadGameData() {
-  const yamlFiles = dir => fs.readdirSync(path.join(dataDir, dir)).filter(f => /\.ya?ml$/.test(f)).sort();
-  const creatures = yamlFiles("creatures").map(f => readYaml("creatures/" + f));
-  const npcTemplates = yamlFiles("npc_templates")
-    .filter(f => f !== "competence.yaml")
-    .map(f => readYaml("npc_templates/" + f));
-  const optionalDir = dir => fs.existsSync(path.join(dataDir, dir)) ? yamlFiles(dir).map(f => readYaml(dir + "/" + f)) : [];
+  const all = dir => layout.list(dir).map(readYaml);   // every layer (engine/layout.js)
+  const creatures = all("creatures");
+  const npcTemplates = layout.list("npc_templates")
+    .filter(f => !f.endsWith("/competence.yaml"))
+    .map(readYaml);
   return {
     creatures,
     npcTemplates,
-    worlds: optionalDir("world"),          // setting tables (CR-005)
-    campaigns: optionalDir("campaigns"),
+    worlds: all("world"),          // setting tables (CR-005)
+    campaigns: all("campaigns"),
     // Adventures (one folder each, CR-020) with their scenes and pre-generated characters; encounters from the
     // shared file and each adventure's own.
     // Each adventure carries its ready-made battle maps by id (CR-020 part 3).
     ...(({ adventures, encounters, maps }) => ({
       adventures: adventures.map(a => ({ ...a, maps: Object.fromEntries(maps.filter(m => m.adventure === a.id).map(m => [m.map.id, m.map])) })),
       encounters
-    }))(require("./adventures").loadAdventures(dataDir)),
+    }))(require("./adventures").loadAdventures()),
     competence: readYaml("npc_templates/competence.yaml").competence,   // NPC tiers (npcs.md)
     generators: readYaml("generators/npc.yaml"),                        // d8 relationship, d10 motivation
     catalog: loadRules.loadCatalog(),

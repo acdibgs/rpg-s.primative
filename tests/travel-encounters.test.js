@@ -1,5 +1,5 @@
 // Travel difficulty and encounter tables (CR-005 part 2), with the alpine
-// world data (rules/rpg v0.4 alpine world.md: Travel, Cold, Encounters).
+// world data (settings/primitive/rules/rpg v0.4 alpine world.md: Travel, Cold, Encounters).
 // Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -10,7 +10,7 @@ const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
 const engine = RpgSimpleEngine.create(loadRules());
-const world = yaml.load(fs.readFileSync(path.join(__dirname, "../app/data/world/alpine.yaml"), "utf8"));
+const world = yaml.load(fs.readFileSync(path.join(__dirname, "../settings/primitive/data/world/alpine.yaml"), "utf8"));
 const travel = (band, season, o) => engine.travelDifficulty(world, band, season, o);
 
 test("travel difficulty comes from the band x season table", () => {

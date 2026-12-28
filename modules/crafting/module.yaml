@@ -1,0 +1,4 @@
+# An optional rule module (CR-025). A setting turns it on in its setting.yaml.
+id: crafting
+name: Crafting
+description: The crafting procedure and its results.

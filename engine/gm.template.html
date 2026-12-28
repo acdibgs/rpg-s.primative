@@ -268,7 +268,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
         <button class="grey" onclick="downloadPlayersView()">Download players' view</button>
       </div>
       <div class="hint">The players' view is a page to show or print for the players: what the party knows. No secrets, real causes not yet found, GM notes, unseen threads, clocks or planned days.</div>
-      <div class="hint">A loaded campaign is kept in this browser and in the save file, and appears in the Start list. The download is the running campaign as it stands now (thread status and clocks, people, places, visited, today as the start), in the campaign file format, ready to load again or to put in app/data/campaigns. Shown and read signs are kept only in the save file.</div>
+      <div class="hint">A loaded campaign is kept in this browser and in the save file, and appears in the Start list. The download is the running campaign as it stands now (thread status and clocks, people, places, visited, today as the start), in the campaign file format, ready to load again or to put in settings/primitive/data/campaigns. Shown and read signs are kept only in the save file.</div>
       <div id="cfMsg" class="result"></div>
     </div>
   </div>
@@ -604,7 +604,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 </script>
 
 <script>
-/* Rules (app/data/rules etc.) and game data (creatures, equipment, NPCs, skills), inlined by scripts/build-gm.js. */
+/* Rules (core/data/rules etc.) and game data (creatures, equipment, NPCs, skills), inlined by scripts/build-gm.js. */
 const RULES = /*{{RULES}}*/null;
 const DATA = /*{{DATA}}*/null;
 const E = RpgSimpleEngine.create(RULES);
@@ -799,7 +799,7 @@ function createPC() {
   commit();
 }
 /*
- * NPC roles from app/data/npc_templates. A template with equipmentByProfession
+ * NPC roles from settings/primitive/data/npc_templates. A template with equipmentByProfession
  * (Specialist) gives one role per profession: that equipment, every skill at
  * skillStructure.other; the GM then sets the primary, secondary and supporting
  * skills. Health and Movement default to the core values when a template has none.

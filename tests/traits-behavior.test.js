@@ -1,4 +1,4 @@
-// Trait and behavior tests (rules/rpg v0.4 beastiary.md: Creature Traits,
+// Trait and behavior tests (settings/primitive/rules/rpg v0.4 beastiary.md: Creature Traits,
 // Behavior Templates). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -9,7 +9,7 @@ const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
 const engine = RpgSimpleEngine.create(loadRules());
-const creature = id => yaml.load(fs.readFileSync(path.join(__dirname, "../app/data/creatures", id + ".yaml"), "utf8"));
+const creature = id => yaml.load(fs.readFileSync(path.join(__dirname, "../settings/primitive/data/creatures", id + ".yaml"), "utf8"));
 const at = roll => () => (roll - 1) / 100;
 const person = { strike: 20, dodge: 20, damage: 6, armor: 1, health: 20 };
 
@@ -172,7 +172,7 @@ test("Protector never retreats while what it protects is threatened", () => {
 });
 
 test("every creature's behavior and traits are known to the engine", () => {
-  for (const f of fs.readdirSync(path.join(__dirname, "../app/data/creatures"))) {
+  for (const f of fs.readdirSync(path.join(__dirname, "../settings/primitive/data/creatures"))) {
     const c = creature(f.replace(".yaml", ""));
     assert.ok(engine.behavior(c));
     (c.traits || []).forEach(t => assert.ok(engine.traitDef(t)));

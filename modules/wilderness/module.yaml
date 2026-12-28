@@ -1,0 +1,4 @@
+# An optional rule module (CR-025). A setting turns it on in its setting.yaml.
+id: wilderness
+name: Wilderness
+description: Travel, weather, hazards and harvesting.

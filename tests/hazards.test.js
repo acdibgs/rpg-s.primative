@@ -1,4 +1,4 @@
-// Hazard tests (rules/rpg v0.4 encounters.md: Environmental Hazards, Aids,
+// Hazard tests (core/rules/rpg v0.4 encounters.md: Environmental Hazards, Aids,
 // Resolving Hazards). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");

@@ -1,4 +1,4 @@
-// Encumbrance tests (rules/rpg v0.4 core.md: Encumbrance; rules/rpg v0.4
+// Encumbrance tests (core/rules/rpg v0.4 core.md: Encumbrance; rpg v0.4
 // equipment.md: How Many Slots). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -61,8 +61,8 @@ test("creature movement uses its own base", () => {
 });
 
 test("terrain movement follows the core rules table (Other Movement)", () => {
-  // The table in rules/rpg v0.4 core.md is the source: read it and compare every row.
-  const md = fs.readFileSync(path.join(__dirname, "../rules/rpg v0.4 core.md"), "utf8").replace(/\r\n/g, "\n");
+  // The table in core/rules/rpg v0.4 core.md is the source: read it and compare every row.
+  const md = fs.readFileSync(path.join(__dirname, "../core/rules/rpg v0.4 core.md"), "utf8").replace(/\r\n/g, "\n");
   const part = md.slice(md.indexOf("### Other Movement"), md.indexOf("# Encumbrance"));
   const rows = [...part.matchAll(/^\| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)].map(m => m.slice(1).map(Number));
   assert.equal(rows.length, 8, "eight rows, Movement 1 to 8");
@@ -76,7 +76,7 @@ test("terrain movement follows the core rules table (Other Movement)", () => {
 });
 
 test("water counts as the ground in the core rules (Terrain > Water)", () => {
-  const md = fs.readFileSync(path.join(__dirname, "../rules/rpg v0.4 core.md"), "utf8").replace(/\r\n/g, "\n");
+  const md = fs.readFileSync(path.join(__dirname, "../core/rules/rpg v0.4 core.md"), "utf8").replace(/\r\n/g, "\n");
   const part = md.slice(md.indexOf("### Water"), md.indexOf("# Encumbrance"));
   for (const water of ["shallow", "deep"]) {
     const row = part.match(new RegExp(`^\\| ${water[0].toUpperCase() + water.slice(1)} \\| (\\w+) ground[^|]*\\| (\\w+) ground \\|$`, "m"));
@@ -86,8 +86,8 @@ test("water counts as the ground in the core rules (Terrain > Water)", () => {
   }
   assert.throws(() => engine.waterGround("swamp"));
   assert.throws(() => engine.waterGround("aquatic"));
-  const hazards = require("js-yaml").load(fs.readFileSync(path.join(__dirname, "../app/data/hazards/hazards.yaml"), "utf8"));
-  const combat = require("js-yaml").load(fs.readFileSync(path.join(__dirname, "../app/data/rules/combat.yaml"), "utf8"));
+  const hazards = require("js-yaml").load(fs.readFileSync(path.join(__dirname, "../modules/wilderness/data/hazards/hazards.yaml"), "utf8"));
+  const combat = require("js-yaml").load(fs.readFileSync(path.join(__dirname, "../core/data/rules/combat.yaml"), "utf8"));
   const ids = hazards.hazards.map(h => h.id);
   for (const id of combat.movement.deepWaterHazards) assert.ok(ids.includes(id), `deep water hazard ${id} exists`);
 });

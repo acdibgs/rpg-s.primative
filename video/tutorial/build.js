@@ -72,7 +72,7 @@ function narrate() {
   }
   const audio = {}; let total = 0;
   for (const c of clips) { const buf = fs.readFileSync(c.out); const dur = wavSeconds(buf); total += dur; audio[c.key] = { dur, b64: buf.toString("base64") }; }
-  const wolf = fs.readFileSync(path.join(DIR, "..", "..", "art", "creatures", "wolf.svg"));
+  const wolf = fs.readFileSync(path.join(DIR, "..", "..", "settings", "primitive", "art", "creatures", "wolf.svg"));
   const images = { wolf: "data:image/svg+xml;base64," + wolf.toString("base64") };
   const more = SC.assets ? SC.assets(VDIR) : shotAssets();
   Object.assign(images, more.images || {});

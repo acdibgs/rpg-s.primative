@@ -1,4 +1,4 @@
-// Recovery tests (rules/rpg v0.4 core.md: Health and Recovery, Recovery,
+// Recovery tests (core/rules/rpg v0.4 core.md: Health and Recovery, Recovery,
 // Incapacitation and Death). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");

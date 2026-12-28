@@ -11,7 +11,7 @@ const root = path.join(__dirname, "..");
 const engine = RpgSimpleEngine.create(loadRules());
 const person = { health: 20, strike: 20, dodge: 20, damage: 6, armor: 1 };
 const creature = id => {
-  const c = yaml.load(fs.readFileSync(path.join(root, "app/data/creatures", id + ".yaml"), "utf8"));
+  const c = yaml.load(fs.readFileSync(path.join(root, "settings/primitive/data/creatures", id + ".yaml"), "utf8"));
   return { name: c.name, tl: c.tl, health: c.health, damage: c.damage, armor: c.armor, ...c.skills };
 };
 

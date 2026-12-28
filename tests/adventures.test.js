@@ -12,7 +12,7 @@ const { loadAdventures } = require("../scripts/adventures");
 const { checkCampaign } = require("../scripts/world-check");
 
 const root = path.join(__dirname, "..");
-const dataDir = path.join(root, "app/data");
+const layout = require("../engine/layout");
 
 /** A data folder in a temp dir: { "rel/path": text }. */
 function tempData(files) {
@@ -25,7 +25,7 @@ function tempData(files) {
 }
 
 test("the real data: The Lost Hunter is a folder with its own wolf fight", () => {
-  const d = loadAdventures(dataDir);
+  const d = loadAdventures();
   assert.deepEqual(d.problems, []);
   assert.ok(d.adventures.some(a => a.id === "lost_hunter"));
   const own = d.encounterFiles.find(f => f.rel === "adventures/lost_hunter/encounters.yaml");
@@ -61,11 +61,11 @@ test("folder rules: a file at the top, a folder without adventure.yaml, a wrong 
 
 test("effects schema: status and/or clock per thread, a known status, a clock of at least 1", () => {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
-  const schemaDir = path.join(root, "app/schemas");
+  const schemaDir = path.join(root, "core/schemas");
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".json") ? [path.join(d, e.name)] : []);
   for (const f of walk(schemaDir)) ajv.addSchema(JSON.parse(fs.readFileSync(f, "utf8")));
   const v = ajv.getSchema("adventures/adventure.schema.json");
-  const base = yaml.load(fs.readFileSync(path.join(dataDir, "adventures/lost_hunter/adventure.yaml"), "utf8"));
+  const base = yaml.load(fs.readFileSync(path.join(layout.adventuresDir, "lost_hunter/adventure.yaml"), "utf8"));
   const ok = effects => v({ ...base, effects });
   assert.ok(ok({ success: [{ thread: "t", status: "resolved" }], failure: [{ thread: "t", status: "engaged", clock: 1 }, { thread: "u", clock: 2 }] }));
   assert.ok(!ok({ failure: [{ thread: "t" }] }), "an effect needs a status or a clock");
@@ -76,12 +76,12 @@ test("effects schema: status and/or clock per thread, a known status, a clock of
 });
 
 test("campaign check: every thread an ending changes must be in a campaign that runs the adventure", () => {
-  const camp = yaml.load(fs.readFileSync(path.join(dataDir, "campaigns/lost_hunter.yaml"), "utf8"));
-  const world = yaml.load(fs.readFileSync(path.join(dataDir, "world/alpine.yaml"), "utf8"));
-  const skills = yaml.load(fs.readFileSync(path.join(dataDir, "skills/skills.yaml"), "utf8")).skills;
-  const hazards = yaml.load(fs.readFileSync(path.join(dataDir, "hazards/hazards.yaml"), "utf8")).hazards;
-  const roles = fs.readdirSync(path.join(dataDir, "npc_templates")).filter(f => f.endsWith(".yaml") && f !== "competence.yaml").map(f => yaml.load(fs.readFileSync(path.join(dataDir, "npc_templates", f), "utf8")));
-  const lh = loadAdventures(dataDir).adventures.find(a => a.id === "lost_hunter");
+  const camp = layout.readYaml("campaigns/lost_hunter.yaml");
+  const world = layout.readYaml("world/alpine.yaml");
+  const skills = layout.readYaml("skills/skills.yaml").skills;
+  const hazards = layout.readYaml("hazards/hazards.yaml").hazards;
+  const roles = layout.list("npc_templates").filter(f => !f.endsWith("/competence.yaml")).map(layout.readYaml);
+  const lh = loadAdventures().adventures.find(a => a.id === "lost_hunter");
   const ctx = effects => ({
     worlds: new Map([[world.id, world]]), skillIds: new Set(skills.map(s => s.id)), hazardById: new Set(hazards.map(h => h.id)),
     npcRoles: new Map(roles.map(r => [r.id, r])), adventureIds: new Set(["lost_hunter"]),
@@ -130,7 +130,7 @@ test("map problems: outside the map, two kinds of ground, shared or impassable s
 test("map schema: required fields, hex names, sizes, the five kinds of ground", () => {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".json") ? [path.join(d, e.name)] : []);
-  for (const f of walk(path.join(root, "app/schemas"))) ajv.addSchema(JSON.parse(fs.readFileSync(f, "utf8")));
+  for (const f of walk(path.join(root, "core/schemas"))) ajv.addSchema(JSON.parse(fs.readFileSync(f, "utf8")));
   const v = ajv.getSchema("adventures/map.schema.json");
   const m = { id: "ford", title: "Stone Ford at night", cols: 12, rows: 10, terrain: { difficult: ["A1"], shallow: ["I5"], deep: ["J1"] },
               features: [{ at: ["E3"], text: "Upper fire" }], start: { party: ["E5"], lamed_cattle_night: ["B3", "B7"] } };

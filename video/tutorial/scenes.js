@@ -3,10 +3,10 @@
 // [subtitle, spoken text] when the speech engine needs help (for example "d100").
 // draw(st) paints one frame. st.i = current line, st.a(k) = fade-in (0..1) since line k began,
 // st.d(k) = seconds since line k began (negative before), st.p(k, s) = 0..1 over s seconds.
-// Rules source: rules/rpg v0.4 core.md and rules/rpg v0.4 training adventure.md.
+// Rules source: core/rules/rpg v0.4 core.md and settings/primitive/rules/rpg v0.4 training adventure.md.
 "use strict";
 const D100 = "D one hundred";
-/** The cave-painting panel of the bestiary wolf art (art/creatures/wolf.svg, panel 2). */
+/** The cave-painting panel of the bestiary wolf art (settings/primitive/art/creatures/wolf.svg, panel 2). */
 function wolf(x, y, w, alpha) { img("wolf", x, y, w, w * 0.75, { alpha, sx: 250, sy: 10, sw: 220, sh: 165 }); }
 /** A row of chips, each placed after the last. items: [text, opts] */
 function chips(items, x, y, gap = 16) { items.forEach(([s, o]) => { x += chip(s, x, y, o) + gap; }); }

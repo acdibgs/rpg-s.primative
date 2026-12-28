@@ -1,6 +1,6 @@
 # The book
 
-`npm run build:book` makes the RPG-Simple book (with its Primitive setting) from the rules markdown (`rules/*.md`) and the creature data, in three forms:
+`npm run build:book` makes the RPG-Simple book (with its Primitive setting) from the rules markdown (`core/rules`, `modules/*/rules`, `settings/primitive/rules`) and the creature data, in three forms:
 
 | File in book/build/ | For |
 |---|---|

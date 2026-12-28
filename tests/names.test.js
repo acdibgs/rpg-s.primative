@@ -25,12 +25,12 @@ test("names: the pages say RPG-Simple, the bestiary is Primitive's, nothing says
   assert.match(page("rules.html"), /<title>RPG-Simple: the rules<\/title>/);
   assert.match(page("lost-hunter.html"), /<title>The Lost Hunter, an RPG-Simple adventure for Primitive<\/title>/);
   assert.match(page("bestiary.html"), /<title>Primitive: Bestiary<\/title>/);
-  for (const f of fs.readdirSync("rules").filter(f => f.endsWith(".md"))) assert.doesNotMatch(fs.readFileSync("rules/" + f, "utf8"), /Primitive RPG/, f);
-  assert.match(fs.readFileSync("rules/rpg v0.4 core.md", "utf8"), /The examples in these rules use Primitive/);
+  for (const f of require("../engine/layout").rulesFiles()) assert.doesNotMatch(fs.readFileSync(f.path, "utf8"), /Primitive RPG/, f.file);
+  assert.match(fs.readFileSync("core/rules/rpg v0.4 core.md", "utf8"), /The examples in these rules use Primitive/);
 });
 
 test("names: the book is RPG-Simple, for the Primitive setting", () => {
-  const cfg = yaml.load(fs.readFileSync("book/book.yaml", "utf8"));
+  const cfg = yaml.load(fs.readFileSync("settings/primitive/book.yaml", "utf8"));
   assert.strictEqual(cfg.title, "RPG-Simple");
   assert.strictEqual(cfg.subtitle, "Rules, Bestiary and The Lost Hunter for the Primitive setting");
   const src = fs.readFileSync("scripts/build-book.js", "utf8");

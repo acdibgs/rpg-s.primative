@@ -17,13 +17,13 @@ Never edit a generated file by hand: edit its source and run its build. `npm run
 
 | You changed | Run | It rebuilds |
 |---|---|---|
-| A rules file (`rules/*.md`) | `npm run build:rules` | `src/rules.html`, `src/how-to-play.html`, `src/lost-hunter.html`, `src/adventure-<id>.html` |
-| A players' handout (`app/data/adventures/<id>/handout.md`) | `npm run build:rules`; for a new handout also `npm run build:index` | `src/lost-hunter.html` (The Lost Hunter) or `src/adventure-<id>.html`, and its card on the home page |
-| A creature (`app/data/creatures/*.yaml`) | `npm run build:bestiary` | The bestiary cards in `rules/rpg v0.4 beastiary.md`, `src/bestiary.html`, `src/art/creatures/`, and the rules pages |
-| A drawing, background or logo (`scripts/art/`) | `npm run build:art`, then `npm run build:bestiary` | `art/creatures/`, `art/backgrounds/`, `art/logos/`; then the site's copies and pages |
+| A rules file (`core/rules`, `modules/*/rules`, `settings/primitive/rules`) | `npm run build:rules` | `src/rules.html`, `src/how-to-play.html`, `src/lost-hunter.html`, `src/adventure-<id>.html` |
+| A players' handout (`settings/primitive/adventures/<id>/handout.md`) | `npm run build:rules`; for a new handout also `npm run build:index` | `src/lost-hunter.html` (The Lost Hunter) or `src/adventure-<id>.html`, and its card on the home page |
+| A creature (`settings/primitive/data/creatures/*.yaml`) | `npm run build:bestiary` | The bestiary cards in `settings/primitive/rules/rpg v0.4 beastiary.md`, `src/bestiary.html`, `src/art/creatures/`, and the rules pages |
+| A drawing, background or logo (`scripts/art/`) | `npm run build:art`, then `npm run build:bestiary` | `settings/primitive/art/creatures/`, `settings/primitive/art/backgrounds/`, `art/logos/`; then the site's copies and pages |
 | The GM tool (`engine/gm.template.html`, `engine/engine.js`, `engine/map-view.js`, `engine/players.template.html`) or data it inlines | `npm run build:gm -- N.NN` (a new version number) | `src/tools/gmvN.NN.html`, `src/players.html`, `src/index.html`; the old version moves to `src/tools/archive/` |
 | The simulator (`engine/sim.template.html`, `engine/engine.js`) | `npm run build:sim -- N.NN` | `src/tools/sim4vN.NN.html`, `src/index.html` |
-| An adventure or encounter (`app/data/adventures/<id>/`, `app/data/encounters/`) | `npm run check`, then `npm run build:gm -- N.NN` for the GM tool to have it | `src/tools/gmvN.NN.html` (the tool inlines adventures and encounters) |
+| An adventure or encounter (`settings/primitive/adventures/<id>/`, `settings/primitive/data/encounters/`) | `npm run check`, then `npm run build:gm -- N.NN` for the GM tool to have it | `src/tools/gmvN.NN.html` (the tool inlines adventures and encounters) |
 | The home page (`scripts/build-index.js`) | `npm run build:index` | `src/index.html` |
 | The players' page only | `npm run build:players` | `src/players.html` (build:gm also does this) |
 | Anything you want in the book | `npm run build:book` | `book/build/` (not in git) |
@@ -47,13 +47,13 @@ Azure Static Web Apps deploys the `src` folder on every push to main: https://rp
 |---|---|---|
 | `src/index.html` (home page) | `npm run build:index` (build:gm and build:sim run it too) | `scripts/build-index.js`; links the newest tools in `src/tools/` |
 | `src/rules.html` | `npm run build:rules` | Every rules file except How to Play and the training adventure; the creature cards become a link to the bestiary |
-| `src/how-to-play.html` | `npm run build:rules` | `rules/rpg v0.4 how to play.md` (the players' rules, shared by every adventure) |
-| `src/lost-hunter.html` | `npm run build:rules` | `app/data/adventures/lost_hunter/handout.md`, then How to Play, then `rules/rpg v0.4 training adventure.md` |
+| `src/how-to-play.html` | `npm run build:rules` | `core/rules/rpg v0.4 how to play.md` (the players' rules, shared by every adventure) |
+| `src/lost-hunter.html` | `npm run build:rules` | `settings/primitive/adventures/lost_hunter/handout.md`, then How to Play, then `settings/primitive/rules/rpg v0.4 training adventure.md` |
 | `src/adventure-<id>.html` | `npm run build:rules` | One for each other adventure with a `handout.md`: the handout, then How to Play. A page whose adventure or handout is gone is removed by the build (and fails the check until then) |
-| `src/bestiary.html` | `npm run build:bestiary` | `app/data/creatures/` and `art/creatures/` |
+| `src/bestiary.html` | `npm run build:bestiary` | `settings/primitive/data/creatures/` and `settings/primitive/art/creatures/` |
 | `src/tools/gmv*.html`, `src/tools/sim4v*.html` | `npm run build:gm -- N.NN`, `npm run build:sim -- N.NN` | The templates in `engine/` with the engine and data inlined; one self-contained file each |
 | `src/players.html` | `npm run build:players` or build:gm | `engine/players.template.html` |
-| `src/art/creatures/*.svg` | `npm run build:bestiary` | Copies of `art/creatures/` (the players' page shows them) |
+| `src/art/creatures/*.svg` | `npm run build:bestiary` | Copies of `settings/primitive/art/creatures/` (the players' page shows them) |
 
 The rules, adventure and bestiary pages open with a cover sheet (`scripts/cover.js`): the logos, the title and a frieze of cave paintings, all inlined so a saved page keeps them.
 
@@ -65,15 +65,15 @@ Tool versions: each build is a new version number; a build refuses to overwrite 
 
 | Output | Generator |
 |---|---|
-| `art/creatures/<id>.svg` (three panels: reconstruction, cave painting, glyph) | `scripts/art/build-svg.js` with the drawings in `scripts/art/creatures.js` |
-| `art/backgrounds/*.svg` | `scripts/art/make-backgrounds.js` |
+| `settings/primitive/art/creatures/<id>.svg` (three panels: reconstruction, cave painting, glyph) | `scripts/art/build-svg.js` with the drawings in `scripts/art/creatures.js` |
+| `settings/primitive/art/backgrounds/*.svg` | `scripts/art/make-backgrounds.js` |
 | `art/logos/` (rolldamage and rpg-simple, each with a `-light` version for dark backgrounds) | `scripts/art/make-logos.js` |
 
 After build:art, run `npm run build:bestiary` so the site's copies and the pages with art match. Details: `art/README.md`.
 
 ## The book (book/)
 
-`npm run build:book` makes the RPG-Simple book from `rules/*.md` and the creature data. Output goes to `book/build/`, which is not in git. It takes under a minute and needs Edge or Chrome.
+`npm run build:book` makes the RPG-Simple book from the rules markdown (core, modules, setting) and the creature data. Output goes to `book/build/`, which is not in git. It takes under a minute and needs Edge or Chrome.
 
 | File | For |
 |---|---|
@@ -86,7 +86,7 @@ After build:art, run `npm run build:bestiary` so the site's copies and the pages
 
 Every form has a title page, contents and an index. The PDFs also have running headers (the chapter on left pages, the section on right pages) and footers (page number, the book's name or the site).
 
-The settings are in `book/book.yaml`: title, author, copyright, ISBNs, page sizes and margins, chapter order with each chapter's title and opening picture, sections to leave out, and extra index terms. The index also lists every name in the game data.
+The settings are in `settings/primitive/book.yaml`: title, author, copyright, ISBNs, page sizes and margins, chapter order with each chapter's title and opening picture, sections to leave out, and extra index terms. The index also lists every name in the game data.
 
 A new rules file is not in the book until it is added to `chapters` in book.yaml; the build says so.
 
@@ -123,11 +123,11 @@ Re-capture the screenshots after a GM tool or players' page change that shows in
 | In git (generated, checked by `npm run check` or a test) | Not in git (build output) |
 |---|---|
 | `src/*.html`, `src/tools/`, `src/art/creatures/` | `book/build/` |
-| `art/creatures/`, `art/backgrounds/`, `art/logos/` | `video/*/build/` |
-| The bestiary cards in `rules/rpg v0.4 beastiary.md` | `node_modules/` |
+| `settings/primitive/art/creatures/`, `settings/primitive/art/backgrounds/`, `art/logos/` | `video/*/build/` |
+| The bestiary cards in `settings/primitive/rules/rpg v0.4 beastiary.md` | `node_modules/` |
 
 ## Who runs what
 
 - **Rules session:** owns `scripts/`, `engine/`, `tests/` and the tools. It makes new tool versions and changes the build scripts.
 - **Content session:** edits rules text, creature data and maps, and runs the builds that its edits need (`build:rules`, `build:bestiary`), then `npm run check`. It does not edit `scripts/` (a change there is a CR in `proposals.md`).
-- **Either session:** can edit `book/book.yaml` (titles, credits, chapter order, index terms) and run `build:book` and the video builds; their output stays out of git.
+- **Either session:** can edit `settings/primitive/book.yaml` (titles, credits, chapter order, index terms) and run `build:book` and the video builds; their output stays out of git.

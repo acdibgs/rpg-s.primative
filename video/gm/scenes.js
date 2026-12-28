@@ -5,7 +5,7 @@
 //   node video/tutorial/build.js --video gm --parts    the ten parts (build/parts/*.mp4 and .vtt)
 // Each line is one narration clip and one subtitle: a string, or [subtitle, spoken text].
 // draw(st): st.i = current line, st.a(k) = fade-in since line k began (see video/tutorial/scenes.js).
-// Facts from docs/tools.md (GM tool) and rules/rpg v0.4 core.md. shot(), hl(), chips() and chipsRight() are in video/tutorial/player.html.
+// Facts from docs/tools.md (GM tool) and core/rules/rpg v0.4 core.md. shot(), hl(), chips() and chipsRight() are in video/tutorial/player.html.
 "use strict";
 const D100 = "D one hundred";
 const SITE = "rpgprimitive.rolldamage.com", SITE_SAY = "R P G primitive dot roll damage dot com";

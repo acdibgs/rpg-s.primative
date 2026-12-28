@@ -3,13 +3,13 @@
 // logo with the site address. Everything is inlined (logos, art, background), so a saved or printed page keeps it.
 // On screen it is a dark banner; in print it fills the first page on its own.
 //   coverCss()                                 CSS for the page's <style>
-//   coverHtml({ kicker, title, sub, creatures })  the cover; creatures: ids in art/creatures (cave-painting panel)
+//   coverHtml({ kicker, title, sub, creatures })  the cover; creatures: ids in the setting's art/creatures (cave-painting panel)
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const { logos } = require("./art/make-logos");
+const { artDir } = require("../engine/layout");
 
-const root = path.join(__dirname, "..");
 const SITE = "rpgprimitive.rolldamage.com";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const dataUri = (svg) => "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64");
@@ -19,7 +19,7 @@ const logo = name => logos()[name].replace(/ width="\d+" height="\d+"/, "").repl
 
 /** The cave-painting panel (L2) of a creature's art, as an image. */
 function painting(id) {
-  const file = path.join(root, "art", "creatures", id + ".svg");
+  const file = path.join(artDir, "creatures", id + ".svg");
   if (!fs.existsSync(file)) throw new Error(`cover: no art for ${id}`);
   const svg = fs.readFileSync(file, "utf8").replace(/viewBox="0 0 720 202" width="720" height="202"/, 'viewBox="240 0 240 180" width="240" height="180"');
   if (!svg.includes('viewBox="240 0 240 180"')) throw new Error(`cover: unexpected art layout in ${id}.svg`);
@@ -27,7 +27,7 @@ function painting(id) {
 }
 
 function coverCss() {
-  const wall = fs.readFileSync(path.join(root, "art", "backgrounds", "cave-wall.svg"), "utf8");
+  const wall = fs.readFileSync(path.join(artDir, "backgrounds", "cave-wall.svg"), "utf8");
   return `
 html{ overflow-x:hidden; }
 .cover{ position:relative; box-sizing:border-box; width:100vw; margin:-20px calc(50% - 50vw) 28px; min-height:88vh; padding:48px 6vw 36px;

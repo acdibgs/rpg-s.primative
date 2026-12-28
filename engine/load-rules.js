@@ -1,28 +1,26 @@
-// Node only: read app/data/rules/*.yaml into the rules object the engine needs.
+// Node only: read the rules YAML (core/data/rules and the setting's modules, see layout.js) into the rules object the engine needs.
 //   const engine = require("./engine").create(require("./load-rules")());
-const fs = require("fs");
-const path = require("path");
-const yaml = require("js-yaml");
+const layout = require("./layout");
 
 const RULE_FILES = {
-  resolution: "resolution.yaml",
-  resistance: "resistance.yaml",
-  combat: "combat.yaml",
-  recovery: "recovery.yaml",
-  advancement: "advancement.yaml",
-  encumbrance: "encumbrance.yaml",
-  harvesting: "harvesting.yaml",
-  crafting: "../crafting/recipes.yaml",
-  hazards: "../hazards/hazards.yaml",
-  traits: "../traits/traits.yaml",
-  behaviors: "../behaviors/behaviors.yaml",
-  threatLevel: "threat_level.yaml"
+  resolution: "rules/resolution.yaml",
+  resistance: "rules/resistance.yaml",
+  combat: "rules/combat.yaml",
+  recovery: "rules/recovery.yaml",
+  advancement: "rules/advancement.yaml",
+  encumbrance: "rules/encumbrance.yaml",
+  harvesting: "rules/harvesting.yaml",
+  crafting: "crafting/recipes.yaml",
+  hazards: "hazards/hazards.yaml",
+  traits: "traits/traits.yaml",
+  behaviors: "behaviors/behaviors.yaml",
+  threatLevel: "rules/threat_level.yaml"
 };
 
-function loadRules(rulesDir = path.join(__dirname, "..", "app", "data", "rules")) {
+function loadRules(L = layout) {
   const rules = {};
   for (const [key, file] of Object.entries(RULE_FILES)) {
-    rules[key] = yaml.load(fs.readFileSync(path.join(rulesDir, file), "utf8"));
+    rules[key] = L.readYaml(file);
   }
   return rules;
 }
@@ -34,10 +32,10 @@ const CATALOG_FILES = {
   "utilities.yaml": "utilities", "resources.yaml": "resources"
 };
 
-function loadCatalog(equipmentDir = path.join(__dirname, "..", "app", "data", "equipment")) {
+function loadCatalog(L = layout) {
   const catalog = {};
   for (const [file, key] of Object.entries(CATALOG_FILES)) {
-    for (const item of yaml.load(fs.readFileSync(path.join(equipmentDir, file), "utf8"))[key]) {
+    for (const item of L.readYaml("equipment/" + file)[key]) {
       if (catalog[item.id]) throw new Error("Duplicate item id " + item.id);
       catalog[item.id] = item;
     }

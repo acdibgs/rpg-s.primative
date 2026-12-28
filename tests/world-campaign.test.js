@@ -1,4 +1,4 @@
-// World and campaign data (CR-005 part 1): app/data/world must match its
+// World and campaign data (CR-005 part 1): settings/primitive/data/world must match its
 // rules markdown, and campaigns must refer only to things that exist.
 // Run: npm test
 const test = require("node:test");
@@ -10,12 +10,13 @@ const Ajv2020 = require("ajv/dist/2020");
 const { checkWorld, checkCampaign } = require("../scripts/world-check");
 
 const root = path.join(__dirname, "..");
-const data = rel => yaml.load(fs.readFileSync(path.join(root, "app/data", rel), "utf8"));
-const ADV = require("../scripts/adventures").loadAdventures(path.join(root, "app/data"));
-const yamlFiles = dir => fs.readdirSync(path.join(root, "app/data", dir)).filter(f => f.endsWith(".yaml"));
+const layout = require("../engine/layout");
+const data = layout.readYaml;
+const ADV = require("../scripts/adventures").loadAdventures();
+const yamlFiles = dir => layout.list(dir).map(f => f.slice(dir.length + 1));
 
 const world = data("world/alpine.yaml");
-const markdown = fs.readFileSync(path.join(root, "rules", world.source), "utf8");
+const markdown = fs.readFileSync(layout.rulesFile(world.source), "utf8");
 const hazards = data("hazards/hazards.yaml");
 const templates = yamlFiles("npc_templates").filter(f => f !== "competence.yaml").map(f => data("npc_templates/" + f));
 const ctx = {
@@ -112,7 +113,7 @@ test("the cold rule and harsh steps must match the rules text", () => {
 
 test("the sample campaign is valid against the schema and its references", () => {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
-  const schemaDir = path.join(root, "app/schemas");
+  const schemaDir = path.join(root, "core/schemas");
   for (const dir of fs.readdirSync(schemaDir).filter(d => fs.statSync(path.join(schemaDir, d)).isDirectory()))
     for (const f of fs.readdirSync(path.join(schemaDir, dir)).filter(f => f.endsWith(".json")))
       ajv.addSchema(JSON.parse(fs.readFileSync(path.join(schemaDir, dir, f), "utf8")), dir + "/" + f);

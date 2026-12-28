@@ -1,0 +1,46 @@
+# Sample encounters, from core/rules/rpg v0.4 encounters.md (Worked Examples).
+# An adventure's own fights are in its folder: settings/primitive/adventures/<id>/encounters.yaml (CR-020).
+# Encounter TL = sum of the opposition's TL (creature tl in settings/primitive/data/creatures).
+# rating compares Enemy TL / Party TL (see core/rules/rpg v0.4 threat level.md).
+encounters:
+- id: wolf_pack
+  name: "Worked Example: Wolf Pack"
+  type: combat
+  party:
+    description: Four Hunters (TL 11 each)
+    tl: 44
+  opposition:
+  - creature: wolf
+    count: 3
+  tl: 57
+  rating: dangerous
+  environment:
+    terrain: difficult
+    description: Dense forest. Movement is restricted and visibility is limited.
+  behavior: The pack remains together and concentrates attacks on isolated characters.
+  notes: The wolves are not individually powerful, but coordinated attacks and superior positioning can rapidly overwhelm careless hunters.
+
+- id: mammoth_hunt
+  name: "Worked Example: Mammoth Hunt"
+  type: hunt
+  opposition:
+  - creature: mammoth
+    count: 1
+  tl: 67
+  stages:
+  - name: Locate the Herd
+    skills: [track]
+    text: Track is used to find signs of mammoth activity. Failure delays the hunt.
+  - name: Approach
+    skills: [sneak]
+    text: Sneak is used to close distance without alarming the herd. Failure alerts the mammoths.
+  - name: Cross Dangerous Terrain
+    skills: [move, survival]
+    text: A frozen river blocks progress. Characters rely on Move and Survival to continue safely.
+  - name: Combat
+    skills: []
+    text: The hunters confront a Mammoth (TL 67).
+  - name: Harvest
+    skills: [track, survival]
+    text: The hunters recover resources using Track or Survival. A Hunting Kit grants +1 Tier when harvesting.
+  notes: The encounter becomes an entire adventure rather than a single combat.

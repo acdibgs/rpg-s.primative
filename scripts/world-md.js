@@ -1,5 +1,5 @@
-// Reads the tables of a world rules file (e.g. rules/rpg v0.4 alpine world.md)
-// so npm run check can compare app/data/world/<id>.yaml with the markdown.
+// Reads the tables of a world rules file (e.g. settings/primitive/rules/rpg v0.4 alpine world.md)
+// so npm run check can compare settings/primitive/data/world/<id>.yaml with the markdown.
 "use strict";
 
 /** Cells of a markdown table row: "| a | b |" -> ["a", "b"]. */

@@ -12,7 +12,7 @@
     "build:bestiary": "node scripts/build-bestiary.js",
     "build:rules": "node scripts/build-rules.js",
     "build:book": "node scripts/build-book.js",
-    "build:art": "node scripts/art/build-svg.js art/creatures && node scripts/art/make-backgrounds.js art/backgrounds && node scripts/art/make-logos.js art/logos",
+    "build:art": "node scripts/art/build-svg.js settings/primitive/art/creatures && node scripts/art/make-backgrounds.js settings/primitive/art/backgrounds && node scripts/art/make-logos.js art/logos",
     "build:players": "node -e \"console.log(require('./scripts/build-gm').buildPlayers().out)\""
   },
   "devDependencies": {

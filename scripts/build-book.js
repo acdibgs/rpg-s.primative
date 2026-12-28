@@ -2,9 +2,9 @@
 // (the Kindle file), with a title page, contents, an index, running headers and page numbers.
 //   npm run build:book                    all three (needs Edge or Chrome, like the videos)
 //   npm run build:book -- --only epub     one of paperback, ereader, epub
-// Settings (title, credits, page sizes, chapter order, extra index terms) are in book/book.yaml.
-// The text comes from rules/*.md through the rules page's converter (build-rules.js) and the creature cards
-// from app/data/creatures with their art. Output: book/build/ (not in git).
+// Settings (title, credits, page sizes, chapter order, extra index terms) are in settings/primitive/book.yaml.
+// The text comes from the rules markdown (core, modules, setting) through the rules page's converter (build-rules.js) and the creature cards
+// from the creature data with their art. Output: book/build/ (not in git).
 // Print layout: Paged.js (node_modules/pagedjs) lays the HTML out in pages in Edge, which prints the PDF.
 // Page numbers in the contents and the index come from a first layout and are checked in the second.
 "use strict";
@@ -18,6 +18,7 @@ const R = require("./build-rules");
 const { loadBestiary } = require("./build-bestiary");
 const { logos } = require("./art/make-logos");
 const { SITE } = require("./cover");
+const layout = require("../engine/layout");
 
 const root = path.join(__dirname, "..");
 const bookDir = path.join(root, "book");
@@ -34,11 +35,11 @@ const MAX_PAGES = 15; // index: at most this many page references a term (its ma
 
 /** A chapter's parts: its file as a list (book.yaml gives one key or a list). */
 function chapterParts(ch) { return Array.isArray(ch.file) ? ch.file : [ch.file]; }
-function loadConfig(file = path.join(bookDir, "book.yaml")) { return yaml.load(fs.readFileSync(file, "utf8")); }
+function loadConfig(file = layout.bookFile) { return yaml.load(fs.readFileSync(file, "utf8")); }
 
 /** A creature's art (three panels), or only its cave-painting panel (L2). */
 function art(id, panelOnly) {
-  const svg = fs.readFileSync(path.join(root, "art", "creatures", id + ".svg"), "utf8");
+  const svg = fs.readFileSync(path.join(layout.artDir, "creatures", id + ".svg"), "utf8");
   if (!panelOnly) return svg;
   const p = svg.replace(/viewBox="0 0 720 202" width="720" height="202"/, 'viewBox="240 0 240 180" width="240" height="180"');
   if (p === svg) throw new Error(`book: unexpected art layout in ${id}.svg`);
@@ -58,7 +59,7 @@ function dropSections(md, titles = []) {
 
 /** The index terms: the names in the game data and the book's own list. */
 function indexTerms(cfg, b = loadBestiary()) {
-  const read = rel => yaml.load(fs.readFileSync(path.join(root, "app/data", rel), "utf8"));
+  const read = layout.readYaml;
   const names = [];
   const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") { if (o.id && typeof o.name === "string") names.push(o.name); Object.values(o).forEach(walk); } };
   for (const f of ["skills/skills.yaml", "traits/traits.yaml", "behaviors/behaviors.yaml"]) walk(read(f));
@@ -166,7 +167,7 @@ function bookContent(cfg = loadConfig(), img = (id, alt, kind) => `<img class="a
       const h = R.HANDOUT.exec(key);
       const p = h ? R.handoutPart(h[1]) : files.find(x => x.key === key);
       if (!p || (h && !fs.existsSync(p.path))) throw new Error(`book.yaml: no ${h ? "handout" : "rules file"} "${key}"`);
-      return h ? p : { ...p, src: "rules/" + p.file, path: path.join(root, "rules", p.file) };
+      return p;
     });
     const f = { file: parts.map(p => p.src).join(", ") };
     let md = dropSections(parts.map(p => fs.readFileSync(p.path, "utf8").replace(/\s*$/, "\n")).join("\n"), ch.drop);
@@ -607,7 +608,7 @@ async function main() {
   if (kinds.some(k => !["paperback", "ereader", "epub"].includes(k))) throw new Error("--only takes paperback, ereader or epub");
   const cfg = loadConfig();
   const unlisted = R.rulesFiles().filter(f => !cfg.chapters.some(c => chapterParts(c).includes(f.key)));
-  if (unlisted.length) console.log(`Note: not in the book (add to book/book.yaml to include): ${unlisted.map(f => f.file).join(", ")}`);
+  if (unlisted.length) console.log(`Note: not in the book (add to settings/primitive/book.yaml to include): ${unlisted.map(f => f.file).join(", ")}`);
   fs.mkdirSync(outDir, { recursive: true });
   const { session } = require("../video/tutorial/shots");
   const results = [];

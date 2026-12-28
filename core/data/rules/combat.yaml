@@ -1,0 +1,85 @@
+# Combat, from core/rules/rpg v0.4 core.md (Combat, Armor, Initiative and Action
+# Economy, Movement and Terrain, Reach, Range, Ammunition).
+# Combat uses the normal resolution (resolution.yaml); there is no separate
+# combat subsystem. Opposition: only the attacker rolls; the defender's
+# Dodge gives Resistance (resistance.yaml).
+
+attackSkills:
+  melee: strike
+  ranged: throw
+defenseSkill: dodge
+
+# Damage = weapon damage + success tier bonus - armor (minimum 0)
+successTierBonus:
+  basicSuccess: 0
+  goodSuccess: 1
+  greatSuccess: 2
+  exceptionalSuccess: 3
+
+armor:
+  minimumDamage: 0
+  doesNotAffect:
+  - strike
+  - throw
+  - dodge
+  - initiative
+  - successTiers
+
+initiative:
+  roll: d100
+  order: lowestFirst
+  fixedForEncounter: true
+  ties: random   # the tied characters roll again
+
+turn:
+  movement: 1
+  action: 1
+  fullRoundAction:
+    uses: [movement, action]
+    examples:
+    - Extended Climb
+    - Complex Crafting
+    - Medical Procedures
+  delay: A character may move later in the initiative order. The new position becomes permanent.
+  readyAction: Choose a trigger and an action. The action occurs when the trigger condition occurs.
+
+movement:
+  unit: hex
+  base: 3
+  # Hexes a character with Movement 3 covers per turn. Only the most severe
+  # terrain applies. Other Movement counts in blocks of blockSize: each full
+  # block moves the terrain value; leftover Movement moves that many hexes on
+  # normal ground and `leftover` hexes on harder ground (core rules, Other Movement).
+  terrain:
+    normal: 3
+    difficult: 2
+    extreme: 1
+    impassable: needsSkill   # e.g. Climb or Jump
+  blockSize: 3
+  leftover: 1
+  # Water (core rules, Terrain > Water): the ground each kind of water counts
+  # as. Aquatic creatures treat all water as normal ground, at their
+  # waterMovement when the whole move is in water. Entering deep water takes a
+  # River Crossing Move roll (one of deepWaterHazards, encounters rules).
+  water:
+    shallow: difficult
+    deep: extreme
+    aquatic: normal
+  deepWaterHazards: [calm_river_crossing, swollen_river_crossing]
+
+reach:
+  1: Adjacent hex only (club, improvised weapon, unarmed)
+  2: Up to two hexes away (staff, spear, pole)
+
+# Ranged attack difficulty by distance, in multiples of the weapon's range.
+rangeBands:
+- upTo: 1
+  difficulty: normal
+- upTo: 2
+  difficulty: difficult
+- upTo: 3
+  difficulty: extreme
+- beyond: 3
+  difficulty: impossible
+
+ammunition: Not tracked. Assume enough arrows, rocks, darts and sling stones unless scarcity is a deliberate scenario element.

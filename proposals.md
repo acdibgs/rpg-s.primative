@@ -169,7 +169,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: Primitive's creatures, gear and recipes sit beside the core numbers today. The next setting, The West 1884, would have to go in the middle of them. The move is cheapest while there is one setting.
 - Rules: no change to how anything plays.
 - Touches: `app/`, `rules/`, `art/`, `maps/`, `book/`, `scripts/`, `engine/load-rules.js`, the tool templates, `tests/`, `docs/`, CLAUDE.md.
-- Decision: 2026-12-27, Accepted (Ben). Status recorded by content at Ben's word; not built yet, the rules side does the work, in the order given.
+- Decision: 2026-12-27, Accepted (Ben). Status recorded by content at Ben's word; not built yet, the rules side does the work, in the order given. Part 1 (the move into core/, modules/ and settings/primitive/) built 2026-12-27 by the rules side; parts 2 and 3 are still to do. The `status` line in setting.yaml is left out (CR-028).
 
 ---
 

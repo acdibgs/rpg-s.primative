@@ -1,14 +1,15 @@
-// Adventures and encounters from app/data (CR-020). One folder per adventure, named by its id:
-//   app/data/adventures/<id>/adventure.yaml    the adventure (adventures/adventure.schema.json)
+// Adventures and encounters of a setting (CR-020, CR-025). One folder per adventure, named by its id:
+//   settings/<setting>/adventures/<id>/adventure.yaml    the adventure (adventures/adventure.schema.json)
 //                            encounters.yaml   optional: its own fights, a list under encounters:
 //                            handout.md        optional: the players' handout
 //                            maps/<id>.yaml    optional: ready-made battle maps
-// Shared encounters stay in app/data/encounters/sample_encounters.yaml. Used by npm run check, the GM tool
+// Shared encounters stay in settings/<setting>/data/encounters/sample_encounters.yaml. Used by npm run check, the GM tool
 // build and the tests, so they all read the same files.
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
+const layout = require("../engine/layout");
 
 const FOLDER_FILES = new Set(["adventure.yaml", "encounters.yaml", "handout.md", "maps"]);
 
@@ -16,13 +17,15 @@ const FOLDER_FILES = new Set(["adventure.yaml", "encounters.yaml", "handout.md",
  * { adventures, encounters, encounterFiles: [{ rel, encounters }], maps: [{ adventure, rel, map }], problems: [text] }.
  * adventures: sorted by id; encounters: the shared file first, then each adventure's, in folder order.
  * problems: files where they do not belong, a folder without adventure.yaml, an id that is not the folder
- * name, an encounter id used twice. read(rel) parses a file under dataDir (default: js-yaml).
+ * name, an encounter id used twice. Without arguments: the Primitive setting. With only dataDir, its adventures/
+ * folder (the tests).
  */
-function loadAdventures(dataDir, read = rel => yaml.load(fs.readFileSync(path.join(dataDir, rel), "utf8"))) {
+function loadAdventures(dataDir = layout.dataDir, dir = dataDir === layout.dataDir ? layout.adventuresDir : path.join(dataDir, "adventures")) {
+  const readFile = p => yaml.load(fs.readFileSync(p, "utf8"));
+  const read = rel => readFile(path.join(dir, path.relative("adventures", rel)));
   const problems = [], adventures = [], encounterFiles = [], maps = [];
   const shared = "encounters/sample_encounters.yaml";
-  if (fs.existsSync(path.join(dataDir, shared))) encounterFiles.push({ rel: shared, encounters: read(shared).encounters || [] });
-  const dir = path.join(dataDir, "adventures");
+  if (fs.existsSync(path.join(dataDir, shared))) encounterFiles.push({ rel: shared, encounters: readFile(path.join(dataDir, shared)).encounters || [] });
   const entries = fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)) : [];
   for (const e of entries) {
     if (!e.isDirectory()) { problems.push(`adventures/${e.name}: an adventure is a folder, adventures/<id>/adventure.yaml`); continue; }

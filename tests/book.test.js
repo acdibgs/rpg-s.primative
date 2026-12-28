@@ -16,7 +16,7 @@ test("book.yaml names real rules files and creatures with art", () => {
       const h = R.HANDOUT.exec(key);
       assert.ok(h ? require("fs").existsSync(R.handoutPart(h[1]).path) : keys.has(key), `no rules file or handout ${key}`);
     }
-    if (ch.art) assert.ok(require("fs").existsSync(`art/creatures/${ch.art}.svg`), `no art for ${ch.art}`);
+    if (ch.art) assert.ok(require("fs").existsSync(`settings/primitive/art/creatures/${ch.art}.svg`), `no art for ${ch.art}`);
   }
   for (const k of ["paperback", "ereader"]) for (const p of ["width", "height", "top", "bottom", "inside", "outside", "font"]) assert.strictEqual(typeof cfg.formats[k][p], "number", `${k}.${p}`);
 });

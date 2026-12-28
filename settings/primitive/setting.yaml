@@ -1,0 +1,6 @@
+# The Primitive setting: the Copper Age Alps, about 3300 BCE (CR-025).
+# modules: the optional rules it uses, each a folder in modules/.
+id: primitive
+name: Primitive
+description: The Copper Age Alps, about 3300 BCE, the Iceman's world.
+modules: [wilderness, crafting]

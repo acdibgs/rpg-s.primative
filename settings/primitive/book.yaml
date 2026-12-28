@@ -1,0 +1,77 @@
+# The RPG-Simple book: settings for npm run build:book (scripts/build-book.js).
+# The text comes from the rules markdown and the creature cards from settings/primitive/data/creatures; this file only says
+# how the book is put together. Output goes to book/build/ (not in git).
+
+title: RPG-Simple
+subtitle: Rules, Bestiary and The Lost Hunter for the Primitive setting
+# Shown on the title page and the copyright page. Leave empty to leave the line out.
+author: ""
+copyright: ""        # e.g. "© 2026 RollDamage. All rights reserved."
+isbnPaperback: ""
+isbnEbook: ""
+# The language of the text (EPUB metadata).
+language: en
+
+# Page sizes (inches). paperback: mirrored margins with the gutter on the inside, chapters start on a right-hand
+# page. ereader: a small page for e-ink readers that show PDFs; the Kindle file is the EPUB.
+formats:
+  paperback: { width: 6, height: 9, top: 0.75, bottom: 0.7, inside: 0.75, outside: 0.5, font: 9.5 }
+  ereader:   { width: 4.5, height: 6, top: 0.45, bottom: 0.4, inside: 0.3, outside: 0.3, font: 9 }
+
+# The chapters in order: a rules file key (its name without "rpg v0.4 " and ".md"), the chapter title, and the
+# creature whose cave painting opens the chapter (settings/primitive/art/creatures/<id>.svg). drop: top-level headings the book
+# leaves out (the core rules' own contents list: the book has its own). file can also be a list of parts, each
+# a rules file key or handout:<adventure id> (settings/primitive/adventures/<id>/handout.md), printed one after another.
+chapters:
+  - { file: how to play, title: How to Play, art: ibex }
+  - { file: core, title: Core Rules, art: aurochs, drop: [Table of Contents] }
+  - { file: equipment, title: Equipment, art: boar }
+  - { file: crafting, title: Crafting, art: red_deer }
+  - { file: encounters, title: Encounters, art: wolf }
+  - { file: adventuring, title: Adventuring, art: chamois }
+  - { file: npcs, title: People, art: horse }
+  - { file: beastiary, title: Creatures, art: cave_bear }
+  - { file: threat level, title: Threat Level, art: cave_lion }
+  - { file: alpine world, title: The Alpine World, art: mammoth }
+  - { file: [handout:lost_hunter, training adventure], title: The Lost Hunter, art: lynx }
+
+# The index lists the names in the game data (skills, traits, behaviors, equipment, resources, creatures) and
+# these terms. Each is matched as written (capital letters count), plural too.
+index:
+  - Affinity
+  - Ambush
+  - Ammunition
+  - Armor
+  - Avalanche
+  - Basic success
+  - Blizzard
+  - Character Sheet
+  - Cold
+  - Cover
+  - Crevasse
+  - Difficulty
+  - Encumbrance
+  - Encounter
+  - Exotic
+  - Failure tier
+  - Fatigue
+  - Harvest
+  - Hazard
+  - Health
+  - Incapacitated
+  - Initiative
+  - Margin
+  - Movement
+  - Native
+  - Opposition
+  - Practice
+  - Range
+  - Reach
+  - Recovery
+  - Resistance
+  - Shelter
+  - Skill Advancement
+  - Slots
+  - Success tier
+  - Threat Level
+  - Venom

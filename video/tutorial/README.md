@@ -24,4 +24,4 @@ Parts are listed in `PARTS` at the end of `scenes.js` (whole scenes only). Each 
 Narration clips are cached by text, so only changed lines are spoken again.
 The same script builds other videos: `--video gm` builds video/gm (the GM Guide; see video/gm/README.md) from its own scenes.js into video/gm/build/, and `player.html?v=gm` plays it. `--video players` builds video/players (the Player's Page). Videos made from screenshots of the site have a capture.js that uses `shots.js` here; build.js loads their `build/shots/` itself.
 
-When the rules change, update the numbers and wording in `scenes.js` to match `rules/rpg v0.4 core.md` and the training adventure, then rebuild.
+When the rules change, update the numbers and wording in `scenes.js` to match `core/rules/rpg v0.4 core.md` and the training adventure, then rebuild.

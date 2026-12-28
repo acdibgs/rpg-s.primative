@@ -1,0 +1,214 @@
+# Crafting, from modules/crafting/rules/rpg v0.4 crafting.md.
+# Characters do not learn recipes: anyone with the knowledge, materials,
+# tools and time may attempt a project. Roll Craft at the project's
+# Difficulty (resolution.yaml) and apply the result below.
+
+# Time each project scale takes. Projects may be interrupted and finished later.
+scales:
+  simple: One Action
+  standard: One Scene
+  major: One Day
+  large: Several Days
+
+results:
+# materialsLost: none | half (all units together, round down, at least 1;
+# the crafter chooses which) | all. timeFactor 0.5 = half the usual time.
+  criticalFailure:
+    text: All project materials are lost.
+    completed: false
+    materialsLost: all
+  majorFailure:
+    text: Half the project materials are lost (all units together, round down, at least 1; the crafter chooses which). E.g. Spear (3 units) loses 1, Hide Armor (4 units) loses 2, Rope (1 unit) loses 1.
+    completed: false
+    materialsLost: half
+  failure:
+    text: No progress is made.
+    completed: false
+    materialsLost: none
+  minorFailure:
+    text: No progress is made.
+    completed: false
+    materialsLost: none
+  basicSuccess:
+    text: Project completed successfully.
+    completed: true
+  goodSuccess:
+    text: Project completed efficiently. It takes half its usual time.
+    completed: true
+    timeFactor: 0.5
+  greatSuccess:
+    text: Project completed in half its usual time; recover one material unit used in the project.
+    completed: true
+    timeFactor: 0.5
+    materialsRecovered: 1
+  exceptionalSuccess:
+    text: Project completed in half its usual time; recover one material unit used in the project. Gain 1 Practice Point in Craft even if one has already been earned during the current scene.
+    completed: true
+    timeFactor: 0.5
+    materialsRecovered: 1
+    extraPractice: 1
+
+repair:
+- severity: minor
+  materials: none
+  difficulty: easy
+- severity: significant
+  materials: half
+  difficulty: normal
+- severity: major
+  materials: half
+  difficulty: difficult
+# "half" = half the original materials of each kind, rounded up
+# (e.g. Hide Armor: 2 Prepared Hides, 1 Plant Fiber).
+# Destroyed items cannot be repaired and must be crafted again.
+# Copper (crafting.md, Repair: Copper): a damaged copper item only ever needs
+# a Minor Repair; a destroyed one can be recast from its pieces as a Major
+# Repair with no materials. Copper items have no recipe (metalworkers only).
+
+# itemId refers to weapons, armor, toolkits, utilities or resources.
+# Hides are counted one Prepared Hide at a time.
+recipes:
+- itemId: prepared_hide
+  name: Prepare Hide
+  materials: [{resource: hide, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: major
+- itemId: club
+  name: Club
+  materials: [{resource: wood, quantity: 1}]
+  requiredTools: []
+  difficulty: easy
+  scale: simple
+- itemId: flint_knife
+  name: Flint Knife
+  materials: [{resource: wood, quantity: 1}, {resource: stone_materials, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: easy
+  scale: simple
+- itemId: stone_axe
+  name: Stone Axe
+  materials: [{resource: wood, quantity: 1}, {resource: stone_materials, quantity: 1}, {resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: standard
+- itemId: staff
+  name: Staff
+  materials: [{resource: wood, quantity: 1}]
+  requiredTools: []
+  difficulty: easy
+  scale: simple
+- itemId: dart
+  name: Dart Bundle
+  materials: [{resource: wood, quantity: 1}, {resource: stone_materials, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: easy
+  scale: simple
+- itemId: rock
+  name: Rock Pouch
+  materials: [{resource: prepared_hide, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: easy
+  scale: simple
+- itemId: rope
+  name: Rope
+  materials: [{resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: standard
+- itemId: waterskin
+  name: Waterskin
+  materials: [{resource: prepared_hide, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: standard
+- itemId: torch_bundle
+  name: Torch Bundle
+  materials: [{resource: wood, quantity: 1}, {resource: plant_fiber, quantity: 1}]
+  requiredTools: []
+  difficulty: easy
+  scale: simple
+- itemId: carry_sack
+  name: Carry Sack
+  materials: [{resource: prepared_hide, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: standard
+- itemId: fire_making_tools
+  name: Fire-Making Tools
+  materials: [{resource: stone_materials, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: standard
+- itemId: fishing_net
+  name: Fishing Net
+  materials: [{resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: difficult
+  scale: major
+- itemId: sling
+  name: Sling
+  materials: [{resource: prepared_hide, quantity: 1}, {resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: standard
+- itemId: spear
+  name: Spear
+  materials: [{resource: wood, quantity: 1}, {resource: stone_materials, quantity: 1}, {resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: normal
+  scale: standard
+- itemId: bow
+  name: Bow
+  materials: [{resource: wood, quantity: 1}, {resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: difficult
+  scale: major
+- itemId: hunting_kit
+  name: Hunting Kit
+  materials: [{resource: prepared_hide, quantity: 1}, {resource: stone_materials, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: difficult
+  scale: major
+- itemId: tracking_kit
+  name: Tracking Kit
+  materials: [{resource: prepared_hide, quantity: 1}, {resource: stone_materials, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: difficult
+  scale: major
+- itemId: medical_kit
+  name: Medical Kit
+  materials: [{resource: herbs, quantity: 1}, {resource: prepared_hide, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: difficult
+  scale: major
+- itemId: survival_kit
+  name: Survival Kit
+  materials: [{resource: prepared_hide, quantity: 1}, {resource: plant_fiber, quantity: 1}, {resource: wood, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: difficult
+  scale: major
+- itemId: hide_armor
+  name: Hide Armor
+  materials: [{resource: prepared_hide, quantity: 3}, {resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: difficult
+  scale: major
+- itemId: thick_hide_armor
+  name: Thick Hide Armor
+  materials: [{resource: prepared_hide, quantity: 5}, {resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: extreme
+  scale: large
+- itemId: reinforced_hide_armor
+  name: Reinforced Hide Armor
+  materials: [{resource: prepared_hide, quantity: 7}, {resource: plant_fiber, quantity: 1}, {resource: stone_materials, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: extreme
+  scale: large
+- itemId: canoe
+  name: Canoe
+  materials: [{resource: wood, quantity: 1}, {resource: plant_fiber, quantity: 1}]
+  requiredTools: [crafting_kit]
+  difficulty: extreme
+  scale: large

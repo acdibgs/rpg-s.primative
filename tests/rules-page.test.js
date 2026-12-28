@@ -6,9 +6,9 @@ const R = require("../scripts/build-rules");
 const I = require("../scripts/build-index");
 
 test("rules pages: every rules file on exactly one page (How to Play is shared), core first, all up to date", () => {
-  const onPages = R.PAGES.flatMap(p => R.pageFiles(p).filter(f => f.src.startsWith("rules/") && f.key !== "how to play").map(f => f.file));
+  const onPages = R.PAGES.flatMap(p => R.pageFiles(p).filter(f => !f.key.startsWith("handout ") && f.key !== "how to play").map(f => f.file));
   assert.strictEqual(R.pageFiles(R.PAGES[0])[0].key, "core");
-  const rules = fs.readdirSync("rules").filter(f => f.endsWith(".md") && f !== "rpg v0.4 how to play.md").sort();
+  const rules = require("../engine/layout").rulesFiles().map(f => f.file).filter(f => f !== "rpg v0.4 how to play.md").sort();
   assert.deepStrictEqual([...onPages].sort(), rules);
   assert.ok(!R.pageFiles(R.PAGES[0]).some(f => f.key === "how to play"), "How to Play is not on the rules page");
   assert.deepStrictEqual(R.stale(), [], "run npm run build:rules");
@@ -21,20 +21,20 @@ test("How to Play (CR-020 part 4): its own page, and on The Lost Hunter after th
   const lh = fs.readFileSync("src/lost-hunter.html", "utf8");
   const at = id => { const i = lh.indexOf(`<section class="file" id="${id}">`); assert.ok(i > 0, id); return i; };
   assert.ok(at("handout-lost-hunter") < at("how-to-play") && at("how-to-play") < at("training-adventure"));
-  assert.match(lh, /app\/data\/adventures\/lost_hunter\/handout\.md/);
+  assert.match(lh, /settings\/primitive\/adventures\/lost_hunter\/handout\.md/);
 });
 
 test("How to Play: the weapon and kit tables match the equipment data", () => {
   const yaml = require("js-yaml");
-  const md = fs.readFileSync("rules/rpg v0.4 how to play.md", "utf8");
+  const md = fs.readFileSync("core/rules/rpg v0.4 how to play.md", "utf8");
   const rows = head => {
     const i = md.indexOf(head); assert.ok(i >= 0, head);
     const lines = md.slice(i).split("\n").slice(2), out = [];
     for (const l of lines) { if (!l.startsWith("|")) break; out.push(l.split("|").slice(1, -1).map(c => c.trim())); }
     return out;
   };
-  const W = yaml.load(fs.readFileSync("app/data/equipment/weapons.yaml", "utf8")).weapons;
-  const K = yaml.load(fs.readFileSync("app/data/equipment/toolkits.yaml", "utf8")).toolkits;
+  const W = yaml.load(fs.readFileSync("settings/primitive/data/equipment/weapons.yaml", "utf8")).weapons;
+  const K = yaml.load(fs.readFileSync("settings/primitive/data/equipment/toolkits.yaml", "utf8")).toolkits;
   const w = rows("| Weapon | Damage | Use | Slots |");
   assert.deepStrictEqual(w.map(r => r[0]), W.map(x => x.name));
   for (const x of W) {
@@ -51,12 +51,12 @@ test("How to Play: the weapon and kit tables match the equipment data", () => {
 
 test("The Lost Hunter: the handout's characters match the adventure's", () => {
   const yaml = require("js-yaml");
-  const adv = yaml.load(fs.readFileSync("app/data/adventures/lost_hunter/adventure.yaml", "utf8"));
-  const md = fs.readFileSync("app/data/adventures/lost_hunter/handout.md", "utf8");
-  const items = Object.fromEntries([...yaml.load(fs.readFileSync("app/data/equipment/weapons.yaml", "utf8")).weapons,
-    ...yaml.load(fs.readFileSync("app/data/equipment/toolkits.yaml", "utf8")).toolkits,
-    ...yaml.load(fs.readFileSync("app/data/equipment/armor.yaml", "utf8")).armor].map(x => [x.id, x.name]));
-  const skills = Object.fromEntries(yaml.load(fs.readFileSync("app/data/skills/skills.yaml", "utf8")).skills.map(s => [s.id, s.name]));
+  const adv = yaml.load(fs.readFileSync("settings/primitive/adventures/lost_hunter/adventure.yaml", "utf8"));
+  const md = fs.readFileSync("settings/primitive/adventures/lost_hunter/handout.md", "utf8");
+  const items = Object.fromEntries([...yaml.load(fs.readFileSync("settings/primitive/data/equipment/weapons.yaml", "utf8")).weapons,
+    ...yaml.load(fs.readFileSync("settings/primitive/data/equipment/toolkits.yaml", "utf8")).toolkits,
+    ...yaml.load(fs.readFileSync("settings/primitive/data/equipment/armor.yaml", "utf8")).armor].map(x => [x.id, x.name]));
+  const skills = Object.fromEntries(yaml.load(fs.readFileSync("core/data/skills/skills.yaml", "utf8")).skills.map(s => [s.id, s.name]));
   for (const c of adv.characters) {
     const row = md.split("\n").find(l => l.startsWith("| " + c.name + " |"));
     assert.ok(row, c.name);
@@ -83,7 +83,7 @@ test("adventure pages: one for each other adventure with a handout, its cover fr
     assert.deepStrictEqual(extra[0].files, ["handout:cold_pass", "how to play"]);
     assert.deepStrictEqual(extra[0].cover.creatures, ["wolf"]);
     assert.strictEqual(extra[0].cover.sub, "Snow is coming.");
-    assert.deepStrictEqual(R.pageFiles(extra[0], undefined, tmp).map(f => f.key), ["handout cold_pass", "how to play"]);
+    assert.deepStrictEqual(R.pageFiles(extra[0], tmp).map(f => f.key), ["handout cold_pass", "how to play"]);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 

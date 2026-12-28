@@ -1,0 +1,18 @@
+# The Lost Hunter's fights, from settings/primitive/rules/rpg v0.4 training adventure.md (Scene 4).
+# Encounter TL = sum of the opposition's TL (creature tl in settings/primitive/data/creatures).
+encounters:
+- id: lost_hunter_wolf
+  name: "The Lost Hunter: The Wolf"
+  type: mixed
+  opposition:
+  - creature: wolf
+    count: 1
+  tl: 19
+  environment:
+    terrain: normal
+    description: Tarr is trapped on a rocky rise. A wolf circles below.
+  objectives:
+  - Kill or drive off the wolf (combat)
+  - Intimidate the wolf (social)
+  - Distract the wolf, rescue Tarr, or use terrain advantage (creative)
+  notes: "Failure: the wolf injures a character."

@@ -1,5 +1,5 @@
 // The bestiary cards (rules markdown and src/bestiary.html) are generated from
-// app/data/creatures by scripts/build-bestiary.js. Run: npm test
+// settings/primitive/data/creatures by scripts/build-bestiary.js. Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");

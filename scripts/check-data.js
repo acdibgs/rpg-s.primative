@@ -1,13 +1,13 @@
 // Data checks for RPG-Simple (and its Primitive setting).  Run:  npm run check
 //
-// 1. Schemas: every schema in app/schemas compiles and every filled data
-//    file in app/data validates against its schema.
-// 2. TL drift: each creature's tl in app/data/creatures/*.yaml must match
+// 1. Schemas: every schema in core/schemas compiles and every filled data
+//    file (core, modules, setting: engine/layout.js) validates against its schema.
+// 2. TL drift: each creature's tl in its YAML must match
 //    every place the rules docs (and CLAUDE.md) state that creature's TL,
 //    and the bestiary card's stats must match the YAML stats.
 //    The formula TL is shown for information only: a measured TL from the
 //    simulator's "Humans for 50/50" calculator may differ on purpose.
-// 3. Art: every creature has art/creatures/<id>.svg, and every art SVG is
+// 3. Art: every creature has settings/primitive/art/creatures/<id>.svg, and every art SVG is
 //    up to date with its source in scripts/art (npm run build:art).
 //
 // Exit code 1 if anything fails.
@@ -20,14 +20,15 @@ const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
 const root = path.join(__dirname, "..");
-const schemaDir = path.join(root, "app/schemas");
-const dataDir = path.join(root, "app/data");
-const rulesDir = path.join(root, "rules");
+const layout = require("../engine/layout");
+const { schemaDir } = layout;
 
 let failures = 0;
 const fail = msg => { failures++; console.log("  FAIL " + msg); };
 const read = f => fs.readFileSync(f, "utf8");
-const loadYaml = rel => yaml.load(read(path.join(dataDir, rel)));
+const loadYaml = layout.readYaml;
+/** The file names in a data folder, over all layers. */
+const yamlIn = dir => layout.list(dir).map(f => f.slice(dir.length + 1));
 
 // ---------------------------------------------------------------- schemas
 
@@ -71,7 +72,19 @@ function validate(schemaId, items, label) {
   console.log(`  ${label}: ${items.length} checked`);
 }
 
-const creatureFiles = fs.readdirSync(path.join(dataDir, "creatures")).filter(f => f.endsWith(".yaml")).sort();
+// The setting and the modules (CR-025): each folder has its file, with the folder name as id.
+for (const [kind, dir] of [["setting", "settings"], ["module", "modules"]]) {
+  const found = fs.readdirSync(path.join(root, dir)).sort().map(id => {
+    const file = path.join(root, dir, id, kind + ".yaml");
+    if (!fs.existsSync(file)) { fail(`${dir}/${id}: no ${kind}.yaml`); return null; }
+    const x = yaml.load(read(file));
+    if (!x || x.id !== id) fail(`${dir}/${id}/${kind}.yaml: id "${x && x.id}" is not the folder name`);
+    return x;
+  }).filter(Boolean);
+  validate(`settings/${kind}.schema.json`, found, dir);
+}
+
+const creatureFiles = yamlIn("creatures");
 const creatures = creatureFiles.map(f => {
   const c = loadYaml("creatures/" + f);
   if (c.id + ".yaml" !== f) fail(`creatures/${f}: id "${c.id}" does not match the file name`);
@@ -92,11 +105,11 @@ const toolkits = loadYaml("equipment/toolkits.yaml").toolkits;
 const utilities = loadYaml("equipment/utilities.yaml").utilities;
 const resources = loadYaml("equipment/resources.yaml").resources;
 const crafting = loadYaml("crafting/recipes.yaml");
-const npcFiles = fs.readdirSync(path.join(dataDir, "npc_templates")).filter(f => f.endsWith(".yaml") && f !== "competence.yaml").sort();
+const npcFiles = yamlIn("npc_templates").filter(f => f !== "competence.yaml");
 const npcTemplates = npcFiles.map(f => loadYaml("npc_templates/" + f));
 const hazardData = loadYaml("hazards/hazards.yaml");
 // Adventures are folders (CR-020); encounters come from the shared file and each adventure's encounters.yaml.
-const advData = require("./adventures").loadAdventures(dataDir, loadYaml);
+const advData = require("./adventures").loadAdventures();
 const { adventures, encounters } = advData;
 advData.problems.forEach(fail);
 validate("equipment/utility.schema.json", utilities, "utilities");
@@ -112,7 +125,7 @@ npcFiles.forEach((f, i) => { if (npcTemplates[i].id + ".yaml" !== f) fail(`npc_t
 // --------------------------------------------------------------- TL drift
 
 // TL formula and difficulty bands come from the rules engine
-// (numbers in app/data/rules/threat_level.yaml). Whole numbers only.
+// (numbers in core/data/rules/threat_level.yaml). Whole numbers only.
 const engine = RpgSimpleEngine.create(loadRules());
 const formulaTL = u => engine.threatLevel(u);
 
@@ -121,8 +134,7 @@ const base = formulaTL(engine.baseline);
 if (base !== 10) fail(`baseline person gives TL ${base}, expected 10`);
 
 const byName = new Map(creatures.map(c => [c.name.toLowerCase(), c]));
-const rulesFiles = fs.readdirSync(rulesDir).filter(f => f.endsWith(".md")).sort();
-const docs = rulesFiles.map(f => ({ name: f, lines: read(path.join(rulesDir, f)).split(/\r?\n/) }));
+const docs = layout.rulesFiles().map(f => ({ name: f.file, lines: read(f.path).split(/\r?\n/) }));
 docs.push({ name: "CLAUDE.md", lines: read(path.join(root, "CLAUDE.md")).split(/\r?\n/) });
 const seen = new Map(creatures.map(c => [c.id, 0]));
 
@@ -341,13 +353,11 @@ console.log(`  ${refs} references checked`);
 
 // ------------------------------------------------- world and campaigns
 
-// World tables (app/data/world) must match their rules markdown cell by cell;
-// campaigns (app/data/campaigns) must refer only to things that exist.
+// World tables (data/world) must match their rules markdown cell by cell;
+// campaigns (data/campaigns) must refer only to things that exist.
 console.log("World and campaigns");
 {
   const { checkWorld, checkCampaign } = require("./world-check");
-  const yamlIn = dir => fs.existsSync(path.join(dataDir, dir))
-    ? fs.readdirSync(path.join(dataDir, dir)).filter(f => f.endsWith(".yaml")).sort() : [];
   const worldFiles = yamlIn("world"), campaignFiles = yamlIn("campaigns");
   const worlds = worldFiles.map(f => loadYaml("world/" + f));
   const campaigns = campaignFiles.map(f => loadYaml("campaigns/" + f));
@@ -365,20 +375,20 @@ console.log("World and campaigns");
     adventureById: new Map(adventures.map(a => [a.id, a]))
   };
   for (const w of worlds) {
-    const source = path.join(rulesDir, w.source || "");
-    if (!w.source || !fs.existsSync(source)) { fail(`world ${w.id}: source "${w.source}" is not a file in rules/`); continue; }
+    const source = layout.rulesFile(w.source);
+    if (!source) { fail(`world ${w.id}: source "${w.source}" is not a rules file`); continue; }
     checkWorld(w, read(source), ctx).forEach(fail);
   }
   for (const c of campaigns) checkCampaign(c, ctx).forEach(fail);
   console.log(`  ${worlds.length} world(s) matched with the rules, ${campaigns.length} campaign(s) cross-checked`);
 }
 
-// NPC generators (app/data/generators/npc.yaml) must match the npcs.md tables.
+// NPC generators (core/data/generators/npc.yaml) must match the npcs.md tables.
 {
   const { tableAfter } = require("./world-md");
   const gen = loadYaml("generators/npc.yaml");
   validate("generators/npc-generators.schema.json", [gen], "npc generators");
-  const lines = read(path.join(rulesDir, gen.source)).split(/\r?\n/);
+  const lines = read(layout.rulesFile(gen.source)).split(/\r?\n/);
   for (const [key, heading] of [["relationship", "### Relationship Generator"], ["motivation", "### Motivation Generator"]]) {
     const at = lines.findIndex(l => l.trim() === heading);
     const t = at < 0 ? null : tableAfter(lines, at);
@@ -432,23 +442,23 @@ console.log("Art");
   const { CREATURES } = require("./art/creatures");
   const { build } = require("./art/build-svg");
   const { bg, BACKGROUNDS } = require("./art/make-backgrounds");
-  const artDir = path.join(root, "art");
+  const { artDir } = layout;
   const ids = creatures.map(c => c.id);
   const sourceIds = Object.keys(CREATURES);
   for (const id of ids) if (!sourceIds.includes(id)) fail(`art: no drawing for creature "${id}" in scripts/art/creatures.js`);
   for (const id of sourceIds) if (!ids.includes(id)) fail(`art: scripts/art/creatures.js has "${id}", which is not a creature id`);
   const svgs = fs.readdirSync(path.join(artDir, "creatures")).filter(f => f.endsWith(".svg"));
-  for (const f of svgs) if (!ids.includes(f.replace(/\.svg$/, ""))) fail(`art/creatures/${f}: not named by a creature id`);
+  for (const f of svgs) if (!ids.includes(f.replace(/\.svg$/, ""))) fail(`settings/primitive/art/creatures/${f}: not named by a creature id`);
   const stale = file => fail(`${file}: out of date with scripts/art (run npm run build:art)`);
   Object.entries(CREATURES).forEach(([id, c], i) => {
     const file = path.join(artDir, "creatures", id + ".svg");
-    if (!fs.existsSync(file)) return fail(`art/creatures/${id}.svg is missing`);
-    if (read(file).replace(/\r\n/g, "\n") !== build(id, c, 7 + i * 11)) stale(`art/creatures/${id}.svg`);
+    if (!fs.existsSync(file)) return fail(`settings/primitive/art/creatures/${id}.svg is missing`);
+    if (read(file).replace(/\r\n/g, "\n") !== build(id, c, 7 + i * 11)) stale(`settings/primitive/art/creatures/${id}.svg`);
   });
   for (const [name, [base, f, tint, alpha, cracks, seed]] of Object.entries(BACKGROUNDS)) {
     const file = path.join(artDir, "backgrounds", name + ".svg");
-    if (!fs.existsSync(file)) fail(`art/backgrounds/${name}.svg is missing`);
-    else if (read(file).replace(/\r\n/g, "\n") !== bg(name, base, f, tint, alpha, cracks, seed)) stale(`art/backgrounds/${name}.svg`);
+    if (!fs.existsSync(file)) fail(`settings/primitive/art/backgrounds/${name}.svg is missing`);
+    else if (read(file).replace(/\r\n/g, "\n") !== bg(name, base, f, tint, alpha, cracks, seed)) stale(`settings/primitive/art/backgrounds/${name}.svg`);
   }
   const { logos } = require("./art/make-logos");
   for (const [f, text] of Object.entries(logos())) {
@@ -462,7 +472,7 @@ console.log("Art");
 {
   const R = require("./build-rules");
   const bad = R.stale();
-  for (const f of bad) fail(`src/${f} is out of date with rules/ or an adventure handout (or left over): run npm run build:rules`);
+  for (const f of bad) fail(`src/${f} is out of date with the rules markdown or an adventure handout (or left over): run npm run build:rules`);
   if (!bad.length) console.log(`  rules pages: ${R.allPages().map(p => p.out).join(", ")} up to date`);
 }
 
@@ -471,7 +481,7 @@ console.log("Art");
   const B = require("./build-bestiary");
   const b = B.loadBestiary();
   const md = read(B.mdFile);
-  try { if (B.updateMarkdown(md, b) !== md) fail("bestiary cards are out of date with app/data/creatures: run npm run build:bestiary"); }
+  try { if (B.updateMarkdown(md, b) !== md) fail("bestiary cards are out of date with the creature data: run npm run build:bestiary"); }
   catch (e) { fail("bestiary: " + e.message); }
   if (!fs.existsSync(B.htmlFile) || read(B.htmlFile) !== B.renderHtml(b)) fail("src/bestiary.html is out of date: run npm run build:bestiary");
   for (const p of B.artProblems(b)) fail("src/art/creatures/" + p + ": run npm run build:bestiary");

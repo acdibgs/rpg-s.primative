@@ -1,4 +1,4 @@
-// Crafting and harvesting tests (rules/rpg v0.4 crafting.md; rules/rpg v0.4
+// Crafting and harvesting tests (modules/crafting/rules/rpg v0.4 crafting.md; rpg v0.4
 // beastiary.md: Harvesting). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -104,7 +104,7 @@ test("repair needs half of each kind, rounded up", () => {
 
 // ------------------------------------------------------------- harvesting
 
-const wolf = yaml.load(fs.readFileSync(path.join(__dirname, "../app/data/creatures/wolf.yaml"), "utf8")).harvest;
+const wolf = yaml.load(fs.readFileSync(path.join(__dirname, "../settings/primitive/data/creatures/wolf.yaml"), "utf8")).harvest;
 
 test("harvest: any failure recovers nothing; Basic gives the normal yield", () => {
   assert.deepEqual(engine.resolveHarvest(wolf, { skill: 30, roll: 31 }).yield, {});

@@ -5,7 +5,7 @@
  * checks and the tests. Plain JavaScript, no dependencies. Works in Node
  * (require) and in a browser (<script>, sets window.RpgSimpleEngine).
  *
- * The engine holds no game numbers. They come from app/data/rules/*.yaml,
+ * The engine holds no game numbers. They come from core/data/rules/*.yaml,
  * passed in as a rules object:
  *   { resolution, resistance, combat, recovery, advancement, encumbrance,
  *     harvesting, crafting, threatLevel }
@@ -403,7 +403,7 @@
 
     // ------------------------------------------------------ crafting
     //
-    // A recipe is an entry of app/data/crafting/recipes.yaml:
+    // A recipe is an entry of settings/primitive/data/crafting/recipes.yaml:
     //   { itemId, name, materials: [{ resource, quantity }], requiredTools, difficulty, scale }
     // inventory is { resourceId: count }; tools is a list of toolkit ids.
 
@@ -567,7 +567,7 @@
     }
 
     // ------------------------------------------------------- world: travel and encounters
-    // The world (app/data/world/<id>.yaml) is passed in, like a creature: the
+    // The world (settings/primitive/data/world/<id>.yaml) is passed in, like a creature: the
     // engine holds no setting numbers.
 
     /** Difficulties from easiest to hardest: easy, normal, difficult, extreme. */
@@ -627,7 +627,7 @@
     /**
      * Competence tier for a role template (npcs.md, Competence Tiers): shift the
      * template's listed skills together so the best equals the tier's primary
-     * value (from app/data/npc_templates/competence.yaml, passed in). The gaps
+     * value (from core/data/npc_templates/competence.yaml, passed in). The gaps
      * stay; skills not listed ("all other skills") are not changed. Never below 0.
      */
     function competenceSkills(skills, primary) {
