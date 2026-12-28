@@ -132,7 +132,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
         <label>Mental <select id="affMental" class="aff"></select></label>
         <label>Social <select id="affSocial" class="aff"></select></label>
       </div>
-      <div class="hint">One +10, one +5, one +0. Then spend 15 skill points (each point is +1).</div>
+      <div class="hint" id="pcRules"></div>
       <div id="pcPoints" class="skills"></div>
       <div class="form"><span id="pcPointsLeft"></span></div>
       <div class="form">
@@ -140,6 +140,16 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
         <button onclick="createPC()">Create character</button>
       </div>
       <div id="pcMsg" class="warn"></div>
+    </div>
+    <div class="panel">
+      <h2>Add a character from a file or code</h2>
+      <div class="hint">A player makes it on the site's "Make a character" page and sends you the code or the file.</div>
+      <textarea id="ccText" rows="3" style="width:100%; box-sizing:border-box" placeholder="Paste the code here (it starts with RPGS1.)"></textarea>
+      <div class="form">
+        <button onclick="checkCharacterText($('ccText').value)">Check it</button>
+        <label>or open a file <input type="file" id="ccFile" accept=".json" onchange="openCharacterFile(this)"></label>
+      </div>
+      <div id="ccResult"></div>
     </div>
     <div class="panel">
       <h2>Add NPC</h2>
@@ -605,6 +615,8 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 /*{{JSYAML}}*/
 /* The players' map drawing (engine/map-view.js, window.MapView), shared with src/players.html. */
 /*{{MAPVIEW}}*/
+/* A player's character as a file or code (engine/character-code.js, window.CharacterCode), shared with src/create.html. */
+/*{{CHARCODE}}*/
 </script>
 
 <script>
@@ -782,12 +794,59 @@ function newCharacter({ id, name, concept = "", kind, skills, items, health = RU
            items: items.map(id => ({ id, qty: 1 })), health, maxHealth: health, movement, dead: false, firstAidDay: null };
 }
 
+// --------------------------------------- a player's character from a file or code (CR-032)
+// The character page (src/create.html) made it; it is checked again here with this game's setting. The GM may add it anyway.
+let pendingCharacter = null;
+function openCharacterFile(input) {
+  const f = input.files[0];
+  input.value = "";
+  if (f) f.text().then(checkCharacterText);
+}
+function checkCharacterText(text) {
+  const r = CharacterCode.read(text);
+  pendingCharacter = r.ok ? r.character : null;
+  renderPendingCharacter(r.ok ? "" : r.why);
+}
+function characterProblems(ch) {
+  const out = E.creationProblems(ch, { skills: DATA.skills, catalog: CAT });
+  if (ch.setting !== SETTING.id) out.unshift(`It was made for ${ch.setting ? (settingById(ch.setting) || {}).name || ch.setting : "an unknown setting"}, and this game is ${SETTING.name}. Skills and items this game does not have are left out.`);
+  if (S.party.some(c => c.name.toLowerCase() === ch.name.toLowerCase())) out.push(`The party already has a character called ${ch.name}.`);
+  return out;
+}
+function renderPendingCharacter(why = "") {
+  const ch = pendingCharacter;
+  if (!ch) { $("ccResult").innerHTML = why ? `<div class="warn">${esc(why)}</div>` : ""; return; }
+  const problems = characterProblems(ch), s = E.characterSummary(ch, { skills: DATA.skills, catalog: CAT });
+  const skills = DATA.skills.filter(k => s.skills[k.id]).map(k => `${esc(k.name)} ${s.skills[k.id]}`).join(", ");
+  $("ccResult").innerHTML = `<div><b>${esc(ch.name || "(no name)")}</b>${ch.concept ? " <span class='hint'>" + esc(ch.concept) + "</span>" : ""}</div>
+    <div>${skills || "No skills"}</div>
+    <div>${ch.items.map(it => esc(itemName(it.id)) + (it.qty > 1 ? " x" + it.qty : "")).join(", ") || "No gear"}</div>
+    <div class="hint">TL ${s.tl}, Armor ${s.armor}, ${s.slots} Slots (${esc(s.load)})</div>
+    ${problems.length ? `<div class="warn"><b>Not by the rules:</b><ul>${problems.map(p => "<li>" + esc(p) + "</li>").join("")}</ul></div>` : ""}
+    <button class="${problems.length ? "grey" : "green"}" onclick="addPendingCharacter()">${problems.length ? "Add anyway" : "Add to the party"}</button>
+    <button class="grey" onclick="pendingCharacter = null; renderPendingCharacter()">Cancel</button>`;
+}
+function addPendingCharacter() {
+  const ch = pendingCharacter;
+  if (!ch) return;
+  const problems = characterProblems(ch), name = ch.name || "No name";
+  const c = newCharacter({ name, concept: ch.concept, kind: "pc", skills: E.creationSkills(ch, DATA.skills), items: [] });
+  c.items = ch.items.filter(it => Object.hasOwn(CAT, it.id)).map(it => ({ ...it }));
+  S.party.push(c);
+  log(`Added ${name} from the character page.${problems.length ? " Accepted by the GM: " + problems.join(" ") : ""}`);
+  pendingCharacter = null; $("ccText").value = "";
+  renderPendingCharacter();
+  commit();
+}
+
 // --------------------------------------- PC builder
-const AFFINITY = [10, 5, 0];
 function affinityValues() {
   return { physical: Number($("affPhysical").value), mental: Number($("affMental").value), social: Number($("affSocial").value) };
 }
 function initBuilder() {
+  const { affinities: { values: AFFINITY }, skillPoints } = RULES.creation;
+  $("pcRules").textContent = `${AFFINITY.map((v, i) => (i ? "one +" : "One +") + v).join(", ")}. Then spend ${skillPoints} skill points (each point is +1).`;
+  pendingCharacter = null; renderPendingCharacter();
   ["affPhysical", "affMental", "affSocial"].forEach((id, i) => {
     fillSelect($(id), AFFINITY.map(v => ({ value: v, label: "+" + v })));
     $(id).value = AFFINITY[i];
@@ -809,21 +868,17 @@ function renderBuilder() {
   const aff = affinityValues(), pts = builderPoints();
   let used = 0;
   DATA.skills.forEach(s => { used += pts[s.id]; $("pcv-" + s.id).textContent = "= " + (aff[s.category] + pts[s.id]); });
-  const total = 15;
+  const total = RULES.creation.skillPoints;
   $("pcPointsLeft").innerHTML = `Points left: <b>${total - used}</b> of ${total}`;
   return { aff, pts, left: total - used };
 }
 function createPC() {
-  const { aff, pts, left } = renderBuilder();
+  const { aff, pts } = renderBuilder();
   const name = $("pcName").value.trim();
-  const msg = [];
-  if (!name) msg.push("Give the character a name.");
-  if ([...new Set(Object.values(aff))].length !== 3) msg.push("Affinities must be one +10, one +5 and one +0.");
-  if (left !== 0) msg.push(`Spend exactly 15 skill points (${left} left).`);
+  const msg = E.creationProblems({ name, affinities: aff, points: pts }, { skills: DATA.skills, catalog: CAT });
   $("pcMsg").textContent = msg.join(" ");
   if (msg.length) return;
-  const skills = {};
-  DATA.skills.forEach(s => { skills[s.id] = aff[s.category] + pts[s.id]; });
+  const skills = E.creationSkills({ affinities: aff, points: pts }, DATA.skills);
   const pkg = DATA.packages.find(p => p.id === $("pcPackage").value);
   const c = newCharacter({ name, concept: $("pcConcept").value.trim(), kind: "pc", skills, items: pkg.items });
   S.party.push(c);

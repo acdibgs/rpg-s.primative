@@ -1440,6 +1440,60 @@ module.exports = [
       ok("a rider who goes down slides off, without a roll", ada.health <= 0 && !m.riding && !Object.keys(c.rideRolls).length && $("atResult").textContent.includes("slides off the Horse"));`
   },
   {
+    name: "the character page: points, affinities, gear, quick starts, code (CR-032)",
+    page: "create",
+    code: `
+      const click = sel => document.querySelector(sel).click(), txt = id => $(id).textContent;
+      const type = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); };
+      ok("nothing chosen: cannot finish", $("copy").disabled && $("save").disabled && $("print").disabled && txt("problems").includes("Give the character a name") && txt("problems").includes("15 left") && $("codeBox").hidden);
+      ok("one setting: no choice of setting, no Shoot or Ride", $("settingStep").hidden && !$("v-shoot") && !$("v-ride") && txt("v-throw") === "skill 10");
+      type("name", "Ada <i>x</i>");
+      const sel = document.querySelector('[data-aff="mental"]'); sel.value = "10"; sel.dispatchEvent(new Event("change", { bubbles: true }));
+      ok("affinities swap, so they stay legal", ch.affinities.mental === 10 && ch.affinities.physical === 5 && ch.affinities.social === 0 && txt("v-track") === "skill 10");
+      for (let i = 0; i < 17; i++) click('[data-plus="track"]');
+      ok("15 points at most, all on one skill if you like", ch.points.track === 15 && txt("v-track") === "skill 25" && txt("left") === "0 points left" && document.querySelector('[data-plus="move"]').disabled);
+      ok("ready to finish, names are escaped", !$("copy").disabled && txt("problems").includes("Ready") && !document.querySelector("#sheet i") && txt("sheet").includes("Ada <i>x</i>"));
+      click('[data-minus="track"]');
+      ok("a point back: not finished", $("copy").disabled && txt("problems").includes("1 left"));
+      click('[data-plus="move"]');
+      click('[data-package="hunter"]');
+      ok("a package fills the gear", ch.items.length === 4 && txt("load").includes("8 Slots: Loaded") && txt("bar").includes("Armor 1"));
+      $("gear").value = "tent"; $("addGear").click(); click('[data-more="tent"]');
+      ok("12 Slots: says what it costs, but it is allowed", txt("load").includes("12 Slots: Encumbered") && txt("load").includes("Lose 1 Movement") && txt("bar").includes("Movement 2") && !$("copy").disabled);
+      ok("harvested goods are not offered", ![...$("gear").options].some(o => o.value === "venom") && [...$("gear").options].some(o => o.value === "bow"));
+      const r = CharacterCode.read($("code").value);
+      ok("the code holds the character", r.ok && r.character.name === "Ada <i>x</i>" && r.character.points.track === 14 && r.character.items.find(i => i.id === "tent").qty === 2);
+      for (const q of ["hunter", "scout", "healer", "talker"]) { click('[data-quick="' + q + '"]'); ok("quick start " + q, !$("copy").disabled && document.querySelector('[data-quick="' + q + '"]').classList.contains("on") && pointsLeft() === 0); }
+      click('[data-quick="hunter"]');
+      ok("the TL is shown", /TL [1-9]/.test(txt("bar")) && txt("sheet").includes("Threat Level"));
+      start(CharacterCode.read(localStorage.getItem(STORE)).character);
+      ok("the draft is kept in the browser", $("name").value === "Ada <i>x</i>" && ch.points.throw === 5);
+      ok("no sideways scrolling", document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+      $("again").click();
+      ok("start again clears it", !$("name").value && !ch.items.length && pointsLeft() === 15);`
+  },
+  {
+    name: "a player's character from a file or code (v0.42, CR-032)",
+    code: `
+      const made = { setting: "primitive", name: "Ada <b>", concept: "Hunter", affinities: { physical: 10, mental: 5, social: 0 }, points: { throw: 15 }, items: [{ id: "spear", qty: 2 }, { id: "hide_armor", qty: 1 }] };
+      const box = () => $("ccResult").textContent, give = ch => { $("ccText").value = CharacterCode.code(ch); checkCharacterText($("ccText").value); };
+      checkCharacterText("hello");
+      ok("a wrong code says so", box().includes("not a character code") && !S.party.length);
+      give(made);
+      ok("a good one: shown, no problem", box().includes("Throw 25") && box().includes("Spear x2") && !box().includes("Not by the rules") && box().includes("Add to the party") && !$("ccResult").querySelector("div > b > b"));
+      $("ccResult").querySelector("button").click();
+      const c = S.party[0];
+      ok("in the party, with the page's numbers", c.name === "Ada <b>" && c.kind === "pc" && c.skills.throw === 25 && c.skills.track === 5 && c.items[0].qty === 2 && armorOf(c) === 1 && !$("ccText").value && !box());
+      give(made);
+      ok("the same name twice is pointed out", box().includes("already has a character called Ada <b>"));
+      checkCharacterText(CharacterCode.fileText({ ...made, setting: "west", name: "Bo", points: { throw: 12, shoot: 8 }, items: [{ id: "revolver", qty: 1 }, { id: "club", qty: 1 }] }));
+      ok("problems are listed", box().includes("made for west") && box().includes("5 too many") && box().includes('no skill "shoot"') && box().includes('no item "revolver"') && box().includes("Add anyway"));
+      $("ccResult").querySelector("button").click();
+      ok("the GM can accept it anyway: only what this game has", S.party[1].name === "Bo" && S.party[1].skills.shoot === undefined && S.party[1].items.map(i => i.id).join() === "club" && S.log[0].text.includes("Accepted by the GM"));
+      $("pcName").value = "Cy"; createPC();
+      ok("the builder uses the same rules", $("pcMsg").textContent === "Spend exactly 15 skill points (15 left)." && $("pcRules").textContent.startsWith("One +10, one +5, one +0. Then spend 15"));`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

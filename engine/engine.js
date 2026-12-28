@@ -943,6 +943,39 @@
         [a]: skills[a], dodge: skills[C.defenseSkill], damage: w.damage, armor, health, tags: a === attackSkills.firearm ? w.tags : undefined }))));
     }
 
+    // --------------------------------------------------- making a character (CR-032)
+    const NEW = () => required(rules, "creation");
+    const own = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+    /** Skills of a new character: the affinity of the skill's category plus the points spent on it. */
+    function creationSkills({ affinities, points } = {}, skills) {
+      return Object.fromEntries(skills.map(s => [s.id, num(own(affinities, s.category)) + num(own(points, s.id))]));
+    }
+    /**
+     * What is wrong with a new character by the creation rules: texts, [] when all is well.
+     * choices: { name, affinities: { category: value }, points: { skillId: n }, items: [{ id, qty }] }
+     */
+    function creationProblems({ name, affinities = {}, points = {}, items = [] }, { skills, catalog }) {
+      const out = [], { categories, values } = NEW().affinities, sorted = a => [...a].sort((x, y) => x - y).join();
+      if (!String(name || "").trim()) out.push("Give the character a name.");
+      if (sorted(categories.map(c => own(affinities, c))) !== sorted(values)) out.push(`Affinities must be ${values.map(v => "one +" + v).join(", ")}.`);
+      const ids = new Set(skills.map(s => s.id));
+      for (const [id, n] of Object.entries(points)) {
+        if (!ids.has(id)) { if (n) out.push(`This setting has no skill "${id}".`); }
+        else if (!Number.isInteger(n) || n < 0) out.push(`Points for ${skills.find(s => s.id === id).name} must be a whole number, 0 or more.`);
+      }
+      const left = NEW().skillPoints - Object.values(points).reduce((a, n) => a + num(n), 0);
+      if (left) out.push(`Spend exactly ${NEW().skillPoints} skill points (${left > 0 ? left + " left" : -left + " too many"}).`);
+      for (const it of items) if (!own(catalog, it.id)) out.push(`This setting has no item "${it.id}".`);
+      return out;
+    }
+    /** What a new character comes to: { skills, armor, health, slots, load, effect, movement, oneActionOrMovement, tl }. Unknown items are left out. */
+    function characterSummary({ affinities, points, items = [] }, { skills, catalog }) {
+      const known = items.filter(it => own(catalog, it.id)), ids = known.map(it => it.id), values = creationSkills({ affinities, points }, skills);
+      const slots = slotsCarried(known.map(it => ({ id: it.id, quantity: it.qty })), catalog), m = movementFor({ slots }), load = loadState(slots).state;
+      return { skills: values, armor: Math.max(0, ...ids.map(id => catalog[id]).filter(i => i.type === "armor").map(i => i.armor)), health: H.baseHealth, slots, load,
+        effect: E().states.find(s => s.id === load).effect, movement: m.movement, oneActionOrMovement: m.oneActionOrMovement, tl: personTL({ skills: values, items: ids }, catalog) };
+    }
+
     return {
       rules, d100, resistance, resolve, check, attackSkills, attackSkill, attackMode, emptiesGun, slowReload, attack, damageFor,
       expectedDamage, canHurt, healthState, scaledHealth,
@@ -954,6 +987,7 @@
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
       difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills, npcSheet, personTL,
       harder, rideDifficulty, mountedAttackDifficulty, resolveRide, mountCapacity,
+      creationSkills, creationProblems, characterSummary,
       traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
       venomKills, resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
@@ -961,5 +995,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.15.0" };
+  return { create, seededRng, version: "0.16.0" };
 });

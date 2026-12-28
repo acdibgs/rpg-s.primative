@@ -7,6 +7,7 @@ const RULE_FILES = {
   resistance: "rules/resistance.yaml",
   combat: "rules/combat.yaml",
   recovery: "rules/recovery.yaml",
+  creation: "rules/creation.yaml",
   advancement: "rules/advancement.yaml",
   encumbrance: "rules/encumbrance.yaml",
   harvesting: "rules/harvesting.yaml",
