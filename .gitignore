@@ -7,3 +7,6 @@ video/players/build/
 
 # Book build output (PDFs, EPUB)
 book/build/
+
+# VS Code settings (made by the Azure Functions extension)
+.vscode/
