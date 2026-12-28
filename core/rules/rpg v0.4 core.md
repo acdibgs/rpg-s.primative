@@ -450,7 +450,7 @@ Minimum damage:
 
 ## Armor Examples
 
-Each setting lists its own armor. These are Primitive's.
+Each setting lists its own armor. These are examples from Primitive.
 
 | Armor Kit | Armor |
 | --- | --- |

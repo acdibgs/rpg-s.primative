@@ -34,7 +34,7 @@ Then, every time:
 ```
 npm run check     # must end with "All OK"
 npm test          # must pass
-npm run test:ui   # after a GM tool change (needs Edge or Chrome)
+npm run test:ui   # after a GM tool change (needs Edge or Chrome); faster in parts at the same time: npm run test:ui -- --part 1/3, 2/3, 3/3
 ```
 
 GitHub runs `npm run check` and `npm test` on every push to main and deploys `src/` only if both pass.
@@ -54,6 +54,8 @@ Azure Static Web Apps deploys the `src` folder on every push to main: https://rp
 | `src/tools/gmv*.html`, `src/tools/sim4v*.html` | `npm run build:gm -- N.NN`, `npm run build:sim -- N.NN` | The templates in `engine/` with the engine and data inlined; one self-contained file each |
 | `src/players.html` | `npm run build:players` or build:gm | `engine/players.template.html` |
 | `src/art/creatures/*.svg` | `npm run build:bestiary` | Copies of `settings/primitive/art/creatures/` (the players' page shows them) |
+
+With more than one setting (CR-025 part 3): build:rules, build:bestiary, build:index, build:book and check run once for each folder in `settings/`. Set `RPG_SETTING=<id>` to run only one. Primitive's pages are in `src/`, another setting's in `src/<id>/`. Page texts, covers and the order of the setting's chapters are in `settings/<id>/site.yaml`.
 
 The rules, adventure and bestiary pages open with a cover sheet (`scripts/cover.js`): the logos, the title and a frieze of cave paintings, all inlined so a saved page keeps them.
 
@@ -87,6 +89,8 @@ After build:art, run `npm run build:bestiary` so the site's copies and the pages
 Every form has a title page, contents and an index. The PDFs also have running headers (the chapter on left pages, the section on right pages) and footers (page number, the book's name or the site).
 
 The settings are in `settings/primitive/book.yaml`: title, author, copyright, ISBNs, page sizes and margins, chapter order with each chapter's title and opening picture, sections to leave out, and extra index terms. The index also lists every name in the game data.
+
+The chapters go core, modules, setting (CR-025); How to Play has the setting's gear page with it. Another setting's book is `rpg-simple-<id>-v0.4-*`.
 
 A new rules file is not in the book until it is added to `chapters` in book.yaml; the build says so.
 

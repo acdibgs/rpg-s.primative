@@ -17,10 +17,13 @@ const RULE_FILES = {
   threatLevel: "rules/threat_level.yaml"
 };
 
+// These belong to a rule module: a setting without it (or the core alone) has no such rules.
+const MODULE_OF = { harvesting: "wilderness", hazards: "wilderness", crafting: "crafting" };
+
 function loadRules(L = layout) {
   const rules = {};
   for (const [key, file] of Object.entries(RULE_FILES)) {
-    rules[key] = L.readYaml(file);
+    if (!MODULE_OF[key] || L.setting.modules.includes(MODULE_OF[key])) rules[key] = L.readYaml(file);
   }
   return rules;
 }
@@ -35,6 +38,7 @@ const CATALOG_FILES = {
 function loadCatalog(L = layout) {
   const catalog = {};
   for (const [file, key] of Object.entries(CATALOG_FILES)) {
+    if (!L.has("equipment/" + file)) continue;   // e.g. a setting without armor
     for (const item of L.readYaml("equipment/" + file)[key]) {
       if (catalog[item.id]) throw new Error("Duplicate item id " + item.id);
       catalog[item.id] = item;
@@ -45,4 +49,5 @@ function loadCatalog(L = layout) {
 
 module.exports = loadRules;
 module.exports.RULE_FILES = RULE_FILES;
+module.exports.MODULE_OF = MODULE_OF;
 module.exports.loadCatalog = loadCatalog;

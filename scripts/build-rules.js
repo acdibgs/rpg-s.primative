@@ -21,22 +21,15 @@ const { loadAdventures } = require("./adventures");
 const layout = require("../engine/layout");
 
 const root = path.join(__dirname, "..");
-const ORDER = ["core", "how to play", "primitive weapons and kits", "equipment", "primitive equipment", "crafting", "encounters", "wilderness", "adventuring", "npcs", "creatures", "beastiary", "threat level", "alpine world", "training adventure"];
-// files: rules file keys, or "handout:<adventure id>" for the setting's adventures/<id>/handout.md;
-// null = every rules file no other page names. The adventure pages are added by allPages().
-const PLAYERS = ["how to play", "primitive weapons and kits"];   // How to Play, then the setting's gear on one page
-const PAGES = [
-  { out: "rules.html", files: null, title: "RPG-Simple: the rules", h1: "The rules",
-    cover: { kicker: "Rules", title: "The Rules", sub: "The core rules and the companion rules: everything you need to play, in one place.", creatures: ["aurochs", "horse", "ibex", "red_deer"] },
-    lead: "The core rules first, then the companion rules, with contents. Generated from the rules markdown, so it always matches it. The creatures are on their own page, the <a href=\"bestiary.html\">bestiary</a>, the players' summary on <a href=\"how-to-play.html\">How to Play</a>, and the sample adventure on <a href=\"lost-hunter.html\">The Lost Hunter</a>. Print it or save it as a PDF from your browser." },
-  { out: "how-to-play.html", files: PLAYERS, title: "RPG-Simple: How to Play", h1: "How to Play",
-    cover: { kicker: "For players", title: "How to Play", sub: "Rolling, weapons and kits, fights, injury and healing: what a player needs at the table.", creatures: ["ibex", "wolf", "chamois"] },
-    lead: "The rules a player needs at the table, shared by every adventure: hand it out with an adventure's players' handout. Generated from the rules markdown. The full rules are on <a href=\"rules.html\">the rules</a> page." },
-  { out: "lost-hunter.html", files: ["handout:lost_hunter", ...PLAYERS, "training adventure"], title: "The Lost Hunter, an RPG-Simple adventure for Primitive", h1: "The Lost Hunter",
-    cover: { kicker: "Sample adventure", title: "The Lost Hunter", sub: "A first evening for 2 to 4 new players. A young hunter is missing near the river: find him before dark.", creatures: ["chamois", "wolf", "red_deer"] },
-    lead: "The sample adventure: a first evening for 2 to 4 new players. The players' handout and How to Play, then the GM quick reference and the full adventure. Generated from the rules markdown and the adventure's handout. The <a href=\"rules.html\">rules</a> and the <a href=\"bestiary.html\">bestiary</a> have their own pages." }
-];
-const outFile = path.join(root, "src", PAGES[0].out);
+// The order of the files: the core, the setting's modules in its order, then the setting's own chapters (site.yaml, order).
+const CORE_ORDER = ["core", "how to play", "equipment", "encounters", "adventuring", "npcs", "creatures", "threat level"];
+// The setting's pages (settings/<id>/site.yaml): files: rules file keys, "players" for the players list, or
+// "handout:<adventure id>" for adventures/<id>/handout.md; without files: every rules file no other page names.
+// The adventure pages are added by allPages(). A setting without site.yaml has no pages.
+const SITE_TEXT = layout.site() || { players: ["how to play"], order: [], pages: [] };
+const PLAYERS = SITE_TEXT.players;   // How to Play, then the setting's gear on one page
+const PAGES = SITE_TEXT.pages.map(p => ({ ...p, files: p.files ? p.files.flatMap(f => (f === "players" ? PLAYERS : [f])) : null }));
+const outFile = path.join(layout.siteDir, "rules.html");
 const BESTIARY_CARDS = /^# Bestiary\s*\n[\s\S]*?<!-- BESTIARY END -->[^\n]*\n?/m;
 
 const HANDOUT = /^handout:([a-z0-9_]+)$/;
@@ -61,17 +54,18 @@ function adventureCreatures(adv, encounters) {
   const ids = new Set(), byId = new Map(encounters.map(e => [e.id, e]));
   const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) { if (k === "creature" && typeof v === "string") ids.add(v); else walk(v); } };
   for (const s of adv.scenes || []) for (const e of s.encounterIds || []) walk(byId.get(e));
-  return [...ids].filter(id => fs.existsSync(path.join(layout.artDir, "creatures", id + ".svg"))).slice(0, 4);
+  return [...ids].filter(id => fs.existsSync(layout.artFile(id))).slice(0, 4);
 }
-/** Every page: PAGES, then adventure-<id>.html for each adventure with a handout.md that no page in PAGES names. */
+/** Every page of the setting: PAGES, then adventure-<id>.html for each adventure with a handout.md that no page in PAGES names. */
 function allPages(data) {
+  if (!PAGES.length) return [];
   const named = new Set(PAGES.flatMap(p => p.files || []));
   const { adventures, encounters } = loadAdventures(data);
   const extra = adventures.filter(a => a && a.id && !named.has("handout:" + a.id) && fs.existsSync(handoutPart(a.id, data).path)).map(a => {
     const creatures = adventureCreatures(a, encounters);
     return { out: `adventure-${a.id.replace(/_/g, "-")}.html`, files: ["handout:" + a.id, ...PLAYERS], adventure: a.id,
-      title: `${a.title}, an RPG-Simple adventure for Primitive (players' handout)`, h1: a.title,
-      cover: { kicker: "Adventure", title: a.title, sub: a.hook || "", creatures: creatures.length ? creatures : ["red_deer"] },
+      title: `${a.title}, an RPG-Simple adventure for ${layout.setting.name} (players' handout)`, h1: a.title,
+      cover: { kicker: "Adventure", title: a.title, sub: a.hook || "", creatures: creatures.length ? creatures : (PAGES[0].cover.creatures || []).slice(-1) },
       lead: `The players' handout for ${esc(a.title)}${a.players ? `, for ${esc(String(a.players))} players` : ""}, then How to Play. The GM runs the adventure in the GM tool. Generated from the adventure's handout and the rules markdown. The <a href="rules.html">rules</a> and the <a href="bestiary.html">bestiary</a> have their own pages.` };
   });
   return [...PAGES, ...extra];
@@ -88,9 +82,9 @@ const slug = s => s.toLowerCase().replace(/\\/g, "").replace(/[^a-z0-9]+/g, "-")
 
 /** The rules files in reading order: [{ file, key, src, path }] (key: the name without "rpg v0.4 " and ".md"). */
 function rulesFiles() {
-  const files = layout.rulesFiles().map(f => ({ file: f.file, key: f.file.replace(/^rpg v[\d.]+ /, "").replace(/\.md$/, ""), src: layout.label(f.path), path: f.path }));
-  const rank = f => { const i = ORDER.indexOf(f.key); return i < 0 ? ORDER.length : i; };
-  return files.sort((a, b) => rank(a) - rank(b) || a.key.localeCompare(b.key));
+  const files = layout.rulesFiles().map(f => ({ file: f.file, key: f.file.replace(/^rpg v[\d.]+ /, "").replace(/\.md$/, ""), src: layout.label(f.path), path: f.path, layer: f.layer }));
+  const rank = f => { const order = f.layer ? SITE_TEXT.order : CORE_ORDER, i = order.indexOf(f.key); return i < 0 ? order.length : i; };
+  return files.sort((a, b) => a.layer - b.layer || rank(a) - rank(b) || a.key.localeCompare(b.key));
 }
 
 /** Inline markdown: escapes, code, bold, italic, links (http and https, or another page of the site). */
@@ -222,7 +216,7 @@ ${coverCss()}
 </head>
 <body id="top">
 ${coverHtml({ ...page.cover, kicker: `RPG-Simple · ${page.cover.kicker} · v${version(docs)}` })}
-<p class="nav"><a href="index.html">RPG-Simple</a></p>
+<p class="nav"><a href="${layout.siteHome}index.html">RPG-Simple</a></p>
 <h1>${esc(page.h1)}</h1>
 <p class="lead">${page.lead}</p>
 <nav id="toc"><b>Contents</b>
@@ -246,16 +240,16 @@ function loadDocs(page = PAGES[0]) {
 
 /** Every page: [{ page, out, html }]. */
 function renderAll() {
-  return allPages().map(page => ({ page, out: path.join(root, "src", page.out), html: render(loadDocs(page), page) }));
+  return allPages().map(page => ({ page, out: path.join(layout.siteDir, page.out), html: render(loadDocs(page), page) }));
 }
 
 /** Adventure pages in src/ that no adventure makes any more (its folder or handout was removed). */
 function orphans(all = renderAll()) {
   const made = new Set(all.map(p => p.page.out));
-  return fs.readdirSync(path.join(root, "src")).filter(f => /^adventure-.*\.html$/.test(f) && !made.has(f));
+  return !fs.existsSync(layout.siteDir) ? [] : fs.readdirSync(layout.siteDir).filter(f => /^adventure-.*\.html$/.test(f) && !made.has(f));
 }
 
-/** Page files that are missing, out of date or left over (paths relative to src/). */
+/** Page files that are missing, out of date or left over (paths relative to the setting's site folder). */
 function stale() {
   const all = renderAll();
   return [...all.filter(p => !fs.existsSync(p.out) || fs.readFileSync(p.out, "utf8") !== p.html).map(p => p.page.out), ...orphans(all)];
@@ -263,12 +257,13 @@ function stale() {
 
 function build() {
   const all = renderAll();
-  for (const f of orphans(all)) fs.unlinkSync(path.join(root, "src", f));
+  for (const f of orphans(all)) fs.unlinkSync(path.join(layout.siteDir, f));
+  if (all.length) fs.mkdirSync(layout.siteDir, { recursive: true });
   for (const p of all) fs.writeFileSync(p.out, p.html);
   return all.map(p => ({ out: p.out, bytes: p.html.length }));
 }
 
-module.exports = { ORDER, PAGES, PLAYERS, HANDOUT, handoutPart, allPages, adventureCreatures, rulesFiles, pageFiles, pageMarkdown, inline, renderFile, render, renderAll, loadDocs, stale, build, outFile };
+module.exports = { PAGES, PLAYERS, HANDOUT, handoutPart, allPages, adventureCreatures, rulesFiles, pageFiles, pageMarkdown, inline, renderFile, render, renderAll, loadDocs, stale, build, outFile };
 
 if (require.main === module) {
   for (const { out, bytes } of build()) console.log(`Wrote ${path.relative(root, out)} (${Math.round(bytes / 1024)} KB)`);

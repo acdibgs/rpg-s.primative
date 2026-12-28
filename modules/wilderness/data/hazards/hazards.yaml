@@ -1,6 +1,6 @@
 # Environmental hazards, from modules/wilderness/rules/rpg v0.4 wilderness.md
 # (Environmental Hazards, Aids, Resolving Hazards) and the hazards table in
-# settings/primitive/rules/rpg v0.4 alpine world.md.
+# a setting's world rules.
 # Hazards use ordinary skill checks. Extra consequences come from Failure
 # Tiers, not separate mechanics.
 
@@ -23,6 +23,9 @@ severities:
 aid:
   difficultySteps: 1
   tierPenaltyStays: true
+
+# Moving into deep water needs one of these (core rules, Water).
+deepWater: [calm_river_crossing, swollen_river_crossing]
 
 hazards:
 - id: dense_brush

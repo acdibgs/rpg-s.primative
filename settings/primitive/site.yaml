@@ -1,0 +1,85 @@
+# Primitive's pages on the site: their texts, covers and order (npm run build:rules, build:bestiary, build:index).
+# home: the setting on the front page. background: the covers' art/backgrounds/<name>.svg. order: the setting's own
+# rules files after the core and the modules (keys: the file name without "rpg v0.4 " and ".md").
+# players: what a player needs at the table; "players" in a page's files stands for this list. files: also
+# handout:<adventure id>. A page without files gets every rules file no other page names. lead is HTML.
+# card: the page's card on the front page. {count}: the number of creatures.
+home: "Its first setting is Primitive: the Copper Age Alps, about 3300 BCE."
+background: cave-wall
+players:
+  - how to play
+  - primitive weapons and kits
+order:
+  - primitive equipment
+  - primitive weapons and kits
+  - beastiary
+  - alpine world
+  - training adventure
+pages:
+  - out: rules.html
+    title: "RPG-Simple: the rules"
+    h1: The rules
+    lead: The core rules first, then the companion rules, with contents. Generated from the rules markdown, so it always matches it. The creatures are on their own page, the <a href="bestiary.html">bestiary</a>, the players' summary on <a href="how-to-play.html">How to Play</a>, and the sample adventure on <a href="lost-hunter.html">The Lost Hunter</a>. Print it or save it as a PDF from your browser.
+    cover:
+      kicker: Rules
+      title: The Rules
+      sub: "The core rules and the companion rules: everything you need to play, in one place."
+      creatures:
+        - aurochs
+        - horse
+        - ibex
+        - red_deer
+    card:
+      name: The rules
+      text: The core rules and the companion rules on one page, with contents. Generated from the rules; print it or save it as a PDF.
+  - out: how-to-play.html
+    title: "RPG-Simple: How to Play"
+    h1: How to Play
+    files:
+      - players
+    lead: "The rules a player needs at the table, shared by every adventure: hand it out with an adventure's players' handout. Generated from the rules markdown. The full rules are on <a href=\"rules.html\">the rules</a> page."
+    cover:
+      kicker: For players
+      title: How to Play
+      sub: "Rolling, weapons and kits, fights, injury and healing: what a player needs at the table."
+      creatures:
+        - ibex
+        - wolf
+        - chamois
+    card:
+      name: How to Play
+      text: "What a player needs at the table: rolling, the weapons and kits, fights, injury and healing. Hand it out with any adventure's players' handout."
+  - out: lost-hunter.html
+    title: The Lost Hunter, an RPG-Simple adventure for Primitive
+    h1: The Lost Hunter
+    files:
+      - handout:lost_hunter
+      - players
+      - training adventure
+    lead: "The sample adventure: a first evening for 2 to 4 new players. The players' handout and How to Play, then the GM quick reference and the full adventure. Generated from the rules markdown and the adventure's handout. The <a href=\"rules.html\">rules</a> and the <a href=\"bestiary.html\">bestiary</a> have their own pages."
+    cover:
+      kicker: Sample adventure
+      title: The Lost Hunter
+      sub: "A first evening for 2 to 4 new players. A young hunter is missing near the river: find him before dark."
+      creatures:
+        - chamois
+        - wolf
+        - red_deer
+    card:
+      name: "Sample adventure: The Lost Hunter"
+      text: "A first evening for 2 to 4 new players: the players' handout and How to Play, the GM quick reference and the full adventure."
+bestiary:
+  title: "Primitive: Bestiary"
+  lead: "{count} creatures by Threat Level (TL). Native creatures live in the Alps; exotic ones are Ice Age legends or brought in from outside. Rules for traits, behavior and harvesting are in the bestiary rules."
+  cover:
+    kicker: Primitive · Bestiary · for RPG-Simple
+    title: Bestiary
+    sub: "{count} creatures of the Copper Age Alps, and the legends beyond them, by Threat Level."
+    creatures:
+      - mammoth
+      - cave_lion
+      - cave_bear
+      - saber_toothed_cat
+  card:
+    name: Bestiary
+    text: Every creature with its stats, attack, harvest and art, by Threat Level. Generated from the game data.

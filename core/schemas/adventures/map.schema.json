@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "adventures/map.schema.json",
-  "description": "CR-020: a ready-made battle map for the GM tool's encounter map: settings/primitive/adventures/<adventure id>/maps/<id>.yaml. Hexes are named as on the tool's map: a column letter and a row number (A1 is the top left). Hexes not listed are normal ground.",
+  "description": "CR-020: a ready-made battle map for the GM tool's encounter map: settings/<id>/adventures/<adventure id>/maps/<id>.yaml. Hexes are named as on the tool's map: a column letter and a row number (A1 is the top left). Hexes not listed are normal ground.",
   "type": "object",
   "required": [
     "id",

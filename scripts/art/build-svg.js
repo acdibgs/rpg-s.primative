@@ -2,7 +2,8 @@
 /**
  * Build one SVG per creature holding the three style-guide levels.
  *
- * Usage: node build-svg.js OUT_DIR
+ * Usage: node build-svg.js             every setting's creatures into its art/creatures
+ *        node build-svg.js OUT_DIR     every drawing into OUT_DIR
  * Backgrounds are transparent: layer a file from backgrounds/ underneath.
  * Each file has three nested <svg> panels with ids <id>-L1, <id>-L2, <id>-L3
  * so a bestiary/card/token build can pull out any single level.
@@ -163,13 +164,12 @@ module.exports = { build };
 
 if (require.main === module) {
   const out = process.argv[2];
-  if (!out) {
-    console.error("Usage: node build-svg.js OUT_DIR");
-    process.exit(1);
-  }
-  fs.mkdirSync(out, { recursive: true });
-  Object.entries(CREATURES).forEach(([cid, c], i) => {
-    fs.writeFileSync(path.join(out, `${cid}.svg`), build(cid, c, 7 + i * 11));
+  const targets = out ? [{ dir: out, has: () => true }] : require("../../engine/layout").all()
+    .map(L => ({ dir: path.join(L.artDir, "creatures"), has: cid => fs.existsSync(path.join(L.dataDir, "creatures", cid + ".yaml")) }));
+  for (const { dir, has } of targets) Object.entries(CREATURES).forEach(([cid, c], i) => {
+    if (!has(cid)) return;
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${cid}.svg`), build(cid, c, 7 + i * 11));
     console.log("wrote", cid);
   });
 }

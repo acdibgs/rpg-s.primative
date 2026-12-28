@@ -87,7 +87,6 @@ test("water counts as the ground in the core rules (Terrain > Water)", () => {
   assert.throws(() => engine.waterGround("swamp"));
   assert.throws(() => engine.waterGround("aquatic"));
   const hazards = require("js-yaml").load(fs.readFileSync(path.join(__dirname, "../modules/wilderness/data/hazards/hazards.yaml"), "utf8"));
-  const combat = require("js-yaml").load(fs.readFileSync(path.join(__dirname, "../core/data/rules/combat.yaml"), "utf8"));
   const ids = hazards.hazards.map(h => h.id);
-  for (const id of combat.movement.deepWaterHazards) assert.ok(ids.includes(id), `deep water hazard ${id} exists`);
+  for (const id of hazards.deepWater) assert.ok(ids.includes(id), `deep water hazard ${id} exists`);
 });

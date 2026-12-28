@@ -2,7 +2,7 @@
 // (the Kindle file), with a title page, contents, an index, running headers and page numbers.
 //   npm run build:book                    all three (needs Edge or Chrome, like the videos)
 //   npm run build:book -- --only epub     one of paperback, ereader, epub
-// Settings (title, credits, page sizes, chapter order, extra index terms) are in settings/primitive/book.yaml.
+// Settings (title, credits, page sizes, chapter order, extra index terms) are in settings/<id>/book.yaml (one book for each setting that has it).
 // The text comes from the rules markdown (core, modules, setting) through the rules page's converter (build-rules.js) and the creature cards
 // from the creature data with their art. Output: book/build/ (not in git).
 // Print layout: Paged.js (node_modules/pagedjs) lays the HTML out in pages in Edge, which prints the PDF.
@@ -23,6 +23,8 @@ const layout = require("../engine/layout");
 const root = path.join(__dirname, "..");
 const bookDir = path.join(root, "book");
 const outDir = path.join(bookDir, "build");
+// The default setting's book is rpg-simple-v0.4-...; another setting's has its id in the name.
+const bookName = "rpg-simple" + (layout.id === layout.DEFAULT_SETTING ? "" : "-" + layout.id.replace(/_/g, "-"));
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const unesc = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 const slug = s => s.toLowerCase().replace(/\\/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
@@ -39,7 +41,7 @@ function loadConfig(file = layout.bookFile) { return yaml.load(fs.readFileSync(f
 
 /** A creature's art (three panels), or only its cave-painting panel (L2). */
 function art(id, panelOnly) {
-  const svg = fs.readFileSync(path.join(layout.artDir, "creatures", id + ".svg"), "utf8");
+  const svg = fs.readFileSync(layout.artFile(id), "utf8");
   if (!panelOnly) return svg;
   const p = svg.replace(/viewBox="0 0 720 202" width="720" height="202"/, 'viewBox="240 0 240 180" width="240" height="180"');
   if (p === svg) throw new Error(`book: unexpected art layout in ${id}.svg`);
@@ -63,7 +65,7 @@ function indexTerms(cfg, b = loadBestiary()) {
   const names = [];
   const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") { if (o.id && typeof o.name === "string") names.push(o.name); Object.values(o).forEach(walk); } };
   for (const f of ["skills/skills.yaml", "traits/traits.yaml", "behaviors/behaviors.yaml"]) walk(read(f));
-  for (const f of ["armor", "resources", "toolkits", "utilities", "weapons"]) walk(read(`equipment/${f}.yaml`));
+  for (const f of ["armor", "resources", "toolkits", "utilities", "weapons"]) if (layout.has(`equipment/${f}.yaml`)) walk(read(`equipment/${f}.yaml`));
   names.push(...b.creatures.map(c => c.name), ...(cfg.index || []));
   return [...new Set(names.map(n => n.replace(/\s*\(.*?\)\s*/g, "").trim()).filter(Boolean))];
 }
@@ -171,7 +173,7 @@ function bookContent(cfg = loadConfig(), img = (id, alt, kind) => `<img class="a
     });
     const f = { file: parts.map(p => p.src).join(", ") };
     let md = dropSections(parts.map(p => fs.readFileSync(p.path, "utf8").replace(/\s*$/, "\n")).join("\n"), ch.drop);
-    md = md.replace(BESTIARY_CARDS, `# Bestiary\n\nEvery creature, by Threat Level (TL). Native creatures live in the Alps; exotic ones are Ice Age legends or brought in from outside.\n\n${CARDS_MARK}\n`);
+    md = md.replace(BESTIARY_CARDS, `# Bestiary\n\n${cfg.bestiaryLead}\n\n${CARDS_MARK}\n`);
     const n = k + 1, id = `ch${n}`;
     const r = R.renderFile(md, slug(Array.isArray(ch.file) ? ch.title : ch.file), ids);
     let html = r.html;
@@ -308,7 +310,7 @@ function printHtml(cfg, content, fmt, kind, pages) {
 <div class="title-page">
   <div class="logo">${svgFit(lg["rpg-simple.svg"])}</div>
   <div><h1>${esc(cfg.title)}</h1><p class="sub">${esc(cfg.subtitle || "")}</p><p class="ed">Version ${esc(content.version)} · Playtest edition</p>${credits}</div>
-  <div class="frieze">${["aurochs", "horse", "ibex"].map(a => `<img alt="" src="${dataUri(art(a, true))}">`).join("")}</div>
+  <div class="frieze">${cfg.frieze.map(a => `<img alt="" src="${dataUri(art(a, true))}">`).join("")}</div>
   <div class="foot">${svgFit(lg["rolldamage.svg"])}<p class="site">${SITE}</p></div>
 </div>
 <div class="copyright">
@@ -392,7 +394,7 @@ async function printPdfs(cfg, kinds, edge) {
     let pdf;
     try { pdf = await edge.cdp.send("Page.printToPDF", { preferCSSPageSize: true, printBackground: true, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0, generateTaggedPDF: true, generateDocumentOutline: true }); }
     catch (e) { pdf = await edge.cdp.send("Page.printToPDF", { preferCSSPageSize: true, printBackground: true, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0 }); }
-    const name = `rpg-simple-v${content.version}-${kind}${kind === "paperback" ? `-${fmt.width}x${fmt.height}` : ""}.pdf`;
+    const name = `${bookName}-v${content.version}-${kind}${kind === "paperback" ? `-${fmt.width}x${fmt.height}` : ""}.pdf`;
     fs.writeFileSync(path.join(outDir, name), Buffer.from(pdf.data, "base64"));
     results.push({ kind, name, pages: total, overflow });
   }
@@ -473,7 +475,7 @@ async function buildEpub(cfg, edge) {
     return `<img class="art-${kind}" alt="${esc(alt)}" src="images/${name}"/>`;
   });
   // The chapter openers and the title page use the cave-painting panel.
-  for (const id of ["aurochs", ...content.chapters.map(c => c.art).filter(Boolean)]) imgs.set(`${id}-panel.png`, { id, panel: true });
+  for (const id of [cfg.frieze[0], ...content.chapters.map(c => c.art).filter(Boolean)]) imgs.set(`${id}-panel.png`, { id, panel: true });
   const V = content.version;
   const files = [];
   // Pictures: the art drawn to PNG (e-ink readers and Kindle handle PNG better than SVG with filters).
@@ -490,13 +492,13 @@ async function buildEpub(cfg, edge) {
   const lg = logos();
   const { coverCss, coverHtml } = require("./cover");
   await edge.cdp.send("Emulation.setDeviceMetricsOverride", { width: 640, height: 1024, deviceScaleFactor: 2.5, mobile: false });
-  const coverPage = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;}${coverCss()} .cover{ min-height:100vh; height:100vh; margin:0; width:100vw; } .cover .cv-frieze{ flex-wrap:nowrap; } .cover .cv-frieze img{ flex:1 1 0; min-width:0; } .cover .cv-title{ font-size:64px; }</style></head><body>${coverHtml({ kicker: `Version ${V} · Playtest edition`, title: cfg.title, sub: cfg.subtitle, creatures: ["aurochs", "horse", "ibex"] })}</body></html>`;
+  const coverPage = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;}${coverCss()} .cover{ min-height:100vh; height:100vh; margin:0; width:100vw; } .cover .cv-frieze{ flex-wrap:nowrap; } .cover .cv-frieze img{ flex:1 1 0; min-width:0; } .cover .cv-title{ font-size:64px; }</style></head><body>${coverHtml({ kicker: `Version ${V} · Playtest edition`, title: cfg.title, sub: cfg.subtitle, creatures: cfg.frieze })}</body></html>`;
   fs.writeFileSync(path.join(outDir, "cover.html"), coverPage);
   await edge.open(url.pathToFileURL(path.join(outDir, "cover.html")).href, "document.readyState === 'complete'");
   await sleep(400);
   const cover = Buffer.from((await edge.cdp.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 640, height: 1024, scale: 1 } })).data, "base64");
   files.push({ name: "OEBPS/images/cover.png", data: cover });
-  fs.writeFileSync(path.join(outDir, `rpg-simple-v${V}-cover.png`), cover);
+  fs.writeFileSync(path.join(outDir, `${bookName}-v${V}-cover.png`), cover);
 
   const page = (title, body, cls = "") => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
@@ -511,7 +513,7 @@ ${body}
   const fileOf = new Map(content.refs.map(r => [r.id, file(content.chapters.find(c => c.id === r.chapterId))]));
   const xhtmlFiles = [];
   xhtmlFiles.push({ id: "cover", name: "cover.xhtml", body: page("Cover", `<div style="text-align:center"><img src="images/cover.png" alt="${esc(cfg.title)}" style="max-width:100%;height:auto"/></div>`) });
-  xhtmlFiles.push({ id: "titlepage", name: "title.xhtml", body: page(cfg.title, `<div class="title"><img src="images/aurochs-panel.png" alt=""/><h1>${esc(cfg.title)}</h1><p class="sub">${esc(cfg.subtitle || "")}</p><p class="sub">Version ${esc(V)} · Playtest edition</p>${cfg.author ? `<p class="sub">${esc(cfg.author)}</p>` : ""}</div>
+  xhtmlFiles.push({ id: "titlepage", name: "title.xhtml", body: page(cfg.title, `<div class="title"><img src="images/${cfg.frieze[0]}-panel.png" alt=""/><h1>${esc(cfg.title)}</h1><p class="sub">${esc(cfg.subtitle || "")}</p><p class="sub">Version ${esc(V)} · Playtest edition</p>${cfg.author ? `<p class="sub">${esc(cfg.author)}</p>` : ""}</div>
 <p>${cfg.copyright ? esc(cfg.copyright) + " " : ""}${cfg.isbnEbook ? "ISBN " + esc(cfg.isbnEbook) + ". " : ""}The free tools and the newest rules are at ${SITE}.</p>`) });
   for (const c of content.chapters) {
     xhtmlFiles.push({ id: c.id, name: file(c), body: page(c.title, xhtml(`<section epub:type="chapter"><p class="num">Chapter ${c.n}</p><h1 id="${c.id}">${esc(c.title)}</h1>${c.art ? content.img(c.art, "", "opener") : ""}\n${c.html}</section>`)) });
@@ -594,7 +596,7 @@ ${xhtmlFiles.slice(2).map(x => `<itemref idref="${x.id}"/>`).join("\n")}
     for (const m of f.body.matchAll(/href="([a-z0-9-]+\.xhtml)(?:#([^"]+))?"/g)) if (!ids.has(m[1]) || (m[2] && !ids.get(m[1]).has(m[2]))) broken.push(`${f.name} -> ${m[1]}#${m[2] || ""}`);
   }
   if (broken.length) throw new Error("EPUB broken links:\n" + broken.slice(0, 10).join("\n"));
-  const name = `rpg-simple-v${V}.epub`;
+  const name = `${bookName}-v${V}.epub`;
   fs.writeFileSync(path.join(outDir, name), zip(all));
   return { kind: "epub", name, files: all.length, pictures: imageFiles.length, terms: entries.length };
 }
@@ -606,9 +608,10 @@ async function main() {
   const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
   const kinds = only ? [only] : ["paperback", "ereader", "epub"];
   if (kinds.some(k => !["paperback", "ereader", "epub"].includes(k))) throw new Error("--only takes paperback, ereader or epub");
+  if (!fs.existsSync(layout.bookFile)) return console.log(`No book for ${layout.setting.name} (settings/${layout.id}/book.yaml).`);
   const cfg = loadConfig();
   const unlisted = R.rulesFiles().filter(f => !cfg.chapters.some(c => chapterParts(c).includes(f.key)));
-  if (unlisted.length) console.log(`Note: not in the book (add to settings/primitive/book.yaml to include): ${unlisted.map(f => f.file).join(", ")}`);
+  if (unlisted.length) console.log(`Note: not in the book (add to settings/${layout.id}/book.yaml to include): ${unlisted.map(f => f.file).join(", ")}`);
   fs.mkdirSync(outDir, { recursive: true });
   const { session } = require("../video/tutorial/shots");
   const results = [];

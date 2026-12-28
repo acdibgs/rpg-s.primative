@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "actors/npc-template.schema.json",
 
-  "description": "An NPC role template (settings/primitive/data/npc_templates). Not competence.yaml.",
+  "description": "An NPC role template (settings/<id>/data/npc_templates). Not competence.yaml.",
 
   "type": "object",
   "required": ["id", "name", "role", "description"],

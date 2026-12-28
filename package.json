@@ -3,16 +3,16 @@
   "private": true,
   "description": "Primitive RPG: rules, data and tools",
   "scripts": {
-    "check": "node scripts/check-data.js",
+    "check": "node scripts/each-setting.js scripts/check-data.js",
     "test": "node --test \"tests/*.test.js\"",
     "test:ui": "node scripts/ui-test.js",
     "build:sim": "node scripts/build-sim.js",
     "build:gm": "node scripts/build-gm.js",
-    "build:index": "node scripts/build-index.js",
-    "build:bestiary": "node scripts/build-bestiary.js",
-    "build:rules": "node scripts/build-rules.js",
-    "build:book": "node scripts/build-book.js",
-    "build:art": "node scripts/art/build-svg.js settings/primitive/art/creatures && node scripts/art/make-backgrounds.js settings/primitive/art/backgrounds && node scripts/art/make-logos.js art/logos",
+    "build:index": "node scripts/each-setting.js scripts/build-index.js",
+    "build:bestiary": "node scripts/each-setting.js scripts/build-bestiary.js",
+    "build:rules": "node scripts/each-setting.js scripts/build-rules.js",
+    "build:book": "node scripts/each-setting.js scripts/build-book.js",
+    "build:art": "node scripts/art/build-svg.js && node scripts/art/make-backgrounds.js settings/primitive/art/backgrounds && node scripts/art/make-logos.js art/logos",
     "build:players": "node -e \"console.log(require('./scripts/build-gm').buildPlayers().out)\""
   },
   "devDependencies": {

@@ -1,4 +1,6 @@
-// Data checks for RPG-Simple (and its Primitive setting).  Run:  npm run check
+// Data checks for RPG-Simple.  Run:  npm run check
+// It runs once for each setting (scripts/each-setting.js, CR-025): the core, that setting's modules and its own files.
+// What a setting does not have (a module, a world, a site page) is not checked for it.
 //
 // 1. Schemas: every schema in core/schemas compiles and every filled data
 //    file (core, modules, setting: engine/layout.js) validates against its schema.
@@ -7,7 +9,7 @@
 //    and the bestiary card's stats must match the YAML stats.
 //    The formula TL is shown for information only: a measured TL from the
 //    simulator's "Humans for 50/50" calculator may differ on purpose.
-// 3. Art: every creature has settings/primitive/art/creatures/<id>.svg, and every art SVG is
+// 3. Art: every creature has art/creatures/<id>.svg in its setting, and every art SVG is
 //    up to date with its source in scripts/art (npm run build:art).
 //
 // Exit code 1 if anything fails.
@@ -27,6 +29,9 @@ let failures = 0;
 const fail = msg => { failures++; console.log("  FAIL " + msg); };
 const read = f => fs.readFileSync(f, "utf8");
 const loadYaml = layout.readYaml;
+/** A list of a data file that a setting may not have (no such module, no armor, ...). */
+const listIn = (rel, key) => (layout.has(rel) && loadYaml(rel)[key]) || [];
+const hasModule = id => layout.setting.modules.includes(id);
 /** The file names in a data folder, over all layers. */
 const yamlIn = dir => layout.list(dir).map(f => f.slice(dir.length + 1));
 
@@ -84,6 +89,10 @@ for (const [kind, dir] of [["setting", "settings"], ["module", "modules"]]) {
   validate(`settings/${kind}.schema.json`, found, dir);
 }
 
+// The core, the modules and the settings stay apart.
+require("./layer-check").layerProblems(root).forEach(p => fail("layers: " + p));
+if (layout.site()) validate("settings/site.schema.json", [layout.site()], "site.yaml");
+
 const creatureFiles = yamlIn("creatures");
 const creatures = creatureFiles.map(f => {
   const c = loadYaml("creatures/" + f);
@@ -91,23 +100,23 @@ const creatures = creatureFiles.map(f => {
   return c;
 });
 validate("actors/creature.schema.json", creatures, "creatures");
-validate("equipment/weapon.schema.json", loadYaml("equipment/weapons.yaml").weapons, "weapons");
-validate("equipment/armor.schema.json", loadYaml("equipment/armor.yaml").armor, "armor");
-validate("equipment/toolkit.schema.json", loadYaml("equipment/toolkits.yaml").toolkits, "toolkits");
+validate("equipment/weapon.schema.json", listIn("equipment/weapons.yaml", "weapons"), "weapons");
+validate("equipment/armor.schema.json", listIn("equipment/armor.yaml", "armor"), "armor");
+validate("equipment/toolkit.schema.json", listIn("equipment/toolkits.yaml", "toolkits"), "toolkits");
 validate("core/skill.schema.json", loadYaml("skills/skills.yaml").skills, "skills");
 const traits = loadYaml("traits/traits.yaml").traits;
 const behaviors = loadYaml("behaviors/behaviors.yaml").behaviors;
 validate("core/trait.schema.json", traits, "traits");
 validate("core/behavior-template.schema.json", behaviors, "behaviors");
-const weapons = loadYaml("equipment/weapons.yaml").weapons;
-const armors = loadYaml("equipment/armor.yaml").armor;
-const toolkits = loadYaml("equipment/toolkits.yaml").toolkits;
-const utilities = loadYaml("equipment/utilities.yaml").utilities;
-const resources = loadYaml("equipment/resources.yaml").resources;
-const crafting = loadYaml("crafting/recipes.yaml");
+const weapons = listIn("equipment/weapons.yaml", "weapons");
+const armors = listIn("equipment/armor.yaml", "armor");
+const toolkits = listIn("equipment/toolkits.yaml", "toolkits");
+const utilities = listIn("equipment/utilities.yaml", "utilities");
+const resources = listIn("equipment/resources.yaml", "resources");
+const crafting = hasModule("crafting") ? { recipes: [], ...loadYaml("crafting/recipes.yaml") } : { recipes: [] };
 const npcFiles = yamlIn("npc_templates").filter(f => f !== "competence.yaml");
 const npcTemplates = npcFiles.map(f => loadYaml("npc_templates/" + f));
-const hazardData = loadYaml("hazards/hazards.yaml");
+const hazardData = hasModule("wilderness") ? loadYaml("hazards/hazards.yaml") : { hazards: [], severities: {} };
 // Adventures are folders (CR-020); encounters come from the shared file and each adventure's encounters.yaml.
 const advData = require("./adventures").loadAdventures();
 const { adventures, encounters } = advData;
@@ -190,7 +199,7 @@ for (const doc of docs) {
 }
 
 // Bestiary cards: the stats must match the YAML too.
-const bestiary = docs.find(d => /beastiary/.test(d.name));   // the cards (the setting)
+const bestiary = docs.find(d => / bea?stiary\.md$/.test(d.name)) || { lines: [] };   // the cards (the setting)
 const framework = docs.find(d => / creatures\.md$/.test(d.name));   // traits and behavior templates (the core)
 const STATS = { Health: "health", Armor: "armor", Movement: "movement", Damage: "damage", Reach: "reach" };
 const SKILLS = { Strike: "strike", Dodge: "dodge", Track: "track", Sneak: "sneak", Survival: "survival" };
@@ -292,7 +301,7 @@ for (const r of crafting.recipes) {
   r.requiredTools.forEach(t => need(toolkitIds, t, "toolkit", `recipe ${r.name}`));
   if (!(r.scale in crafting.scales)) fail(`recipe ${r.name}: scale ${r.scale} has no time in scales`);
 }
-for (const c of creatures)
+if (hasModule("wilderness")) for (const c of creatures)   // without the module nobody harvests
   Object.keys(c.harvest || {}).forEach(h => need(harvestIds, h, "harvest resource", c.name));
 for (const n of npcTemplates) {
   (n.equipment || []).forEach(e => need(carryIds, e, "equipment", `npc ${n.id}`));
@@ -303,7 +312,7 @@ for (const it of [...weapons, ...armors, ...toolkits, ...utilities, ...resources
   if (it.module && !layout.setting.modules.includes(it.module)) fail(`item ${it.id}: needs the module "${it.module}", which ${layout.id} does not use`);
 // Starting packages: items exist and add up to the stated total.
 const catalog = loadRules.loadCatalog();
-for (const pk of loadYaml("equipment/packages.yaml").packages) {
+for (const pk of listIn("equipment/packages.yaml", "packages")) {
   pk.items.forEach(i => need(carryIds, i, "equipment", `package ${pk.name}`));
   try {
     const sum = engine.slotsCarried(pk.items, catalog);
@@ -320,6 +329,8 @@ for (const h of hazardData.hazards) {
     fail(`hazard severity ${h.severity}: ${sev.difficulty} is not ${sev.difficultyModifier}`);
   try { engine.hazardDifficulty(h, { aid: true }); } catch (e) { fail(e.message); }
 }
+
+for (const id of hazardData.deepWater || []) need(hazardIds, id, "hazard", "hazards.yaml deepWater");
 
 // Encounter TL = sum of opposition TL; rating must match Enemy TL / Party TL.
 for (const e of encounters) {
@@ -432,7 +443,7 @@ if (formulaTL(engine.baseline) !== engine.baseline.tl) fail("threat_level.yaml: 
 const successIds = resolution.successTiers.map(t => t.id);
 if (!sameSet(Object.keys(R("combat.yaml").successTierBonus), successIds)) fail("combat.yaml successTierBonus keys differ from the success tiers");
 if (!sameSet(Object.keys(R("recovery.yaml").firstAid.healing), successIds)) fail("recovery.yaml firstAid healing keys differ from the success tiers");
-if (!sameSet(Object.keys(crafting.results), [...successIds, ...resolution.failureTiers.map(t => t.id)])) fail("recipes.yaml results keys differ from the tiers");
+if (crafting.results && !sameSet(Object.keys(crafting.results), [...successIds, ...resolution.failureTiers.map(t => t.id)])) fail("recipes.yaml results keys differ from the tiers");
 const comp = loadYaml("npc_templates/competence.yaml").competence.map(c => c.primarySkill);
 if (comp.some((v, i) => i > 0 && v <= comp[i - 1])) fail("competence tiers are not in rising order");
 console.log("  tiers, resistance, health, encumbrance, TL dodge bands, competence checked");
@@ -446,23 +457,27 @@ console.log("Art");
   const { CREATURES } = require("./art/creatures");
   const { build } = require("./art/build-svg");
   const { bg, BACKGROUNDS } = require("./art/make-backgrounds");
-  const { artDir } = layout;
-  const ids = creatures.map(c => c.id);
+  const { artDir } = layout, at = layout.label(artDir);
+  // Its own creatures: a borrowed one's art is checked with the setting it comes from.
+  const ids = creatures.map(c => c.id).filter(id => fs.existsSync(path.join(layout.dataDir, "creatures", id + ".yaml")));
+  const everywhere = new Set(layout.all().flatMap(L => L.list("creatures").map(f => path.basename(f, ".yaml"))));
   const sourceIds = Object.keys(CREATURES);
   for (const id of ids) if (!sourceIds.includes(id)) fail(`art: no drawing for creature "${id}" in scripts/art/creatures.js`);
-  for (const id of sourceIds) if (!ids.includes(id)) fail(`art: scripts/art/creatures.js has "${id}", which is not a creature id`);
-  const svgs = fs.readdirSync(path.join(artDir, "creatures")).filter(f => f.endsWith(".svg"));
-  for (const f of svgs) if (!ids.includes(f.replace(/\.svg$/, ""))) fail(`settings/primitive/art/creatures/${f}: not named by a creature id`);
+  for (const id of sourceIds) if (!everywhere.has(id)) fail(`art: scripts/art/creatures.js has "${id}", which is not a creature id of any setting`);
+  const svgDir = path.join(artDir, "creatures"), svgs = (fs.existsSync(svgDir) ? fs.readdirSync(svgDir) : []).filter(f => f.endsWith(".svg"));
+  for (const f of svgs) if (!ids.includes(f.replace(/\.svg$/, ""))) fail(`${at}/creatures/${f}: not named by a creature id`);
   const stale = file => fail(`${file}: out of date with scripts/art (run npm run build:art)`);
   Object.entries(CREATURES).forEach(([id, c], i) => {
+    if (!ids.includes(id)) return;
     const file = path.join(artDir, "creatures", id + ".svg");
-    if (!fs.existsSync(file)) return fail(`settings/primitive/art/creatures/${id}.svg is missing`);
-    if (read(file).replace(/\r\n/g, "\n") !== build(id, c, 7 + i * 11)) stale(`settings/primitive/art/creatures/${id}.svg`);
+    if (!fs.existsSync(file)) return fail(`${at}/creatures/${id}.svg is missing`);
+    if (read(file).replace(/\r\n/g, "\n") !== build(id, c, 7 + i * 11)) stale(`${at}/creatures/${id}.svg`);
   });
-  for (const [name, [base, f, tint, alpha, cracks, seed]] of Object.entries(BACKGROUNDS)) {
+  // The drawn backgrounds are all for the default setting (build:art).
+  if (layout.id === layout.DEFAULT_SETTING) for (const [name, [base, f, tint, alpha, cracks, seed]] of Object.entries(BACKGROUNDS)) {
     const file = path.join(artDir, "backgrounds", name + ".svg");
-    if (!fs.existsSync(file)) fail(`settings/primitive/art/backgrounds/${name}.svg is missing`);
-    else if (read(file).replace(/\r\n/g, "\n") !== bg(name, base, f, tint, alpha, cracks, seed)) stale(`settings/primitive/art/backgrounds/${name}.svg`);
+    if (!fs.existsSync(file)) fail(`${at}/backgrounds/${name}.svg is missing`);
+    else if (read(file).replace(/\r\n/g, "\n") !== bg(name, base, f, tint, alpha, cracks, seed)) stale(`${at}/backgrounds/${name}.svg`);
   }
   const { logos } = require("./art/make-logos");
   for (const [f, text] of Object.entries(logos())) {
@@ -472,24 +487,31 @@ console.log("Art");
   console.log(`  ${svgs.length} creature SVGs, ${Object.keys(BACKGROUNDS).length} backgrounds, ${Object.keys(logos()).length} logos checked`);
 }
 
-// src/rules.html, how-to-play.html, lost-hunter.html and adventure-<id>.html are generated from the rules markdown and the adventure handouts.
+// rules.html, how-to-play.html, lost-hunter.html (settings/<id>/site.yaml) and adventure-<id>.html are generated from the rules markdown and the adventure handouts.
 {
   const R = require("./build-rules");
   const bad = R.stale();
-  for (const f of bad) fail(`src/${f} is out of date with the rules markdown or an adventure handout (or left over): run npm run build:rules`);
-  if (!bad.length) console.log(`  rules pages: ${R.allPages().map(p => p.out).join(", ")} up to date`);
+  for (const f of bad) fail(`${layout.label(layout.siteDir)}/${f} is out of date with the rules markdown or an adventure handout (or left over): run npm run build:rules`);
+  if (!bad.length && R.PAGES.length) console.log(`  rules pages: ${R.allPages().map(p => p.out).join(", ")} up to date`);
 }
 
-// Bestiary cards and src/bestiary.html are generated from the creature data.
+// Bestiary cards and bestiary.html are generated from the creature data; a setting without creatures needs neither.
 {
   const B = require("./build-bestiary");
   const b = B.loadBestiary();
-  const md = read(B.mdFile);
-  try { if (B.updateMarkdown(md, b) !== md) fail("bestiary cards are out of date with the creature data: run npm run build:bestiary"); }
+  const md = B.mdFile && read(B.mdFile);
+  if (md === null) { if (creatures.length) fail("no bestiary rules file (rpg v0.4 bestiary.md) for the creatures"); }
+  else try { if (B.updateMarkdown(md, b) !== md) fail("bestiary cards are out of date with the creature data: run npm run build:bestiary"); }
   catch (e) { fail("bestiary: " + e.message); }
-  if (!fs.existsSync(B.htmlFile) || read(B.htmlFile) !== B.renderHtml(b)) fail("src/bestiary.html is out of date: run npm run build:bestiary");
+  if (B.hasPage && (!fs.existsSync(B.htmlFile) || read(B.htmlFile) !== B.renderHtml(b))) fail(layout.label(B.htmlFile) + " is out of date: run npm run build:bestiary");
   for (const p of B.artProblems(b)) fail("src/art/creatures/" + p + ": run npm run build:bestiary");
   console.log(`  bestiary: ${b.creatures.length} generated cards and site art up to date`);
+}
+
+// The front page of another setting (the site's own front page is checked by npm test, with the tools).
+if (layout.id !== layout.DEFAULT_SETTING && layout.site()) {
+  const I = require("./build-index");
+  if (!fs.existsSync(I.indexFile) || read(I.indexFile) !== I.render([])) fail(layout.label(I.indexFile) + " is out of date: run npm run build:index");
 }
 
 // Text files: UTF-8 without BOM, one kind of line ending per file.
