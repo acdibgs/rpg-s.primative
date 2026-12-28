@@ -1,0 +1,50 @@
+# Fever on Sand Creek's fights, from settings/the_west_1884/rules/rpg v0.4 fever on sand creek.md (Scene 5).
+# Encounter TL = sum of the opposition's TL: the formula, with the weapon carried.
+encounters:
+- id: sand_creek_hired_guns
+  name: "Fever on Sand Creek: The Hired Guns"
+  type: combat
+  party:
+    description: The four ready-made characters (TL 26, 16, 13 and 6)
+    tl: 61
+  opposition:
+  - npc: warrior
+    name: Hired gun
+    count: 2
+    skills: {shoot: 35, dodge: 25}
+    equipment: [revolver]
+  tl: 52
+  rating: easyToFair
+  environment:
+    terrain: normal
+    description: They fire from the creek bank, 12 hexes away, as soon as peace looks likely.
+  behavior: They run when one of them is hit hard.
+  notes: Only if Voss hired them. With two players, use only one, and see that one of the players has Ruth.
+
+- id: sand_creek_settlers
+  name: "Fever on Sand Creek: The Settlers"
+  type: mixed
+  opposition:
+  - npc: commoner
+    name: Settler
+    count: 8
+    skills: {shoot: 20, dodge: 15}
+    equipment: [shotgun]
+  tl: 120
+  objectives:
+  - Stop the shooting before it becomes a battle (social)
+  notes: Not a fight to win. Only if a shot goes off at the fence.
+
+- id: sand_creek_drovers
+  name: "Fever on Sand Creek: The Drovers"
+  type: mixed
+  opposition:
+  - npc: hunter
+    name: Drover
+    count: 6
+    skills: {shoot: 25, dodge: 20}
+    equipment: [revolver]
+  tl: 96
+  objectives:
+  - Stop the shooting before it becomes a battle (social)
+  notes: Not a fight to win. Only if a shot goes off at the fence.

@@ -1,0 +1,20 @@
+# Starting equipment packages, from settings/the_west_1884/rules/rpg v0.4 west equipment.md.
+# totalSlots is the total the rules state; npm run check adds up the items.
+# Everyone also has a horse and a saddle, which wait for the mounts module (CR-027).
+packages:
+- id: drover
+  name: Drover
+  items: [revolver, lariat, survival_kit, bedroll]
+  totalSlots: 5
+- id: deputy
+  name: Deputy
+  items: [revolver, shotgun, tracking_kit]
+  totalSlots: 4
+- id: scout
+  name: Scout
+  items: [lever_action_rifle, tracking_kit, survival_kit]
+  totalSlots: 5
+- id: doctor
+  name: Doctor
+  items: [derringer, medical_kit, survival_kit]
+  totalSlots: 4

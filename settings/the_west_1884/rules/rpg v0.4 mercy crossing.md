@@ -6,7 +6,7 @@ This chapter adds no new rules. It gives the Game Master a town, its people and 
 
 Mercy Crossing and everyone in it are invented. The history around them is real, and section 6 lists the sources. Anything marked *Game assumption* is invented for play.
 
-The West 1884 uses the core rules and four optional rule modules: wilderness, crafting, firearms and mounts. Firearms and mounts are not written yet. Until they are, this chapter names the skills Shoot and Ride but gives no numbers for guns or horses, and no Threat Levels for people who carry guns. Gear and prices are in "rpg v0.4 west equipment", and a first adventure is in "rpg v0.4 fever on sand creek".
+The West 1884 uses the core rules and four optional rule modules: wilderness, crafting, firearms and mounts. The mounts rules are not written yet. Until they are, this chapter names the skill Ride but gives no numbers for horses. Gear and prices are in "rpg v0.4 west equipment", and a first adventure is in "rpg v0.4 fever on sand creek".
 
 ---
 
@@ -72,17 +72,17 @@ The law has a problem that players hear about on the first day. In April 1884 th
 
 ## 4. People
 
-Everyone here has 20 Health and no armor. Skills not listed are 20.
+Everyone here has 20 Health and no armor. Skills not listed are 20. Threat Level (TL) uses the formula, with the best weapon carried.
 
-| Name | Role | Best Skills | Carries |
-| --- | --- | --- | --- |
-| Josiah Pike | Town marshal | Shoot 55, Intimidate 50, Persuade 45, Dodge 35 | Revolver, shotgun |
-| Lucius Reed | Trail boss, 2,000 head on Sand Creek | Survival 55, Ride 55, Track 45, Shoot 45, Persuade 45, Dodge 30 | Revolver, rifle |
-| Ingrid Dahl | Homesteader the others follow | Persuade 45, Craft 40, Survival 40, Shoot 25 | Shotgun |
-| Harlan Voss | Railroad agent | Persuade 55, Deceive 50, Intimidate 30, Shoot 20 | Derringer |
-| Hannah Whitlock | Owner of the Temperance Hall | Persuade 55, Deceive 40, Intimidate 40 | Nothing in sight |
-| Elias Marsh | Horse doctor at the livery | First Aid 55, Craft 40, Survival 30 | Veterinary bag |
-| Daniel Rowe | Lease inspector for the Cherokee Nation | Persuade 50, Ride 45, Track 40, Shoot 30, Dodge 25 | Revolver, notebook |
+| Name | Role | Best Skills | Carries | TL |
+| --- | --- | --- | --- | --- |
+| Josiah Pike | Town marshal | Shoot 55, Intimidate 50, Persuade 45, Dodge 35 | Revolver, shotgun | 39 |
+| Lucius Reed | Trail boss, 2,000 head on Sand Creek | Survival 55, Ride 55, Track 45, Shoot 45, Persuade 45, Dodge 30 | Revolver, rifle | 31 |
+| Ingrid Dahl | Homesteader the others follow | Persuade 45, Craft 40, Survival 40, Shoot 25 | Shotgun | 18 |
+| Harlan Voss | Railroad agent | Persuade 55, Deceive 50, Intimidate 30, Shoot 20 | Derringer | 8 |
+| Hannah Whitlock | Owner of the Temperance Hall | Persuade 55, Deceive 40, Intimidate 40 | Nothing in sight | 0 |
+| Elias Marsh | Horse doctor at the livery | First Aid 55, Craft 40, Survival 30 | Veterinary bag | 0 |
+| Daniel Rowe | Lease inspector for the Cherokee Nation | Persuade 50, Ride 45, Track 40, Shoot 30, Dodge 25 | Revolver, notebook | 23 |
 
 - **Pike** is honest and tired. Pike took the badge in May, after the last marshal left town in a hurry.
 - **Reed** was born into slavery in Texas and has brought eleven herds north without losing a rider. Everyone on the crew would follow Reed into a river.

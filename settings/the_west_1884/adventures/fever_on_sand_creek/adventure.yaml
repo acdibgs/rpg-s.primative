@@ -1,7 +1,7 @@
 # Fever on Sand Creek, from settings/the_west_1884/rules/rpg v0.4 fever on sand creek.md.
-# Waiting for the firearms and mounts modules (CR-026, CR-027):
-# - characters: they use Shoot, Ride and guns. Until then they are only in handout.md.
-# - encounters.yaml: the hired guns, the settlers and the drovers all carry guns.
+# Its fights are in encounters.yaml beside this file.
+# Waiting for the mounts module (CR-027):
+# - characters: two of them have Ride. Until then they are only in handout.md.
 # - ride as a skill of scene the_storm.
 id: fever_on_sand_creek
 title: Fever on Sand Creek
@@ -63,6 +63,7 @@ scenes:
   type: climax
   description: Sundown, or noon if Dahl was not persuaded. Eight settlers face six drovers across the wire, all armed. The players stand between them.
   primarySkills: [persuade, intimidate]
+  encounterIds: [sand_creek_hired_guns, sand_creek_settlers, sand_creek_drovers]
   difficulty: extreme
   outcomes:
     success: The guns come down

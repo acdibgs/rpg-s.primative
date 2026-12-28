@@ -1,5 +1,5 @@
 # The West's weapons, from settings/the_west_1884/rules/rpg v0.4 west equipment.md. Common ones are in core/data/equipment.
-# The guns wait for the firearms module (CR-026).
+# How guns work is in modules/firearms.
 weapons:
 - id: bowie_knife
   name: Bowie Knife
@@ -17,3 +17,47 @@ weapons:
   actions:
   - strike
   slots: 2
+- id: revolver
+  name: Revolver
+  type: weapon
+  damage: 10
+  range: 8
+  actions:
+  - shoot
+  tags:
+  - repeating
+  slots: 1
+  module: firearms
+- id: lever_action_rifle
+  name: Lever-Action Rifle
+  type: weapon
+  damage: 10
+  range: 20
+  actions:
+  - shoot
+  tags:
+  - repeating
+  slots: 2
+  module: firearms
+- id: shotgun
+  name: Shotgun
+  type: weapon
+  damage: 12
+  range: 4
+  actions:
+  - shoot
+  tags:
+  - repeating
+  slots: 2
+  module: firearms
+- id: derringer
+  name: Derringer
+  type: weapon
+  damage: 8
+  range: 3
+  actions:
+  - shoot
+  tags:
+  - singleShot
+  slots: 1
+  module: firearms

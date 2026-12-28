@@ -1,8 +1,7 @@
 # The West 1884 setting: a cattle town on the southern edge of Kansas, summer 1884 (CR-025, CR-028).
 # modules: the optional rules it uses, each a folder in modules/.
-# It also needs firearms (CR-026) and mounts (CR-027). Add them here when they are on main: a module that
-# does not exist yet is an error.
+# It also needs mounts (CR-027). Add it here when it is on main: a module that does not exist yet is an error.
 id: the_west_1884
 name: The West 1884
 description: A railhead cattle town in Kansas in the summer of 1884, perhaps its last good year.
-modules: [wilderness, crafting]
+modules: [wilderness, crafting, firearms]

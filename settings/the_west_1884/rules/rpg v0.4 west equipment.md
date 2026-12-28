@@ -2,7 +2,7 @@
 
 What people carry and buy in The West 1884. The rules for Slots, kits and gear are in the equipment rules. This chapter has the West's own tables.
 
-Status: Draft v0.4. The numbers for guns, horses and saddles come with the firearms and mounts rules, which are not written yet. Here they have only a price.
+Status: Draft v0.4. The numbers for horses and saddles come with the mounts rules, which are not written yet. Here they have only a price.
 
 ---
 
@@ -25,12 +25,14 @@ An axe handle stands for any good club: a chair leg, a fence post, a branding ir
 
 ### Guns
 
-| Gun | Price |
-| --- | --- |
-| Revolver | $16 |
-| Lever-Action Rifle | $20 |
-| Shotgun | $15 |
-| Derringer | $5 |
+How guns work is in the firearms rules.
+
+| Gun | Damage | Range | Actions | Tag | Slots | Price |
+| --- | --- | --- | --- | --- | --- | --- |
+| Revolver | 10 | 8 | Shoot | Repeating | 1 | $16 |
+| Lever-Action Rifle | 10 | 20 | Shoot | Repeating | 2 | $20 |
+| Shotgun | 12 | 4 | Shoot | Repeating | 2 | $15 |
+| Derringer | 8 | 3 | Shoot | Single-shot | 1 | $5 |
 
 Cartridges are for color. Ammunition is not counted in play.
 
@@ -86,10 +88,10 @@ Each kit works as in the equipment, crafting and wilderness rules. Some go by an
 
 Everyone also has a horse, a saddle and $5.
 
-- **Drover:** Revolver, Lariat, Trail Outfit, Bedroll
-- **Deputy:** Revolver, Shotgun, Field Glass
-- **Scout:** Lever-Action Rifle, Field Glass, Trail Outfit
-- **Doctor:** Derringer, Doctor's Bag, Trail Outfit
+- **Drover:** Revolver, Lariat, Trail Outfit, Bedroll. 5 Slots
+- **Deputy:** Revolver, Shotgun, Field Glass. 4 Slots
+- **Scout:** Lever-Action Rifle, Field Glass, Trail Outfit. 5 Slots
+- **Doctor:** Derringer, Doctor's Bag, Trail Outfit. 4 Slots
 
 ---
 

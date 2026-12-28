@@ -5,6 +5,10 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-28 | C | settings/the_west_1884/adventures/fever_on_sand_creek/encounters.yaml | The hired guns, the settlers and the drovers as people in fights (CR-030) | RULES? |
+| 2026-12-28 | U | settings/the_west_1884/adventures/fever_on_sand_creek/adventure.yaml, settings/the_west_1884/rules/rpg v0.4 fever on sand creek.md, settings/the_west_1884/rules/rpg v0.4 mercy crossing.md | The fights linked to scene 5, and TLs for everyone who carries a gun | RULES? |
+| 2026-12-28 | C | settings/the_west_1884/data/equipment/packages.yaml | The four starting packages, without the horse and saddle (CR-027) | |
+| 2026-12-28 | U | settings/the_west_1884/setting.yaml, settings/the_west_1884/data/equipment/weapons.yaml, settings/the_west_1884/rules/rpg v0.4 west equipment.md | The firearms module and four guns, with the numbers of CR-026 | RULES? |
 | 2026-12-28 | C | settings/the_west_1884/adventures/fever_on_sand_creek/ (adventure.yaml, handout.md) | First adventure for The West 1884. Characters and fights as data wait for CR-026 and CR-027 | RULES? |
 | 2026-12-28 | C | settings/the_west_1884/rules/rpg v0.4 fever on sand creek.md | The adventure for the GM: three proofs, six scenes | RULES? |
 | 2026-12-28 | C | settings/the_west_1884/rules/rpg v0.4 west equipment.md, settings/the_west_1884/data/equipment/ (5 files) | Gear, kits and dollar prices. Guns and riding gear have only a price until CR-026 and CR-027 | RULES? |

@@ -7,7 +7,7 @@ Designed for:
 - 2 to 4 players
 - One evening
 
-Status: Draft v0.4, not yet played. It needs the firearms and mounts rules (Shoot, Ride, guns and horses), which are not written yet. Threat Levels for the fights are added when the gun numbers are tested.
+Status: Draft v0.4, not yet played. It needs the mounts rules (Ride and horses), which are not written yet.
 
 ---
 
@@ -101,13 +101,15 @@ Each character may try once, and one success is enough. A good speech or a smart
 
 If Voss hired guns, they open fire from the creek bank, 12 hexes away, as soon as peace looks likely.
 
-| Who | Health | Shoot | Dodge | Weapon |
-| --- | --- | --- | --- | --- |
-| Hired gun (2) | 20 | 35 | 25 | Revolver |
-| Settler | 20 | 20 | 15 | Shotgun |
-| Drover | 20 | 25 | 20 | Revolver |
+| Who | Health | Shoot | Dodge | Weapon | TL |
+| --- | --- | --- | --- | --- | --- |
+| Hired gun (2) | 20 | 35 | 25 | Revolver | 26 each |
+| Settler | 20 | 20 | 15 | Shotgun | 15 |
+| Drover | 20 | 25 | 20 | Revolver | 16 |
 
-The hired guns run when one of them is hit hard. With two players, use only one. A full fight at the fence would be a massacre, and the players should see that coming.
+The hired guns run when one of them is hit hard. The four ready-made characters are TL 61 together, so two hired guns (TL 52) are Easy to Fair. Even so, expect one or two characters to go down if they trade shots in the open. Cover, distance and talk are worth more than a second gun.
+
+With two players, use only one hired gun, and see that one of the players has Ruth. A full fight at the fence would be a massacre, and the players should see that coming.
 
 ---
 
