@@ -890,6 +890,37 @@
       return pts[pts.length - 1][1];
     }
 
+    // ------------------------------------------------------- mounts (the mounts module, CR-027)
+
+    const MT = () => required(rules, "mounts");
+    /** The harder of two difficulties: only the most severe applies. */
+    function harder(a, b) {
+      const steps = difficultySteps();
+      return steps[Math.max(steps.indexOf(a), steps.indexOf(b))];
+    }
+    /** Ride difficulty: one step harder without a saddle or on a half-broken animal (once, also for both). */
+    function rideDifficulty(difficulty = "normal", { saddle = true, halfBroken = false } = {}) {
+      const steps = difficultySteps(), i = steps.indexOf(difficulty);
+      if (i < 0) throw new Error("Unknown difficulty " + difficulty);
+      return steps[Math.min(steps.length - 1, i + (!saddle || halfBroken ? MT().harderSteps : 0))];
+    }
+    /** An attack's difficulty from the saddle: a ranged one from an animal that moved this turn is Difficult at least. */
+    function mountedAttackDifficulty(difficulty, { mode, moved }) {
+      return moved && mode !== "melee" ? harder(difficulty, MT().movingShotDifficulty) : difficulty;
+    }
+    /**
+     * The Ride roll when the animal is hurt, panics or goes down (down: the rider comes off anyway).
+     * Returns { result, falls, damage }; damage by the Failure Tier, armor does not help.
+     */
+    function resolveRide({ skill, roll, difficulty, saddle, halfBroken, down = false }) {
+      const result = resolve({ skill, roll, difficulty: rideDifficulty(difficulty, { saddle, halfBroken }) });
+      return { result, falls: down || !result.success, damage: result.success ? 0 : MT().fallDamage[result.tier] };
+    }
+    /** Slots an animal carries: besides its rider (none without a saddle), or without a rider. */
+    function mountCapacity({ ridden = false, saddle = true } = {}) {
+      return !ridden ? MT().carries.led : saddle ? MT().carries.ridden : 0;
+    }
+
     /**
      * What an NPC of a role has: { skills, items }. In this order: the role's other-skills value for every id in
      * skillIds, its listed skills, moved to a competence tier (primary: the tier's value), then own skills. items are
@@ -922,6 +953,7 @@
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
       difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills, npcSheet, personTL,
+      harder, rideDifficulty, mountedAttackDifficulty, resolveRide, mountCapacity,
       traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
       venomKills, resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
@@ -929,5 +961,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.14.0" };
+  return { create, seededRng, version: "0.15.0" };
 });

@@ -121,7 +121,17 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: the West does not work on foot, and the core has no riding skill.
 - Rules: yes. New skill and the rules above. Core rules unchanged. The numbers for falling and carrying are first guesses to test at the table.
 - Touches: the new module (rules text and data), skills, engine (movement when mounted), GM tool and map (a rider and horse sharing a token), players' page (Ride on the sheet), tests. The Horse has data already (`horse.yaml`: Movement 6, Health 35); each setting writes its own notes for it.
-- Decision: 2026-12-27, Accepted (Ben); the falling and carrying numbers may change after testing. Status recorded by content at Ben's word; not built yet, the rules side does the work, after CR-025.
+- Decision: 2026-12-27, Accepted (Ben); the falling and carrying numbers may change after testing. Status recorded by content at Ben's word; built 2026-12-27 by the rules side: modules/mounts, engine 0.15.0, GM tool v0.40. For the West: add `mounts` to its modules and its own horse.yaml with `rideable: true` (docs/data.md). Settled while building: no saddle and half-broken together are still one step; an Incapacitated rider slides off without a roll or more damage; a horse ridden without a saddle carries no bags. Chance to fall when the horse is hurt on open ground, and the average damage of the roll:
+
+  | Ride | Saddled | Without a saddle |
+  | --- | --- | --- |
+  | 10 | 90%, 3.7 | 100%, 4.8 |
+  | 20 | 80%, 3.1 | 100%, 4.3 |
+  | 30 | 70%, 2.5 | 90%, 3.7 |
+  | 45 | 55%, 1.6 | 75%, 2.8 |
+  | 55 | 45%, 1.0 | 65%, 2.2 |
+
+  Open for Ben, after a table test: a rider with Ride 30 falls off at 7 hits of 10 on the horse.
 
 ---
 

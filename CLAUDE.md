@@ -14,7 +14,7 @@ Details live in `docs/`; read the one for the area you work in:
 
 ```
 core/      The game, always on (CR-025): rules/ (markdown), data/ (YAML: rules, skills, traits, behaviors, generators, NPC roles, common gear), schemas/ (JSON schemas for all data)
-modules/   Optional rules, each with module.yaml, rules/, data/: wilderness (hazards, harvesting), crafting, firearms (Shoot, reloading; CR-026). A module names no setting
+modules/   Optional rules, each with module.yaml, rules/, data/: wilderness (hazards, harvesting), crafting, firearms (Shoot, reloading; CR-026), mounts (Ride; CR-027). A module names no setting
 settings/  primitive/: setting.yaml (its modules), rules/, data/ (creatures, equipment, recipes, what NPC roles carry, encounters, world, campaigns), art/, maps/, book.yaml, site.yaml (the site pages' texts and order)
            adventures/<id>/: one folder per adventure (adventure.yaml, optional encounters.yaml, handout.md, maps/; CR-020), read by scripts/adventures.js
            art/: creatures/<creature id>.svg and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
