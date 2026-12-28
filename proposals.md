@@ -99,7 +99,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: a half-finished setting can't break the live site, and the merge gives one clear moment to ask whether a new story fits what is already told.
 - Rules: none.
 - Touches: how we work, `docs/build.md`, CLAUDE.md (Two editors), a pull request template with the list in part 6.
-- Decision: 2026-12-27, Accepted (Ben), with a separate clone for the creative side (part 4). Status recorded by content at Ben's word; the pull request template and the docs are for the rules side.
+- Decision: 2026-12-27, Accepted (Ben), with a separate clone for the creative side (part 4). Status recorded by content at Ben's word; built 2026-12-28 by the rules side: `.github/pull_request_template.md` (the list in part 6), docs/build.md ("Work in progress: branches") and CLAUDE.md (Two editors). Added while building: pull requests into a `setting/` branch are checked too, without a preview site; the GM tool is not built on a branch, the rules side builds it after the merge; an adventure's branch may also change the campaign file that lists it. `setting.yaml` never got a `status` line, so there was none to drop.
 
 ---
 

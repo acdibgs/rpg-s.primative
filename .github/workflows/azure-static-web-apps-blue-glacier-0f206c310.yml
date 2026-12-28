@@ -8,6 +8,7 @@ on:
     types: [opened, synchronize, reopened, closed]
     branches:
       - main
+      - 'setting/**' # an adventure for a setting still in progress (CR-028): checked, no preview site
 
 jobs:
   # npm run check and npm test must pass before the site is deployed.
@@ -28,7 +29,7 @@ jobs:
 
   build_and_deploy_job:
     needs: check
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed' && github.base_ref == 'main')
     runs-on: ubuntu-latest
     name: Build and Deploy Job
     steps:
@@ -51,7 +52,7 @@ jobs:
           ###### End of Repository/Build Configurations ######
 
   close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.base_ref == 'main'
     runs-on: ubuntu-latest
     name: Close Pull Request Job
     steps:
