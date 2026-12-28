@@ -143,7 +143,8 @@ ${require("./cover").coverHtml({ ...text.cover, sub: count(text.cover.sub || "")
 ${toc}
 </nav>
 ${cards}
-<footer>Generated from the game data. Stats are the same as in the rules and the tools.</footer>
+<footer>${require("./credits").creditsHtml(layout.setting, { sources: false })}
+Generated from the game data. Stats are the same as in the rules and the tools.</footer>
 </body>
 </html>
 `;

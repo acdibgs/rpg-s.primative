@@ -14,7 +14,7 @@ Details live in `docs/`; read the one for the area you work in:
 
 ```
 core/      The game, always on (CR-025): rules/ (markdown), data/ (YAML: rules, skills, traits, behaviors, generators, NPC roles, common gear), schemas/ (JSON schemas for all data)
-modules/   Optional rules, each with module.yaml, rules/, data/: wilderness (hazards, harvesting), crafting, firearms (Shoot, reloading; CR-026). A module names no setting
+modules/   Optional rules, each with module.yaml, rules/, data/: wilderness (hazards, harvesting), crafting, firearms (Shoot, reloading; CR-026), mounts (Ride; CR-027). A module names no setting
 settings/  primitive/: setting.yaml (its modules), rules/, data/ (creatures, equipment, recipes, what NPC roles carry, encounters, world, campaigns), art/, maps/, book.yaml, site.yaml (the site pages' texts and order)
            adventures/<id>/: one folder per adventure (adventure.yaml, optional encounters.yaml, handout.md, maps/; CR-020), read by scripts/adventures.js
            art/: creatures/<creature id>.svg and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
@@ -32,7 +32,7 @@ book/      The book (README.md; its settings are settings/primitive/book.yaml); 
 video/     Tutorial video: video/tutorial (scenes.js, build.js, README.md); output in video/tutorial/build/, not in git
            GM Guide video: video/gm (capture.js screenshots the latest GM tool, scenes.js; built by video/tutorial/build.js --video gm; README.md)
            Player's Page video: video/players (capture.js screenshots src/players.html with the GM tool's own data; --video players; README.md)
-.github/workflows/
+.github/   workflows/ (checks, then deploys the site), pull_request_template.md (the continuity check, CR-028)
 Turn-Based RPG Mechanics Design.docx   Original v0.3.1 core design (historical)
 content-log.md   Content and art changes, one line each (newest first)
 proposals.md     Change requests (CR-nnn) from content and art; the rules side sets the status
@@ -110,6 +110,8 @@ All were last tested working on 2026-12-26.
 ## Two editors: rules and content
 
 Two Claude sessions work in this repo. The **rules session** owns game rules and design. The **content session** writes setting, creatures, adventures and maps. Rules settled by the rules session win; the content session may not be current on them.
+
+Branches (CR-028, Ben 2026-12-27): `main` holds only finished work. A setting or adventure in progress lives on `setting/<setting id>` or `adventure/<setting id>-<adventure id>` and comes to `main` through a pull request with the continuity check. The content session works in its own clone; this `rpg-s` folder stays on `main` for the rules session. Pull before starting, push when done. Rules and `proposals.md` change only on `main`. Details: docs/build.md, "Work in progress: branches".
 
 Rules for the content session:
 

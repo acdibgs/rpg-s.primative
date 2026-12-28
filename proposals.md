@@ -20,6 +20,34 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-031: Credits and AI use, stated on every setting and adventure
+
+- Date: 2026-12-28
+- From: rules
+- Status: Accepted
+- Asked: one agreed place to say who made a setting or an adventure, and where AI was used. The continuity check (CR-028) asks for it, and today there is nowhere to put it.
+  1. A `credits` text in each `setting.yaml` and each `adventure.yaml`: one to three plain sentences on who made the text and the art, and what AI did. For example (Ben settles the wording):
+
+     ```yaml
+     credits: Published by RollDamage. Text written with Claude (AI). Art generated with Claude (AI).
+     ```
+
+  2. An optional `sources` list in the same files, for a historical setting or adventure: one line for each book, article or site.
+  3. On the site: an adventure's page ends with its own credits and sources. The setting's other pages (home, rules, How to Play, bestiary) end with the setting's credits, and its sources are on the rules page.
+  4. In the book: the setting's credits go on the copyright page, with the author and copyright lines from `book.yaml`. Its sources go there too.
+  5. In the GM tool: the adventure's credits are shown with the adventure.
+  6. The check: `credits` is required in both files, so nothing reaches `main` without it. This request also adds it to what is there already: Primitive and The Lost Hunter.
+- What is invented does not go in these fields: players read the page, and it could give the story away. It stays in the pull request.
+- Not in this request: credits for single creatures, items or drawings; the videos; a license for the game; the adventure Ben writes himself (CR-024), which is outside this repo.
+- For Ben to decide: the exact sentence for Primitive and The Lost Hunter, and whether his own name is in it. This repo and the site are public.
+- Order: before Lamed Cattle (pull request 1) and The West 1884 merge. The schemas are strict, so a branch can add `credits` only after merging a `main` that has this. From then on the check fails on a branch until it does.
+- Why: readers should know how the game was made, and Ben will not hide the use of AI (CR-024). One field, shown by the builds, saves deciding it again for every adventure.
+- Rules: none.
+- Touches: `core/schemas/settings/setting.schema.json`, `core/schemas/adventures/adventure.schema.json`, `setting.yaml` and The Lost Hunter's `adventure.yaml`, `scripts/build-rules.js`, `scripts/build-index.js`, `scripts/build-bestiary.js`, `scripts/build-book.js`, `engine/gm.template.html`, tests, `docs/data.md`, `docs/build.md`, the pull request template, the next GM tool version.
+- Decision: 2026-12-28, Accepted (Ben), with the example's wording for Primitive and The Lost Hunter, without his name. Built 2026-12-28 by the rules side: scripts/credits.js, GM tool v0.41. For the branches: merge `main`, add `credits` (and `sources`), then run build:rules, build:index and build:bestiary.
+
+---
+
 ## CR-030: People in an encounter file, not only creatures
 
 - Date: 2026-12-27
@@ -99,7 +127,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: a half-finished setting can't break the live site, and the merge gives one clear moment to ask whether a new story fits what is already told.
 - Rules: none.
 - Touches: how we work, `docs/build.md`, CLAUDE.md (Two editors), a pull request template with the list in part 6.
-- Decision: 2026-12-27, Accepted (Ben), with a separate clone for the creative side (part 4). Status recorded by content at Ben's word; the pull request template and the docs are for the rules side.
+- Decision: 2026-12-27, Accepted (Ben), with a separate clone for the creative side (part 4). Status recorded by content at Ben's word; built 2026-12-28 by the rules side: `.github/pull_request_template.md` (the list in part 6), docs/build.md ("Work in progress: branches") and CLAUDE.md (Two editors). Added while building: pull requests into a `setting/` branch are checked too, without a preview site; the GM tool is not built on a branch, the rules side builds it after the merge; an adventure's branch may also change the campaign file that lists it. `setting.yaml` never got a `status` line, so there was none to drop.
 
 ---
 
@@ -121,7 +149,17 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: the West does not work on foot, and the core has no riding skill.
 - Rules: yes. New skill and the rules above. Core rules unchanged. The numbers for falling and carrying are first guesses to test at the table.
 - Touches: the new module (rules text and data), skills, engine (movement when mounted), GM tool and map (a rider and horse sharing a token), players' page (Ride on the sheet), tests. The Horse has data already (`horse.yaml`: Movement 6, Health 35); each setting writes its own notes for it.
-- Decision: 2026-12-27, Accepted (Ben); the falling and carrying numbers may change after testing. Status recorded by content at Ben's word; not built yet, the rules side does the work, after CR-025.
+- Decision: 2026-12-27, Accepted (Ben); the falling and carrying numbers may change after testing. Status recorded by content at Ben's word; built 2026-12-27 by the rules side: modules/mounts, engine 0.15.0, GM tool v0.40. For the West: add `mounts` to its modules and its own horse.yaml with `rideable: true` (docs/data.md). Settled while building: no saddle and half-broken together are still one step; an Incapacitated rider slides off without a roll or more damage; a horse ridden without a saddle carries no bags. Chance to fall when the horse is hurt on open ground, and the average damage of the roll:
+
+  | Ride | Saddled | Without a saddle |
+  | --- | --- | --- |
+  | 10 | 90%, 3.7 | 100%, 4.8 |
+  | 20 | 80%, 3.1 | 100%, 4.3 |
+  | 30 | 70%, 2.5 | 90%, 3.7 |
+  | 45 | 55%, 1.6 | 75%, 2.8 |
+  | 55 | 45%, 1.0 | 65%, 2.2 |
+
+  Open for Ben, after a table test: a rider with Ride 30 falls off at 7 hits of 10 on the horse.
 
 ---
 

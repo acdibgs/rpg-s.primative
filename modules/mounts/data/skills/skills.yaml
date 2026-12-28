@@ -1,0 +1,5 @@
+# The skill of the riding rules, from modules/mounts/rules/rpg v0.4 mounts.md (The Ride Skill).
+skills:
+- id: ride
+  name: Ride
+  category: physical

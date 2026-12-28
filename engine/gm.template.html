@@ -374,9 +374,11 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
       <div class="form">
         <label>Attacker <select id="atAttacker" onchange="attackerChanged()"></select></label>
         <label>Target <select id="atTarget" onchange="renderAttack()"></select></label>
+        <label id="atAimBox" hidden>Aim at <select id="atAim" onchange="renderAttack()"></select></label>
         <label>Weapon <select id="atWeapon"></select></label>
       </div>
       <div id="atHint" class="hint"></div>
+      <div id="rideBox"></div>
       <div class="form">
         <label>Difficulty <select id="atDiff" class="diffSel"></select></label>
         <label>Other tier modifier <select id="atTier" class="tierSel"></select></label>
@@ -933,22 +935,23 @@ function renderParty() {
   const opts = Object.keys(CAT).sort((a, b) => itemName(a).localeCompare(itemName(b)))
     .map(id => `<option value="${id}">${esc(itemName(id))} (${CAT[id].slots})</option>`).join("");
   $("partyList").innerHTML = S.party.length ? S.party.map(c => {
-    const slots = slotsOf(c), mv = E.movementFor({ base: c.movement, health: c.health, maxHealth: c.maxHealth, slots });
+    const slots = slotsOf(c), mv = E.movementFor({ base: c.movement, health: c.health, maxHealth: c.maxHealth, slots }), riding = ridingOf(c), hasMount = mountOf(c);
     const st = stateOf(c.health, c.maxHealth, c.dead);
     const skills = SKILL_IDS.map(id =>
       `<label>${esc(skillName(id))} <input type="number" value="${c.skills[id] || 0}" onchange="setSkill('${c.id}','${id}',this.value)"></label>`).join("");
     const items = (c.items || []).map((it, i) =>
-      `${esc(itemName(it.id))}${it.qty > 1 ? " x" + it.qty : ""} <button class="small grey" onclick="removeItem('${c.id}',${i})">x</button>`).join(" &nbsp; ");
+      `${esc(itemName(it.id))}${it.qty > 1 ? " x" + it.qty : ""} <button class="small grey" onclick="removeItem('${c.id}',${i})">x</button>${hasMount && CAT[it.id] ? ` <button class="small grey" onclick="bagMove('${c.id}',${i})" ${CAT[it.id].slots > bagRoom(hasMount) ? "disabled" : ""}>To bags</button>` : ""}`).join(" &nbsp; ");
     return `<div class="card${c.dead || c.health <= 0 ? " down" : ""}">
       <b>${esc(c.name)}</b> <span class="hint">${esc(c.kind === "npc" ? "NPC" : "PC")}${c.concept ? " - " + esc(c.concept) : ""}</span>
       <button class="small red" style="float:right" onclick="removeChar('${c.id}')">Remove</button><br>
       Health <b>${c.health}</b>/${c.maxHealth} <span class="state-${st}">${cap(st)}</span>
-      &nbsp; Armor ${armorOf(c)} &nbsp; Movement ${mv.movement}${mv.oneActionOrMovement ? " (one Action or Movement)" : ""}
+      &nbsp; Armor ${armorOf(c)} &nbsp; Movement ${riding ? mountMove(riding) + " (riding)" : mv.movement}${mv.oneActionOrMovement ? " (one Action or Movement)" : ""}
       &nbsp; Slots ${slots} <span class="hint">(${cap(mv.loadState)})</span> &nbsp; TL ${charTL(c)}
       ${specialistUnset(c) ? `<div class="warn">Skills not set: every skill is ${specialistUnset(c).other}. Set the primary (${specialistUnset(c).primary}), secondary (${specialistUnset(c).secondary}) and supporting (${specialistUnset(c).supporting}) skills below.</div>` : ""}
       ${specialistGap(c) ? `<div class="warn">${esc(specialistGap(c))}</div>` : ""}
       <div class="skills">${skills}</div>
       <div style="font-size:13px">${items || "<i>No equipment</i>"}</div>
+      ${mountCard(c)}
       <div class="form"><select id="add-${c.id}">${opts}</select>
         <button class="small" onclick="addItem('${c.id}')">Add item</button></div>
     </div>`;
@@ -979,6 +982,149 @@ function removeChar(id) {
   S.party = S.party.filter(x => x !== c);
   log(`Removed ${c.name}.`);
   commit();
+}
+
+// ------------------------------------------------------------ mounts (CR-027, the mounts module)
+/*
+ * A party member or a unit in a fight can have a mount: { creatureId, health, maxHealth, saddle, halfBroken, riding,
+ * bags: [{ id, qty }] }. Rider and animal share a token and a turn. In a fight c.rideRolls = { unitId: { down } } are
+ * the Ride rolls still to make, and c.rode = { tokenKey: turnNo } says whose animal moved in which turn.
+ */
+const rideables = () => (hasModule("mounts") ? DATA.creatures.filter(c => c.rideable) : []);
+const holderOf = u => (u.ref ? charById(u.ref) : u);
+const holderById = id => charById(id) || (C() && C().units[id]);
+const mountOf = h => (h && h.mount && hasModule("mounts") && creatureById(h.mount.creatureId) ? h.mount : null);
+/** The mount a character or unit sits on now, or null. */
+const ridingOf = h => { const m = mountOf(h); return m && m.riding && m.health > 0 && h.health > 0 && !h.dead ? m : null; };
+const mountName = m => creatureById(m.creatureId).name;
+const mountMove = m => E.movementFor({ base: creatureById(m.creatureId).movement, health: m.health, maxHealth: m.maxHealth }).movement;
+const bagSlots = m => E.slotsCarried(m.bags.filter(it => CAT[it.id]).map(it => ({ id: it.id, quantity: it.qty })), CAT);
+const bagRoom = (m, ridden = m.riding) => E.mountCapacity({ ridden, saddle: m.saddle }) - bagSlots(m);
+/** The animal as a target. */
+function mountUnit(m) {
+  const cr = creatureById(m.creatureId);
+  return { id: "mount", ...attackValues(cr.skills), dodge: cr.skills.dodge || 0, damage: cr.damage, armor: cr.armor, health: m.health, maxHealth: m.maxHealth, traits: cr.traits || [] };
+}
+/** Nobody rides who is down, or whose mount is. */
+function settleRiders() {
+  for (const h of [...S.party, ...(S.combat ? Object.values(S.combat.units) : [])]) if (h.mount && h.mount.riding && (h.mount.health <= 0 || (!h.ref && h.health <= 0))) h.mount.riding = false;
+  // Who is down needs no Ride roll.
+  const c = S.combat;
+  if (c) for (const id of Object.keys(c.rideRolls || {})) if (health(c.units[id]).health <= 0) delete c.rideRolls[id];
+}
+/** The unit of a party member or NPC in the running fight, or undefined. */
+const fightUnit = id => (C() && !C().ended ? Object.values(C().units).find(u => u.ref === id || u.id === id) : undefined);
+function addMount(id, selectId) {
+  const h = holderById(id), cr = creatureById($(selectId).value);
+  h.mount = { creatureId: cr.id, health: cr.health, maxHealth: cr.health, saddle: true, halfBroken: false, riding: false, bags: [] };
+  log(`${h.name} has a ${cr.name}.`);
+  commit();
+}
+function removeMount(id) {
+  const h = holderById(id), m = h.mount;
+  if (!confirm(`Remove ${h.name}'s ${mountName(m)}${m.bags.length ? " and what is in the saddlebags" : ""}?`)) return;
+  log(`${h.name} no longer has the ${mountName(m)}.`);
+  delete h.mount;
+  commit();
+}
+function mountFlag(id, key, on) { holderById(id).mount[key] = on; commit(); }
+function mountHealth(id, delta) {
+  const h = holderById(id), m = h.mount, before = m.health;
+  m.health = Math.max(0, Math.min(m.maxHealth, m.health + delta));
+  log(`${h.name}'s ${mountName(m)}: Health ${before} -> ${m.health} (GM).`);
+  commit();
+}
+/** One of an item from the character to the saddlebags (i in items), or back (i in bags). */
+function bagMove(id, i, out) {
+  const c = charById(id), m = c.mount, from = out ? m.bags : c.items, to = out ? c.items : m.bags, it = from[i];
+  if (!out && CAT[it.id].slots > bagRoom(m)) return;
+  if (it.qty > 1) it.qty--; else from.splice(i, 1);
+  const there = to.find(x => x.id === it.id);
+  if (there) there.qty++; else to.push({ id: it.id, qty: 1 });
+  log(out ? `${c.name} takes the ${itemName(it.id)} out of the saddlebags.` : `${c.name} puts the ${itemName(it.id)} in the saddlebags.`);
+  commit();
+}
+/** Mount or dismount: in a fight on the unit's own turn, for its Movement. */
+function toggleRide(id, anyway) {
+  const h = holderById(id), m = mountOf(h), u = fightUnit(id), up = !m.riding, c = C();
+  if (h.health <= 0 || h.dead || m.health <= 0) return;
+  if (up && bagRoom(m, true) < 0) { if (u) show("atResult", `The ${mountName(m)} carries only ${E.mountCapacity({ ridden: true, saddle: m.saddle })} Slots with a rider; the saddlebags hold ${bagSlots(m)}.`, false); return; }
+  if (u) {
+    const now = c.turnNo || 0, cur = unitOf(c.order[c.turn]);
+    const why = cur.id !== u.id ? `Not ${h.name}'s turn (it is ${cur.name}'s).` : (c.moved || {})[unitKey(u)] === now ? `${h.name} has already moved this turn.` : "";
+    if (why && !anyway) {
+      $("atResult").className = "result bad";
+      $("atResult").innerHTML = `${esc(why)} <button class="small red" onclick="toggleRide('${id}', true)">${up ? "Mount" : "Dismount"} anyway</button> <span class="hint">(a ruling; logged)</span>`;
+      return;
+    }
+    if (cur.id === u.id) (c.moved = c.moved || {})[unitKey(u)] = now;
+  }
+  m.riding = up;
+  const text = `${h.name} ${up ? "mounts" : "dismounts from"} the ${mountName(m)}.${u && anyway ? " (GM)" : ""}`;
+  if (u) {
+    if (!up && c.rideRolls) delete c.rideRolls[u.id];
+    if (unitSeen(u)) plog(`${h.name} ${up ? "mounts" : "dismounts"}.`);
+    rec({ type: "state", key: unitKey(u), text, ...recDown(u) });
+    show("atResult", text, true);
+    clog(text);
+  } else log(text);
+  commit();
+}
+function needRide(uid, down) { const c = C(); (c.rideRolls = c.rideRolls || {})[uid] = { down: !!down }; }
+/** The Ride roll of a unit whose animal was hurt, panicked or went down. */
+function doRide(uid) {
+  try {
+    const c = C(), u = unitOf(uid), h = holderOf(u), m = h.mount, p = c.rideRolls[uid], name = mountName(m);
+    const skill = skillsOf(u).ride || 0, before = health(u);
+    const r = E.resolveRide({ skill, roll: takeRoll("rideRoll-" + uid), difficulty: $("rideDiff-" + uid).value, saddle: m.saddle, halfBroken: m.halfBroken, down: p.down });
+    delete c.rideRolls[uid];
+    if (r.falls) m.riding = false;
+    let text = `${u.name}: Ride ${skill}, ${p.down ? `the ${name} goes down` : "to stay on"}\n${describe(r.result)}\n` +
+      (!r.falls ? `${u.name} stays on.` : r.damage ? `${u.name} falls: ${r.damage} damage.` : `${u.name} comes off and lands well.`);
+    if (r.damage) {
+      const res = E.applyDamage(before, r.damage);
+      setHealth(u, res.patient);
+      text += ` ${before.health} -> ${res.patient.health}/${before.maxHealth}` + (res.died ? " - DIES" : "");
+    }
+    if (u.ref) text += afterRoll(charById(u.ref), "ride", r.result, true);
+    if (unitSeen(u)) plog(`${u.name} ${r.falls ? `comes off the ${name}${r.damage ? `, ${r.damage} damage` : ""}` : "stays in the saddle"}.`);
+    rec({ type: "state", key: unitKey(u), text: text.split("\n").pop(), ...recDown(u) });
+    show("atResult", text, !r.falls);
+    clog(text.replace(/\n/g, " | "));
+    commit();
+  } catch (e) { show("atResult", e.message, false); }
+}
+/** A mount on a character's card. */
+function mountCard(c) {
+  const list = rideables(), m = mountOf(c);
+  if (!m) return list.length ? `<div class="form"><select id="mount-${c.id}">${list.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select> <button class="small" onclick="addMount('${c.id}', 'mount-${c.id}')">Add a mount</button></div>` : "";
+  const st = stateOf(m.health, m.maxHealth), over = bagRoom(m) < 0;
+  return `<div style="font-size:13px"><b>${esc(mountName(m))}</b>${m.riding ? " (riding)" : ""}: Health <b>${m.health}</b>/${m.maxHealth} <span class="state-${st}">${cap(st)}</span>
+    <button class="small grey" onclick="mountHealth('${c.id}',-1)">-1</button><button class="small grey" onclick="mountHealth('${c.id}',1)">+1</button> &nbsp; Movement ${mountMove(m)}
+    <label><input type="checkbox" ${m.saddle ? "checked" : ""} onchange="mountFlag('${c.id}','saddle',this.checked)"> Saddle</label>
+    <label><input type="checkbox" ${m.halfBroken ? "checked" : ""} onchange="mountFlag('${c.id}','halfBroken',this.checked)"> Half-broken</label>
+    ${fightUnit(c.id) ? "" : `<button class="small" onclick="toggleRide('${c.id}')" ${!m.riding && bagRoom(m, true) < 0 ? "disabled" : ""}>${m.riding ? "Dismount" : "Mount"}</button>`}
+    <button class="small grey" onclick="removeMount('${c.id}')">Remove</button><br>
+    Saddlebags ${bagSlots(m)} of ${E.mountCapacity({ ridden: m.riding, saddle: m.saddle })} Slots: ${m.bags.map((it, i) => `${esc(itemName(it.id))}${it.qty > 1 ? " x" + it.qty : ""} <button class="small grey" onclick="bagMove('${c.id}',${i},true)">Take</button>`).join(" &nbsp; ") || "<i>empty</i>"}
+    ${over ? "<span class='warn'>More than it can carry.</span>" : !m.riding && bagRoom(m, true) < 0 ? "<span class='hint'>Too much to ride with.</span>" : ""}</div>`;
+}
+/** Riding in the Attack panel: the attacker's mount, and the Ride rolls to make. */
+function renderRide(a) {
+  const c = C(), h = holderOf(a), m = mountOf(h), id = h.id, list = rideables();
+  let html = "";
+  if (hasModule("mounts") && !isOut(a)) {
+    if (m && m.health > 0) html += `<div class="hint">${m.riding ? "Riding the" : "Has a"} ${esc(mountName(m))} (Health ${m.health}/${m.maxHealth}, Movement ${mountMove(m)}).
+      <button class="small" onclick="toggleRide('${id}')">${m.riding ? "Dismount" : "Mount"} (Movement)</button>${m.riding ? ` <button class="small grey" onclick="needRide('${a.id}'); commit()">It panics: Ride roll</button>` : ""}</div>`;
+    else if (!m && list.length) html += `<div class="hint"><select id="mount-${id}-fight">${list.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select> <button class="small grey" onclick="addMount('${id}', 'mount-${id}-fight')">Give ${esc(a.name)} a mount</button></div>`;
+  }
+  for (const [uid, p] of Object.entries(c.rideRolls || {})) {
+    const u = unitOf(uid), um = mountOf(holderOf(u));
+    if (!um || health(u).health <= 0) continue;
+    html += `<div class="warn"><b>${esc(u.name)}</b>: Ride roll ${p.down ? "to land well (the " + esc(mountName(um)) + " is down)" : "to stay on"}${!um.saddle || um.halfBroken ? ", one step harder than the ground" : ""}.
+      <label>Ground <select id="rideDiff-${uid}">${DIFFS.map(d => `<option value="${d}" ${d === "normal" ? "selected" : ""}>${esc(diffLabel(d))}</option>`).join("")}</select></label>
+      <label>Roll <input id="rideRoll-${uid}" class="roll" type="number"></label> <button class="small" onclick="doRide('${uid}')">Ride</button></div>`;
+  }
+  $("rideBox").innerHTML = html;
 }
 
 // ------------------------------------------------------------ practice and failures
@@ -1294,7 +1440,10 @@ function renderAttack() {
     if (best) $("atWeapon").value = best.value;
     $("atWeapon").dataset.attacker = a.id;
   }
-  const t = unitOf($("atTarget").value);
+  const t = unitOf($("atTarget").value), under = t && ridingOf(holderOf(t));
+  $("atAimBox").hidden = !under;
+  if (!under || $("atAim").dataset.target !== t.id) $("atAim").innerHTML = "";
+  if (under) { fillSelect($("atAim"), [{ value: "rider", label: "the rider" }, { value: "mount", label: "the " + mountName(under) }], "rider"); $("atAim").dataset.target = t.id; }
   // Situation flags from conditional traits with a "when".
   const flags = [];
   for (const tid of a.traits || []) {
@@ -1312,7 +1461,8 @@ function renderAttack() {
     }
   }
   $("atFlags").innerHTML = flags.map(f =>
-    `<label><input type="checkbox" class="atFlag" data-side="${f.side}" data-when="${f.when}" ${f.on ? "checked" : ""}> ${esc(FLAG_LABELS[f.when])}</label>`).join("");
+    `<label><input type="checkbox" class="atFlag" data-side="${f.side}" data-when="${f.when}" ${f.on ? "checked" : ""}> ${esc(FLAG_LABELS[f.when])}</label>`).join("") +
+    (ridingOf(holderOf(a)) ? `<label><input type="checkbox" id="atRode" ${(c.rode || {})[unitKey(a)] === (c.turnNo || 0) ? "checked" : ""}> The ${esc(mountName(ridingOf(holderOf(a))))} moved this turn (a ranged attack is Difficult)</label>` : "");
   // Behavior hint for creatures.
   const adv = behaviorAdvice(a);
   let hint = creatureOf(a) ? `<span class="hint">${esc(creatureOf(a).name)}: ${esc(creatureOf(a).attack || "")}. ${esc(creatureOf(a).notes || "")}</span><br>` : "";
@@ -1322,9 +1472,9 @@ function renderAttack() {
   }
   if (t) {
     const w = weapons.find(x => x.value === $("atWeapon").value) || weapons[0];
-    const au = engineUnit(a, w), du = engineUnit(t);
+    const aim = aimedMount(t), au = engineUnit(a, w), du = aim ? mountUnit(aim) : engineUnit(t);
     const res = E.resistance(du.dodge);
-    hint += `<br>${esc(t.name)}: Dodge ${du.dodge} (Resistance ${res}), Armor ${du.armor}.` +
+    hint += `<br>${esc(t.name)}${aim ? "'s " + esc(mountName(aim)) : ""}: Dodge ${du.dodge} (Resistance ${res}), Armor ${du.armor}.` +
             (E.canHurt(au, du, { mode: w && w.mode }) ? "" : ` <span class="warn">${esc(a.name)} cannot hurt ${esc(t.name)} with this attack.</span>`);
   }
   const gun = gunOf(chosenWeapon(a));
@@ -1333,6 +1483,7 @@ function renderAttack() {
     hint += `<br>${esc(itemName(gun))}: ${esc(gunTags(CAT[gun]))}.` + (n ? ` <span class="warn">${of > 1 ? `${n} of ${of} empty` : "Empty"}.</span> <button class="small" onclick="reloadGun()">Reload (${how})</button>` : "");
   }
   $("atHint").innerHTML = hint;
+  renderRide(a);
 }
 
 /*
@@ -1405,6 +1556,8 @@ function unitSeen(u) {
 /** A line for the players' combat log (CR-016): what they could see, newest first. */
 function plog(text) { const c = C(); (c.pub = c.pub || []).unshift(`R${c.round}: ${text}`); c.pub.length = Math.min(c.pub.length, 30); }
 const capFirst = x => x.charAt(0).toUpperCase() + x.slice(1);
+/** The mount aimed at (Aim at, only for a rider), or null: the rider or a unit on foot. */
+const aimedMount = t => ($("atAim").value === "mount" ? ridingOf(holderOf(t)) : null);
 function doAttack(anyway) {
   try {
     const c = C(), a = unitOf($("atAttacker").value), t = unitOf($("atTarget").value);
@@ -1418,28 +1571,36 @@ function doAttack(anyway) {
     }
     const w = chosenWeapon(a);
     if (isEmpty(a, w)) throw new Error(`The ${itemName(gunOf(w))} is empty. Reload it first.`);
-    const au = engineUnit(a, w), du = engineUnit(t);
+    const aim = aimedMount(t), tName = t.name + (aim ? `'s ${mountName(aim)}` : ""), rode = ridingOf(holderOf(t));
+    const difficulty = $("atRode") && $("atRode").checked ? E.mountedAttackDifficulty($("atDiff").value, { mode: w.mode, moved: true }) : $("atDiff").value;
+    const au = engineUnit(a, w), du = aim ? mountUnit(aim) : engineUnit(t);
     const attackerFlags = {}, defenderFlags = {};
     document.querySelectorAll(".atFlag").forEach(f => { if (f.checked) (f.dataset.side === "a" ? attackerFlags : defenderFlags)[f.dataset.when] = true; });
     const tm = E.attackTraitModifiers(au, du, { attackerFlags, defenderFlags });
     const tierModifier = tm.tierModifier + Number($("atTier").value);
     const roll = takeRoll("atRoll");
     const skillVal = E.attackSkill(au, w.mode);
-    const r = E.resolve({ skill: skillVal, roll, difficulty: $("atDiff").value, tierModifier,
+    const r = E.resolve({ skill: skillVal, roll, difficulty, tierModifier,
                           resistance: E.resistance(du.dodge) + tm.resistanceModifier });
     const damage = r.success ? E.damageFor(au, du, r.step) : 0;
     const attackSkillId = E.attackSkills[w.mode];
     const weaponName = w.value === "natural" ? attackName(a) : (CAT[w.value.split(":")[0]] || {}).name || "";
-    let text = `${a.name} attacks ${t.name}${weaponName ? " with " + weaponName : ""} (${skillName(attackSkillId)} ${skillVal}, ${diffLabel($("atDiff").value)}` +
+    let text = `${a.name} attacks ${tName}${weaponName ? " with " + weaponName : ""} (${skillName(attackSkillId)} ${skillVal}, ${diffLabel(difficulty)}` +
                `, Resistance ${E.resistance(du.dodge) + tm.resistanceModifier}${tierModifier ? ", tier " + signed(tierModifier) : ""}` +
                `${tm.traits.length ? ", traits: " + tm.traits.join(", ") : ""})\n${describe(r)}`;
     c.engaged[a.id + ">" + t.id] = true;
-    if (r.success) {
+    if (r.success && aim) {
+      const before = aim.health;
+      aim.health = E.applyDamage({ health: aim.health, maxHealth: aim.maxHealth }, damage).patient.health;
+      text += `\n${damage} damage. ${tName}: ${before} -> ${aim.health}/${aim.maxHealth}`;
+      if (damage) { needRide(t.id, aim.health <= 0); text += aim.health <= 0 ? `. It goes down, and ${t.name} comes off: Ride roll to land well.` : `. ${t.name} makes a Ride roll to stay on.`; }
+    } else if (r.success) {
       const before = health(t);
       const res = E.applyDamage({ health: before.health, maxHealth: before.maxHealth, dead: before.dead }, damage);
       setHealth(t, res.patient);
       text += `\n${damage} damage. ${t.name}: ${before.health} -> ${res.patient.health}/${before.maxHealth} ` +
-              `${cap(stateOf(res.patient.health, before.maxHealth, res.patient.dead))}` + (res.died ? " - DIES" : "");
+              `${cap(stateOf(res.patient.health, before.maxHealth, res.patient.dead))}` + (res.died ? " - DIES" : "") +
+              (rode && res.patient.health <= 0 ? ` and slides off the ${mountName(rode)}` : "");
       if ((a.traits || []).includes("venomous") && !c.venom.includes(t.id) && !res.patient.dead) {
         c.venom.push(t.id);
         text += `\n${t.name} is envenomed (one Venom roll at the end of the encounter).`;
@@ -1457,9 +1618,9 @@ function doAttack(anyway) {
     if (a.id === cur) (c.attacked = c.attacked || {})[a.id] = c.turnNo || 0;
     // The players' line: no skills, Resistance or health; an unseen attacker or target is "something".
     const seenA = unitSeen(a), seenT = unitSeen(t), h = health(t);
-    plog(`${seenA ? a.name : "Something"} attacks ${seenT ? t.name : "something"}${seenA && weaponName ? " with " + weaponName : ""}: roll ${r.roll}, ` +
+    plog(`${seenA ? a.name : "Something"} attacks ${seenT ? tName : "something"}${seenA && weaponName ? " with " + weaponName : ""}: roll ${r.roll}, ` +
          (r.pushedDown ? "a miss" : TIER_NAMES[r.tier]) + (r.success ? `, ${damage} damage` : "") +
-         (seenT && r.success && (h.dead || h.health <= 0) ? `. ${t.name} ${h.dead ? "dies" : "is down"}` : "") + ".");
+         (seenT && aim && aim.health <= 0 ? `. ${tName} goes down` : seenT && r.success && (h.dead || h.health <= 0) ? `. ${t.name} ${h.dead ? "dies" : "is down"}` : "") + ".");
     show("atResult", text, r.success);
     rec({ type: "attack", a: unitKey(a), t: unitKey(t), text: text.split("\n").slice(0, 3).join(" | "), pub: C().pub[0], ...recDown(t) });
     clog(text.replace(/\n/g, " | "));
@@ -1592,6 +1753,8 @@ function renderHealing() {
 function rest(id, quiet) {
   const c = charById(id), r = E.naturalRecovery({ health: c.health, maxHealth: c.maxHealth, dead: c.dead });
   c.health = r.patient.health;
+  const m = mountOf(c);
+  if (m) m.health = E.naturalRecovery({ health: m.health, maxHealth: m.maxHealth }).patient.health;   // its mount rests too
   const text = r.reason === "incapacitated" ? `${c.name} rests but is Incapacitated: First Aid must succeed first.`
              : r.reason === "dead" ? `${c.name} is dead.` : `${c.name} rests: +${r.healed} Health (${c.health}/${c.maxHealth}).`;
   log(text);
@@ -1946,6 +2109,7 @@ function adventureBlock(t) {
     ${harvest}
     ${ending || hooks ? `<div class="adv-ending"><b>After the last scene</b>${ending}${hooks}
       ${st.ending ? `<button class="small grey" onclick="reopenAdventure('${t.id}')">Clear the ending</button>` : ""}</div>` : ""}
+    ${a.credits ? `<div class="hint">Credits: ${esc(a.credits)}</div>` : ""}
   </details>`;
 }
 /** An adventure scene starts: a new tool scene with its name (Practice can be earned again), the party moves to its
@@ -2376,23 +2540,25 @@ function mapTokens() {
   const c = C(), out = [];
   const charToken = ch => {
     const mv = E.movementFor({ base: ch.movement, health: ch.health, maxHealth: ch.maxHealth, slots: slotsOf(ch) });
-    return { key: "c:" + ch.id, name: ch.name, side: "party", down: ch.health <= 0, dead: !!ch.dead, movement: mv.movement,
+    const riding = ridingOf(ch);
+    return { key: "c:" + ch.id, name: ch.name, side: "party", down: ch.health <= 0, dead: !!ch.dead, movement: riding ? mountMove(riding) : mv.movement, mounted: !!riding,
              weapons: weaponOptions(ch).map(w => ({ ...w, ...CAT[w.value.split(":")[0]] })) };
   };
   if (c && !c.ended) {
     for (const u of Object.values(c.units)) {
       if (u.ref) { const ch = charById(u.ref); if (ch) out.push(charToken(ch)); continue; }
-      const h = health(u), cr = u.creatureId && creatureById(u.creatureId);
+      const h = health(u), cr = u.creatureId && creatureById(u.creatureId), riding = ridingOf(u);
       const mv = E.movementFor({ base: cr ? cr.movement : BASE_MOVE, health: h.health, maxHealth: h.maxHealth });
       const aquatic = (u.traits || []).includes("aquatic");
       const waterMovement = aquatic && cr && cr.waterMovement ? E.movementFor({ base: cr.waterMovement, health: h.health, maxHealth: h.maxHealth }).movement : 0;
-      out.push({ key: "u:" + u.id, name: u.name, side: "enemy", down: h.health <= 0, dead: h.dead || !!u.fled, movement: mv.movement, aquatic, waterMovement,
+      out.push({ key: "u:" + u.id, name: u.name, side: "enemy", down: h.health <= 0, dead: h.dead || !!u.fled, movement: riding ? mountMove(riding) : mv.movement, mounted: !!riding, aquatic, waterMovement,
                  weapons: cr ? [{ label: attackName(u), mode: "melee", reach: cr.reach || 1 }] : (u.weapons || []).map(w => ({ ...w, ...CAT[w.value.split(":")[0]] })) });
     }
   } else for (const ch of S.party.filter(x => !x.dead)) out.push(charToken(ch));
   return out;
 }
-const tokenShort = t => t.name.split(/\s+/).filter(w => w && !/^\d+$/.test(w)).map(w => w[0]).join("").slice(0, 2).toUpperCase() + (t.name.match(/\d+$/) || [""])[0];
+const tokenShort = t => t.name.split(/\s+/).filter(w => w && !/^\d+$/.test(w)).map(w => w[0]).join("").slice(0, 2).toUpperCase() + (t.name.match(/\d+$/) || [""])[0] + (t.mounted ? "+" : "");
+const tokenName = t => t.name + (t.mounted ? " (riding)" : "");   // rider and animal share a token
 /** In a running combat, the map key of the unit whose turn it is (only that token may move); null outside combat. */
 function turnTokenKey() {
   const c = C();
@@ -2413,7 +2579,7 @@ function playersMapState() {
     hexes.push({ c: q, r, terrain: m.hidden[k] ? "fog" : m.terrain[k] || "normal" });
   }
   const shown = tokens.filter(t => { const p = m.tokens[t.key]; return p && !m.hidden[hexKey(p.c, p.r)]; })
-    .map(t => ({ c: m.tokens[t.key].c, r: m.tokens[t.key].r, label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead }));
+    .map(t => ({ c: m.tokens[t.key].c, r: m.tokens[t.key].r, label: tokenShort(t), name: tokenName(t), side: t.side, down: t.down, dead: t.dead }));
   // Whose turn (a name only if the players can see that token), the party member's green area on revealed hexes,
   // and the hex the players asked to move to.
   const tk = turnTokenKey(), tt = tk && tokens.find(t => t.key === tk), tp = tt && m.tokens[tk];
@@ -2464,7 +2630,7 @@ function renderMap() {
   if (at && !sel.dead && !sel.down && mayMove) for (const h of hexesReachable(at, sel.movement, sel)) { const k = hexKey(h.c, h.r); marks[k] = m.hidden[k] ? "rgba(70,130,120,0.55)" : "rgba(56,161,105,0.3)"; }
   const want = mapWant();
   if (want) marks[hexKey(want.c, want.r)] = MapView.WANT_FILL;
-  const placed = tokens.filter(t => m.tokens[t.key]).map(t => ({ ...m.tokens[t.key], label: tokenShort(t), name: t.name, side: t.side, down: t.down, dead: t.dead, selected: t.key === mapUi.sel }));
+  const placed = tokens.filter(t => m.tokens[t.key]).map(t => ({ ...m.tokens[t.key], label: tokenShort(t), name: tokenName(t), side: t.side, down: t.down, dead: t.dead, selected: t.key === mapUi.sel }));
   $("mapSvg").innerHTML = mapSvg({ cols: m.cols, rows: m.rows, hexes, tokens: placed, features: m.features || [] }, { click: "mapClick", marks });
   // Side: tokens to place, and the selected token's distances
   const unplaced = tokens.filter(t => !m.tokens[t.key]);
@@ -2542,7 +2708,10 @@ function mapMoveToken(sel, c, r, note, limited) {
   rec(from ? { type: "move", key: sel.key, from: { c: from.c, r: from.r }, to: { c, r }, note: note.trim() } : { type: "place", key: sel.key, to: { c, r } });
   const cb = C();
   if (cb && !cb.ended) {
-    if (from && sel.key === turnTokenKey()) (cb.moved = cb.moved || {})[sel.key] = cb.turnNo || 0;
+    if (from && sel.key === turnTokenKey()) {
+      (cb.moved = cb.moved || {})[sel.key] = cb.turnNo || 0;
+      if (sel.mounted) (cb.rode = cb.rode || {})[sel.key] = cb.turnNo || 0;
+    }
     // The players' line: a move they could see (into view, or out of it), or an enemy appearing.
     const vis = p => p && !m.hidden[hexKey(p.c, p.r)], to = { c, r };
     if (from && vis(to)) plog(`${sel.name} moves to ${hexLabel(c, r)}.`);
@@ -2872,11 +3041,13 @@ function attackDifficulty(item, mode, d) {
 /** Everything one player's page shows (CR-017): their character, their kit, and in a fight their turn and targets.
  *  Never another character's skills, or an enemy's skills, Resistance, Armor or Health. */
 function playerState(ch) {
-  const slots = slotsOf(ch), mv = E.movementFor({ base: ch.movement, health: ch.health, maxHealth: ch.maxHealth, slots });
+  const slots = slotsOf(ch), mv = E.movementFor({ base: ch.movement, health: ch.health, maxHealth: ch.maxHealth, slots }), mount = mountOf(ch), riding = ridingOf(ch);
   const load = RULES.encumbrance.states.find(x => x.id === mv.loadState) || {};
   const out = {
     v: 1, id: ch.id, name: ch.name, health: ch.health, maxHealth: ch.maxHealth, state: stateOf(ch.health, ch.maxHealth, ch.dead),
-    movement: mv.movement, oneActionOrMovement: !!mv.oneActionOrMovement, armor: armorOf(ch), slots, capacity: RULES.encumbrance.capacity,
+    mount: mount && { name: mountName(mount), riding: !!riding, health: mount.health, maxHealth: mount.maxHealth, state: stateOf(mount.health, mount.maxHealth), movement: mountMove(mount),
+      slots: bagSlots(mount), capacity: E.mountCapacity({ ridden: mount.riding, saddle: mount.saddle }), bags: mount.bags.map(it => itemName(it.id) + (it.qty > 1 ? " x" + it.qty : "")) },
+    movement: riding ? mountMove(riding) : mv.movement, oneActionOrMovement: !!mv.oneActionOrMovement, armor: armorOf(ch), slots, capacity: RULES.encumbrance.capacity,
     load: mv.loadState, loadEffect: load.effect || "",
     loads: RULES.encumbrance.states.map(x => ({ id: x.id, min: x.min, max: x.max === undefined ? null : x.max })),
     items: (ch.items || []).filter(it => CAT[it.id]).map(it => ({ id: it.id, name: CAT[it.id].name, qty: it.qty, slots: CAT[it.id].slots, what: itemWhat(CAT[it.id]) })),
@@ -2899,7 +3070,8 @@ function playerState(ch) {
       if (u.side === "party" || !p || S.map.hidden[hexKey(p.c, p.r)] || health(u).dead || u.fled) continue;
       const d = hexDistance(at, p);
       out.targets.push({ name: u.name, c: p.c, r: p.r, dist: d, attacks: weaponOptions(ch).map(w => {
-        const [id, action] = w.value.split(":"), item = CAT[id], value = ch.skills[action] || 0, diff = attackDifficulty(item, w.mode, d);
+        const [id, action] = w.value.split(":"), item = CAT[id], value = ch.skills[action] || 0, reach = attackDifficulty(item, w.mode, d);
+        const rode = riding && (c.rode || {})["c:" + ch.id] === (c.turnNo || 0), diff = rode && reach && reach !== "impossible" ? E.mountedAttackDifficulty(reach, { mode: w.mode, moved: true }) : reach;
         const me = Object.values(c.units).find(x => x.ref === ch.id), empty = isEmpty(me, w), ok = diff && diff !== "impossible" && !empty;
         return { weapon: item.name, skill: skillName(action), value, damage: item.damage, diff: ok ? cap(diff) : "",
                  roll: ok ? value + RULES.resolution.difficultyModifiers[diff] : null,
@@ -3769,6 +3941,7 @@ function renderSetting() {
 }
 function renderAll() {
   syncSetting();
+  settleRiders();
   renderSetting();
   renderRecords();
   $("dayNo").textContent = S.day;

@@ -1,0 +1,22 @@
+# Riding, from modules/mounts/rules/rpg v0.4 mounts.md. The animals are the setting's: creatures with rideable: true.
+# The numbers for falling and carrying are to be tested at the table (CR-027).
+
+skill: ride
+
+# No saddle, or a half-broken animal: this many steps harder (once, also when both are true).
+harderSteps: 1
+
+# A ranged attack from an animal that moved this turn is at least this hard.
+movingShotDifficulty: difficult
+
+# Falling off: damage by the Failure Tier of the Ride roll. Armor does not help.
+fallDamage:
+  minorFailure: 0
+  failure: 2
+  majorFailure: 4
+  criticalFailure: 6
+
+# Slots an animal carries: in saddlebags with its rider (none without a saddle), and without a rider.
+carries:
+  ridden: 10
+  led: 20

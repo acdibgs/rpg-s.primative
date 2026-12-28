@@ -5,11 +5,13 @@
   "description": "settings/<id>/setting.yaml (CR-025)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "description", "modules"],
+  "required": ["id", "name", "description", "credits", "modules"],
   "properties": {
     "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
     "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string", "minLength": 1 },
+    "credits": { "description": "Who made the text and the art, and where AI was used: one to three sentences (CR-031).", "type": "string", "pattern": "\\S" },
+    "sources": { "description": "One line for each book, article or site it draws on.", "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "\\S" } },
     "modules": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
     "borrow": {
       "description": "Single creatures or items of another setting: <setting>/<id>.",

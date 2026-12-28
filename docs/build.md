@@ -24,6 +24,7 @@ Never edit a generated file by hand: edit its source and run its build. `npm run
 | The GM tool (`engine/gm.template.html`, `engine/engine.js`, `engine/map-view.js`, `engine/players.template.html`) or data it inlines | `npm run build:gm -- N.NN` (a new version number) | `src/tools/gmvN.NN.html`, `src/players.html`, `src/index.html`; the old version moves to `src/tools/archive/` |
 | The simulator (`engine/sim.template.html`, `engine/engine.js`) | `npm run build:sim -- N.NN` | `src/tools/sim4vN.NN.html`, `src/index.html` |
 | An adventure or encounter (`settings/primitive/adventures/<id>/`, `settings/primitive/data/encounters/`) | `npm run check`, then `npm run build:gm -- N.NN` for the GM tool to have it | `src/tools/gmvN.NN.html` (the tool inlines adventures and encounters) |
+| Credits or sources (`setting.yaml`, `adventure.yaml`) | `npm run build:rules`, `npm run build:index`, `npm run build:bestiary`; the GM tool has an adventure's credits from its next version | The foot of the site's pages; the book's copyright page has the setting's |
 | The home page (`scripts/build-index.js`) | `npm run build:index` | `src/index.html` |
 | The players' page only | `npm run build:players` | `src/players.html` (build:gm also does this) |
 | Anything you want in the book | `npm run build:book` | `book/build/` (not in git) |
@@ -38,6 +39,24 @@ npm run test:ui   # after a GM tool change (needs Edge or Chrome); faster in par
 ```
 
 GitHub runs `npm run check` and `npm test` on every push to main and deploys `src/` only if both pass.
+
+## Work in progress: branches (CR-028)
+
+`main` holds only finished work, and everything on it passes the check. A setting or an adventure in progress has its own branch.
+
+| Branch | Starts from | Merges into |
+|---|---|---|
+| `setting/<setting id>` | `main` | `main` |
+| `adventure/<setting id>-<adventure id>` | `main` | `main` |
+| The same, for a setting still on a branch | `setting/<setting id>` | `setting/<setting id>` |
+
+- **What a branch changes:** its own folder (`settings/<id>/`, or `settings/<id>/adventures/<adventure id>/` and the campaign file that lists the adventure), its lines in `content-log.md`, and the pages its builds write in `src/`. A rule it needs is a CR in `proposals.md`, on `main` first.
+- **Where:** the content session works in its own clone, outside OneDrive. The rules session's `rpg-s` folder stays on `main`. The two meet only on GitHub: pull before starting, push when done.
+- **Keep up:** merge `main` into the branch at least once a week while someone works on it, and always before review.
+- **Conflicts:** in `content-log.md` keep the lines of both sides. In a generated file take either side, then run its build again.
+- **The GM tool** is not built on a branch: two branches would make the same version number. The rules session builds the next version after the merge, and only then does the tool have the new setting or adventure.
+- **Merging:** open a pull request on GitHub. It starts with the continuity check (`.github/pull_request_template.md`). GitHub runs the check and the tests; into `main`, Azure also puts up a preview site. Ben merges when every line is ticked.
+- **Published settings unchanged:** the pull request's Files tab lists nothing in another setting's folder, and no page of another setting in `src/` except the home page.
 
 ## The site (src/)
 

@@ -52,6 +52,7 @@ const FAKE_NET = `
   };
   const tick = ms => new Promise(r => setTimeout(r, ms));`;
 
+const MOUNTS = require("js-yaml").load(require("fs").readFileSync(require("path").join(__dirname, "../../modules/mounts/data/rules/mounts.yaml"), "utf8"));
 const FIREARMS = require("js-yaml").load(require("fs").readFileSync(require("path").join(__dirname, "../../modules/firearms/data/rules/firearms.yaml"), "utf8"));
 
 module.exports = [
@@ -186,6 +187,7 @@ module.exports = [
       renderAll();
       $("cpPick").value = "lost_hunter"; startCampaign(); S.camp.autoRoll = false; commit();
       ok("the campaign starts in the spring Valley", today().season === "spring" && today().band === "valley");
+      ok("the adventure ends with its credits (v0.41, CR-031)", $("cpThreads").textContent.includes("Credits: Published by RollDamage."));
       ok("the thread shows the five scenes of the adventure", $("cpThreads").innerHTML.includes("Adventure: The Lost Hunter") && ($("cpThreads").innerHTML.match(/<li><b>Scene /g) || []).length === 5);
       ok("the pre-generated characters can be added", $("cpCampaign").innerHTML.includes("Add the pre-generated characters (4)"));
       addPregens();
@@ -1374,6 +1376,68 @@ module.exports = [
       ok("a tier moves the role's skills", leader.skills.strike === 55 && leader.skills.dodge === 50 && leader.armor === 2);
       ok("start hexes in the order listed", foes.every((u, i) => S.map.tokens["u:" + u.id].c === 5 + i));
       ok("the note goes with the fight", S.setup.notPlaced === undefined);`
+  },
+  {
+    name: "riding: mount, move, shoot from the saddle, hurt horse, falls, saddlebags (v0.40, CR-027)",
+    code: `
+      const $ = id => document.getElementById(id);
+      const w = JSON.parse(JSON.stringify(SETTINGS[0]));
+      w.id = "west"; w.name = "West"; w.modules = ["mounts"];
+      w.rules.mounts = ${JSON.stringify(MOUNTS)};
+      w.data.skills.push({ id: "ride", name: "Ride", category: "physical" });
+      const cardText = () => $("partyList").textContent;
+      const ada = newCharacter({ name: "Ada", kind: "pc", skills: { ...blankSkills(30) }, items: ["bow", "club", "club"] });
+      S.party.push(ada); commit();
+      ok("Primitive: no mounts", !cardText().includes("mount") && !rideables().length);
+      w.data.creatures.find(c => c.id === "horse").rideable = true;
+      SETTINGS.push(w); S.setting = "west"; ada.skills.ride = 30; commit();
+      addMount(ada.id, "mount-" + ada.id);
+      const m = ada.mount;
+      ok("a horse on the card", cardText().includes("Horse: Health 35/35") && cardText().includes("Saddlebags 0 of 20 Slots") && playerState(ada).movement === 3);
+      bagMove(ada.id, 0);
+      ok("the bow goes in the bags", m.bags[0].id === "bow" && !ada.items.some(i => i.id === "bow") && bagSlots(m) === 2 && playerState(ada).mount.bags[0] === "Bow");
+      bagMove(ada.id, 0, true);
+      ok("and back", !m.bags.length && ada.items.some(i => i.id === "bow"));
+      m.bags = [{ id: "club", qty: 6 }]; commit(); toggleRide(ada.id);
+      ok("12 Slots in the bags are too much to ride with", !m.riding && cardText().includes("Too much to ride with"));
+      m.bags = []; commit();
+      S.setup.enemies.push({ kind: "npc", templateId: "warrior", name: "Raider" }); startCombat();
+      const c = C(), u = Object.values(c.units).find(x => x.ref), foe = Object.values(c.units).find(x => !x.ref), key = "c:" + ada.id;
+      const turnOf = x => { do nextTurn(); while (c.order[c.turn] !== x.id); };
+      const button = t => [...$("rideBox").querySelectorAll("button")].find(b => b.textContent.startsWith(t));
+      S.map.tokens = { [key]: { c: 1, r: 1 }, ["u:" + foe.id]: { c: 12, r: 1 } };
+      turnOf(u); button("Mount").click();
+      ok("mounting takes the Movement", m.riding && c.moved[key] === c.turnNo && c.pub[0].includes("Ada mounts."));
+      button("Dismount").click();
+      ok("no dismount in the same turn", m.riding && $("atResult").textContent.includes("has already moved this turn"));
+      const tok = () => mapTokens().find(t => t.key === key);
+      ok("one token with the horse's Movement", tok().movement === 6 && tokenShort(tok()) === "A+" && playersMapState().tokens.some(t => t.name === "Ada (riding)") && playerState(ada).movement === 6);
+      turnOf(u); mapUi.sel = key; mapUi.tool = "move"; mapClick(6, 1);
+      ok("5 hexes in one move", S.map.tokens[key].c === 6 && c.rode[key] === c.turnNo);
+      $("atAttacker").value = u.id; $("atWeapon").value = "bow:throw"; renderAttack();
+      ok("the box for a moving horse is ticked", $("atRode").checked && playerState(ada).targets[0].attacks.find(a => a.weapon === "Bow").diff === "Difficult");
+      $("atRoll").value = 11; doAttack();
+      ok("a ranged attack is Difficult", $("atResult").textContent.includes("Difficult") && !$("atResult").textContent.includes("damage."));
+      turnOf(u); $("atWeapon").value = "bow:throw"; renderAttack();
+      ok("a horse that stands: no change", !$("atRode").checked);
+      const hit = (roll, aim) => { turnOf(foe); $("atTarget").value = u.id; renderAttack(); $("atAim").value = aim; renderAttack(); $("atRoll").value = roll; doAttack(); };
+      hit(5, "mount");
+      ok("the horse is hit with its own numbers", m.health < 35 && ada.health === 20 && $("atResult").textContent.includes("Raider attacks Ada's Horse") && $("atResult").textContent.includes("Ride roll to stay on"));
+      $("rideRoll-" + u.id).value = 20; button("Ride").click();
+      ok("she stays on", m.riding && !Object.keys(c.rideRolls).length && $("atResult").textContent.includes("stays on"));
+      hit(5, "rider");
+      ok("the rider is hit with her own", ada.health < 20 && !Object.keys(c.rideRolls).length);
+      ada.health = 20; hit(5, "mount");
+      $("rideRoll-" + u.id).value = 57; button("Ride").click();
+      ok("she falls: 2 damage, on foot again", !m.riding && ada.health === 18 && tok().movement === 3 && $("atAimBox").hidden);
+      m.riding = true; m.health = 1; commit(); hit(5, "mount");
+      ok("the horse goes down: the roll is only to land well", m.health === 0 && $("rideBox").textContent.includes("to land well"));
+      $("rideRoll-" + u.id).value = 20; button("Ride").click();
+      ok("a success: no damage, but off", !m.riding && ada.health === 18 && $("atResult").textContent.includes("lands well"));
+      turnOf(foe); $("atAttacker").value = foe.id; renderAttack(); button("Give Raider a mount").click(); button("Mount").click();
+      ok("an enemy can ride too", ridingOf(foe) && mapTokens().find(t => t.key === "u:" + foe.id).movement === 6);
+      m.health = 20; m.riding = true; ada.health = 1; commit(); hit(5, "rider");
+      ok("a rider who goes down slides off, without a roll", ada.health <= 0 && !m.riding && !Object.keys(c.rideRolls).length && $("atResult").textContent.includes("slides off the Horse"));`
   },
   {
     name: "old save files load",

@@ -71,7 +71,7 @@ test("adventure pages: one for each other adventure with a handout, its cover fr
     const mk = (rel, text) => { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, rel), text); };
     mk("adventures/lost_hunter/adventure.yaml", "id: lost_hunter\ntitle: The Lost Hunter\n");
     mk("adventures/lost_hunter/handout.md", "# The Lost Hunter (players)\n");
-    mk("adventures/cold_pass/adventure.yaml", "id: cold_pass\ntitle: The Cold Pass\nplayers: 3-5\nhook: Snow is coming.\nscenes:\n- encounterIds: [pass_wolves]\n");
+    mk("adventures/cold_pass/adventure.yaml", "id: cold_pass\ntitle: The Cold Pass\ncredits: Pass by <Ann>.\nsources: [A Pass Book]\nplayers: 3-5\nhook: Snow is coming.\nscenes:\n- encounterIds: [pass_wolves]\n");
     mk("adventures/cold_pass/encounters.yaml", "encounters:\n- id: pass_wolves\n  opposition:\n  - creature: wolf\n    count: 2\n  - creature: no_such_art\n");
     mk("adventures/cold_pass/handout.md", "# The Cold Pass (players)\n");
     mk("adventures/no_handout/adventure.yaml", "id: no_handout\ntitle: No Handout\n");
@@ -80,6 +80,7 @@ test("adventure pages: one for each other adventure with a handout, its cover fr
     assert.deepStrictEqual(extra[0].files, ["handout:cold_pass", "how to play", "primitive weapons and kits"]);
     assert.deepStrictEqual(extra[0].cover.creatures, ["wolf"]);
     assert.strictEqual(extra[0].cover.sub, "Snow is coming.");
+    assert.ok(extra[0].credits.includes("Pass by &lt;Ann&gt;.") && extra[0].credits.includes("A Pass Book"));
     assert.deepStrictEqual(R.pageFiles(extra[0], tmp).map(f => f.key), ["handout cold_pass", "how to play", "primitive weapons and kits"]);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

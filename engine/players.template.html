@@ -186,7 +186,9 @@ const PlayersPage = (() => {
     if (!me) return;
     $("who").style.display = "";
     $("who").innerHTML = `<span class="f"><b>${esc(me.name)}</b></span><span class="f">Health <b>${me.health}</b>/${me.maxHealth} <span class="state-${esc(me.state)}">${esc(capFirst(me.state))}</span></span>` +
-      `<span class="f">Movement ${me.movement}${me.oneActionOrMovement ? " (one Action or Movement)" : ""}</span><span class="f">Armor ${me.armor}</span><span class="f">Slots ${me.slots}</span>`;
+      `<span class="f">Movement ${me.movement}${me.oneActionOrMovement ? " (one Action or Movement)" : ""}</span><span class="f">Armor ${me.armor}</span><span class="f">Slots ${me.slots}</span>` +
+      (me.mount ? `<br><span class="f"><b>${esc(me.mount.name)}</b>${me.mount.riding ? " (riding)" : ""}</span><span class="f">Health ${me.mount.health}/${me.mount.maxHealth}</span><span class="f">Movement ${me.mount.movement}</span>` +
+        `<span class="f">Saddlebags ${me.mount.slots} of ${me.mount.capacity} Slots${me.mount.bags.length ? ": " + me.mount.bags.map(esc).join(", ") : ""}</span>` : "");
   }
   const LOAD_COLOURS = { unburdened: "#9ccc65", loaded: "#d4e157", encumbered: "#ffb74d", overloaded: "#e57373" };
   function drawChar() {

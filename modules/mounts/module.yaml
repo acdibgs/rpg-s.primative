@@ -1,0 +1,4 @@
+# An optional rule module (CR-025). A setting turns it on in its setting.yaml.
+id: mounts
+name: Mounts
+description: Riding, the Ride skill, fighting from the saddle, falls and saddlebags.

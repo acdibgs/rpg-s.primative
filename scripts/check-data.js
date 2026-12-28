@@ -299,6 +299,7 @@ const skillsIn = (list, where) => (list || []).forEach(s => need(skillIds, s, "s
 for (const w of weapons) skillsIn(w.actions, `weapon ${w.id}`);
 for (const c of creatures) skillsIn(Object.keys(c.skills || {}), c.name);
 for (const n of npcTemplates) skillsIn(Object.keys(n.skills || {}), `npc ${n.id}`);
+for (const c of creatures) if (c.rideable && !hasModule("mounts")) fail(`${c.name}: rideable needs the module "mounts", which ${layout.id} does not use`);
 
 for (const r of crafting.recipes) {
   need(carryIds, r.itemId, "item or resource", `recipe ${r.name}`);
