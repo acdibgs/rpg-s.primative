@@ -65,7 +65,7 @@ function cardLines(c, b) {
     "Stats", "", `Health: ${c.health}`, `Armor: ${c.armor}`, ...movement, `Damage: ${c.damage}`, `Reach: ${c.reach}`, "",
     "Skills", "", ...orderedSkills(c).map(k => `${b.skills[k]}: ${c.skills[k]}`), "",
     "Attack", "", c.attack, "",
-    "Harvest", "", ...Object.entries(c.harvest || {}).map(([k, v]) => `${cap(k)}: ${v}`), "",
+    ...(Object.keys(c.harvest || {}).length ? ["Harvest", "", ...Object.entries(c.harvest).map(([k, v]) => `${cap(k)}: ${v}`), ""] : []),
     "Notes", "", c.notes
   ];
 }

@@ -13,6 +13,7 @@
     "build:rules": "node scripts/each-setting.js scripts/build-rules.js",
     "build:book": "node scripts/each-setting.js scripts/build-book.js",
     "build:art": "node scripts/art/build-svg.js && node scripts/art/make-backgrounds.js settings/primitive/art/backgrounds && node scripts/art/make-logos.js art/logos",
+    "build:create": "node scripts/build-create.js",
     "build:players": "node -e \"console.log(require('./scripts/build-gm').buildPlayers().out)\""
   },
   "devDependencies": {

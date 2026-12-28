@@ -72,6 +72,13 @@ function render(files) {
     for (const r of rest) older.push(`<li><a href="tools/${r.f}">${t.name} v${r.v.text}</a></li>`);
   }
 
+  // Another setting's page links the character page opened on that setting.
+  cards.push(
+    `<a class="card" href="${isFront ? "create.html" : `../create.html?setting=${layout.id}`}">\n` +
+    `  <h2>Make a character</h2>\n` +
+    `  <p>For players: choose skills and gear step by step, or start from a ready-made character. Save it, print it, or send your GM the code.</p>\n` +
+    `</a>`
+  );
   // Not versioned: the setting's pages with a card (site.yaml; scripts/build-rules.js) and the bestiary page (scripts/build-bestiary.js).
   const card = (href, name, text) => `<a class="card" href="${href}">\n  <h2>${esc(name)}</h2>\n  <p>${esc(text)}</p>\n</a>`;
   for (const p of site.pages) if (p.card) cards.push(card(p.out, p.card.name, p.card.text));

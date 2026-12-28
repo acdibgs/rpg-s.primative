@@ -1,0 +1,6 @@
+# Making a character, from core/rules/rpg v0.4 core.md (Character Creation, Affinities, Starting Skill Points).
+# A skill starts at its category's affinity; each point adds 1. There is no limit for one skill.
+affinities:
+  categories: [physical, mental, social]
+  values: [10, 5, 0]      # one each
+skillPoints: 15           # all spent, on any skills

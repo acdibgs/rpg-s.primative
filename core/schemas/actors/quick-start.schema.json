@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "actors/quick-start.schema.json",
+  "description": "A ready-made character for the character page: characters/quick_starts.yaml of a setting (CR-032)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "text", "affinities", "points", "package"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "minLength": 1 },
+    "affinities": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+    "points": { "description": "Skill id: points spent on it.", "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } },
+    "package": { "description": "A starting package id.", "type": "string" }
+  }
+}

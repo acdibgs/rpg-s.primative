@@ -20,6 +20,29 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-032: Character creator for players
+
+- Date: 2026-12-28
+- From: rules
+- Status: Accepted
+- Asked: a page on the site where a player makes a character without the GM, and hands it to the GM tool.
+  1. One page, `src/create.html`, linked from the home page. It works on a phone, and offline once saved.
+  2. Steps: choose the setting, name the character, assign affinities, spend skill points, choose a starting package or gear, review.
+  3. It follows the rules as you go: points left, Slots used, Armor, Health, and what being overloaded does. It says what is wrong and does not let you finish until it is fixed. Gear is a starting package or free choice, and the GM has the last word on it.
+  4. Quick start: a few ready-made spreads (hunter, scout, healer and talker) that fill in the skills and gear and can then be changed. Or Custom, where the player sets the affinities and everything else by hand (Ben, 2026-12-28).
+  - Added 2026-12-28 (content's request): `create.html?setting=<id>` opens the page on that setting; each setting keeps its own draft. The quick_starts format is unchanged.
+  5. It offers only what the chosen setting has: its skills, packages and gear. Ride and Shoot appear only with their modules.
+  6. The result: a character file to save, a short code to paste to the GM, and a sheet to print.
+  7. GM tool: "Add a character from a file or code", next to the party. It checks the character again and shows any problem. The GM can accept it anyway.
+- Not in this request: accounts, characters stored online, advancement after play, portraits, making NPCs or creatures.
+- Why: today the GM enters every character. Adventures such as Lamed Cattle ask players to bring their own, and new players need help doing that by the rules.
+- Rules: none new. The page reads the numbers from the rules data. If a creation rule is only in the markdown, it goes into the YAML first.
+- Decided by Ben: players see their own TL, and the four quick starts above.
+- Touches: a new template in `engine/`, a build script, `engine/gm.template.html`, `core/schemas/actors/character.schema.json` if the file needs it, `scripts/build-index.js`, tests, `docs/tools.md`, `docs/build.md`, the next GM tool version.
+- Decision: 2026-12-28, Accepted (Ben), with the affinities step, no limit for one skill and free choice of gear. Built 2026-12-28 by the rules side: src/create.html, engine 0.16.0, GM tool v0.42. For the West: its own `characters/quick_starts.yaml` (docs/data.md), and build:create on the branch.
+
+---
+
 ## CR-031: Credits and AI use, stated on every setting and adventure
 
 - Date: 2026-12-28

@@ -38,6 +38,7 @@ function loadGameData(L = layout) {
     generators: readYaml("generators/npc.yaml"),                        // d8 relationship, d10 motivation
     catalog: loadRules.loadCatalog(L),
     packages: L.has("equipment/packages.yaml") ? readYaml("equipment/packages.yaml").packages : [],
+    quickStarts: L.has("characters/quick_starts.yaml") ? readYaml("characters/quick_starts.yaml").quickStarts : [],
     skills: readYaml("skills/skills.yaml").skills
   };
 }
@@ -51,6 +52,12 @@ function settingBundles(settings = layout.all()) {
 function mapView() {
   const js = fs.readFileSync(path.join(root, "engine/map-view.js"), "utf8");
   if (js.includes("</script")) throw new Error("map-view.js must not contain </script");
+  return js;
+}
+/** engine/character-code.js, checked for inlining. */
+function characterCode() {
+  const js = fs.readFileSync(path.join(root, "engine/character-code.js"), "utf8");
+  if (js.includes("</script")) throw new Error("character-code.js must not contain </script");
   return js;
 }
 /** The players' page (src/players.html) as text. */
@@ -85,13 +92,14 @@ function build(version, outDir = path.join(root, "src/tools"), settings = layout
   html = fill(html, "<!--{{FAVICON}}-->", require("./favicon").faviconLink());
   html = fill(html, "/*{{ENGINE}}*/", engine);
   html = fill(html, "/*{{MAPVIEW}}*/", mapView());
+  html = fill(html, "/*{{CHARCODE}}*/", characterCode());
   html = fill(html, "/*{{JSYAML}}*/", `/*! js-yaml ${jsyamlPkg.version}, MIT License, https://github.com/nodeca/js-yaml */\n` + jsyaml);
   html = fill(html, "/*{{SETTINGS}}*/null", json(settingBundles(settings)));
   fs.writeFileSync(out, html);
   return { out, bytes: html.length };
 }
 
-module.exports = { loadGameData, settingBundles, build, renderPlayers, buildPlayers, playersFile };
+module.exports = { loadGameData, settingBundles, characterCode, build, renderPlayers, buildPlayers, playersFile };
 
 if (require.main === module) {
   const version = process.argv[2];
@@ -103,6 +111,7 @@ if (require.main === module) {
     const { out, bytes } = build(version);
     console.log(`Wrote ${path.relative(root, out)} (${bytes} bytes)`);
     console.log(`Wrote ${path.relative(root, buildPlayers().out)} (the players' map page)`);
+    console.log(`Wrote ${path.relative(root, require("./build-create").build().out)} (the character page)`);
     const index = require("./build-index").build();
     console.log(`Wrote ${path.relative(root, index.out)} (links the latest tools)`);
   } catch (e) {

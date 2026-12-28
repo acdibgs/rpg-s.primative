@@ -25,6 +25,7 @@ Never edit a generated file by hand: edit its source and run its build. `npm run
 | The simulator (`engine/sim.template.html`, `engine/engine.js`) | `npm run build:sim -- N.NN` | `src/tools/sim4vN.NN.html`, `src/index.html` |
 | An adventure or encounter (`settings/primitive/adventures/<id>/`, `settings/primitive/data/encounters/`) | `npm run check`, then `npm run build:gm -- N.NN` for the GM tool to have it | `src/tools/gmvN.NN.html` (the tool inlines adventures and encounters) |
 | Credits or sources (`setting.yaml`, `adventure.yaml`) | `npm run build:rules`, `npm run build:index`, `npm run build:bestiary`; the GM tool has an adventure's credits from its next version | The foot of the site's pages; the book's copyright page has the setting's |
+| Skills, gear, starting packages, quick starts, `core/data/rules/`, `engine/engine.js`, `engine/create.template.html` or `engine/character-code.js` | `npm run build:create` (build:gm runs it too) | `src/create.html` (the character page) |
 | The home page (`scripts/build-index.js`) | `npm run build:index` | `src/index.html` |
 | The players' page only | `npm run build:players` | `src/players.html` (build:gm also does this) |
 | Anything you want in the book | `npm run build:book` | `book/build/` (not in git) |
@@ -72,6 +73,7 @@ Azure Static Web Apps deploys the `src` folder on every push to main: https://rp
 | `src/bestiary.html` | `npm run build:bestiary` | `settings/primitive/data/creatures/` and `settings/primitive/art/creatures/` |
 | `src/tools/gmv*.html`, `src/tools/sim4v*.html` | `npm run build:gm -- N.NN`, `npm run build:sim -- N.NN` | The templates in `engine/` with the engine and data inlined; one self-contained file each |
 | `src/players.html` | `npm run build:players` or build:gm | `engine/players.template.html` |
+| `src/create.html` | `npm run build:create` or build:gm | `engine/create.template.html` with the engine and each setting's skills, packages, quick starts and gear; one self-contained file |
 | `src/art/creatures/*.svg` | `npm run build:bestiary` | Copies of `settings/primitive/art/creatures/` (the players' page shows them) |
 
 With more than one setting (CR-025 part 3): build:rules, build:bestiary, build:index, build:book and check run once for each folder in `settings/`. Set `RPG_SETTING=<id>` to run only one. Primitive's pages are in `src/`, another setting's in `src/<id>/`. Page texts, covers and the order of the setting's chapters are in `settings/<id>/site.yaml`.

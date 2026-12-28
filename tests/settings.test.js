@@ -68,6 +68,7 @@ test("a second setting goes through check, site and GM tool, with nothing of Pri
     const run = (...args) => { const env = { ...process.env }; delete env.RPG_SETTING; delete env.NODE_TEST_CONTEXT; const r = spawnSync(process.execPath, args, { cwd: dir, env, encoding: "utf8" }); return { code: r.status, out: r.stdout + r.stderr }; };
     const before = f => fs.readFileSync(path.join(root, "src", f), "utf8");
     for (const s of ["build-bestiary", "build-rules", "build-index"]) { const r = run("scripts/each-setting.js", `scripts/${s}.js`); assert.equal(r.code, 0, r.out); }
+    { const r = run("scripts/build-create.js"); assert.equal(r.code, 0, r.out); }
     // Primitive's pages are the same as without West; West's are in their own folder.
     for (const f of ["rules.html", "how-to-play.html", "lost-hunter.html", "bestiary.html"]) assert.ok(fs.readFileSync(path.join(dir, "src", f), "utf8") === before(f), f + " changed");
     const west = f => fs.readFileSync(path.join(dir, "src/west", f), "utf8");
@@ -86,6 +87,12 @@ test("a second setting goes through check, site and GM tool, with nothing of Pri
     const check = run("scripts/each-setting.js", "scripts/check-data.js");
     assert.equal(check.code, 0, check.out.split("\n").filter(l => /FAIL|Error|problem/.test(l)).join("\n") || check.out.slice(-800));
     assert.match(check.out, /=== Setting: west ===[\s\S]*All OK\s*$/);
+
+    assert.match(west("index.html"), /href="\.\.\/create\.html\?setting=west"/);
+    // The character page has both, each with its own skills and gear (CR-032).
+    const [cp, cw] = JSON.parse(/const SETTINGS = (.*);/.exec(fs.readFileSync(path.join(dir, "src/create.html"), "utf8"))[1]);
+    const rides = s => s.skills.filter(k => k.id === "shoot" || k.id === "ride").length;
+    assert.deepEqual([cp.id, rides(cp), !!cp.catalog.revolver, cw.id, rides(cw), !!cw.catalog.revolver, !!cw.catalog.spear], ["primitive", 0, false, "west", 2, true, false]);
 
     // The GM tool gets each setting's own things.
     const [p, w] = settingBundles([layout.layout("primitive", dir), layout.layout("west", dir)]);
@@ -119,4 +126,11 @@ test("a second setting goes through check, site and GM tool, with nothing of Pri
     fs.unlinkSync(path.join(dir, "node_modules"));   // the link only, never what it points to
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("a bestiary card has a Harvest heading only when there is something to harvest", () => {
+  const { renderMarkdown, loadBestiary } = require("../scripts/build-bestiary");
+  const b = loadBestiary(), one = harvest => renderMarkdown({ ...b, creatures: [{ ...b.creatures[0], harvest }] });
+  assert.match(one({ meat: 2 }), /Harvest\r\n\r\nMeat: 2/);
+  for (const none of [undefined, {}]) assert.doesNotMatch(one(none), /Harvest/);
 });
