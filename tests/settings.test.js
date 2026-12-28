@@ -13,7 +13,7 @@ const { layerProblems } = require("../scripts/layer-check");
 const { settingBundles } = require("../scripts/build-gm");
 
 const root = path.join(__dirname, "..");
-/** A copy of the repo's own files with a second setting, West (no modules, one own weapon, a borrowed wolf). */
+/** A copy of the repo's own files with a second setting, West (only the firearms module, one gun, a borrowed wolf). */
 function twoSettings() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "settings-"));
   for (const d of ["core", "modules", "settings", "engine", "scripts", "art", "src"])
@@ -23,12 +23,12 @@ function twoSettings() {
   fs.writeFileSync(path.join(dir, ".gitignore"), "node_modules\n");
   spawnSync("git", ["init", "-q"], { cwd: dir });   // the text check lists files with git
   const write = (rel, text) => { const p = path.join(dir, "settings/west", rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); };
-  write("setting.yaml", "id: west\nname: Dusty West\ndescription: Dust and cattle towns.\nmodules: []\nborrow: [primitive/wolf]\n");
-  write("data/equipment/weapons.yaml", "weapons:\n  - { id: revolver, name: Revolver, type: weapon, slots: 1, damage: 6, range: 8, actions: [throw] }\n");
+  write("setting.yaml", "id: west\nname: Dusty West\ndescription: Dust and cattle towns.\nmodules: [firearms]\nborrow: [primitive/wolf]\n");
+  write("data/equipment/weapons.yaml", "weapons:\n  - { id: revolver, name: Revolver, type: weapon, slots: 1, damage: 6, range: 8, actions: [shoot], tags: [repeating], module: firearms }\n");
   write("rules/rpg v0.4 west gear.md", "# West Gear\n\nA Revolver does 6 damage.\n");
   write("rules/rpg v0.4 bestiary.md", "# Bestiary\n\n<!-- BESTIARY START: generated from settings/west/data/creatures by npm run build:bestiary. Edit the YAML, not these cards. -->\n<!-- BESTIARY END -->\n");
   write("site.yaml", `home: "Dust and cattle towns."
-players: [how to play, west gear]
+players: [how to play, firearms, west gear]
 order: [west gear]
 pages:
   - { out: rules.html, title: "Dusty West: the rules", h1: The rules, lead: The rules., cover: { kicker: Rules, title: The Rules, creatures: [wolf] }, card: { name: The rules, text: All of them. } }
@@ -72,6 +72,8 @@ test("a second setting goes through check, site and GM tool, with nothing of Pri
     assert.match(west("rules.html"), /href="\.\.\/index\.html"/);
     assert.ok(!/Harvesting Procedure|id="crafting"|id="wilderness"|id="alpine-world"/.test(west("rules.html")), "no module or Primitive chapter");
     assert.match(west("how-to-play.html"), /A Revolver does 6 damage/);
+    assert.match(west("how-to-play.html"), /Empty Guns and Reloading/);
+    assert.ok(!/Shoot Skill|Reloading/.test(before("rules.html") + before("how-to-play.html")), "no gun rule in Primitive's pages");
     assert.match(west("bestiary.html"), /1 creature\./);
     assert.match(fs.readFileSync(path.join(dir, "src/index.html"), "utf8"), /href="west\/index\.html"/);
 
@@ -85,14 +87,20 @@ test("a second setting goes through check, site and GM tool, with nothing of Pri
     assert.ok(w.data.catalog.revolver && !w.data.catalog.spear);
     assert.deepEqual(w.data.creatures.map(c => c.id), ["wolf"]);
     assert.equal(w.rules.hazards, undefined);
+    assert.ok(w.rules.firearms && !p.rules.firearms);
+    assert.ok(w.data.skills.some(s => s.id === "shoot") && !p.data.skills.some(s => s.id === "shoot"));
 
-    // A setting uses only what it can see: a hazard without the wilderness module is refused.
+    // A setting uses only what it can see: a hazard without the wilderness module is refused,
+    // and a gun without the firearms module.
+    const armory = path.join(dir, "settings/primitive/data/equipment/weapons.yaml");
+    fs.appendFileSync(armory, "- { id: musket, name: Musket, type: weapon, slots: 2, damage: 12, range: 8, actions: [shoot], tags: [singleShot] }\n");
     fs.mkdirSync(path.join(dir, "settings/west/adventures/ride"), { recursive: true });
     fs.writeFileSync(path.join(dir, "settings/west/adventures/ride/adventure.yaml"), fs.readFileSync(path.join(root, "settings/primitive/adventures/lost_hunter/adventure.yaml"), "utf8").replace(/^id: .*/m, "id: ride"));
     const bad = run("scripts/each-setting.js", "scripts/check-data.js");
     assert.equal(bad.code, 1);
     assert.match(bad.out, /ride[^\n]*unknown (hazard|equipment)/);
-    assert.match(bad.out, /Failed for: west/);
+    assert.match(bad.out, /weapon musket: unknown skill "shoot"/);
+    assert.match(bad.out, /Failed for: primitive, west/);
   } finally {
     fs.unlinkSync(path.join(dir, "node_modules"));   // the link only, never what it points to
     fs.rmSync(dir, { recursive: true, force: true });

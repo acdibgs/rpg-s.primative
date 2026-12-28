@@ -24,6 +24,9 @@ label.yaml{ display:inline-block; padding:8px 14px; border-radius:6px; cursor:po
 .unitThreat{ font-size:13px; color:#555; margin:4px 0; }
 .calc{ background:#7c3aed; color:white; }
 .remove{ background:#dc2626; color:white; }
+.gunRow, .gunNote{ display:none; }
+body.guns .gunRow{ display:list-item; }
+body.guns .gunNote{ display:block; }
 .results{ margin-top:20px; white-space:pre-wrap; font-family:monospace; }
 canvas{ border:1px solid #ccc; margin-top:20px; }
 </style>
@@ -33,6 +36,8 @@ canvas{ border:1px solid #ccc; margin-top:20px; }
 <h1>RPG-Simple Combat Simulator v{{VERSION}}</h1>
 <p>TL (threat level): baseline person (HP 20, Strike 20, Dodge 20, Damage 6, Armor 1) = TL 10. Side TL is the sum of unit TLs.</p>
 <p>Initiative: each combatant rolls d100 once per encounter. Lowest acts first and the order stays fixed.</p>
+<p><label><input type="checkbox" id="firearms" onchange="toggleFirearms()"> Firearms (an optional rule module)</label></p>
+<p class="gunNote">For a unit with a gun, enter its Shoot skill as Strike. An empty gun costs the unit its next turn (reloading).</p>
 
 <div class="grid">
     <div class="panel">
@@ -89,7 +94,7 @@ const ENGINE = RpgSimpleEngine.create(RULES);
 
 /* The simulator uses the engine for all of the mechanic. */
 function d100(){ return ENGINE.d100(Math.random); }
-function attack(attacker, defender){ return ENGINE.attack(attacker, defender, Math.random).damage; }
+function attack(attacker, defender){ return ENGINE.attack(attacker, defender, Math.random); }
 function threatOf(unit){ return ENGINE.threatLevel(unit); }
 function expectedDamage(att, def){ return ENGINE.expectedDamage(att, def); }
 function guideWin(ratio){ return ENGINE.guideWinChance(ratio); }
@@ -131,6 +136,7 @@ ${field("Strike", "strike", unit.strike)}
 ${field("Dodge", "dodge", unit.dodge)}
 ${field("Damage", "damage", unit.damage)}
 ${field("Armor", "armor", unit.armor)}
+<li class="gunRow">Gun <select class="gun">${["", "repeating", "singleShot"].map(t => `<option value="${t}" ${(unit.tags || [""])[0] === t ? "selected" : ""}>${t ? RULES.firearms.tags[t].name : "None"}</option>`).join("")}</select></li>
 </ul>
 <div class="unitThreat">TL: <span class="unitThreatValue">0</span></div>
 <button class="calc" onclick="humansForUnit(this)">Humans for 50/50</button>
@@ -309,6 +315,7 @@ function humansForSide(side){
 }
 
 document.addEventListener("input", updateThreat);
+document.addEventListener("change", updateThreat);
 
 function readRoster(containerId){
     const members = document.getElementById(containerId).querySelectorAll(".member");
@@ -322,10 +329,16 @@ function readRoster(containerId){
             strike: number("strike"),
             dodge: number("dodge"),
             damage: number("damage"),
-            armor: number("armor")
+            armor: number("armor"),
+            /* With a gun, Strike is the Shoot skill. */
+            tags: firearmsOn() && m.querySelector(".gun").value ? [m.querySelector(".gun").value] : []
         };
     });
 }
+
+/* Firearms are an optional rule module (CR-026): off until ticked. */
+function firearmsOn(){ return document.getElementById("firearms").checked; }
+function toggleFirearms(){ document.body.classList.toggle("guns", firearmsOn()); updateThreat(); }
 
 function cloneRoster(roster){
     return JSON.parse(JSON.stringify(roster));
@@ -368,7 +381,12 @@ function teamBattle(sideA, sideB){
             const target = randomLivingTarget(actor.side === "A" ? B : A);
             if(!target) break;
 
-            target.health -= attack(actor.unit, target);
+            /* An empty gun: the turn goes to reloading. */
+            if(actor.unit.empty){ actor.unit.empty = false; continue; }
+
+            const shot = attack(actor.unit, target);
+            target.health -= shot.damage;
+            actor.unit.empty = ENGINE.emptiesGun(actor.unit, shot);
         }
     }
 

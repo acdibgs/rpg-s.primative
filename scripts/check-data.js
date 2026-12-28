@@ -295,6 +295,11 @@ let refs = 0;
 const need = (set, id, what, where) => { refs++; if (!set.has(id)) fail(`${where}: unknown ${what} "${id}"`); };
 const skillsIn = (list, where) => (list || []).forEach(s => need(skillIds, s, "skill", where));
 
+// Skills and weapon actions of a module (Shoot) only with that module.
+for (const w of weapons) skillsIn(w.actions, `weapon ${w.id}`);
+for (const c of creatures) skillsIn(Object.keys(c.skills || {}), c.name);
+for (const n of npcTemplates) skillsIn(Object.keys(n.skills || {}), `npc ${n.id}`);
+
 for (const r of crafting.recipes) {
   need(carryIds, r.itemId, "item or resource", `recipe ${r.name}`);
   r.materials.forEach(m => need(resourceIds, m.resource, "resource", `recipe ${r.name}`));

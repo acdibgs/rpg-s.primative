@@ -1,0 +1,5 @@
+# The skill of the firearms rules, from modules/firearms/rules/rpg v0.4 firearms.md (The Shoot Skill).
+skills:
+- id: shoot
+  name: Shoot
+  category: physical

@@ -34,9 +34,23 @@
       "items": {
         "enum": [
           "strike",
-          "throw"
+          "throw",
+          "shoot"
         ]
       }
+    },
+
+    "tags": {
+      "description": "Guns (CR-026): when it is empty (repeating or singleShot), and slow for a full-round reload.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["repeating", "singleShot", "slow"] },
+      "contains": { "enum": ["repeating", "singleShot"] },
+      "maxContains": 1
     }
-  }
+  },
+
+  "if": { "properties": { "actions": { "contains": { "const": "shoot" } } } },
+  "then": { "required": ["range", "tags"] },
+  "else": { "properties": { "tags": false } }
 }

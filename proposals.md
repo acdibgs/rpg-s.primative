@@ -160,7 +160,16 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
   At damage 7 a gun is hardly better than a club, so the table above starts at 10: two solid hits put an average person down. With the margin of 50, a revolver runs empty on 31% of shots at skill 20, 6% at 45 and never at 60, so practice shows.
 - Still to test: the same in the simulator, win chances against the TL estimate, and fights against creatures.
 - Touches: the new module (rules text and data), weapon schema, skills, engine (attack skill by action, the empty state), simulator, GM tool and players' page (Shoot on the sheet, "Reload"), tests.
-- Decision: 2026-12-27, Accepted (Ben): the Shoot skill, and two solid hits putting an average person down as the starting point; the gun numbers may still change after testing. Status recorded by content at Ben's word; not built yet, the rules side does the work, after CR-025.
+- Decision: 2026-12-27, Accepted (Ben): the Shoot skill, and two solid hits putting an average person down as the starting point; the gun numbers may still change after testing. Status recorded by content at Ben's word; the rules side does the work, after CR-025. Built 2026-12-27 by the rules side: modules/firearms, engine 0.13.0, GM tool v0.38, simulator v0.61. For the West: add `firearms` to its modules and its guns to weapons.yaml (fields in docs/data.md). Tested in the simulator, no armor, formula TL / measured TL:
+
+  | Shoot / Dodge | Club (6) | Revolver (10) | Shotgun (12) | Derringer (8) |
+  | --- | --- | --- | --- | --- |
+  | 20 / 20 | 9 / 9 | 13 / 10 | 15 / 13 | 8 / 7 |
+  | 35 / 25 | 18 / 20 | 26 / 25 | 29 / 28 | 16 / 16 |
+  | 45 / 30 | 22 / 24 | 31 / 32 | 34 / 34 | 19 / 19 |
+  | 60 / 40 | 26 / 28 | 37 / 39 | 41 / 40 | 23 / 23 |
+
+  The derringer's formula has half the Offense (new, in the module: a single-shot gun fires every second turn). Against creatures (two people at 35 / 25), clubs to revolvers: Boar 59% to 81%, Bear 49% to 81%, Cave Bear 0% to 14%, Mammoth 0% to 6%. Two people with guns against a big creature do worse than the TL guide says (Cave Bear: guide 41%). Open for Ben: against people without armor a shotgun (12) is no better than a revolver (10), both need two hits, and it is bigger and shorter; with armor 1 it wins 68% of duels.
 
 ---
 
