@@ -20,6 +20,39 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-030: People in an encounter file, not only creatures
+
+- Date: 2026-12-27
+- From: content
+- Status: Open
+- Asked: let `opposition` in an encounter (`encounters.yaml` of an adventure, and the shared file) list people as well as creatures. The GM tool can already put hostile NPCs in a fight by hand; this lets an adventure prepare them.
+  1. An entry has either `creature` (as today) or `npc`, never both. `npc` is an NPC role id, and `name` is what the table calls them:
+
+     ```yaml
+     opposition:
+     - npc: warrior
+       name: Hired gun
+       count: 2
+       skills: { shoot: 35, dodge: 25 }
+       equipment: [revolver]
+     - creature: wolf
+       count: 1
+     ```
+
+  2. Optional fields, with the meanings they have already: `profession` (required for a Specialist, as in campaigns), `competence` (a competence tier), `skills` (replaces those skills of the role; the others stay) and `equipment` (replaces what the role carries).
+  3. TL: a person's TL is the formula the GM tool uses for NPCs. The encounter's `tl` stays the sum over the opposition, and `npm run check` works it out for people too.
+  4. The check: the role, profession, tier, skills and items must exist in the setting. An entry with both `creature` and `npc`, or neither, fails.
+  5. GM tool: an encounter sent to Combat brings its people along as hostile NPCs, numbered like creatures. A ready-made map's `start` hexes (CR-020) count them in the order listed. Today the tool passes over an entry that is not a creature without a word; it should say so if it cannot place one.
+- Keep as it is: encounters with only creatures, which need no edits.
+- Not in this request: new NPC roles, friendly NPCs in a fight, NPC behavior.
+- Why: in The West 1884 nearly every fight is with people. "Fever on Sand Creek" has two hired guns that cannot be written as data today. Primitive gains too: raiders can be in an adventure's own fights, not only in the world tables.
+- Rules: none. NPCs already use the same rules as characters.
+- Order: can be built before CR-026. The example above needs CR-026 for Shoot and the revolver; Primitive's raiders with clubs can test it sooner.
+- Touches: `core/schemas/encounters/encounter.schema.json`, `scripts/check-data.js`, `engine/gm.template.html`, `scripts/build-rules.js` if a page's cover art comes from a fight with no creature, tests, `docs/data.md`, `docs/tools.md`, the next GM tool version.
+- Decision:
+
+---
+
 ## CR-029: Move the dev folder out of OneDrive
 
 - Date: 2026-12-27
