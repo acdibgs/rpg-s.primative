@@ -19,6 +19,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 | 2026-12-28 | C | settings/the_west_1884/rules/rpg v0.4 west equipment.md, settings/the_west_1884/data/equipment/ (5 files) | Gear, kits and dollar prices. Guns and riding gear have only a price until CR-026 and CR-027 | RULES? |
 | 2026-12-28 | C | settings/the_west_1884/rules/rpg v0.4 mercy crossing.md | The town, its groups and people, Texas fever, sources | |
 | 2026-12-28 | C | settings/the_west_1884/setting.yaml | New setting The West 1884, on its own branch (CR-028) | |
+| 2026-12-28 | C | proposals.md | CR-033 in proposals.md (paste a character's code into the combat simulator) | |
 | 2026-12-27 | C | proposals.md | CR-030 in proposals.md (people in an encounter file, not only creatures) | |
 | 2026-12-27 | C | proposals.md | CR-029 in proposals.md (move the dev folder out of OneDrive) | |
 | 2026-12-27 | C | proposals.md | CR-028 in proposals.md (settings and adventures in progress on branches; the merge is the continuity check) | |
