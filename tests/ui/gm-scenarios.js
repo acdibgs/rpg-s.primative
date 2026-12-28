@@ -1165,6 +1165,78 @@ module.exports = [
       }`
   },
   {
+    name: "keep a file on this computer (v0.35, CR-021 part 1)",
+    code: `
+      const $ = id => document.getElementById(id), tick = ms => new Promise(r => setTimeout(r, ms));
+      const realPicker = window.showSaveFilePicker, realStore = keepStore, realDelay = KEEP_DELAY;
+      const mem = {}, written = [];
+      let perm = "granted", failNext = "";
+      const fakeHandle = name => ({ name,
+        queryPermission: async () => perm, requestPermission: async () => { perm = "granted"; return perm; },
+        createWritable: async () => { if (failNext) { const e = new DOMException("no", failNext); failNext = ""; throw e; } let text = ""; return { write: async x => { text += x; }, close: async () => { written.push({ name, text }); } }; } });
+      keepStore = { get: async () => mem.file, put: async v => { mem.file = v; }, del: async () => { delete mem.file; } };
+      KEEP_DELAY = 30;
+      try {
+        delete window.showSaveFilePicker; renderKeep();
+        ok("a browser that cannot write a chosen file: no button", $("keepBox").style.display === "none");
+        let picked = 0;
+        window.showSaveFilePicker = async opts => { picked++; ok("the dialog suggests the save file name", opts.suggestedName === saveFileName(S)); return fakeHandle("crossing.json"); };
+        renderKeep();
+        ok("with it: Keep a file on this computer", $("keepBox").textContent.includes("Keep a file on this computer"));
+        S.day = 6; commit();
+        await keepStart(); await tick(10);
+        ok("picking a file writes the game at once, with the _save block", written.length >= 1 && JSON.parse(written[written.length - 1].text).day === 6 && JSON.parse(written[written.length - 1].text)._save.format === 1);
+        ok("the bar shows the file, when it was written, and Stop", $("keepBox").textContent.includes("crossing.json") && $("keepBox").textContent.includes("written") && $("keepBox").textContent.includes("Stop"));
+        ok("the handle is kept with the game id", mem.file && mem.file.gameId === S.gameId);
+        const n = written.length;
+        S.day = 7; commit(); S.day = 8; commit();
+        ok("not written at once after a change", written.length === n);
+        await tick(80);
+        ok("written once, shortly after the last change", written.length === n + 1 && JSON.parse(written[n].text).day === 8);
+        // A reload: same game, permission still granted, carries on; not granted, Reconnect.
+        keep.status = "off"; keep.handle = null; perm = "prompt";
+        await keepRestore();
+        ok("after a reload without permission: Reconnect <file>", keep.status === "reconnect" && $("keepBox").textContent.includes("Reconnect crossing.json"));
+        S.day = 9; commit(); await tick(80);
+        ok("nothing is written while it waits to reconnect", JSON.parse(written[written.length - 1].text).day === 8);
+        await keepReconnect(); await tick(10);
+        ok("Reconnect writes again", keep.status === "on" && JSON.parse(written[written.length - 1].text).day === 9);
+        keep.status = "off"; keep.handle = null; perm = "granted";
+        await keepRestore();
+        ok("after a reload with permission: carries on", keep.status === "on");
+        // A write the browser refuses: Reconnect; another error: says so.
+        failNext = "NotAllowedError"; await keepWrite();
+        ok("permission lost while writing: Reconnect", keep.status === "reconnect");
+        await keepReconnect();
+        failNext = "InvalidStateError"; await keepWrite();
+        ok("another write error is shown by the file", keep.status === "on" && $("keepBox").textContent.includes("Could not write the file"));
+        await keepWrite();
+        ok("the next good write clears it", !$("keepBox").textContent.includes("Could not write"));
+        // Load file: the loaded game must not write over this file.
+        const before = written.length;
+        loadSaveText(JSON.stringify({ day: 2, party: [] }), "other.json");
+        [...$("loadDialogBody").querySelectorAll("button")].find(b => b.textContent === "Load").click();
+        S.day = 3; commit(); await tick(80);
+        ok("after Load file: nothing more is written to the old file", written.length === before && keep.status === "released" && !mem.file);
+        ok("the bar says why and offers a file for this game", $("keepBox").textContent.includes("A different game was loaded") && $("keepBox").textContent.includes("crossing.json") && $("keepBox").textContent.includes("Keep a file for this game"));
+        // A record from another game is not reconnected.
+        mem.file = { handle: fakeHandle("old.json"), name: "old.json", gameId: "someoneelse" };
+        keep.status = "off"; await keepRestore();
+        ok("a kept file of another game is dropped, not reconnected", keep.status === "off" && !mem.file);
+        // Reset releases too; Stop turns it off.
+        await keepStart(); await tick(10);
+        resetAll();
+        ok("Reset stops writing to the file", keep.status === "released" && $("keepBox").textContent.includes("reset"));
+        await keepStart(); await tick(10);
+        await keepStop();
+        ok("Stop: off, and nothing kept", keep.status === "off" && !mem.file && $("keepBox").textContent.includes("Keep a file on this computer") && picked === 3);
+      } finally {
+        await keepStop();
+        if (realPicker) window.showSaveFilePicker = realPicker; else delete window.showSaveFilePicker;
+        keepStore = realStore; KEEP_DELAY = realDelay; renderKeep();
+      }`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

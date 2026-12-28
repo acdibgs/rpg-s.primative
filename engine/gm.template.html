@@ -27,6 +27,8 @@ button{ padding:6px 12px; border:none; border-radius:6px; cursor:pointer; margin
 button.small{ padding:2px 8px; font-size:12px; }
 .savemenu{ position:absolute; right:0; top:26px; z-index:30; width:300px; display:flex; flex-direction:column; align-items:stretch; gap:2px; background:white; border:1px solid #ccc; border-radius:8px; padding:8px; box-shadow:0 4px 14px rgba(0,0,0,.15); }
 .savemenu .hint{ margin:0 0 6px; }
+.keepbox{ font-size:12px; display:inline-flex; align-items:center; gap:4px; }
+.keepbox .err{ color:#991b1b; }
 .savewarn{ background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; border-radius:8px; padding:6px 10px; margin:-4px 0 10px; font-size:14px; }
 .dlg-back{ position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:50; display:flex; align-items:flex-start; justify-content:center; padding-top:80px; }
 .dlg{ background:white; border-radius:10px; padding:14px 18px; max-width:620px; width:92%; box-shadow:0 8px 30px rgba(0,0,0,.25); }
@@ -87,6 +89,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
   <label style="cursor:pointer;background:#16a34a;color:white;padding:2px 8px;border-radius:6px;font-size:12px;margin:2px">Load file
     <input type="file" accept=".json" hidden onchange="importState(this)"></label>
   <button class="small red" onclick="resetAll()">Reset</button>
+  <span id="keepBox" class="keepbox" style="display:none"></span>
 </div>
 <div id="saveWarn" class="savewarn" style="display:none"><b>Changes are not being saved in this browser.</b> <span id="saveWarnWhy"></span> Save to file to keep them.
   <button class="small green" onclick="exportState()">Save to file</button></div>
@@ -660,8 +663,10 @@ function fillSelect(el, options, fallback) {
 
 // ------------------------------------------------------------ state
 let S;
+/** Each game gets an id (CR-021): a kept file belongs to one game. Older saves get one when they load. */
+const newGameId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
 function freshState() {
-  return { day: 1, scene: "Scene 1", sceneNo: 1, nextId: 1, party: [], stores: { counts: {}, lots: [] },
+  return { gameId: newGameId(), day: 1, scene: "Scene 1", sceneNo: 1, nextId: 1, party: [], stores: { counts: {}, lots: [] },
            setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [],
            camp: { active: false, worldId: null, campaignId: null, autoRoll: true }, days: {}, loadedCampaigns: [],
            map: freshMap() };
@@ -677,6 +682,7 @@ function save() {
   catch (e) { saveFailed = /quota/i.test((e && e.name) + " " + (e && e.message)) ? "The browser's storage is full." : "The browser refused to store them" + (e && e.message ? " (" + e.message + ")." : "."); }
   const w = $("saveWarn");
   if (w) { w.style.display = saveFailed ? "" : "none"; $("saveWarnWhy").textContent = saveFailed; }
+  keepSoon();
 }
 const newId = p => p + (S.nextId++);
 
@@ -3525,12 +3531,122 @@ function loadPending() {
   if (!pendingLoad) return;
   const { data, name } = pendingLoad;
   closeLoadDialog();
+  keepRelease("A different game was loaded, so the tool stopped writing to");
   S = { ...freshState(), ...data };
   log(`Loaded ${name}.`);
   commit();
 }
+
+/*
+ * Keep a file on this computer (CR-021 part 1, v0.35). Browsers with the File System Access API (Edge,
+ * Chrome) only; elsewhere the button is hidden and Save to file stays. The GM picks a file once; the tool
+ * writes the whole game to it KEEP_DELAY ms after the last change, as well as to the browser. The file
+ * handle is kept in IndexedDB with the game's id, so after a reload the tool carries on, or shows
+ * Reconnect when the browser wants permission again (that needs a click). Load file and Reset stop the
+ * writing, so another game never writes over this game's file.
+ * keep.status: off | on | reconnect | released (stopped by Load or Reset: offer a file for this game).
+ */
+let KEEP_DELAY = 2000;
+const keep = { status: "off", handle: null, name: "", writtenAt: 0, error: "", timer: 0, busy: false, again: false, note: "" };
+const keepSupported = () => typeof window.showSaveFilePicker === "function";
+/** Where the handle is kept between visits: IndexedDB (a file handle can be stored there, not in localStorage). */
+let keepStore = {
+  db() { return new Promise((ok, no) => { const r = indexedDB.open("primitive-rpg-gm", 1); r.onupgradeneeded = () => r.result.createObjectStore("kept"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+  async run(mode, fn) { const db = await this.db(); return new Promise((ok, no) => { const tx = db.transaction("kept", mode), r = fn(tx.objectStore("kept")); tx.oncomplete = () => { db.close(); ok(r && r.result); }; tx.onerror = () => { db.close(); no(tx.error); }; }); },
+  get() { return this.run("readonly", s => s.get("file")); },
+  put(v) { return this.run("readwrite", s => s.put(v, "file")); },
+  del() { return this.run("readwrite", s => s.delete("file")); }
+};
+async function keepStart() {
+  let handle;
+  try {
+    handle = await window.showSaveFilePicker({ suggestedName: saveFileName(S), types: [{ description: "GM tool save", accept: { "application/json": [".json"] } }] });
+  } catch (e) { if (e && e.name !== "AbortError") { keep.error = "Could not open the file: " + e.message; renderKeep(); } return; }
+  Object.assign(keep, { status: "on", handle, name: handle.name, writtenAt: 0, error: "", note: "" });
+  try { await keepStore.put({ handle, name: handle.name, gameId: S.gameId }); } catch (e) { /* kept for this visit only */ }
+  log(`Keeping the game in ${handle.name}.`);
+  save();
+  await keepWrite();
+}
+async function keepStop() {
+  clearTimeout(keep.timer);
+  Object.assign(keep, { status: "off", handle: null, name: "", writtenAt: 0, error: "", note: "" });
+  try { await keepStore.del(); } catch (e) { /* nothing kept */ }
+  renderKeep();
+}
+/** Load file or Reset: stop writing to this game's file and offer one for the new game. */
+function keepRelease(why) {
+  if (keep.status === "off" || keep.status === "released") return;
+  const name = keep.name;
+  clearTimeout(keep.timer);
+  Object.assign(keep, { status: "released", handle: null, writtenAt: 0, error: "", note: `${why} ${name}.` });
+  keepStore.del().catch(() => {});
+  renderKeep();
+}
+function keepSoon() {
+  if (keep.status !== "on") return;
+  clearTimeout(keep.timer);
+  keep.timer = setTimeout(keepWrite, KEEP_DELAY);
+}
+async function keepWrite() {
+  clearTimeout(keep.timer); keep.timer = 0;
+  if (keep.status !== "on" || !keep.handle) return;
+  if (keep.busy) { keep.again = true; return; }
+  keep.busy = true;
+  const handle = keep.handle;
+  try {
+    const meta = saveMeta(S, TOOL_VERSION, campaignTitleOf(S.camp && S.camp.campaignId, S), Date.now());
+    const w = await handle.createWritable();
+    await w.write(saveText(S, meta, true));
+    await w.close();
+    if (keep.handle === handle) { keep.writtenAt = Date.now(); keep.error = ""; }
+  } catch (e) {
+    if (keep.handle === handle) {
+      if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) keep.status = "reconnect";
+      else keep.error = "Could not write the file: " + (e && e.message ? e.message : e) + ". The browser still has the game; Save to file to be safe.";
+    }
+  }
+  keep.busy = false;
+  renderKeep();
+  if (keep.again) { keep.again = false; keepWrite(); }
+}
+/** After a reload: carry on with the kept file if it is this game's, or ask to reconnect. */
+async function keepRestore() {
+  if (!keepSupported()) return;
+  let rec;
+  try { rec = await keepStore.get(); } catch (e) { return; }
+  if (!rec || !rec.handle) return;
+  if (rec.gameId !== S.gameId) { keepStore.del().catch(() => {}); return; }
+  Object.assign(keep, { handle: rec.handle, name: rec.name || rec.handle.name, error: "", note: "" });
+  let p = "prompt";
+  try { p = await rec.handle.queryPermission({ mode: "readwrite" }); } catch (e) { /* ask */ }
+  keep.status = p === "granted" ? "on" : "reconnect";
+  renderKeep();
+}
+async function keepReconnect() {
+  if (!keep.handle) return;
+  let p = "denied";
+  try { p = await keep.handle.requestPermission({ mode: "readwrite" }); } catch (e) { /* denied */ }
+  if (p !== "granted") { keep.error = "The browser did not allow the file. Stop, or pick it again."; renderKeep(); return; }
+  keep.status = "on"; keep.error = "";
+  await keepWrite();
+}
+function renderKeep() {
+  const box = $("keepBox");
+  if (!box) return;
+  if (!keepSupported()) { box.style.display = "none"; return; }
+  box.style.display = "";
+  const err = keep.error ? ` <span class="err">${esc(keep.error)}</span>` : "";
+  const time = keep.writtenAt ? "written " + new Date(keep.writtenAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "not written yet";
+  if (keep.status === "on") box.innerHTML = `Keeping <b>${esc(keep.name)}</b> · ${time} <button class="small grey" onclick="keepStop()">Stop</button>${err}`;
+  else if (keep.status === "reconnect") box.innerHTML = `<button class="small purple" onclick="keepReconnect()">Reconnect ${esc(keep.name)}</button> <button class="small grey" onclick="keepStop()">Stop</button>${err}`;
+  else if (keep.status === "released") box.innerHTML = `<span class="err">${esc(keep.note)}</span> <button class="small purple" onclick="keepStart()">Keep a file for this game</button> <button class="small grey" onclick="keepStop()">No</button>`;
+  else box.innerHTML = `<button class="small purple" onclick="keepStart()" title="Write the game to a file on this computer as it changes, as well as to the browser">Keep a file on this computer</button>${err}`;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && keep.status === "on" && keep.timer) { clearTimeout(keep.timer); keepWrite(); } });
 function resetAll() {
   if (!confirm("Erase the party, stores, combat and log? (Save to file first if you want to keep them.)")) return;
+  keepRelease("The game was reset, so the tool stopped writing to");
   S = freshState();
   commit();
 }
@@ -3582,6 +3698,8 @@ function init() {
   $("atWeapon").onchange = renderAttack;
   renderAll();
   renderShare();
+  renderKeep();
+  keepRestore();
   if (S.share && S.share.on) shareStart();   // a reload keeps sharing on the same link
 }
 init();
