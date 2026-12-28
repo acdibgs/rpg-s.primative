@@ -90,7 +90,7 @@ test("a second setting goes through check, site and GM tool, with nothing of Pri
 
     assert.match(west("index.html"), /href="\.\.\/create\.html\?setting=west"/);
     // The character page has both, each with its own skills and gear (CR-032).
-    const [cp, cw] = JSON.parse(/const SETTINGS = (.*);/.exec(fs.readFileSync(path.join(dir, "src/create.html"), "utf8"))[1]);
+    const made = JSON.parse(/const SETTINGS = (.*);/.exec(fs.readFileSync(path.join(dir, "src/create.html"), "utf8"))[1]), [cp, cw] = ["primitive", "west"].map(id => made.find(s => s.id === id));   // by id: the repo may have more settings
     const rides = s => s.skills.filter(k => k.id === "shoot" || k.id === "ride").length;
     assert.deepEqual([cp.id, rides(cp), !!cp.catalog.revolver, cw.id, rides(cw), !!cw.catalog.revolver, !!cw.catalog.spear], ["primitive", 0, false, "west", 2, true, false]);
 
