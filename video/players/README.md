@@ -11,7 +11,7 @@ It uses screenshots of the real page, filled with what the real GM tool sends: a
 ```
 node video/players/capture.js                              # screenshots: build/shots/*.png and shots.json
 node video/tutorial/build.js --video players --stills      # one PNG per scene in build/stills (--part 3 for one part, and its length)
-node video/tutorial/build.js --video players --parts       # the 6 parts with their .vtt: build/parts/primitive-rpg-players-NN-*.mp4
+node video/tutorial/build.js --video players --parts       # the 6 parts with their .vtt: build/parts/rpg-simple-players-NN-*.mp4
 node video/tutorial/build.js --video players               # the whole video in one file
 ```
 

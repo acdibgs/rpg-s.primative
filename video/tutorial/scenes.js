@@ -1,4 +1,4 @@
-// Primitive RPG "How to Play" tutorial video: narration and pictures, one scene at a time.
+// RPG-Simple "How to Play" tutorial video (Primitive setting): narration and pictures, one scene at a time.
 // Each line is one narration clip and one subtitle. A line is either a string, or
 // [subtitle, spoken text] when the speech engine needs help (for example "d100").
 // draw(st) paints one frame. st.i = current line, st.a(k) = fade-in (0..1) since line k began,
@@ -15,16 +15,16 @@ const SCENES = [
   {
     title: "Title",
     lines: [
-      "Welcome to Primitive RPG, a skill-based tabletop roleplaying game.",
+      ["Welcome to RPG-Simple, a skill-based tabletop roleplaying game.", "Welcome to R P G Simple, a skill-based tabletop roleplaying game."],
       "This video teaches you how to play, using version 0.4 of the rules.",
-      "The game is set in the Copper Age Alps, about five thousand three hundred years ago."
+      "This video uses its first setting, Primitive: the Copper Age Alps, about five thousand three hundred years ago."
     ],
     draw(st) {
       wolf(890, 330, 340, 0.45 * st.a(0, 1.5));
-      txt("Primitive RPG", W / 2, 230, { size: 104, font: "head", weight: "bold", align: "center", color: C.ochre, alpha: clamp(st.t / 1.2) });
+      txt("RPG-Simple", W / 2, 230, { size: 104, font: "head", weight: "bold", align: "center", color: C.ochre, alpha: clamp(st.t / 1.2) });
       txt("How to Play", W / 2, 310, { size: 44, font: "head", align: "center", alpha: st.a(1) });
       txt("Rules version 0.4", W / 2, 360, { size: 26, align: "center", color: C.dim, alpha: st.a(1) });
-      txt("The Copper Age Alps, about 3300 BCE", W / 2, 420, { size: 30, align: "center", italic: true, alpha: st.a(2) });
+      txt("Primitive: the Copper Age Alps, about 3300 BCE", W / 2, 420, { size: 30, align: "center", italic: true, alpha: st.a(2) });
     }
   },
   {
@@ -524,7 +524,7 @@ const SCENES = [
       const e = st.a(5, 1.2);
       if (e > 0) { g.save(); g.fillStyle = `rgba(24,21,16,${e})`; g.fillRect(0, 0, W, H); g.restore(); }
       txt("Good hunting.", W / 2, 300, { size: 88, font: "head", weight: "bold", align: "center", color: C.ochre, alpha: e });
-      txt("Primitive RPG  ·  rules v0.4", W / 2, 370, { size: 26, align: "center", color: C.dim, alpha: e });
+      txt("RPG-Simple  ·  rules v0.4", W / 2, 370, { size: 26, align: "center", color: C.dim, alpha: e });
       wolf(530, 400, 220, 0.6 * e);
     }
   }
@@ -549,9 +549,9 @@ function partCard(n) {
   const p = PARTS[n - 1];
   return {
     title: `Part ${n}: ${p.title}`,
-    lines: [`Primitive RPG, part ${n}: ${p.title}.`],
+    lines: [[`RPG-Simple, part ${n}: ${p.title}.`, `R P G Simple, part ${n}: ${p.title}.`]],
     draw(st) {
-      txt("PRIMITIVE RPG  ·  HOW TO PLAY", W / 2, 230, { size: 22, align: "center", color: C.dim, weight: "600", alpha: clamp(st.t / 0.6) });
+      txt("RPG-SIMPLE  ·  HOW TO PLAY", W / 2, 230, { size: 22, align: "center", color: C.dim, weight: "600", alpha: clamp(st.t / 0.6) });
       txt(`Part ${n}`, W / 2, 310, { size: 40, font: "head", align: "center", color: C.ochre, alpha: clamp(st.t / 0.6) });
       txt(p.title, W / 2, 390, { size: 64, font: "head", weight: "bold", align: "center", alpha: clamp((st.t - 0.2) / 0.6) });
       wolf(560, 430, 160, 0.35 * clamp(st.t / 1));

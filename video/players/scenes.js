@@ -1,4 +1,4 @@
-// Primitive RPG "Player's Page" video: the players' tools on the site (src/players.html), in six short parts.
+// RPG-Simple "Player's Page" video: the players' tools on the site (src/players.html), in six short parts.
 // Built and played by video/tutorial (the same player and build script):
 //   node video/players/capture.js                          screenshots of the real page (build/shots/)
 //   node video/tutorial/build.js --video players --stills   one picture per scene to check (build/stills/)
@@ -40,7 +40,7 @@ const SCENES = [
       "There is also a shared link, which shows the map only, for anyone watching."
     ],
     draw(st) {
-      txt("PRIMITIVE RPG", 70, 140, { size: 26, color: C.ochre, weight: "600", alpha: clamp(st.t / 0.8) });
+      txt("RPG-SIMPLE", 70, 140, { size: 26, color: C.ochre, weight: "600", alpha: clamp(st.t / 0.8) });
       txt("Player's Page", 70, 205, { size: 64, font: "head", weight: "bold", alpha: clamp(st.t / 1.0) });
       points([["Your own link from the GM", 0], ["Phone, tablet or computer", 1], ["Character, Map, From GM", 2], ["Keep it to yourself", 3], ["Live while the GM tool is open", 4], ["Shared link: the map only", 5]], st, { y: 280 });
       const f = swap(st, 5);
@@ -155,9 +155,9 @@ function partCard(n) {
   const p = PARTS[n - 1];
   return {
     title: `Part ${n}: ${p.title}`,
-    lines: [`Primitive RPG, the player's page, part ${n}: ${p.title}.`],
+    lines: [[`RPG-Simple, the player's page, part ${n}: ${p.title}.`, `R P G Simple, the player's page, part ${n}: ${p.title}.`]],
     draw(st) {
-      txt("PRIMITIVE RPG  ·  PLAYER'S PAGE", W / 2, 230, { size: 22, align: "center", color: C.dim, weight: "600", alpha: clamp(st.t / 0.6) });
+      txt("RPG-SIMPLE  ·  PLAYER'S PAGE", W / 2, 230, { size: 22, align: "center", color: C.dim, weight: "600", alpha: clamp(st.t / 0.6) });
       txt(`Part ${n}`, W / 2, 310, { size: 40, font: "head", align: "center", color: C.ochre, alpha: clamp(st.t / 0.6) });
       txt(p.title, W / 2, 390, { size: 60, font: "head", weight: "bold", align: "center", alpha: clamp((st.t - 0.2) / 0.6) });
       wolf(560, 430, 160, 0.35 * clamp(st.t / 1));
@@ -165,4 +165,4 @@ function partCard(n) {
   };
 }
 
-if (typeof module !== "undefined") module.exports = { SCENES, PARTS, partCard, NAME: "primitive-rpg-players-page", TITLE: "Primitive RPG - The Player's Page", PART_PREFIX: "primitive-rpg-players" };
+if (typeof module !== "undefined") module.exports = { SCENES, PARTS, partCard, NAME: "rpg-simple-players-page", TITLE: "RPG-Simple - The Player's Page", PART_PREFIX: "rpg-simple-players" };

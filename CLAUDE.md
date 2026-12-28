@@ -1,6 +1,6 @@
-# CLAUDE.md - Primitive RPG (rpg-s)
+# CLAUDE.md - RPG-Simple (rpg-s)
 
-A simple tabletop-style RPG ("Primitive RPG"): skill-based, d100, primitive-era setting. The goal is to automate as much of it as possible: rules documents, structured data (YAML), a rules engine, a combat simulator and a GM tool.
+A simple tabletop-style RPG, RPG-Simple (called "Primitive RPG" until CR-022): skill-based, d100, with its first setting Primitive (the Copper Age Alps). The goal is to automate as much of it as possible: rules documents, structured data (YAML), a rules engine, a combat simulator and a GM tool.
 
 Owner: Ben. Windows. Project root is the folder holding this file.
 

@@ -1,4 +1,4 @@
-// Primitive RPG "GM Guide" video: running the game and the GM tool, in ten short parts (one scene each).
+// RPG-Simple "GM Guide" video: running the game and the GM tool, in ten short parts (one scene each).
 // Built and played by video/tutorial (the same player and build script):
 //   node video/gm/capture.js                          screenshots of the latest GM tool (build/shots/)
 //   node video/tutorial/build.js --video gm --stills   one picture per scene to check (build/stills/)
@@ -20,7 +20,7 @@ const SCENES = [
   {
     title: "Running the game",
     lines: [
-      "This guide is for the Game Master: the player who runs Primitive RPG for everyone else.",
+      ["This guide is for the Game Master: the player who runs RPG-Simple for everyone else.", "This guide is for the Game Master: the player who runs R P G Simple for everyone else."],
       "You describe the Copper Age Alps, play everyone the characters meet, and decide when a roll is needed.",
       ["You name the skill and the difficulty. The player rolls d100, and the rules do the rest.", `You name the skill and the difficulty. The player rolls ${D100}, and the rules do the rest.`],
       "Between scenes you track the days, the weather, and the threads of the story.",
@@ -29,7 +29,7 @@ const SCENES = [
       "Read the core rules, then run The Lost Hunter: a first adventure for one evening."
     ],
     draw(st) {
-      txt("PRIMITIVE RPG", 70, 140, { size: 26, color: C.ochre, weight: "600", alpha: clamp(st.t / 0.8) });
+      txt("RPG-SIMPLE", 70, 140, { size: 26, color: C.ochre, weight: "600", alpha: clamp(st.t / 0.8) });
       txt("GM Guide", 70, 210, { size: 76, font: "head", weight: "bold", alpha: clamp(st.t / 1.0) });
       txt("Running the game, and the GM tool", 70, 258, { size: 28, color: C.dim, alpha: clamp((st.t - 0.4) / 0.8) });
       const items = [["Describe the world", 1], ["Play everyone else", 1], ["Call for rolls", 2], ["Track days and threads", 3]];
@@ -237,9 +237,9 @@ function partCard(n) {
   const p = PARTS[n - 1];
   return {
     title: `Part ${n}: ${p.title}`,
-    lines: [`Primitive RPG, GM guide, part ${n}: ${p.title}.`],
+    lines: [[`RPG-Simple, GM guide, part ${n}: ${p.title}.`, `R P G Simple, GM guide, part ${n}: ${p.title}.`]],
     draw(st) {
-      txt("PRIMITIVE RPG  ·  GM GUIDE", W / 2, 230, { size: 22, align: "center", color: C.dim, weight: "600", alpha: clamp(st.t / 0.6) });
+      txt("RPG-SIMPLE  ·  GM GUIDE", W / 2, 230, { size: 22, align: "center", color: C.dim, weight: "600", alpha: clamp(st.t / 0.6) });
       txt(`Part ${n}`, W / 2, 310, { size: 40, font: "head", align: "center", color: C.ochre, alpha: clamp(st.t / 0.6) });
       txt(p.title, W / 2, 390, { size: 60, font: "head", weight: "bold", align: "center", alpha: clamp((st.t - 0.2) / 0.6) });
       wolf(560, 430, 160, 0.35 * clamp(st.t / 1));
@@ -247,4 +247,4 @@ function partCard(n) {
   };
 }
 
-if (typeof module !== "undefined") module.exports = { SCENES, PARTS, partCard, NAME: "primitive-rpg-gm-guide", TITLE: "Primitive RPG - GM Guide", PART_PREFIX: "primitive-rpg-gm" };
+if (typeof module !== "undefined") module.exports = { SCENES, PARTS, partCard, NAME: "rpg-simple-gm-guide", TITLE: "RPG-Simple - GM Guide", PART_PREFIX: "rpg-simple-gm" };

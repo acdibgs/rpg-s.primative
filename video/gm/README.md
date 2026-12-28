@@ -11,8 +11,8 @@ It uses screenshots of the real GM tool, so it stays true to the latest version:
 ```
 node video/gm/capture.js                              # screenshots: build/shots/*.png and shots.json
 node video/tutorial/build.js --video gm --stills      # one PNG per scene in build/stills (--part 3 for one part, and its length)
-node video/tutorial/build.js --video gm --parts       # the 10 parts with their .vtt: build/parts/primitive-rpg-gm-NN-*.mp4
-node video/tutorial/build.js --video gm               # the whole video in one file: build/primitive-rpg-gm-guide.mp4
+node video/tutorial/build.js --video gm --parts       # the 10 parts with their .vtt: build/parts/rpg-simple-gm-NN-*.mp4
+node video/tutorial/build.js --video gm               # the whole video in one file: build/rpg-simple-gm-guide.mp4
 node video/tutorial/build.js --video gm --toonbee     # pictures and narration lines for another editor
 ```
 

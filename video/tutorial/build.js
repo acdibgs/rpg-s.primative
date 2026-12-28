@@ -1,8 +1,8 @@
 // Builds the "How to Play" tutorial video.
-//   node video/tutorial/build.js            narration + assets + MP4 (video/tutorial/build/primitive-rpg-how-to-play.mp4)
+//   node video/tutorial/build.js            narration + assets + MP4 (video/tutorial/build/rpg-simple-how-to-play.mp4)
 //   node video/tutorial/build.js --stills   narration + assets + one PNG per scene (build/stills/) to check the pictures; --part 3 for one part
 //   node video/tutorial/build.js --parts    the short videos instead (PARTS in scenes.js): build/parts/*.mp4 and .vtt; --parts 3,7 for some only
-//   node video/tutorial/build.js --vtt      narration + assets + subtitles only (build/primitive-rpg-how-to-play.vtt and .txt)
+//   node video/tutorial/build.js --vtt      narration + assets + subtitles only (build/rpg-simple-how-to-play.vtt and .txt)
 //   node video/tutorial/build.js --toonbee  one PNG per narration line plus its script (build/toonbee/), to voice and assemble in another editor (add --subtitles to keep the captions)
 //   node video/tutorial/build.js --assets   narration + assets only (then open player.html to watch it in a browser)
 //   --video gm                               any of the above for another video: video/gm/scenes.js, output in video/gm/build/
@@ -24,7 +24,7 @@ const VIDEO = opt("--video", "tutorial");
 if (!/^[a-z]+$/.test(VIDEO)) throw new Error("--video: a folder name under video/, like gm");
 const DIR = __dirname, VDIR = path.join(DIR, "..", VIDEO), OUT = path.join(VDIR, "build"), WAV = path.join(OUT, "wav");
 const SC = require(path.join(VDIR, "scenes.js")), { SCENES, PARTS, partCard } = SC;
-const NAME = SC.NAME || "primitive-rpg-how-to-play", TITLE = SC.TITLE || "Primitive RPG - How to Play", PART_PREFIX = SC.PART_PREFIX || "primitive-rpg";
+const NAME = SC.NAME || "rpg-simple-how-to-play", TITLE = SC.TITLE || "RPG-Simple - How to Play", PART_PREFIX = SC.PART_PREFIX || "rpg-simple";
 const PLAYER = pathToFileURL(path.join(DIR, "player.html")).href + (VIDEO === "tutorial" ? "" : `?v=${VIDEO}`);
 const VOICE = opt("--voice", "Microsoft David Desktop"), RATE = Number(opt("--rate", 0)), BITRATE = Number(opt("--bitrate", 2500000));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
