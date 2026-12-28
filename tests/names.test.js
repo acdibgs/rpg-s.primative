@@ -48,6 +48,6 @@ test("names: the tools say RPG-Simple and have the tab icon (CR-022 part 2)", ()
     assert.doesNotMatch(html, /Primitive RPG|PrimitiveEngine/, file);
   }
   const E = require("../engine/engine");
-  assert.strictEqual(E.version, "0.13.0");
+  assert.strictEqual(E.version, "0.14.0");
   assert.strictEqual(typeof E.create, "function");
 });

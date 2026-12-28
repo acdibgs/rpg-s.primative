@@ -23,12 +23,27 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["creature", "count"],
+        "description": "A creature, or a person of an NPC role (CR-030).",
+        "required": ["count"],
         "additionalProperties": false,
         "properties": {
           "creature": { "type": "string" },
-          "count": { "type": "integer", "minimum": 1 }
-        }
+          "npc": { "description": "An NPC role id (npc_templates).", "type": "string" },
+          "name": { "description": "What the table calls this person.", "type": "string", "minLength": 1 },
+          "count": { "type": "integer", "minimum": 1 },
+          "profession": { "description": "For a Specialist.", "type": "string" },
+          "competence": { "description": "A competence tier; moves the role's listed skills.", "type": "string" },
+          "skills": {
+            "description": "Replaces these skills of the role; the others stay.",
+            "type": "object", "minProperties": 1,
+            "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 }
+          },
+          "equipment": { "description": "Replaces what the role carries.", "type": "array", "items": { "type": "string" } }
+        },
+        "oneOf": [
+          { "required": ["creature"], "properties": { "npc": false, "name": false, "profession": false, "competence": false, "skills": false, "equipment": false } },
+          { "required": ["npc", "name"], "properties": { "creature": false } }
+        ]
       }
     },
     "tl": {

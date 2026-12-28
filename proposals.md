@@ -49,7 +49,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Rules: none. NPCs already use the same rules as characters.
 - Order: can be built before CR-026. The example above needs CR-026 for Shoot and the revolver; Primitive's raiders with clubs can test it sooner.
 - Touches: `core/schemas/encounters/encounter.schema.json`, `scripts/check-data.js`, `engine/gm.template.html`, `scripts/build-rules.js` if a page's cover art comes from a fight with no creature, tests, `docs/data.md`, `docs/tools.md`, the next GM tool version.
-- Decision: 2026-12-27, Accepted (Ben). Status recorded by content at Ben's word; not built yet, the rules side does the work.
+- Decision: 2026-12-27, Accepted (Ben). Status recorded by content at Ben's word; built 2026-12-27 by the rules side (engine 0.14.0, GM tool v0.39), after CR-026, so the example above works as written. A Specialist needs a profession that the setting gives gear for (equipmentByProfession).
 
 ---
 

@@ -770,17 +770,8 @@ function charUnit(c, weapon) {
            health: c.health, maxHealth: c.maxHealth, dead: !!c.dead, traits: [] };
 }
 
-/** Best TL over the weapons the character carries (the attack skill that weapon uses), at max Health. */
-function charTL(c) {
-  let best = 0;
-  for (const w of weaponOptions(c)) {
-    const u = { ...charUnit(c, w), health: c.maxHealth };   // TL is at max Health, not current
-    for (const [mode, id] of Object.entries(E.attackSkills)) if (mode !== w.mode) u[id] = 0;
-    if (w.mode === "firearm") u.tags = CAT[w.value.split(":")[0]].tags;
-    best = Math.max(best, E.threatLevel(u));
-  }
-  return best;
-}
+/** Best TL over the weapons the character carries (the attack skill that weapon uses), at max Health, not current. */
+const charTL = c => E.personTL({ skills: c.skills, items: (c.items || []).map(it => it.id), health: c.maxHealth }, CAT);
 
 function blankSkills(v) { const s = {}; SKILL_IDS.forEach(id => { s[id] = v; }); return s; }
 
@@ -852,14 +843,11 @@ const npcRole = key => NPC_ROLES.find(r => r.key === key);
 useSetting(settingById() || SETTINGS[0]);
 const tierOf = id => COMPETENCE.find(c => c.id === id);
 /** A role template's skills at a competence tier (npcs.md): the listed skills shift so the best equals the tier. */
-function npcFromTemplate(key, name, id, competence, picks) {
+function npcFromTemplate(key, name, id, competence, picks, own = {}) {   // own: { skills, equipment } of an encounter's person (CR-030)
   const { t, prof, label } = npcRole(key);
-  const other = Number.isFinite(t.otherSkills) ? t.otherSkills : t.skillStructure ? t.skillStructure.other : 0;
-  const skills = blankSkills(other);
   const tier = tierOf(competence);
-  const listed = picks && t.skillStructure ? specialistSkills(t.skillStructure, picks) : t.skills;
-  Object.assign(skills, tier && listed ? E.competenceSkills(listed, tier.primarySkill) : listed || {});
-  const items = prof ? t.equipmentByProfession[prof] : t.equipment || [];
+  const { skills, items } = E.npcSheet(t, { skillIds: SKILL_IDS, profession: prof, primary: tier && tier.primarySkill,
+    listed: picks && t.skillStructure ? specialistSkills(t.skillStructure, picks) : t.skills, skills: own.skills, equipment: own.equipment });
   return newCharacter({ id, name: name || label, concept: label + (tier ? ", " + tier.name : ""), kind: "npc", skills,
                         items: items.filter(i => CAT[i]), health: t.health, movement: t.movement });
 }
@@ -1127,7 +1115,7 @@ function enemyTemplateUnit(e) {
     const cr = creatureById(e.creatureId);
     return { ...attackValues(cr.skills), dodge: cr.skills.dodge, damage: cr.damage, armor: cr.armor, health: cr.health };
   }
-  return npcFromTemplate(e.templateId, e.name, "preview", e.competence, e.picks);
+  return npcFromTemplate(e.templateId, e.name, "preview", e.competence, e.picks, e);
 }
 /** Creatures: the measured tl from the data (authoritative). NPCs: the formula with their best weapon. */
 function enemyTL(e) {
@@ -1144,7 +1132,7 @@ function renderThreat() {
     const ratio = enemyTLsum / partyTL, band = E.difficulty(ratio);
     html += `<br>Enemy / Party = <b>${Math.round(ratio * 100)}%</b>: <b>${esc(band.name)}</b>, about ${Math.round(E.guideWinChance(ratio))}% party win chance (simulated guide).`;
   }
-  const warn = [];
+  const warn = (S.setup.notPlaced || []).map(x => `Not in this fight: ${x}, which this setting does not have. Add it by hand.`);
   const kinds = [...new Map(S.setup.enemies.filter(e => e.kind === "creature").map(e => [e.creatureId, e])).values()];
   for (const e of kinds) {
     const cr = creatureById(e.creatureId);
@@ -1152,7 +1140,7 @@ function renderThreat() {
     const anyone = party.some(c => weaponOptions(c).some(w => E.canHurt(charUnit(c, w), def, { mode: w.mode })));
     if (party.length && !anyone) warn.push(`No one in the party can hurt the ${cr.name} (Dodge ${cr.skills.dodge || 0}, Armor ${cr.armor}): Deadly whatever the TL.`);
   }
-  S.setup.enemies.filter(e => e.kind === "npc" && !e.picks && npcRole(e.templateId) && npcRole(e.templateId).t.skillStructure)
+  S.setup.enemies.filter(e => e.kind === "npc" && !e.picks && !e.skills && npcRole(e.templateId) && npcRole(e.templateId).t.skillStructure)
     .forEach(e => warn.push(`${e.name} is a Specialist with no skills picked: every skill is ${npcRole(e.templateId).t.skillStructure.other}.`));
   party.filter(c => specialistGap(c)).forEach(c => warn.push(`${c.name}: ${specialistGap(c)}`));
   S.setup.enemies.filter(e => e.kind === "npc" && e.picks).forEach(e => {
@@ -1204,7 +1192,7 @@ function startCombat() {
                     armor: cr.armor, damage: cr.damage, skills: { ...cr.skills }, traits: [...(cr.traits || [])],
                     behavior: cr.behavior ? { ...cr.behavior } : null, tl: cr.tl };
     } else {
-      const c = npcFromTemplate(e.templateId, e.name, "tmp", e.competence, e.picks);
+      const c = npcFromTemplate(e.templateId, e.name, "tmp", e.competence, e.picks, e);
       const best = weaponOptions(c).sort((a, b) => b.damage - a.damage)[0];
       units[id] = { id, side: "enemy", name: e.name, npc: true, health: c.health, maxHealth: c.maxHealth,
                     armor: armorOf(c), damage: best.damage, weapons: weaponOptions(c), skills: c.skills, traits: [], items: c.items };
@@ -1219,7 +1207,7 @@ function startCombat() {
   recStart();
   setScene(S.combat.name + " (day " + S.day + ")", true);
   clog(`Initiative: ${S.combat.order.map(id => `${unitOf(id).name} ${unitOf(id).init}`).join(", ")}`);
-  S.setup.enemies = []; delete S.setup.encounterId;
+  S.setup.enemies = []; delete S.setup.encounterId; delete S.setup.notPlaced;
   selectTurnDefaults();
   commit();
 }
@@ -1981,12 +1969,19 @@ function bestAt(skill) {
   return S.party.filter(c => !c.dead && c.health > 0)
     .reduce((best, c) => !best || (c.skills[skill] || 0) > (best.skills[skill] || 0) ? c : best, undefined);
 }
-/** A sample encounter's creatures go to the Combat setup. */
+/** An encounter's creatures and people (CR-030) go to the Combat setup; an entry this setting does not have is named there. */
 function sendEncounter(id) {
   const e = encounterById(id);
   S.setup.enemies = [];
-  for (const o of e.opposition || []) if (o.creature && creatureById(o.creature))
-    for (let i = 0; i < (o.count || 1); i++) S.setup.enemies.push({ kind: "creature", creatureId: o.creature, name: creatureById(o.creature).name });
+  S.setup.notPlaced = [];
+  for (const o of e.opposition || []) {
+    const cr = o.creature && creatureById(o.creature), key = o.npc && npcRoleKey({ role: o.npc, profession: o.profession });
+    const enemy = cr ? { kind: "creature", creatureId: cr.id, name: cr.name }
+      : key && npcRole(key) ? { kind: "npc", templateId: key, name: o.name, baseName: o.name, competence: o.competence, skills: o.skills, equipment: o.equipment } : null;
+    if (enemy) for (let i = 0; i < (o.count || 1); i++) S.setup.enemies.push({ ...enemy });
+    else S.setup.notPlaced.push(`${o.count || 1} x ${o.name || o.creature || o.npc || "an entry"}`);
+  }
+  if (S.setup.notPlaced.length) log(`${e.name}: not in this fight: ${S.setup.notPlaced.join(", ")}.`);
   numberEnemies();
   S.setup.encounterId = id;   // a loaded map may have start hexes for it (CR-020)
   $("cbName").value = e.name;

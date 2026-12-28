@@ -1350,6 +1350,32 @@ module.exports = [
       ok("the second shoots, then both are empty", $("atHint").textContent.includes("2 of 2 empty") && $("atWeapon").selectedOptions[0].textContent.includes("EMPTY"));`
   },
   {
+    name: "people in an encounter go to Combat (v0.39, CR-030)",
+    code: `
+      const $ = id => document.getElementById(id);
+      const prof = Object.keys(npcRole(NPC_ROLES.find(r => r.prof).key).t.equipmentByProfession)[0];
+      DATA.encounters.push({ id: "raid", name: "The Raid", type: "combat", tl: 0, opposition: [
+        { npc: "warrior", name: "Raider", count: 2, skills: { strike: 35, dodge: 25 }, equipment: ["club"] },
+        { creature: "wolf", count: 1 },
+        { npc: "warrior", name: "Raid leader", count: 1, competence: "veteran" },
+        { npc: "specialist", profession: prof, name: "Smith", count: 1, skills: { strike: 30 } },
+        { npc: "sheriff", name: "Sheriff", count: 1 }, { creature: "dragon", count: 2 }] });
+      S.party.push(newCharacter({ name: "Ada", kind: "pc", skills: blankSkills(30), items: ["club"] })); commit();
+      sendEncounter("raid");
+      ok("people and creatures, numbered, in the order listed", S.setup.enemies.map(e => e.name).join() === "Raider 1,Raider 2,Wolf,Raid leader,Smith");
+      ok("TL by the same formula", enemyTL(S.setup.enemies[0]) === E.threatLevel({ strike: 35, dodge: 25, damage: 6, armor: 0, health: 20 }));
+      ok("what cannot be placed is named", $("cbSummary").textContent.includes("Not in this fight: 1 x Sheriff") && $("cbSummary").textContent.includes("2 x dragon") && S.log.some(l => l.text.includes("not in this fight: 1 x Sheriff, 2 x dragon")));
+      ok("own skills count as set for a Specialist", !$("cbSummary").textContent.includes("Smith is a Specialist with no skills"));
+      S.map.start = { raid: [{ c: 5, r: 1 }, { c: 6, r: 1 }, { c: 7, r: 1 }, { c: 8, r: 1 }, { c: 9, r: 1 }] };
+      startCombat();
+      const foes = Object.values(C().units).filter(u => u.side === "enemy");
+      const raider = foes[0], leader = foes[3];
+      ok("their skills, equipment and armor", raider.skills.strike === 35 && raider.skills.move === 35 && raider.items.map(i => i.id).join() === "club" && raider.armor === 0);
+      ok("a tier moves the role's skills", leader.skills.strike === 55 && leader.skills.dodge === 50 && leader.armor === 2);
+      ok("start hexes in the order listed", foes.every((u, i) => S.map.tokens["u:" + u.id].c === 5 + i));
+      ok("the note goes with the fight", S.setup.notPlaced === undefined);`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

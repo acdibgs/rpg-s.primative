@@ -337,12 +337,32 @@ for (const h of hazardData.hazards) {
 
 for (const id of hazardData.deepWater || []) need(hazardIds, id, "hazard", "hazards.yaml deepWater");
 
+/** TL of one creature or person (CR-030) in an encounter; what the entry names must exist in the setting. */
+function creatureTL(o, where) {
+  need(creatureById, o.creature, "creature", where);
+  return (creatureById.get(o.creature) || { tl: 0 }).tl;
+}
+function personTL(o, where) {
+  const role = npcTemplates.find(n => n.id === o.npc), tiers = loadYaml("npc_templates/competence.yaml").competence;
+  need(ids(npcTemplates), o.npc, "NPC role", where);
+  if (o.competence !== undefined) need(ids(tiers), o.competence, "competence tier", where);
+  skillsIn(Object.keys(o.skills || {}), where);
+  (o.equipment || []).forEach(i => need(carryIds, i, "equipment", where));
+  if (!role) return 0;
+  const professions = Object.keys(role.equipmentByProfession || {});
+  const needsOne = professions.length || role.skillStructure;   // a Specialist, also where the setting has no gear for one yet
+  if (needsOne && !professions.includes(o.profession)) { fail(`${where}: a ${role.name} needs a profession (${professions.join(", ") || "the setting has none: equipmentByProfession"}), not "${o.profession}"`); return 0; }
+  if (!needsOne && o.profession !== undefined) fail(`${where}: a ${role.name} has no profession`);
+  const sheet = engine.npcSheet(role, { skillIds: [...skillIds], profession: o.profession, skills: o.skills, equipment: o.equipment,
+    primary: (tiers.find(t => t.id === o.competence) || {}).primarySkill });
+  return engine.personTL({ ...sheet, health: role.health }, catalog);
+}
+
 // Encounter TL = sum of opposition TL; rating must match Enemy TL / Party TL.
 for (const e of encounters) {
   let sum = 0;
   for (const o of e.opposition) {
-    need(new Set(creatureById.keys()), o.creature, "creature", `encounter ${e.id}`);
-    sum += (creatureById.get(o.creature) || { tl: 0 }).tl * o.count;
+    sum += (o.npc === undefined ? creatureTL(o, `encounter ${e.id}`) : personTL(o, `encounter ${e.id} ${o.name}`)) * o.count;
   }
   if (sum !== e.tl) fail(`encounter ${e.id}: tl ${e.tl}, but the opposition adds up to ${sum}`);
   (e.stages || []).forEach(s => skillsIn(s.skills, `encounter ${e.id}`));

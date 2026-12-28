@@ -890,6 +890,28 @@
       return pts[pts.length - 1][1];
     }
 
+    /**
+     * What an NPC of a role has: { skills, items }. In this order: the role's other-skills value for every id in
+     * skillIds, its listed skills, moved to a competence tier (primary: the tier's value), then own skills. items are
+     * the role's (a Specialist's by profession), or own equipment in their place.
+     *   listed   other listed skills than the role's (a Specialist's picks)
+     */
+    function npcSheet(template, { skillIds = [], profession, primary, listed = template.skills, skills = {}, equipment } = {}) {
+      const other = Number.isFinite(template.otherSkills) ? template.otherSkills : template.skillStructure ? template.skillStructure.other : 0;
+      const shifted = listed && Number.isFinite(primary) ? competenceSkills(listed, primary) : listed;
+      const byRole = profession ? (template.equipmentByProfession || {})[profession] : template.equipment;
+      return { skills: { ...Object.fromEntries(skillIds.map(id => [id, other])), ...shifted, ...skills }, items: [...(equipment || byRole || [])] };
+    }
+
+    /** TL of a person by the formula: the best weapon carried (or Unarmed) with the skill it uses, and the best armor. */
+    function personTL({ skills, items = [], health = H.baseHealth }, catalog) {
+      const carried = items.map(id => catalog[id]).filter(Boolean);
+      const armor = Math.max(0, ...carried.filter(i => i.type === "armor").map(i => i.armor));
+      const weapons = [catalog.unarmed, ...carried].filter(w => w && w.type === "weapon");
+      return Math.max(0, ...weapons.flatMap(w => (w.actions || []).map(a => threatLevel({
+        [a]: skills[a], dodge: skills[C.defenseSkill], damage: w.damage, armor, health, tags: a === attackSkills.firearm ? w.tags : undefined }))));
+    }
+
     return {
       rules, d100, resistance, resolve, check, attackSkills, attackSkill, attackMode, emptiesGun, slowReload, attack, damageFor,
       expectedDamage, canHurt, healthState, scaledHealth,
@@ -899,7 +921,7 @@
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
-      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills,
+      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills, npcSheet, personTL,
       traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
       venomKills, resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
@@ -907,5 +929,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.13.0" };
+  return { create, seededRng, version: "0.14.0" };
 });

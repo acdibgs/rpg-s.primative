@@ -27,6 +27,8 @@ function twoSettings() {
   write("data/equipment/weapons.yaml", "weapons:\n  - { id: revolver, name: Revolver, type: weapon, slots: 1, damage: 6, range: 8, actions: [shoot], tags: [repeating], module: firearms }\n");
   write("rules/rpg v0.4 west gear.md", "# West Gear\n\nA Revolver does 6 damage.\n");
   write("rules/rpg v0.4 bestiary.md", "# Bestiary\n\n<!-- BESTIARY START: generated from settings/west/data/creatures by npm run build:bestiary. Edit the YAML, not these cards. -->\n<!-- BESTIARY END -->\n");
+  // CR-030: two hired guns (Shoot 35, Dodge 25, damage 6, no armor: TL 18 each) and a borrowed wolf (19).
+  write("data/encounters/sample_encounters.yaml", "encounters:\n- id: creek_bank\n  name: The Creek Bank\n  type: combat\n  opposition:\n  - { npc: warrior, name: Hired gun, count: 2, skills: { shoot: 35, dodge: 25 }, equipment: [revolver] }\n  - { creature: wolf, count: 1 }\n  tl: 55\n");
   write("site.yaml", `home: "Dust and cattle towns."
 players: [how to play, firearms, west gear]
 order: [west gear]
@@ -96,9 +98,14 @@ test("a second setting goes through check, site and GM tool, with nothing of Pri
     fs.appendFileSync(armory, "- { id: musket, name: Musket, type: weapon, slots: 2, damage: 12, range: 8, actions: [shoot], tags: [singleShot] }\n");
     fs.mkdirSync(path.join(dir, "settings/west/adventures/ride"), { recursive: true });
     fs.writeFileSync(path.join(dir, "settings/west/adventures/ride/adventure.yaml"), fs.readFileSync(path.join(root, "settings/primitive/adventures/lost_hunter/adventure.yaml"), "utf8").replace(/^id: .*/m, "id: ride"));
+    const fights = path.join(dir, "settings/west/data/encounters/sample_encounters.yaml");
+    fs.appendFileSync(fights, ["{ npc: outlaw, name: A, count: 1 }", "{ npc: specialist, name: B, count: 1 }", "{ npc: warrior, name: C, count: 1, competence: ace, skills: { ride: 20 }, equipment: [cannon] }"]
+      .map((o, i) => `- { id: bad${i}, name: Bad, type: combat, opposition: [${o}], tl: 1 }\n`).join(""));
     const bad = run("scripts/each-setting.js", "scripts/check-data.js");
     assert.equal(bad.code, 1);
     assert.match(bad.out, /ride[^\n]*unknown (hazard|equipment)/);
+    for (const [who, what] of [["bad0 A", "unknown NPC role \"outlaw\""], ["bad1 B", "a Specialist needs a profession"], ["bad2 C", "unknown competence tier \"ace\""], ["bad2 C", "unknown skill \"ride\""], ["bad2 C", "unknown equipment \"cannon\""]])
+      assert.ok(bad.out.includes(`encounter ${who}: ${what}`), what);
     assert.match(bad.out, /weapon musket: unknown skill "shoot"/);
     assert.match(bad.out, /Failed for: primitive, west/);
   } finally {
