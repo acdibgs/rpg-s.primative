@@ -1,0 +1,76 @@
+# The West 1884's pages on the site: their texts and order (npm run build:rules, build:bestiary, build:index). They go in
+# src/the_west_1884/. How this file works: settings/primitive/site.yaml.
+# The GM's chapters (the town and the adventure) have a page each, so that players can read the rules without spoilers.
+# The adventure's players' handout gets its own page by itself (adventure-fever-on-sand-creek.html).
+home: "This setting is The West 1884: Mercy Crossing, Kansas, a cattle town in what may be its last good year."
+players:
+  - how to play
+  - firearms
+  - mounts
+  - west equipment
+order:
+  - west equipment
+  - bestiary
+  - mercy crossing
+  - fever on sand creek
+pages:
+  - out: rules.html
+    title: "The West 1884: the rules"
+    h1: The rules
+    lead: The core rules first, then the optional rules this setting uses. Generated from the rules markdown, so it always matches it. The guns, horses and gear are on <a href="how-to-play.html">How to Play</a>, and the animals are in the <a href="bestiary.html">bestiary</a>. The Game Master also has <a href="mercy-crossing.html">the town</a> and <a href="fever-on-sand-creek.html">a first adventure</a>. Print it or save it as a PDF from your browser.
+    cover:
+      kicker: The West 1884 · Rules
+      title: The Rules
+      sub: "The core rules, and the wilderness and crafting rules for the Kansas border."
+    card:
+      name: The rules
+      text: The core rules, and the wilderness and crafting rules, on one page with contents. Print it or save it as a PDF.
+  - out: how-to-play.html
+    title: "The West 1884: How to Play"
+    h1: How to Play
+    files:
+      - players
+    lead: "What a player needs at the table: the basic rules, guns and reloading, riding, then gear, prices and character types. Generated from the rules markdown. The full rules are on <a href=\"rules.html\">the rules</a> page."
+    cover:
+      kicker: The West 1884 · For players
+      title: How to Play
+      sub: "Rolling, fights and healing, guns and horses, and what a dollar buys in 1884."
+    card:
+      name: How to Play
+      text: "What a player needs at the table: rolling, fights and healing, guns, riding, gear and prices, and six character types."
+  - out: mercy-crossing.html
+    title: "Mercy Crossing, a town for The West 1884"
+    h1: Mercy Crossing
+    files:
+      - mercy crossing
+    lead: "For the Game Master: the town, who wants what, its people and their secrets, and the history behind it. Players should not read this page. Generated from the rules markdown."
+    cover:
+      kicker: The West 1884 · For the Game Master
+      title: Mercy Crossing
+      sub: "A railhead on the southern edge of Kansas, summer 1884. Everybody needs something, and a gun makes a bad day worse."
+    card:
+      name: "For the Game Master: Mercy Crossing"
+      text: "The town, its people and what they want from each other, with the history behind it. Has secrets: not for players."
+  - out: fever-on-sand-creek.html
+    title: Fever on Sand Creek, an RPG-Simple adventure for The West 1884
+    h1: Fever on Sand Creek
+    files:
+      - fever on sand creek
+    lead: "For the Game Master: the full adventure, one evening for 2 to 4 players. Players should not read this page. They have <a href=\"adventure-fever-on-sand-creek.html\">their own handout</a>, with ready-made characters. The people are on the <a href=\"mercy-crossing.html\">Mercy Crossing</a> page. Generated from the rules markdown."
+    cover:
+      kicker: The West 1884 · Adventure for the Game Master
+      title: Fever on Sand Creek
+      sub: "The cows are dying, the settlers are arming, and the herd they blame is in sight. Find the truth before sundown tomorrow."
+    card:
+      name: "For the Game Master: Fever on Sand Creek"
+      text: "The full adventure: one evening for 2 to 4 players. Has the solution: not for players."
+bestiary:
+  title: "The West 1884: Bestiary"
+  lead: "The animals of the Kansas border by Threat Level (TL). So far there is only the Horse. Riding is in the mounts rules, on <a href=\"how-to-play.html\">How to Play</a>."
+  cover:
+    kicker: The West 1884 · Bestiary · for RPG-Simple
+    title: Bestiary
+    sub: The animals of the Kansas border.
+  card:
+    name: Bestiary
+    text: The animals of the Kansas border, with their stats and art. So far there is only the Horse.

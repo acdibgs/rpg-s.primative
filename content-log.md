@@ -5,6 +5,7 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-28 | C | settings/the_west_1884/site.yaml | The West's site pages: rules, How to Play, Mercy Crossing and Fever on Sand Creek for the GM, bestiary, and a front page. The players' pages have no spoilers | |
 | 2026-12-28 | U | settings/the_west_1884/data/characters/quick_starts.yaml, settings/the_west_1884/rules/rpg v0.4 west equipment.md | More Shoot for the Gambler and the Homesteader, so that they are a threat with a gun (TL was 0) | |
 | 2026-12-28 | C | settings/the_west_1884/data/characters/quick_starts.yaml, settings/the_west_1884/data/equipment/packages.yaml, settings/the_west_1884/rules/rpg v0.4 west equipment.md | Six character types for the character page: Drover, Deputy, Scout, Doctor, Homesteader, Gambler, and packages for the last two. Relies on CR-032, not on main yet | RULES? |
 | 2026-12-28 | C | settings/the_west_1884/data/creatures/horse.yaml, settings/the_west_1884/rules/rpg v0.4 bestiary.md, settings/the_west_1884/art/creatures/horse.svg | The Horse of the West, for riding, with Primitive's numbers and drawing (CR-027) | RULES? |
