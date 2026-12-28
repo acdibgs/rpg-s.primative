@@ -20,6 +20,34 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-031: Credits and AI use, stated on every setting and adventure
+
+- Date: 2026-12-28
+- From: rules
+- Status: Open
+- Asked: one agreed place to say who made a setting or an adventure, and where AI was used. The continuity check (CR-028) asks for it, and today there is nowhere to put it.
+  1. A `credits` text in each `setting.yaml` and each `adventure.yaml`: one to three plain sentences on who made the text and the art, and what AI did. For example (Ben settles the wording):
+
+     ```yaml
+     credits: Published by RollDamage. Text written with Claude (AI). Art generated with Claude (AI).
+     ```
+
+  2. An optional `sources` list in the same files, for a historical setting or adventure: one line for each book, article or site.
+  3. On the site: an adventure's page ends with its own credits and sources. The setting's other pages (home, rules, How to Play, bestiary) end with the setting's credits, and its sources are on the rules page.
+  4. In the book: the setting's credits go on the copyright page, with the author and copyright lines from `book.yaml`. Its sources go there too.
+  5. In the GM tool: the adventure's credits are shown with the adventure.
+  6. The check: `credits` is required in both files, so nothing reaches `main` without it. This request also adds it to what is there already: Primitive and The Lost Hunter.
+- What is invented does not go in these fields: players read the page, and it could give the story away. It stays in the pull request.
+- Not in this request: credits for single creatures, items or drawings; the videos; a license for the game; the adventure Ben writes himself (CR-024), which is outside this repo.
+- For Ben to decide: the exact sentence for Primitive and The Lost Hunter, and whether his own name is in it. This repo and the site are public.
+- Order: before Lamed Cattle (pull request 1) and The West 1884 merge. The schemas are strict, so a branch can add `credits` only after merging a `main` that has this. From then on the check fails on a branch until it does.
+- Why: readers should know how the game was made, and Ben will not hide the use of AI (CR-024). One field, shown by the builds, saves deciding it again for every adventure.
+- Rules: none.
+- Touches: `core/schemas/settings/setting.schema.json`, `core/schemas/adventures/adventure.schema.json`, `setting.yaml` and The Lost Hunter's `adventure.yaml`, `scripts/build-rules.js`, `scripts/build-index.js`, `scripts/build-bestiary.js`, `scripts/build-book.js`, `engine/gm.template.html`, tests, `docs/data.md`, `docs/build.md`, the pull request template, the next GM tool version.
+- Decision:
+
+---
+
 ## CR-030: People in an encounter file, not only creatures
 
 - Date: 2026-12-27
