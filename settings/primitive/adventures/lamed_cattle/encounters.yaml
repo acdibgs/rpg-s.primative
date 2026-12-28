@@ -1,0 +1,43 @@
+# The fights of lamed_cattle. Same format as data/encounters/sample_encounters.yaml.
+# Rated against four young hunters (TL 11 each); the GM tool rates the real party.
+encounters:
+- id: lamed_cattle_night
+  name: "Lamed Cattle: The Night at the Ford"
+  type: combat
+  party:
+    description: Four young hunters (TL 11 each)
+    tl: 44
+  opposition:
+  - creature: wolf
+    count: 2
+  tl: 38
+  rating: easyToFair
+  environment:
+    terrain: normal
+    description: Open bank by the ford at night. The trees are difficult ground.
+  behavior: The two stay together and go for the same target, a cow if they can reach one, otherwise whoever stands alone.
+  objectives:
+  - Keep the wolves off the cattle
+  - Kill them, or turn them with fire, noise and a bold rush
+  notes: "Add a third wolf if the ford_wolves clock is at 2: TL 57, Dangerous."
+
+- id: lamed_cattle_den
+  name: "Lamed Cattle: The Den"
+  type: mixed
+  party:
+    description: Four young hunters (TL 11 each)
+    tl: 44
+  opposition:
+  - creature: wolf
+    count: 3
+  tl: 57
+  rating: dangerous
+  environment:
+    terrain: difficult
+    description: A rock shelf on a steep, wet, wooded slope.
+  behavior: The she-wolf does not leave the den mouth. The others circle and try to draw people away from it.
+  objectives:
+  - Smoke or frighten the pack off the slope
+  - Kill the pack
+  - Leave without a fight
+  notes: Take away any wolves killed at the ford. If both are dead, only the she-wolf is left (TL 19).

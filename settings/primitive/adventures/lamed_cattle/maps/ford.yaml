@@ -1,0 +1,18 @@
+# Battle map for Scene 3, the night at the ford.
+# Hexes are named as on the GM tool's map: column letter, then row (A1 is top left).
+# Terrain names are the GM tool's own. Hexes not listed are normal ground.
+id: ford
+title: Stone Ford at night
+cols: 12
+rows: 10
+terrain:
+  difficult: [A1, B1, C1, A2, B2, C2, A3, B3, A4, B4, A5, A6, B6, A7, B7, A8, B8, C8, A9, B9, C9, A10, B10, C10]  # the trees
+  shallow: [I1, I2, I3, I4, I5, J5, K5, I6, J6, K6, I7, I8, I9, I10]  # the river's edge, and the ford at rows 5 and 6
+  deep: [J1, K1, J2, K2, J3, K3, J4, K4, J7, K7, J8, K8, J9, K9, J10, K10]
+features:
+- { at: [E3], text: Upper fire }
+- { at: [E8], text: Lower fire }
+- { at: [G5, G6, H5, H6], text: The cattle }
+start:
+  party: [E5, F5, E6, F6]
+  lamed_cattle_night: [B3, B7]

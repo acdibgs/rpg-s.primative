@@ -19,6 +19,8 @@ start:
   band: valley
   location: home_village
 
+adventures: [lamed_cattle]
+
 days:
   - day: 1
     text: >-
@@ -270,8 +272,9 @@ threads:
       - { at: 1, text: Cattle lamed and killed }
       - { at: 2, text: A herder killed }
       - { at: 3, text: Hunters abandon the ford early }
+    adventure: lamed_cattle
     npcs: [bram]
-    locations: [stone_ford]
+    locations: [stone_ford, wolf_den]
     signs: [lamed_cattle]
 
   - id: flood_stones
@@ -501,6 +504,15 @@ locations:
     notes: >-
       The raiders' hidden camp; the "lights in the hills". Folk say: where the
       Knockers dance at night.
+
+  - id: wolf_den
+    name: Wooded slope above the ford
+    band: slope
+    kind: Woodland
+    visited: false
+    notes: >-
+      Wet conifers and a rock shelf; the wolves of the ford den here (Lamed
+      Cattle at the Ford). Folk say: the Knockers have a door under the rock.
 
   - id: ember_hollow
     name: Ember Hollow
