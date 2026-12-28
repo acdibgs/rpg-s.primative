@@ -1,12 +1,13 @@
 # The fights of lamed_cattle. Same format as data/encounters/sample_encounters.yaml.
-# Rated against four young hunters (TL 11 each); the GM tool rates the real party.
+# Rated for the four ready-made characters (TL 46 together); the ones ending in _new are for new characters.
+# Win chances: straight fights in the simulator's own code, 100,000 each, no tactics, range or creature traits.
 encounters:
 - id: lamed_cattle_night
   name: "Lamed Cattle: The Night at the Ford"
   type: combat
   party:
-    description: Four young hunters (TL 11 each)
-    tl: 44
+    description: The four ready-made characters (TL 46 together)
+    tl: 46
   opposition:
   - creature: wolf
     count: 2
@@ -19,14 +20,33 @@ encounters:
   objectives:
   - Keep the wolves off the cattle
   - Kill them, or turn them with fire, noise and a bold rush
-  notes: "Add a third wolf if the ford_wolves clock is at 2: TL 57, Dangerous."
+  notes: "The ready-made four win 76.8% of the time. With only two of them, use one wolf (Runa and Dov win 90.6%). New characters: use the version below."
+
+- id: lamed_cattle_night_new
+  name: "Lamed Cattle: The Night at the Ford (new characters)"
+  type: mixed
+  party:
+    description: Four new characters, the quick starts (TL 11 together)
+    tl: 11
+  opposition:
+  - creature: wolf
+    count: 1
+  tl: 19
+  rating: deadly
+  environment:
+    terrain: normal
+    description: Open bank by the ford at night. The trees are difficult ground.
+  behavior: One limping wolf, hungry and wary. It wants a cow and runs from fire, noise or a bold rush.
+  objectives:
+  - Drive the wolf off before it reaches the cattle
+  notes: "Not meant as a straight fight: the four quick starts win one only 16.9% of the time (four new Hunters, TL 24: 74.4%). Scene 3 says how to drive the wolf off."
 
 - id: lamed_cattle_den
   name: "Lamed Cattle: The Den"
   type: mixed
   party:
-    description: Four young hunters (TL 11 each)
-    tl: 44
+    description: The four ready-made characters (TL 46 together)
+    tl: 46
   opposition:
   - creature: wolf
     count: 3
@@ -38,6 +58,26 @@ encounters:
   behavior: The she-wolf does not leave the den mouth. The others circle and try to draw people away from it.
   objectives:
   - Smoke or frighten the pack off the slope
-  - Kill the pack
   - Leave without a fight
-  notes: Take away any wolves killed at the ford. If both are dead, only the she-wolf is left (TL 19).
+  - Kill the pack, a last resort
+  notes: "Not meant as a straight fight: the ready-made four win 9.2% of the time. Take away any wolves killed at the ford. If both are dead, only the she-wolf is left (TL 19)."
+
+- id: lamed_cattle_den_new
+  name: "Lamed Cattle: The Den (new characters)"
+  type: mixed
+  party:
+    description: Four new characters, the quick starts (TL 11 together)
+    tl: 11
+  opposition:
+  - creature: wolf
+    count: 1
+  tl: 19
+  rating: deadly
+  environment:
+    terrain: difficult
+    description: A rock shelf on a steep, wet, wooded slope.
+  behavior: The she-wolf does not leave the den mouth, and does not chase anyone who backs away. The other wolves are away hunting.
+  objectives:
+  - Smoke or frighten her off the slope with her pups
+  - Leave without a fight
+  notes: Smoke at the den mouth or a carcass up the slope does the work. Nobody has to come within reach of her.

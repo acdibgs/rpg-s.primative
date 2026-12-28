@@ -21,7 +21,19 @@ The folk say the Knockers rode them in the night. They say the Knockers have bee
 
 ## Before You Go
 
-- Bring your own characters.
 - Fire, rope and a Tracking Kit could all be useful.
+
+## Characters
+
+Each player takes one character. Every character has Health 20. A skill not listed is 0.
+
+| Character | Armor | Skills | Gear |
+| --- | --- | --- | --- |
+| Runa the Hunter | 1 | Track 30, Throw 25, Survival 20, Sneak 20, Move 20, Dodge 15 | Bow, Tracking Kit, Survival Kit, Hide Armor |
+| Dov the Wrestler | 2 | Strike 30, Dodge 25, Intimidate 25, Move 20, Climb 15 | Club, Thick Hide Armor |
+| Mirel the Talker | 1 | Persuade 30, Deceive 25, Throw 25, Sneak 15, Dodge 15 | Spear, Survival Kit, Hide Armor |
+| Eska the Healer | 1 | First Aid 30, Survival 25, Strike 15, Persuade 15, Dodge 15 | Spear, Medical Kit, Hide Armor |
+
+You can bring your own character instead. Tell the GM if it is new, because the dangers here are set for the four above.
 
 How to roll, what the weapons and kits do, and how fights, injury and healing work are on the shared How to Play page, which goes with this handout.

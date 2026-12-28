@@ -5,6 +5,8 @@
 // is separate from npm test. Set UI_BROWSER to a browser path to choose one.
 // A scenario with page: "players" runs in the players' map page (src/players.html)
 // instead, opened with ?room=<scenario.room> (and &me=<scenario.me>, a player's own link), without its automatic start.
+// A scenario with page: "create" runs in the character page (CR-032), with empty storage.
+// A scenario with page: "sim" runs in the combat simulator (CR-033).
 // It takes a while: run it in parts at the same time, e.g. npm run test:ui -- --part 1/3 (and 2/3, 3/3).
 "use strict";
 const fs = require("fs");
@@ -61,6 +63,10 @@ async function main() {
   const { out } = build("0.00", dir);
   const url = pathToFileURL(out).href;
   const playersUrl = pathToFileURL(buildPlayers(path.join(dir, "players.html")).out).href;
+  const createUrl = pathToFileURL(require("./build-create").build(path.join(dir, "create.html")).out).href;
+  const simFile = path.join(dir, "sim.html");
+  fs.writeFileSync(simFile, require("./build-sim").render("0.00"));
+  const simUrl = pathToFileURL(simFile).href;
   const proc = spawn(browser, ["--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
     "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
   let failed = 0;
@@ -98,9 +104,12 @@ async function main() {
         continue;
       }
       // A fresh tool for each scenario: empty storage, then load the page.
-      await cdp.send("Page.navigate", { url });
-      for (let i = 0; i < 100; i++) { if (await evaluate("typeof S !== 'undefined' && typeof renderAll === 'function' && document.readyState === 'complete'").catch(() => false)) break; await sleep(100); }
-      await evaluate("localStorage.clear(); S = freshState(); window.confirm = () => true; window.alert = m => { throw new Error('alert: ' + m); }; window.realOpen = window.realOpen || window.open; window.open = () => null; commit(); true");
+      const isCreate = sc.page === "create", isSim = sc.page === "sim", ready = isSim ? "typeof teamBattle === 'function'" : isCreate ? "typeof ch !== 'undefined' && !!ch" : "typeof S !== 'undefined' && typeof renderAll === 'function'";
+      await cdp.send("Page.navigate", { url: isSim ? simUrl : isCreate ? createUrl : url });
+      for (let i = 0; i < 100; i++) { if (await evaluate(ready + " && document.readyState === 'complete'").catch(() => false)) break; await sleep(100); }
+      // Only the default setting (it comes first), whatever else is in settings/; a scenario adds a second one itself.
+      await evaluate("SETTINGS.length = 1; true");
+      await evaluate(isSim ? "true" : isCreate ? "localStorage.clear(); window.confirm = () => true; start(blank()); true" : "localStorage.clear(); S = freshState(); window.confirm = () => true; window.alert = m => { throw new Error('alert: ' + m); }; window.realOpen = window.realOpen || window.open; window.open = () => null; commit(); true");
       let checks;
       try {
         checks = await evaluate(`(async () => { const checks = []; const ok = (name, pass) => checks.push([name, !!pass]); ${sc.code}\n return checks; })()`);

@@ -1,0 +1,27 @@
+# Ready-made characters for the character page (CR-032): a legal start that a player can take as it is or change.
+# package: one of equipment/packages.yaml. npm run check tests each one with the creation rules.
+quickStarts:
+- id: hunter
+  name: Hunter
+  text: Brings down game, and fights with a spear, thrown or in the hand.
+  affinities: {physical: 10, mental: 5, social: 0}
+  points: {throw: 5, strike: 3, sneak: 2, track: 3, survival: 2}
+  package: hunter
+- id: scout
+  name: Scout
+  text: Goes ahead, reads the ground and is hard to notice.
+  affinities: {physical: 10, mental: 5, social: 0}
+  points: {sneak: 5, climb: 2, throw: 3, track: 5}
+  package: scout
+- id: healer
+  name: Healer
+  text: Keeps the others alive, and knows the land. Not a fighter.
+  affinities: {physical: 0, mental: 10, social: 5}
+  points: {firstAid: 8, survival: 4, persuade: 3}
+  package: healer
+- id: talker
+  name: Talker
+  text: Wins people over, bluffs and bargains. Not a fighter.
+  affinities: {physical: 0, mental: 5, social: 10}
+  points: {persuade: 7, deceive: 4, intimidate: 2, survival: 2}
+  package: gatherer

@@ -26,7 +26,7 @@ const TOOLS = [
   {
     prefix: "sim4v",
     name: "Combat Simulator",
-    text: "Pit two sides against each other thousands of times: win chances, Threat Level (TL) per unit and side, a histogram, CSV export and the \"Humans for 50/50\" calculator."
+    text: "Pit two sides against each other thousands of times: win chances, Threat Level (TL) per unit and side, a histogram, CSV export, characters from their code, and the \"Humans for 50/50\" calculator."
   }
 ];
 
@@ -72,6 +72,13 @@ function render(files) {
     for (const r of rest) older.push(`<li><a href="tools/${r.f}">${t.name} v${r.v.text}</a></li>`);
   }
 
+  // Another setting's page links the character page opened on that setting.
+  cards.push(
+    `<a class="card" href="${isFront ? "create.html" : `../create.html?setting=${layout.id}`}">\n` +
+    `  <h2>Make a character</h2>\n` +
+    `  <p>For players: choose skills and gear step by step, or start from a ready-made character. Save it, print it, or send your GM the code.</p>\n` +
+    `</a>`
+  );
   // Not versioned: the setting's pages with a card (site.yaml; scripts/build-rules.js) and the bestiary page (scripts/build-bestiary.js).
   const card = (href, name, text) => `<a class="card" href="${href}">\n  <h2>${esc(name)}</h2>\n  <p>${esc(text)}</p>\n</a>`;
   for (const p of site.pages) if (p.card) cards.push(card(p.out, p.card.name, p.card.text));
@@ -106,7 +113,7 @@ h1{ margin:8px 0 4px; }
 .ver{ font-size:13px; color:#6b7280; font-weight:normal; }
 details{ margin-top:20px; font-size:14px; }
 summary{ cursor:pointer; color:#555; }
-footer{ margin-top:28px; font-size:12px; color:#888; }
+footer, .note{ margin-top:28px; font-size:12px; color:#888; }
 </style>
 </head>
 <body>
@@ -123,8 +130,9 @@ ${older.join("\n")}
 </ul>
 </details>
 
-<footer>Old versions are kept unchanged for reference in tools/archive. Use the latest.</footer>
-`}</body>
+<p class="note">Old versions are kept unchanged for reference in tools/archive. Use the latest.</p>
+`}<footer>${require("./credits").creditsHtml(layout.setting, { sources: false })}</footer>
+</body>
 </html>
 `;
 }

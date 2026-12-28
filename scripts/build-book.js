@@ -19,6 +19,7 @@ const { loadBestiary } = require("./build-bestiary");
 const { logos } = require("./art/make-logos");
 const { SITE } = require("./cover");
 const layout = require("../engine/layout");
+const { creditsHtml } = require("./credits");
 
 const root = path.join(__dirname, "..");
 const bookDir = path.join(root, "book");
@@ -269,7 +270,7 @@ hr{ border:0; border-top:0.5pt solid #d6cdbb; margin:0.8em 0; }
 .title-page .frieze{ display:flex; gap:4%; justify-content:center; } .title-page .frieze img{ width:30%; }
 .title-page .foot svg{ width:45%; height:auto; } .title-page .site{ font-family:Arial,sans-serif; font-size:0.75em; color:#6b6355; text-align:center; margin:0; }
 .copyright{ ${paper ? "break-before:left;" : "break-before:page;"} height:${(fmt.height - fmt.top - fmt.bottom - 0.05).toFixed(2)}in; display:flex; flex-direction:column; justify-content:flex-end; font-size:0.82em; }
-.copyright p{ text-align:left; margin:0 0 0.6em; }
+.copyright p{ text-align:left; margin:0 0 0.6em; } .copyright .source{ margin:0 0 0.2em; }
 .toc{ break-before:${paper ? "right" : "page"}; }
 .toc h1, .index h1{ font-size:1.9em; margin:0 0 0.6em; }
 .toc ol{ list-style:none; padding:0; margin:0; }
@@ -317,6 +318,7 @@ function printHtml(cfg, content, fmt, kind, pages) {
   <p><b>${esc(cfg.title)}</b>${cfg.subtitle ? ": " + esc(cfg.subtitle) : ""}. Version ${esc(content.version)}, playtest edition.</p>
   ${cfg.copyright ? `<p>${esc(cfg.copyright)}</p>` : ""}
   ${cfg[kind === "paperback" ? "isbnPaperback" : "isbnEbook"] ? `<p>ISBN ${esc(cfg[kind === "paperback" ? "isbnPaperback" : "isbnEbook"])}</p>` : ""}
+  ${creditsHtml(layout.setting)}
   <p>The free tools (the GM tool, the combat simulator, the players' map and the bestiary) and the newest rules are at ${SITE}.</p>
   <p>Made from the rules text and the game data on ${new Date().toISOString().slice(0, 10)}.</p>
 </div>
@@ -514,7 +516,8 @@ ${body}
   const xhtmlFiles = [];
   xhtmlFiles.push({ id: "cover", name: "cover.xhtml", body: page("Cover", `<div style="text-align:center"><img src="images/cover.png" alt="${esc(cfg.title)}" style="max-width:100%;height:auto"/></div>`) });
   xhtmlFiles.push({ id: "titlepage", name: "title.xhtml", body: page(cfg.title, `<div class="title"><img src="images/${cfg.frieze[0]}-panel.png" alt=""/><h1>${esc(cfg.title)}</h1><p class="sub">${esc(cfg.subtitle || "")}</p><p class="sub">Version ${esc(V)} · Playtest edition</p>${cfg.author ? `<p class="sub">${esc(cfg.author)}</p>` : ""}</div>
-<p>${cfg.copyright ? esc(cfg.copyright) + " " : ""}${cfg.isbnEbook ? "ISBN " + esc(cfg.isbnEbook) + ". " : ""}The free tools and the newest rules are at ${SITE}.</p>`) });
+<p>${cfg.copyright ? esc(cfg.copyright) + " " : ""}${cfg.isbnEbook ? "ISBN " + esc(cfg.isbnEbook) + ". " : ""}The free tools and the newest rules are at ${SITE}.</p>
+${creditsHtml(layout.setting)}`) });
   for (const c of content.chapters) {
     xhtmlFiles.push({ id: c.id, name: file(c), body: page(c.title, xhtml(`<section epub:type="chapter"><p class="num">Chapter ${c.n}</p><h1 id="${c.id}">${esc(c.title)}</h1>${c.art ? content.img(c.art, "", "opener") : ""}\n${c.html}</section>`)) });
   }

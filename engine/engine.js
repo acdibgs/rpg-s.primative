@@ -890,6 +890,37 @@
       return pts[pts.length - 1][1];
     }
 
+    // ------------------------------------------------------- mounts (the mounts module, CR-027)
+
+    const MT = () => required(rules, "mounts");
+    /** The harder of two difficulties: only the most severe applies. */
+    function harder(a, b) {
+      const steps = difficultySteps();
+      return steps[Math.max(steps.indexOf(a), steps.indexOf(b))];
+    }
+    /** Ride difficulty: one step harder without a saddle or on a half-broken animal (once, also for both). */
+    function rideDifficulty(difficulty = "normal", { saddle = true, halfBroken = false } = {}) {
+      const steps = difficultySteps(), i = steps.indexOf(difficulty);
+      if (i < 0) throw new Error("Unknown difficulty " + difficulty);
+      return steps[Math.min(steps.length - 1, i + (!saddle || halfBroken ? MT().harderSteps : 0))];
+    }
+    /** An attack's difficulty from the saddle: a ranged one from an animal that moved this turn is Difficult at least. */
+    function mountedAttackDifficulty(difficulty, { mode, moved }) {
+      return moved && mode !== "melee" ? harder(difficulty, MT().movingShotDifficulty) : difficulty;
+    }
+    /**
+     * The Ride roll when the animal is hurt, panics or goes down (down: the rider comes off anyway).
+     * Returns { result, falls, damage }; damage by the Failure Tier, armor does not help.
+     */
+    function resolveRide({ skill, roll, difficulty, saddle, halfBroken, down = false }) {
+      const result = resolve({ skill, roll, difficulty: rideDifficulty(difficulty, { saddle, halfBroken }) });
+      return { result, falls: down || !result.success, damage: result.success ? 0 : MT().fallDamage[result.tier] };
+    }
+    /** Slots an animal carries: besides its rider (none without a saddle), or without a rider. */
+    function mountCapacity({ ridden = false, saddle = true } = {}) {
+      return !ridden ? MT().carries.led : saddle ? MT().carries.ridden : 0;
+    }
+
     /**
      * What an NPC of a role has: { skills, items }. In this order: the role's other-skills value for every id in
      * skillIds, its listed skills, moved to a competence tier (primary: the tier's value), then own skills. items are
@@ -903,13 +934,54 @@
       return { skills: { ...Object.fromEntries(skillIds.map(id => [id, other])), ...shifted, ...skills }, items: [...(equipment || byRole || [])] };
     }
 
-    /** TL of a person by the formula: the best weapon carried (or Unarmed) with the skill it uses, and the best armor. */
-    function personTL({ skills, items = [], health = H.baseHealth }, catalog) {
+    /**
+     * Every way a person can attack: each weapon carried and Unarmed, with each skill it uses, and the best armor.
+     * [{ weapon, name, action, skill, damage, tags, armor, tl }], best first: by TL, then the skill, then the damage.
+     */
+    function personAttacks({ skills, items = [], health = H.baseHealth }, catalog) {
       const carried = items.map(id => catalog[id]).filter(Boolean);
       const armor = Math.max(0, ...carried.filter(i => i.type === "armor").map(i => i.armor));
-      const weapons = [catalog.unarmed, ...carried].filter(w => w && w.type === "weapon");
-      return Math.max(0, ...weapons.flatMap(w => (w.actions || []).map(a => threatLevel({
-        [a]: skills[a], dodge: skills[C.defenseSkill], damage: w.damage, armor, health, tags: a === attackSkills.firearm ? w.tags : undefined }))));
+      const weapons = [...new Set([catalog.unarmed, ...carried])].filter(w => w && w.type === "weapon");
+      return weapons.flatMap(w => (w.actions || []).map(a => {
+        const tags = a === attackSkills.firearm ? w.tags || [] : [];
+        return { weapon: w.id, name: w.name, action: a, skill: num(skills[a]), damage: w.damage, tags, armor,
+          tl: threatLevel({ [a]: skills[a], dodge: skills[C.defenseSkill], damage: w.damage, armor, health, tags }) };
+      })).sort((x, y) => y.tl - x.tl || y.skill - x.skill || y.damage - x.damage);
+    }
+    /** TL of a person by the formula: the best of their attacks. */
+    const personTL = (person, catalog) => Math.max(0, ...personAttacks(person, catalog).map(a => a.tl));
+
+    // --------------------------------------------------- making a character (CR-032)
+    const NEW = () => required(rules, "creation");
+    const own = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+    /** Skills of a new character: the affinity of the skill's category plus the points spent on it. */
+    function creationSkills({ affinities, points } = {}, skills) {
+      return Object.fromEntries(skills.map(s => [s.id, num(own(affinities, s.category)) + num(own(points, s.id))]));
+    }
+    /**
+     * What is wrong with a new character by the creation rules: texts, [] when all is well.
+     * choices: { name, affinities: { category: value }, points: { skillId: n }, items: [{ id, qty }] }
+     */
+    function creationProblems({ name, affinities = {}, points = {}, items = [] }, { skills, catalog }) {
+      const out = [], { categories, values } = NEW().affinities, sorted = a => [...a].sort((x, y) => x - y).join();
+      if (!String(name || "").trim()) out.push("Give the character a name.");
+      if (sorted(categories.map(c => own(affinities, c))) !== sorted(values)) out.push(`Affinities must be ${values.map(v => "one +" + v).join(", ")}.`);
+      const ids = new Set(skills.map(s => s.id));
+      for (const [id, n] of Object.entries(points)) {
+        if (!ids.has(id)) { if (n) out.push(`This setting has no skill "${id}".`); }
+        else if (!Number.isInteger(n) || n < 0) out.push(`Points for ${skills.find(s => s.id === id).name} must be a whole number, 0 or more.`);
+      }
+      const left = NEW().skillPoints - Object.values(points).reduce((a, n) => a + num(n), 0);
+      if (left) out.push(`Spend exactly ${NEW().skillPoints} skill points (${left > 0 ? left + " left" : -left + " too many"}).`);
+      for (const it of items) if (!own(catalog, it.id)) out.push(`This setting has no item "${it.id}".`);
+      return out;
+    }
+    /** What a new character comes to: { skills, armor, health, slots, load, effect, movement, oneActionOrMovement, tl }. Unknown items are left out. */
+    function characterSummary({ affinities, points, items = [] }, { skills, catalog }) {
+      const known = items.filter(it => own(catalog, it.id)), ids = known.map(it => it.id), values = creationSkills({ affinities, points }, skills);
+      const slots = slotsCarried(known.map(it => ({ id: it.id, quantity: it.qty })), catalog), m = movementFor({ slots }), load = loadState(slots).state;
+      return { skills: values, armor: Math.max(0, ...ids.map(id => catalog[id]).filter(i => i.type === "armor").map(i => i.armor)), health: H.baseHealth, slots, load,
+        effect: E().states.find(s => s.id === load).effect, movement: m.movement, oneActionOrMovement: m.oneActionOrMovement, tl: personTL({ skills: values, items: ids }, catalog) };
     }
 
     return {
@@ -921,7 +993,9 @@
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
-      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills, npcSheet, personTL,
+      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills, npcSheet, personAttacks, personTL,
+      harder, rideDifficulty, mountedAttackDifficulty, resolveRide, mountCapacity,
+      creationSkills, creationProblems, characterSummary,
       traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
       venomKills, resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
@@ -929,5 +1003,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.14.0" };
+  return { create, seededRng, version: "0.17.0" };
 });

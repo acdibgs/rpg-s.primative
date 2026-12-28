@@ -3,4 +3,5 @@
 id: primitive
 name: Primitive
 description: The Copper Age Alps, about 3300 BCE, the Iceman's world.
+credits: Published by RollDamage. Text written with Claude (AI). Art generated with Claude (AI).
 modules: [wilderness, crafting]

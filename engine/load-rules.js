@@ -7,6 +7,7 @@ const RULE_FILES = {
   resistance: "rules/resistance.yaml",
   combat: "rules/combat.yaml",
   recovery: "rules/recovery.yaml",
+  creation: "rules/creation.yaml",
   advancement: "rules/advancement.yaml",
   encumbrance: "rules/encumbrance.yaml",
   harvesting: "rules/harvesting.yaml",
@@ -15,11 +16,12 @@ const RULE_FILES = {
   traits: "traits/traits.yaml",
   behaviors: "behaviors/behaviors.yaml",
   threatLevel: "rules/threat_level.yaml",
-  firearms: "rules/firearms.yaml"
+  firearms: "rules/firearms.yaml",
+  mounts: "rules/mounts.yaml"
 };
 
 // These belong to a rule module: a setting without it (or the core alone) has no such rules.
-const MODULE_OF = { harvesting: "wilderness", hazards: "wilderness", crafting: "crafting", firearms: "firearms" };
+const MODULE_OF = { harvesting: "wilderness", hazards: "wilderness", crafting: "crafting", firearms: "firearms", mounts: "mounts" };
 
 function loadRules(L = layout) {
   const rules = {};

@@ -17,6 +17,7 @@ const fs = require("fs");
 const path = require("path");
 const { coverCss, coverHtml } = require("./cover");
 const { faviconLink } = require("./favicon");
+const { creditsHtml } = require("./credits");
 const { loadAdventures } = require("./adventures");
 const layout = require("../engine/layout");
 
@@ -68,7 +69,12 @@ function allPages(data) {
       cover: { kicker: "Adventure", title: a.title, sub: a.hook || "", creatures: creatures.length ? creatures : (PAGES[0].cover.creatures || []).slice(-1) },
       lead: `The players' handout for ${esc(a.title)}${a.players ? `, for ${esc(String(a.players))} players` : ""}, then How to Play. The GM runs the adventure in the GM tool. Generated from the adventure's handout and the rules markdown. The <a href="rules.html">rules</a> and the <a href="bestiary.html">bestiary</a> have their own pages.` };
   });
-  return [...PAGES, ...extra];
+  // Whose credits a page ends with (CR-031): the adventure of its handout, else the setting; the setting's sources are on the rules page.
+  const withCredits = p => {
+    const h = (p.files || []).map(f => HANDOUT.exec(f)).find(Boolean);
+    return { ...p, credits: h ? creditsHtml(adventures.find(a => a && a.id === h[1])) : creditsHtml(layout.setting, { sources: !p.files }) };
+  };
+  return [...PAGES, ...extra].map(withCredits);
 }
 /** The rules version from the file names ("rpg v0.4 core.md" gives 0.4). */
 function version(docs) { for (const d of docs) { const m = d.file.match(/^rpg v([\d.]+) /); if (m) return m[1]; } return "0.4"; }
@@ -227,7 +233,7 @@ ${toc}
 
 ${body}
 
-<footer>Generated from ${page.files ? parts.map(p => esc(p.src)).join(", ") : "the rules markdown"} by scripts/build-rules.js.</footer>
+<footer>${page.credits ? page.credits + "\n" : ""}Generated from ${page.files ? parts.map(p => esc(p.src)).join(", ") : "the rules markdown"} by scripts/build-rules.js.</footer>
 </body>
 </html>
 `;

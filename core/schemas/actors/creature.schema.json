@@ -58,6 +58,11 @@
       ]
     },
 
+    "rideable": {
+      "description": "Can be ridden (the mounts module, CR-027).",
+      "type": "boolean"
+    },
+
     "behavior": {
       "$ref": "../core/behavior.schema.json"
     },
@@ -115,6 +120,7 @@
           "strike",
           "throw",
           "shoot",
+          "ride",
           "dodge",
           "track",
           "survival",

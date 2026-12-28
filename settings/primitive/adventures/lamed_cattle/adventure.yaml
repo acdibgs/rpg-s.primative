@@ -5,6 +5,7 @@
 id: lamed_cattle
 title: Lamed Cattle at the Ford
 type: mixed
+credits: Published by RollDamage. Text written with Claude (AI). Art generated with Claude (AI).
 hook: Herders at Stone Ford wake to two cows hamstrung and bleeding. The folk say the Knockers rode them, and everyone knows who woke the Knockers.
 objective: Find out what lamed the cattle, and stop it before the hunters give up the ford.
 background: >-
@@ -18,6 +19,30 @@ background: >-
   keeping quiet about them.
 players: 2-4
 sessions: 1
+
+# Pre-generated characters: the young folk blamed for the fallen stone. TL 46 together, about
+# 11 each: the fights are rated for these four. Only the skills the adventure lists.
+characters:
+- name: Runa the Hunter
+  health: 20
+  armor: 1
+  skills: {throw: 25, track: 30, survival: 20, sneak: 20, move: 20, dodge: 15}
+  equipment: [bow, tracking_kit, survival_kit, hide_armor]
+- name: Dov the Wrestler
+  health: 20
+  armor: 2
+  skills: {strike: 30, dodge: 25, intimidate: 25, move: 20, climb: 15}
+  equipment: [club, thick_hide_armor]
+- name: Mirel the Talker
+  health: 20
+  armor: 1
+  skills: {persuade: 30, deceive: 25, throw: 25, sneak: 15, dodge: 15}
+  equipment: [spear, survival_kit, hide_armor]
+- name: Eska the Healer
+  health: 20
+  armor: 1
+  skills: {firstAid: 30, survival: 25, strike: 15, persuade: 15, dodge: 15}
+  equipment: [spear, medical_kit, hide_armor]
 
 scenes:
 - id: lamed_cow
@@ -72,7 +97,7 @@ scenes:
     Mist comes off the river after moonset. The cattle bunch together and stop
     chewing. Two shapes leave the trees, low and slow, and one of them limps.
   primarySkills: [strike, throw, intimidate]
-  encounterIds: [lamed_cattle_night]
+  encounterIds: [lamed_cattle_night, lamed_cattle_night_new]
   map: ford
   location: stone_ford
   outcomes:
@@ -85,6 +110,14 @@ scenes:
     herders hold the cattle and do not fight. The wolves want a cow, not a
     battle: noise, fire and a bold rush (Intimidate) can turn them. If they are
     driven off rather than killed, they will be back.
+    Two wolves are rated for the four ready-made characters. With only two of
+    them, use one wolf.
+    New characters: only the limping wolf comes, and the way to win is to drive
+    it off, not to fight it. Before any fight starts, each character gets one try:
+    Intimidate (shout and rush it), Throw (a burning branch) or Survival (feed the
+    fire and hold the cattle together). It is Easy if a fire is burning, Normal if
+    not. The first success turns the wolf. If everyone fails, it bites one
+    character (5 damage, less Armor), takes a cow and goes.
 
 - id: wooded_slope
   name: "Scene 4: Up the Wooded Slope"
@@ -114,7 +147,7 @@ scenes:
     A low hole under the rock, trodden earth, cattle bones. The she-wolf stands
     in the mouth of it. Behind her, something small is whining.
   primarySkills: [survival, sneak, intimidate]
-  encounterIds: [lamed_cattle_den]
+  encounterIds: [lamed_cattle_den, lamed_cattle_den_new]
   location: wolf_den
   outcomes:
     success: The wolves leave the slope, by smoke, noise or spears
@@ -126,6 +159,9 @@ scenes:
     for a few days. Killing them ends it for good. The characters may also
     decide to leave them be and guard the herd instead: that is the "partial"
     ending, and it is a fair choice.
+    Three wolves are too many to fight for the ready-made characters, and more
+    so for new ones: say plainly that charging the den looks deadly. With new
+    characters the other wolves are away hunting, and only the she-wolf is home.
 
 harvest:
   when: For each wolf killed
@@ -174,7 +210,11 @@ npcs:
 
 designNotes: >-
   If the party comes late, use the ford_wolves clock. At 0 or 1, play it as
-  written. At 2 a herder is dead: add a third wolf to Scene 3, and both camps
+  written. At 2 a herder is dead: the wolves now go for people first, and both camps
   want blood, so Scene 2 is about stopping a reckless hunt. At 3 the hunters
   have left: Scene 2 becomes persuading Bram to come back. No scene needs a kill,
   and no failed roll ends the story. Never confirm or deny the Knockers.
+  The fights are rated for the four ready-made characters (TL 46 together). For
+  new characters, use the fights marked "new characters", make the rolls in
+  Scenes 1, 2 and 4 one step easier, and let fire, noise and good ideas do what
+  their weapons cannot.

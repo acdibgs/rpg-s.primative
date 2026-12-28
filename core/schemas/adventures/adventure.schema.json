@@ -3,13 +3,15 @@
   "$id": "adventures/adventure.schema.json",
 
   "type": "object",
-  "required": ["id", "title", "type", "scenes"],
+  "required": ["id", "title", "type", "credits", "scenes"],
   "additionalProperties": false,
 
   "properties": {
     "id": { "type": "string" },
     "title": { "type": "string" },
     "type": { "enum": ["hunt", "exploration", "survival", "social", "combat", "mixed"] },
+    "credits": { "description": "Who made the text and the art, and where AI was used: one to three sentences (CR-031).", "type": "string", "pattern": "\\S" },
+    "sources": { "description": "One line for each book, article or site it draws on.", "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "\\S" } },
     "hook": { "type": "string" },
     "objective": { "type": "string" },
     "background": { "type": "string" },

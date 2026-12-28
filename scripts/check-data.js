@@ -299,6 +299,7 @@ const skillsIn = (list, where) => (list || []).forEach(s => need(skillIds, s, "s
 for (const w of weapons) skillsIn(w.actions, `weapon ${w.id}`);
 for (const c of creatures) skillsIn(Object.keys(c.skills || {}), c.name);
 for (const n of npcTemplates) skillsIn(Object.keys(n.skills || {}), `npc ${n.id}`);
+for (const c of creatures) if (c.rideable && !hasModule("mounts")) fail(`${c.name}: rideable needs the module "mounts", which ${layout.id} does not use`);
 
 for (const r of crafting.recipes) {
   need(carryIds, r.itemId, "item or resource", `recipe ${r.name}`);
@@ -323,6 +324,15 @@ for (const pk of listIn("equipment/packages.yaml", "packages")) {
     const sum = engine.slotsCarried(pk.items, catalog);
     if (sum !== pk.totalSlots) fail(`package ${pk.name}: items add up to ${sum} slots, but totalSlots says ${pk.totalSlots}`);
   } catch (e) { fail(`package ${pk.name}: ${e.message}`); }
+}
+// Quick starts of the character page (CR-032): each is a legal new character with a package of the setting.
+{
+  const quick = listIn("characters/quick_starts.yaml", "quickStarts"), packs = new Map(listIn("equipment/packages.yaml", "packages").map(p => [p.id, p]));
+  validate("actors/quick-start.schema.json", quick, "quick starts");
+  for (const q of quick) {
+    if (!packs.has(q.package)) fail(`quick start ${q.id}: no package "${q.package}"`);
+    for (const p of engine.creationProblems(q, { skills: loadYaml("skills/skills.yaml").skills, catalog })) fail(`quick start ${q.id}: ${p}`);
+  }
 }
 for (const t of traits) skillsIn(t.against, `trait ${t.id}`);
 for (const h of hazardData.hazards) {
@@ -537,6 +547,13 @@ console.log("Art");
 if (layout.id !== layout.DEFAULT_SETTING && layout.site()) {
   const I = require("./build-index");
   if (!fs.existsSync(I.indexFile) || read(I.indexFile) !== I.render([])) fail(layout.label(I.indexFile) + " is out of date: run npm run build:index");
+}
+
+// The character page holds every setting's skills and gear (CR-032); checked once.
+if (layout.id === layout.DEFAULT_SETTING) {
+  const C = require("./build-create");
+  if (C.stale()) fail("src/create.html is out of date with the rules, skills or gear: run npm run build:create");
+  else console.log("  create.html (the character page) up to date");
 }
 
 // Text files: UTF-8 without BOM, one kind of line ending per file.

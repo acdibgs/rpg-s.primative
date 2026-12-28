@@ -65,7 +65,7 @@ function cardLines(c, b) {
     "Stats", "", `Health: ${c.health}`, `Armor: ${c.armor}`, ...movement, `Damage: ${c.damage}`, `Reach: ${c.reach}`, "",
     "Skills", "", ...orderedSkills(c).map(k => `${b.skills[k]}: ${c.skills[k]}`), "",
     "Attack", "", c.attack, "",
-    "Harvest", "", ...Object.entries(c.harvest || {}).map(([k, v]) => `${cap(k)}: ${v}`), "",
+    ...(Object.keys(c.harvest || {}).length ? ["Harvest", "", ...Object.entries(c.harvest).map(([k, v]) => `${cap(k)}: ${v}`), ""] : []),
     "Notes", "", c.notes
   ];
 }
@@ -143,7 +143,8 @@ ${require("./cover").coverHtml({ ...text.cover, sub: count(text.cover.sub || "")
 ${toc}
 </nav>
 ${cards}
-<footer>Generated from the game data. Stats are the same as in the rules and the tools.</footer>
+<footer>${require("./credits").creditsHtml(layout.setting, { sources: false })}
+Generated from the game data. Stats are the same as in the rules and the tools.</footer>
 </body>
 </html>
 `;

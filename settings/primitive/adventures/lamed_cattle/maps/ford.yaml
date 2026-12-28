@@ -16,3 +16,4 @@ features:
 start:
   party: [E5, F5, E6, F6]
   lamed_cattle_night: [B3, B7]
+  lamed_cattle_night_new: [B4]
