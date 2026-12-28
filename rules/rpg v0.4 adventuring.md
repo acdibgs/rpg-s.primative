@@ -10,7 +10,7 @@ And ensure every stage can be resolved using:
 
 Skill → Roll → Margin → Tier → Outcome
 
-This keeps adventures aligned with Primitive RPG's core philosophy of emergent play and unified mechanics.
+This keeps adventures aligned with RPG-Simple's core philosophy of emergent play and unified mechanics.
 
 ### Step 1: Determine the Adventure Type
 

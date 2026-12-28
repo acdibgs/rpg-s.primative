@@ -73,14 +73,14 @@ After build:art, run `npm run build:bestiary` so the site's copies and the pages
 
 ## The book (book/)
 
-`npm run build:book` makes the Primitive RPG book from `rules/*.md` and the creature data. Output goes to `book/build/`, which is not in git. It takes under a minute and needs Edge or Chrome.
+`npm run build:book` makes the RPG-Simple book from `rules/*.md` and the creature data. Output goes to `book/build/`, which is not in git. It takes under a minute and needs Edge or Chrome.
 
 | File | For |
 |---|---|
-| `primitive-rpg-v0.4-paperback-6x9.pdf` | Printing as a paperback: mirrored margins, chapters on right-hand pages, fonts embedded |
-| `primitive-rpg-v0.4-ereader.pdf` | E-ink readers and tablets that show PDFs (4.5 x 6 in) |
-| `primitive-rpg-v0.4.epub` | Kindle (KDP and Send to Kindle take EPUB), Kobo, Apple Books |
-| `primitive-rpg-v0.4-cover.png` | The ebook cover, 1600 x 2560 |
+| `rpg-simple-v0.4-paperback-6x9.pdf` | Printing as a paperback: mirrored margins, chapters on right-hand pages, fonts embedded |
+| `rpg-simple-v0.4-ereader.pdf` | E-ink readers and tablets that show PDFs (4.5 x 6 in) |
+| `rpg-simple-v0.4.epub` | Kindle (KDP and Send to Kindle take EPUB), Kobo, Apple Books |
+| `rpg-simple-v0.4-cover.png` | The ebook cover, 1600 x 2560 |
 
 `npm run build:book -- --only paperback` (or `ereader`, `epub`) makes one of them.
 

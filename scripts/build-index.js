@@ -103,7 +103,8 @@ function render(files) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Primitive RPG</title>
+<title>RPG-Simple</title>
+${require("./favicon").faviconLink()}
 <style>
 body{ font-family:Arial,sans-serif; max-width:760px; margin:auto; padding:20px; color:#222; }
 h1{ margin:8px 0 4px; }
@@ -119,8 +120,8 @@ footer{ margin-top:28px; font-size:12px; color:#888; }
 </style>
 </head>
 <body>
-<h1>Primitive RPG</h1>
-<p class="lead">A skill-based d100 tabletop RPG set in the Copper Age Alps. Each tool is a single page that works offline.</p>
+<h1>RPG-Simple</h1>
+<p class="lead">A skill-based d100 tabletop RPG from RollDamage. Its first setting is Primitive: the Copper Age Alps, about 3300 BCE. Each tool is a single page that works offline.</p>
 
 ${cards.join("\n\n")}
 

@@ -149,7 +149,7 @@ function build(cid, c, seed) {
     .join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" data-creature-id="${cid}">
 <title>${c.name}</title>
-<desc>Primitive RPG bestiary art for creature id "${cid}". Panels: #${cid}-L1, #${cid}-L2, #${cid}-L3 (glyph alone: #${cid}-glyph).</desc>
+<desc>Primitive (RPG-Simple) bestiary art for creature id "${cid}". Panels: #${cid}-L1, #${cid}-L2, #${cid}-L3 (glyph alone: #${cid}-glyph).</desc>
 ${defs(cid, seed)}
 ${level1(cid, c)}
 ${level2(cid, c)}

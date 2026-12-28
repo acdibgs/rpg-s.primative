@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="saber_toothed_cat">
 <title>Saber-Toothed Cat</title>
-<desc>Primitive RPG bestiary art for creature id "saber_toothed_cat". Panels: #saber_toothed_cat-L1, #saber_toothed_cat-L2, #saber_toothed_cat-L3 (glyph alone: #saber_toothed_cat-glyph).</desc>
+<desc>Primitive (RPG-Simple) bestiary art for creature id "saber_toothed_cat". Panels: #saber_toothed_cat-L1, #saber_toothed_cat-L2, #saber_toothed_cat-L3 (glyph alone: #saber_toothed_cat-glyph).</desc>
 <defs>
   <filter id="saber_toothed_cat-rough" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="128"/>

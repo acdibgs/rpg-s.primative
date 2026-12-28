@@ -1,13 +1,13 @@
 # The book
 
-`npm run build:book` makes the Primitive RPG book from the rules markdown (`rules/*.md`) and the creature data, in three forms:
+`npm run build:book` makes the RPG-Simple book (with its Primitive setting) from the rules markdown (`rules/*.md`) and the creature data, in three forms:
 
 | File in book/build/ | For |
 |---|---|
-| `primitive-rpg-v0.4-paperback-6x9.pdf` | Printing as a paperback (for example Amazon KDP): 6 x 9 in, mirrored margins with the gutter inside, chapters start on a right-hand page, fonts embedded. |
-| `primitive-rpg-v0.4-ereader.pdf` | E-ink readers and tablets that show PDFs: a small page (4.5 x 6 in), clickable contents and index. |
-| `primitive-rpg-v0.4.epub` | Kindle (KDP and Send to Kindle take EPUB), Kobo, Apple Books and other readers: the text reflows to the screen. |
-| `primitive-rpg-v0.4-cover.png` | The ebook cover, 1600 x 2560 (KDP asks for it separately). |
+| `rpg-simple-v0.4-paperback-6x9.pdf` | Printing as a paperback (for example Amazon KDP): 6 x 9 in, mirrored margins with the gutter inside, chapters start on a right-hand page, fonts embedded. |
+| `rpg-simple-v0.4-ereader.pdf` | E-ink readers and tablets that show PDFs: a small page (4.5 x 6 in), clickable contents and index. |
+| `rpg-simple-v0.4.epub` | Kindle (KDP and Send to Kindle take EPUB), Kobo, Apple Books and other readers: the text reflows to the screen. |
+| `rpg-simple-v0.4-cover.png` | The ebook cover, 1600 x 2560 (KDP asks for it separately). |
 
 Every form has a title page, contents and an index. The PDFs have running headers (the chapter on left pages, the section on right pages) and footers (page number, the book's name or the site). An EPUB has no fixed pages, so it has no headers, footers or page numbers: the reader shows its own, and the index links to the places instead of naming page numbers.
 

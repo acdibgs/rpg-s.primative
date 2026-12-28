@@ -165,7 +165,7 @@ Skill → Roll → Margin → Tier → Outcome
 
 # The Lost Hunter Adventure
 
-A short introductory adventure for Primitive RPG.
+The Lost Hunter, an RPG-Simple adventure for Primitive: a short introductory adventure.
 
 Designed for:
 - 2–4 players

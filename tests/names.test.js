@@ -1,0 +1,38 @@
+"use strict";
+// CR-022 (names: RPG-Simple is the game, Primitive its first setting, RollDamage the publisher) and
+// CR-023 part 5 (the browser tab icon) on the site's generated pages and in the book settings.
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const yaml = require("js-yaml");
+const { faviconLink, ICON } = require("../scripts/favicon");
+
+const PAGES = ["index.html", "rules.html", "how-to-play.html", "lost-hunter.html", "bestiary.html"];
+
+test("tab icon: every generated site page has the small RollDamage die, inlined", () => {
+  const link = faviconLink();
+  assert.match(link, /^<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml;base64,/);
+  assert.strictEqual(Buffer.from(link.match(/base64,([^"]+)"/)[1], "base64").toString("utf8"), fs.readFileSync(ICON, "utf8"));
+  for (const p of PAGES) assert.ok(fs.readFileSync("src/" + p, "utf8").includes(link), p + " has the tab icon (rebuild it)");
+});
+
+test("names: the pages say RPG-Simple, the bestiary is Primitive's, nothing says Primitive RPG", () => {
+  const page = p => fs.readFileSync("src/" + p, "utf8");
+  for (const p of PAGES) assert.doesNotMatch(page(p), /Primitive RPG/, p);
+  assert.match(page("index.html"), /<title>RPG-Simple<\/title>/);
+  assert.match(page("index.html"), /<h1>RPG-Simple<\/h1>/);
+  assert.match(page("index.html"), /first setting is Primitive/);
+  assert.match(page("rules.html"), /<title>RPG-Simple: the rules<\/title>/);
+  assert.match(page("lost-hunter.html"), /<title>The Lost Hunter, an RPG-Simple adventure for Primitive<\/title>/);
+  assert.match(page("bestiary.html"), /<title>Primitive: Bestiary<\/title>/);
+  for (const f of fs.readdirSync("rules").filter(f => f.endsWith(".md"))) assert.doesNotMatch(fs.readFileSync("rules/" + f, "utf8"), /Primitive RPG/, f);
+  assert.match(fs.readFileSync("rules/rpg v0.4 core.md", "utf8"), /The examples in these rules use Primitive/);
+});
+
+test("names: the book is RPG-Simple, for the Primitive setting", () => {
+  const cfg = yaml.load(fs.readFileSync("book/book.yaml", "utf8"));
+  assert.strictEqual(cfg.title, "RPG-Simple");
+  assert.strictEqual(cfg.subtitle, "Rules, Bestiary and The Lost Hunter for the Primitive setting");
+  const src = fs.readFileSync("scripts/build-book.js", "utf8");
+  assert.doesNotMatch(src, /primitive-rpg-v|Primitive RPG/);
+});

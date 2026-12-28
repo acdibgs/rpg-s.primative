@@ -1,4 +1,4 @@
-// The Primitive RPG book from the rules markdown: a paperback PDF, a PDF for e-ink readers and an EPUB
+// The RPG-Simple book from the rules markdown: a paperback PDF, a PDF for e-ink readers and an EPUB
 // (the Kindle file), with a title page, contents, an index, running headers and page numbers.
 //   npm run build:book                    all three (needs Edge or Chrome, like the videos)
 //   npm run build:book -- --only epub     one of paperback, ereader, epub
@@ -222,7 +222,7 @@ function printCss(fmt, kind, version) {
 @page :left { margin-left:${fmt.outside}in; margin-right:${paper ? fmt.inside : fmt.outside}in;
   @top-left { content:string(chapter); ${box} }
   @bottom-left { content:counter(page); ${num} }
-  @bottom-right { content:"Primitive RPG v${version}"; ${box} } }
+  @bottom-right { content:"RPG-Simple v${version}"; ${box} } }
 @page :right { margin-left:${paper ? fmt.inside : fmt.outside}in; margin-right:${fmt.outside}in;
   @top-right { content:string(section); ${box} }
   @bottom-right { content:counter(page); ${num} }
@@ -391,7 +391,7 @@ async function printPdfs(cfg, kinds, edge) {
     let pdf;
     try { pdf = await edge.cdp.send("Page.printToPDF", { preferCSSPageSize: true, printBackground: true, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0, generateTaggedPDF: true, generateDocumentOutline: true }); }
     catch (e) { pdf = await edge.cdp.send("Page.printToPDF", { preferCSSPageSize: true, printBackground: true, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0 }); }
-    const name = `primitive-rpg-v${content.version}-${kind}${kind === "paperback" ? `-${fmt.width}x${fmt.height}` : ""}.pdf`;
+    const name = `rpg-simple-v${content.version}-${kind}${kind === "paperback" ? `-${fmt.width}x${fmt.height}` : ""}.pdf`;
     fs.writeFileSync(path.join(outDir, name), Buffer.from(pdf.data, "base64"));
     results.push({ kind, name, pages: total, overflow });
   }
@@ -495,7 +495,7 @@ async function buildEpub(cfg, edge) {
   await sleep(400);
   const cover = Buffer.from((await edge.cdp.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 640, height: 1024, scale: 1 } })).data, "base64");
   files.push({ name: "OEBPS/images/cover.png", data: cover });
-  fs.writeFileSync(path.join(outDir, `primitive-rpg-v${V}-cover.png`), cover);
+  fs.writeFileSync(path.join(outDir, `rpg-simple-v${V}-cover.png`), cover);
 
   const page = (title, body, cls = "") => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
@@ -593,7 +593,7 @@ ${xhtmlFiles.slice(2).map(x => `<itemref idref="${x.id}"/>`).join("\n")}
     for (const m of f.body.matchAll(/href="([a-z0-9-]+\.xhtml)(?:#([^"]+))?"/g)) if (!ids.has(m[1]) || (m[2] && !ids.get(m[1]).has(m[2]))) broken.push(`${f.name} -> ${m[1]}#${m[2] || ""}`);
   }
   if (broken.length) throw new Error("EPUB broken links:\n" + broken.slice(0, 10).join("\n"));
-  const name = `primitive-rpg-v${V}.epub`;
+  const name = `rpg-simple-v${V}.epub`;
   fs.writeFileSync(path.join(outDir, name), zip(all));
   return { kind: "epub", name, files: all.length, pictures: imageFiles.length, terms: entries.length };
 }

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="terror_bird">
 <title>Terror Bird</title>
-<desc>Primitive RPG bestiary art for creature id "terror_bird". Panels: #terror_bird-L1, #terror_bird-L2, #terror_bird-L3 (glyph alone: #terror_bird-glyph).</desc>
+<desc>Primitive (RPG-Simple) bestiary art for creature id "terror_bird". Panels: #terror_bird-L1, #terror_bird-L2, #terror_bird-L3 (glyph alone: #terror_bird-glyph).</desc>
 <defs>
   <filter id="terror_bird-rough" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="205"/>

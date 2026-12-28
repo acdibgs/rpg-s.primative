@@ -110,7 +110,8 @@ ${b.art[c.id] ? `<div class="art">${b.art[c.id]}</div>` : ""}
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Primitive RPG Bestiary</title>
+<title>Primitive: Bestiary</title>
+${require("./favicon").faviconLink()}
 <style>
 body{ font-family:Arial,sans-serif; max-width:900px; margin:auto; padding:20px; color:#222; }
 h1{ margin:8px 0 4px; }
@@ -132,8 +133,8 @@ ${require("./cover").coverCss()}
 </style>
 </head>
 <body>
-${require("./cover").coverHtml({ kicker: "Primitive RPG · Bestiary", title: "Bestiary", sub: `${b.creatures.length} creatures of the Copper Age Alps, and the legends beyond them, by Threat Level.`, creatures: ["mammoth", "cave_lion", "cave_bear", "saber_toothed_cat"] })}
-<p><a href="index.html">Primitive RPG</a></p>
+${require("./cover").coverHtml({ kicker: "Primitive · Bestiary · for RPG-Simple", title: "Bestiary", sub: `${b.creatures.length} creatures of the Copper Age Alps, and the legends beyond them, by Threat Level.`, creatures: ["mammoth", "cave_lion", "cave_bear", "saber_toothed_cat"] })}
+<p><a href="index.html">RPG-Simple</a></p>
 <h1>Bestiary</h1>
 <p class="lead">${b.creatures.length} creatures by Threat Level (TL). Native creatures live in the Alps; exotic ones are Ice Age legends or brought in from outside. Rules for traits, behavior and harvesting are in the bestiary rules.</p>
 <nav>

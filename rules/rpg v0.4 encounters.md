@@ -6,7 +6,7 @@ An encounter is any meaningful challenge that tests character capability and cre
 
 Encounters are not defined by combat. Hunting a mammoth, crossing a flood-swollen river, surviving a blizzard, negotiating with a rival tribe, or escaping a cave collapse are all encounters. The defining feature is not violence, but meaningful decisions made under uncertain conditions.
 
-Primitive RPG avoids encounter-specific subsystems whenever possible. Encounters should emerge naturally from the interaction of creatures, skills, environmental effects, equipment, and player choices. Existing mechanics should solve most situations without introducing additional rules.
+RPG-Simple avoids encounter-specific subsystems whenever possible. Encounters should emerge naturally from the interaction of creatures, skills, environmental effects, equipment, and player choices. Existing mechanics should solve most situations without introducing additional rules.
 
 The foundation remains:
 

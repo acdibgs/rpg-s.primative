@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="dire_wolf_alpha">
 <title>Dire Wolf Alpha</title>
-<desc>Primitive RPG bestiary art for creature id "dire_wolf_alpha". Panels: #dire_wolf_alpha-L1, #dire_wolf_alpha-L2, #dire_wolf_alpha-L3 (glyph alone: #dire_wolf_alpha-glyph).</desc>
+<desc>Primitive (RPG-Simple) bestiary art for creature id "dire_wolf_alpha". Panels: #dire_wolf_alpha-L1, #dire_wolf_alpha-L2, #dire_wolf_alpha-L3 (glyph alone: #dire_wolf_alpha-glyph).</desc>
 <defs>
   <filter id="dire_wolf_alpha-rough" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="150"/>

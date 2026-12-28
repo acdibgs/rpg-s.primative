@@ -16,6 +16,7 @@
 const fs = require("fs");
 const path = require("path");
 const { coverCss, coverHtml } = require("./cover");
+const { faviconLink } = require("./favicon");
 const { loadAdventures } = require("./adventures");
 
 const root = path.join(__dirname, "..");
@@ -25,13 +26,13 @@ const ORDER = ["core", "how to play", "equipment", "crafting", "encounters", "ad
 // files: rules file keys, or "handout:<adventure id>" for app/data/adventures/<id>/handout.md;
 // null = every rules file no other page names. The adventure pages are added by allPages().
 const PAGES = [
-  { out: "rules.html", files: null, title: "Primitive RPG: the rules", h1: "The rules",
+  { out: "rules.html", files: null, title: "RPG-Simple: the rules", h1: "The rules",
     cover: { kicker: "Rules", title: "The Rules", sub: "The core rules and the companion rules: everything you need to play, in one place.", creatures: ["aurochs", "horse", "ibex", "red_deer"] },
     lead: "The core rules first, then the companion rules, with contents. Generated from the rules markdown, so it always matches it. The creatures are on their own page, the <a href=\"bestiary.html\">bestiary</a>, the players' summary on <a href=\"how-to-play.html\">How to Play</a>, and the sample adventure on <a href=\"lost-hunter.html\">The Lost Hunter</a>. Print it or save it as a PDF from your browser." },
-  { out: "how-to-play.html", files: ["how to play"], title: "Primitive RPG: How to Play", h1: "How to Play",
+  { out: "how-to-play.html", files: ["how to play"], title: "RPG-Simple: How to Play", h1: "How to Play",
     cover: { kicker: "For players", title: "How to Play", sub: "Rolling, weapons and kits, fights, injury and healing: what a player needs at the table.", creatures: ["ibex", "wolf", "chamois"] },
     lead: "The rules a player needs at the table, shared by every adventure: hand it out with an adventure's players' handout. Generated from the rules markdown. The full rules are on <a href=\"rules.html\">the rules</a> page." },
-  { out: "lost-hunter.html", files: ["handout:lost_hunter", "how to play", "training adventure"], title: "Primitive RPG: The Lost Hunter (sample adventure)", h1: "The Lost Hunter",
+  { out: "lost-hunter.html", files: ["handout:lost_hunter", "how to play", "training adventure"], title: "The Lost Hunter, an RPG-Simple adventure for Primitive", h1: "The Lost Hunter",
     cover: { kicker: "Sample adventure", title: "The Lost Hunter", sub: "A first evening for 2 to 4 new players. A young hunter is missing near the river: find him before dark.", creatures: ["chamois", "wolf", "red_deer"] },
     lead: "The sample adventure: a first evening for 2 to 4 new players. The players' handout and How to Play, then the GM quick reference and the full adventure. Generated from the rules markdown and the adventure's handout. The <a href=\"rules.html\">rules</a> and the <a href=\"bestiary.html\">bestiary</a> have their own pages." }
 ];
@@ -69,7 +70,7 @@ function allPages(data = dataDir) {
   const extra = adventures.filter(a => a && a.id && !named.has("handout:" + a.id) && fs.existsSync(handoutPart(a.id, data).path)).map(a => {
     const creatures = adventureCreatures(a, encounters);
     return { out: `adventure-${a.id.replace(/_/g, "-")}.html`, files: ["handout:" + a.id, "how to play"], adventure: a.id,
-      title: `Primitive RPG: ${a.title} (players' handout)`, h1: a.title,
+      title: `${a.title}, an RPG-Simple adventure for Primitive (players' handout)`, h1: a.title,
       cover: { kicker: "Adventure", title: a.title, sub: a.hook || "", creatures: creatures.length ? creatures : ["red_deer"] },
       lead: `The players' handout for ${esc(a.title)}${a.players ? `, for ${esc(String(a.players))} players` : ""}, then How to Play. The GM runs the adventure in the GM tool. Generated from the adventure's handout and the rules markdown. The <a href="rules.html">rules</a> and the <a href="bestiary.html">bestiary</a> have their own pages.` };
   });
@@ -193,6 +194,7 @@ function render(docs, page = PAGES[0]) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(page.title)}</title>
+${faviconLink()}
 <style>
 body{ font-family:Georgia,serif; max-width:860px; margin:auto; padding:20px; color:#222; line-height:1.45; background:#fdfcf8; }
 a{ color:#2563eb; }
@@ -219,8 +221,8 @@ ${coverCss()}
 </style>
 </head>
 <body id="top">
-${coverHtml({ ...page.cover, kicker: `Primitive RPG · ${page.cover.kicker} · v${version(docs)}` })}
-<p class="nav"><a href="index.html">Primitive RPG</a></p>
+${coverHtml({ ...page.cover, kicker: `RPG-Simple · ${page.cover.kicker} · v${version(docs)}` })}
+<p class="nav"><a href="index.html">RPG-Simple</a></p>
 <h1>${esc(page.h1)}</h1>
 <p class="lead">${page.lead}</p>
 <nav id="toc"><b>Contents</b>

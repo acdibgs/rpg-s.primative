@@ -1,12 +1,12 @@
-# The Primitive RPG book: settings for npm run build:book (scripts/build-book.js).
+# The RPG-Simple book: settings for npm run build:book (scripts/build-book.js).
 # The text comes from rules/*.md and the creature cards from app/data/creatures; this file only says
 # how the book is put together. Output goes to book/build/ (not in git).
 
-title: Primitive RPG
-subtitle: Rules, Bestiary and The Lost Hunter
+title: RPG-Simple
+subtitle: Rules, Bestiary and The Lost Hunter for the Primitive setting
 # Shown on the title page and the copyright page. Leave empty to leave the line out.
 author: ""
-copyright: ""        # e.g. "© 2026 rolldamage. All rights reserved."
+copyright: ""        # e.g. "© 2026 RollDamage. All rights reserved."
 isbnPaperback: ""
 isbnEbook: ""
 # The language of the text (EPUB metadata).

@@ -1,4 +1,4 @@
-// Data checks for Primitive RPG.  Run:  npm run check
+// Data checks for RPG-Simple (and its Primitive setting).  Run:  npm run check
 //
 // 1. Schemas: every schema in app/schemas compiles and every filled data
 //    file in app/data validates against its schema.

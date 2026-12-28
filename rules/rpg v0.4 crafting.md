@@ -2,7 +2,7 @@
 
 ## Crafting Philosophy
 
-Crafting follows the same principles as every other system in Primitive RPG.
+Crafting follows the same principles as every other system in RPG-Simple.
 
 Characters do not learn recipes. They apply knowledge, experience, tools, materials, and time to complete projects.
 

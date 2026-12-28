@@ -1,4 +1,4 @@
-# Primitive RPG Core System
+# RPG-Simple Core System
 
 ## Core Rules v0.4
 
@@ -47,7 +47,9 @@
 
 # Introduction
 
-Primitive RPG is a skill\-based percentile roleplaying game designed around a single core mechanic.
+RPG-Simple is a skill\-based percentile roleplaying game designed around a single core mechanic.
+
+The examples in these rules use Primitive, the first setting for RPG-Simple: the Copper Age Alps, about 3300 BCE.
 
 Characters are defined almost entirely by their skills. There are no classes, levels, or traditional attributes.
 

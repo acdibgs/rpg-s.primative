@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 202" width="720" height="202" data-creature-id="cave_bear">
 <title>Cave Bear</title>
-<desc>Primitive RPG bestiary art for creature id "cave_bear". Panels: #cave_bear-L1, #cave_bear-L2, #cave_bear-L3 (glyph alone: #cave_bear-glyph).</desc>
+<desc>Primitive (RPG-Simple) bestiary art for creature id "cave_bear". Panels: #cave_bear-L1, #cave_bear-L2, #cave_bear-L3 (glyph alone: #cave_bear-glyph).</desc>
 <defs>
   <filter id="cave_bear-rough" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="29"/>
