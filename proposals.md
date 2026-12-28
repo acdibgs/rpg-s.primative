@@ -20,6 +20,28 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-032: Character creator for players
+
+- Date: 2026-12-28
+- From: rules
+- Status: Open
+- Asked: a page on the site where a player makes a character without the GM, and hands it to the GM tool.
+  1. One page, `src/create.html`, linked from the home page. It works on a phone, and offline once saved.
+  2. Steps: choose the setting, name the character, spend skill points, choose a starting package or gear, review.
+  3. It follows the rules as you go: points left, the limit for each skill, Slots used, Armor, Health, and what being overloaded does. It says what is wrong and does not let you finish until it is fixed.
+  4. Quick start: a few ready-made spreads (for example hunter, scout, healer) that fill in the skills and gear and can then be changed.
+  5. It offers only what the chosen setting has: its skills, packages and gear. Ride and Shoot appear only with their modules.
+  6. The result: a character file to save, a short code to paste to the GM, and a sheet to print.
+  7. GM tool: "Add a character from a file or code", next to the party. It checks the character again and shows any problem. The GM can accept it anyway.
+- Not in this request: accounts, characters stored online, advancement after play, portraits, making NPCs or creatures.
+- Why: today the GM enters every character. Adventures such as Lamed Cattle ask players to bring their own, and new players need help doing that by the rules.
+- Rules: none new. The page reads the numbers from the rules data. If a creation rule is only in the markdown, it goes into the YAML first.
+- For Ben to decide: whether the page shows a character's TL (suggested: only in the GM tool), and which quick-start spreads to have.
+- Touches: a new template in `engine/`, a build script, `engine/gm.template.html`, `core/schemas/actors/character.schema.json` if the file needs it, `scripts/build-index.js`, tests, `docs/tools.md`, `docs/build.md`, the next GM tool version.
+- Decision:
+
+---
+
 ## CR-031: Credits and AI use, stated on every setting and adventure
 
 - Date: 2026-12-28
