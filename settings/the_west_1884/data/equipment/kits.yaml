@@ -1,0 +1,17 @@
+# What the West's tool kits hold, from settings/the_west_1884/rules/rpg v0.4 west equipment.md (Tool Kits).
+# The kits themselves (slots, effect) are in the core and the modules. name: only if it differs here.
+kits:
+  medical_kit:
+    name: Doctor's Bag
+    contents: Carbolic, bandages, splints, needles, and similar supplies
+  survival_kit:
+    name: Trail Outfit
+    contents: Matches, canvas, a skillet, a canteen, and camp supplies
+  crafting_kit:
+    name: Tool Roll
+    contents: Hammer, pliers, awl, files, wire, and repair materials
+  tracking_kit:
+    name: Field Glass
+    contents: A field glass, a compass, and a notebook
+  hunting_kit:
+    contents: Skinning knives, snares, cord, and salt

@@ -1,0 +1,8 @@
+# The West's utility equipment, from settings/the_west_1884/rules/rpg v0.4 west equipment.md.
+# Common items are in core/data/equipment. The saddle waits for the mounts module (CR-027).
+utilities:
+- id: lariat
+  name: Lariat
+  type: utility
+  slots: 1
+  purpose: Climb, haul, catch a steer

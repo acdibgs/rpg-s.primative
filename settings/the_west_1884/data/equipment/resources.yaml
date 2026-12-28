@@ -1,0 +1,8 @@
+# The West's resources, from settings/the_west_1884/rules/rpg v0.4 west equipment.md.
+resources:
+- id: trail_food
+  name: Trail Food
+  type: resource
+  category: food
+  slots: 1
+  purpose: Stored food

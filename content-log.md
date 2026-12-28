@@ -5,6 +5,11 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-28 | C | settings/the_west_1884/adventures/fever_on_sand_creek/ (adventure.yaml, handout.md) | First adventure for The West 1884. Characters and fights as data wait for CR-026 and CR-027 | RULES? |
+| 2026-12-28 | C | settings/the_west_1884/rules/rpg v0.4 fever on sand creek.md | The adventure for the GM: three proofs, six scenes | RULES? |
+| 2026-12-28 | C | settings/the_west_1884/rules/rpg v0.4 west equipment.md, settings/the_west_1884/data/equipment/ (5 files) | Gear, kits and dollar prices. Guns and riding gear have only a price until CR-026 and CR-027 | RULES? |
+| 2026-12-28 | C | settings/the_west_1884/rules/rpg v0.4 mercy crossing.md | The town, its groups and people, Texas fever, sources | |
+| 2026-12-28 | C | settings/the_west_1884/setting.yaml | New setting The West 1884, on its own branch (CR-028) | |
 | 2026-12-27 | C | proposals.md | CR-029 in proposals.md (move the dev folder out of OneDrive) | |
 | 2026-12-27 | C | proposals.md | CR-028 in proposals.md (settings and adventures in progress on branches; the merge is the continuity check) | |
 | 2026-12-27 | C | proposals.md | CR-027 in proposals.md (rule module: mounts, with a Ride skill) | RULES? |

@@ -1,0 +1,19 @@
+# The West's weapons, from settings/the_west_1884/rules/rpg v0.4 west equipment.md. Common ones are in core/data/equipment.
+# The guns wait for the firearms module (CR-026).
+weapons:
+- id: bowie_knife
+  name: Bowie Knife
+  type: weapon
+  damage: 4
+  reach: 1
+  actions:
+  - strike
+  slots: 1
+- id: axe_handle
+  name: Axe Handle
+  type: weapon
+  damage: 6
+  reach: 1
+  actions:
+  - strike
+  slots: 2
