@@ -92,7 +92,7 @@ footer{ font-size:12px; color:#777; margin-top:24px; }
 <script>
 "use strict";
 const SETTINGS = /*{{SETTINGS}}*/null;
-const STORE = "rpg-simple-create-v1";
+const STORE = "rpg-simple-create-v1";   // the first page's one draft; now one for each setting (STORE:<id>) and the setting used last (STORE:last)
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -108,6 +108,24 @@ const pointsLeft = () => W.rules.creation.skillPoints - Object.values(ch.points)
 const packageItems = p => p.items.map(id => ({ id, qty: 1 }));
 const sameItems = (a, b) => JSON.stringify(a.map(i => [i.id, i.qty]).sort()) === JSON.stringify(b.map(i => [i.id, i.qty]).sort());
 const skillName = id => (W.skills.find(s => s.id === id) || { name: id }).name;
+
+// Drafts: one for each setting, so a link or a change of setting never overwrites another setting's character.
+const memory = {};   // also without storage
+const stored = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+const store = (key, text) => { memory[key] = text; try { localStorage.setItem(key, text); } catch (e) { /* no storage: the page still works */ } };
+function draftOf(id) {
+  for (const key of [STORE + ":" + id, STORE]) {
+    const r = CharacterCode.read(memory[key] || stored(key));
+    if (r.ok && r.character.setting === id) return r.character;
+  }
+  return null;
+}
+/** The page opens on the setting of the link (?setting=<id>), else the one used last, else the first. */
+function boot(search) {
+  const old = CharacterCode.read(stored(STORE)), known = id => SETTINGS.some(s => s.id === id);
+  const id = [new URLSearchParams(search).get("setting"), stored(STORE + ":last"), old.ok && old.character.setting].find(known) || SETTINGS[0].id;
+  start(draftOf(id) || blank(id));
+}
 
 /** Another setting or a loaded draft: everything the page offers follows the setting. */
 function start(character) {
@@ -145,7 +163,7 @@ const itemText = i => (i.type === "weapon" ? weaponText(i) : i.type === "armor" 
 
 /** Everything that follows the choices. The name fields and the skill buttons stay in place, so typing and focus are kept. */
 function draw() {
-  try { localStorage.setItem(STORE, CharacterCode.fileText(ch)); } catch (e) { /* no storage: the page still works */ }
+  store(STORE + ":" + W.id, CharacterCode.fileText(ch)); store(STORE + ":last", W.id);
   const s = E.characterSummary(ch, context()), left = pointsLeft(), wrong = problems(), ok = !wrong.length;
   for (const el of document.querySelectorAll("[data-aff]")) el.value = String(ch.affinities[el.dataset.aff] ?? "");
   const { categories, values } = W.rules.creation.affinities, unset = categories.filter(c => ch.affinities[c] === undefined), twice = values.filter(v => categories.filter(c => ch.affinities[c] === v).length > 1);
@@ -228,8 +246,7 @@ document.addEventListener("change", ev => {
     if (el.value === "") delete ch.affinities[el.dataset.aff]; else ch.affinities[el.dataset.aff] = Number(el.value);
     draw();
   } else if (el.name === "setting") {
-    if (!replaceOk(ch.items.length || Object.keys(ch.points).length, "your points and gear: each setting has its own")) { start(ch); return; }
-    start({ ...blank(el.value), name: ch.name, concept: ch.concept });
+    start(draftOf(el.value) || { ...blank(el.value), name: ch.name, concept: ch.concept });
   }
 });
 for (const id of ["name", "concept"]) $(id).addEventListener("input", () => { ch[id] = $(id).value; draw(); });
@@ -247,11 +264,7 @@ async function copyCode() {
   catch (e) { $("code").focus(); $("code").select(); $("done").textContent = "Could not copy by itself: the code is selected below, copy it from there."; }
 }
 
-{
-  let draft = null;
-  try { draft = CharacterCode.read(localStorage.getItem(STORE)); } catch (e) { /* no storage */ }
-  start(draft && draft.ok ? draft.character : blank());
-}
+boot(location.search);
 </script>
 </body>
 </html>

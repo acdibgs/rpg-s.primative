@@ -1470,15 +1470,45 @@ module.exports = [
       for (const q of ["hunter", "scout", "healer", "talker"]) { click('[data-quick="' + q + '"]'); ok("quick start " + q, !$("copy").disabled && document.querySelector('[data-quick="' + q + '"]').classList.contains("on") && pointsLeft() === 0); }
       click('[data-quick="hunter"]');
       ok("the TL is shown", /TL [1-9]/.test(txt("bar")) && txt("sheet").includes("Threat Level"));
-      start(CharacterCode.read(localStorage.getItem(STORE)).character);
+      start(CharacterCode.read(localStorage.getItem(STORE + ":primitive")).character);
       ok("the draft is kept in the browser", $("name").value === "Ada <i>x</i>" && ch.points.throw === 5);
       ok("no sideways scrolling", document.documentElement.scrollWidth <= document.documentElement.clientWidth);
       $("custom").click();
       ok("Custom after a quick start clears the choices, not the name", !Object.keys(ch.affinities).length && !ch.items.length && pointsLeft() === 15 && $("name").value === "Ada <i>x</i>" && $("custom").classList.contains("on"));
-      aff("social", "10"); start(CharacterCode.read(localStorage.getItem(STORE)).character);
+      aff("social", "10"); start(CharacterCode.read(localStorage.getItem(STORE + ":primitive")).character);
       ok("a half-made choice is kept in the draft", ch.affinities.social === 10 && Object.keys(ch.affinities).length === 1);
       $("again").click();
       ok("start again clears it", !$("name").value && !ch.items.length && pointsLeft() === 15);`
+  },
+  {
+    name: "the character page: a link to one setting, a draft for each setting (CR-032)",
+    page: "create",
+    code: `
+      const w = JSON.parse(JSON.stringify(SETTINGS[0]));
+      Object.assign(w, { id: "west", name: "West", quickStarts: [{ ...w.quickStarts[0], id: "drover", name: "Drover" }], packages: [w.packages[0]] });
+      w.skills.push({ id: "ride", name: "Ride", category: "physical" }); delete w.catalog.bow;
+      SETTINGS.push(w);
+      const type = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); };
+      const pick = id => { const el = document.querySelector('[name="setting"][value="' + id + '"]'); el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true })); };
+      window.confirm = () => { throw new Error("nothing to ask"); };
+      boot("");
+      ok("without a link: the first setting, with a choice", W.id === "primitive" && !$("settingStep").hidden && document.querySelector('[data-quick="hunter"]'));
+      document.querySelector('[data-quick="hunter"]').click(); type("name", "Ada");
+      boot("?setting=west");
+      ok("the link opens its setting, empty, with only its own things", W.id === "west" && ch.name === "" && !ch.items.length && $("v-ride") && !document.querySelector('[data-quick="hunter"]') && document.querySelector('[data-quick="drover"]') && ![...$("gear").options].some(o => o.value === "bow") && document.querySelector('[value="west"]').checked);
+      type("name", "Bo"); document.querySelector('[data-plus="ride"]').click();
+      boot("?setting=primitive");
+      ok("the other draft is untouched", ch.name === "Ada" && ch.points.throw === 5 && ch.items.length === 4);
+      pick("west");
+      ok("switching brings that setting's draft back", ch.name === "Bo" && ch.points.ride === 1);
+      boot("");
+      ok("without a link: the setting used last", W.id === "west" && ch.name === "Bo");
+      localStorage.clear(); for (const k of Object.keys(memory)) delete memory[k];
+      boot("?setting=nowhere");
+      ok("an unknown setting: the first one", W.id === "primitive" && !ch.name);
+      localStorage.clear(); for (const k of Object.keys(memory)) delete memory[k];
+      localStorage.setItem(STORE, CharacterCode.fileText({ ...blank("primitive"), name: "Old" })); boot("");
+      ok("a draft from the first version of the page is still found", ch.name === "Old");`
   },
   {
     name: "a player's character from a file or code (v0.42, CR-032)",

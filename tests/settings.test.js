@@ -88,6 +88,7 @@ test("a second setting goes through check, site and GM tool, with nothing of Pri
     assert.equal(check.code, 0, check.out.split("\n").filter(l => /FAIL|Error|problem/.test(l)).join("\n") || check.out.slice(-800));
     assert.match(check.out, /=== Setting: west ===[\s\S]*All OK\s*$/);
 
+    assert.match(west("index.html"), /href="\.\.\/create\.html\?setting=west"/);
     // The character page has both, each with its own skills and gear (CR-032).
     const [cp, cw] = JSON.parse(/const SETTINGS = (.*);/.exec(fs.readFileSync(path.join(dir, "src/create.html"), "utf8"))[1]);
     const rides = s => s.skills.filter(k => k.id === "shoot" || k.id === "ride").length;
@@ -125,4 +126,11 @@ test("a second setting goes through check, site and GM tool, with nothing of Pri
     fs.unlinkSync(path.join(dir, "node_modules"));   // the link only, never what it points to
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("a bestiary card has a Harvest heading only when there is something to harvest", () => {
+  const { renderMarkdown, loadBestiary } = require("../scripts/build-bestiary");
+  const b = loadBestiary(), one = harvest => renderMarkdown({ ...b, creatures: [{ ...b.creatures[0], harvest }] });
+  assert.match(one({ meat: 2 }), /Harvest\r\n\r\nMeat: 2/);
+  for (const none of [undefined, {}]) assert.doesNotMatch(one(none), /Harvest/);
 });
