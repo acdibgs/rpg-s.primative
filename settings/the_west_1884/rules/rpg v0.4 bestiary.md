@@ -42,9 +42,6 @@ Attack
 
 Kick and Bite
 
-Harvest
-
-
 Notes
 
 A trained saddle horse, the way everyone in the West gets around. Bolts from gunfire, fire and stampedes, and kicks when cornered. Hurting or stealing one is a serious crime.
