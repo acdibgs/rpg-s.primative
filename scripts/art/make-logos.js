@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 /**
- * Write the logo SVGs: rolldamage (the publisher, rolldamage.com) and RPG-Simple (the game system).
+ * Write the logo SVGs: RollDamage (the publisher, rolldamage.com; drawn in rolldamage.js) and RPG-Simple (the game system).
  *
  * Usage: node make-logos.js OUT_DIR      (npm run build:art writes art/logos)
  * Each logo comes in two inks: <name>.svg for light backgrounds, <name>-light.svg for dark ones.
- * Transparent background. The words are SVG text in common system fonts (Georgia; Arial Black or
- * Segoe UI Black for rolldamage), each line held to a set width (textLength), so the layout holds in any
- * font. For print shops that need outlines, convert the text to paths once.
+ * RollDamage also has icons (the die alone) and one-color versions.
+ * Transparent background. The RollDamage words are outlines. The RPG-Simple words are SVG text in a common
+ * system font (Georgia), each line held to a set width (textLength), so the layout holds in any font. For
+ * print shops that need outlines, convert that text to paths once.
  */
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const { rolldamageLogos } = require("./rolldamage");
 
 const INK = {
-  dark: { ink: "#2b2118", soft: "#6b5a45", ochre: "#c27a22", red: "#b23a24", stone: "#3a3027", pale: "#f2e8d5" },
-  light: { ink: "#f2e8d5", soft: "#c9b896", ochre: "#e0a043", red: "#e0573b", stone: "#4a3d31", pale: "#f2e8d5" }
+  dark: { ink: "#2b2118", soft: "#6b5a45", ochre: "#c27a22", stone: "#3a3027" },
+  light: { ink: "#f2e8d5", soft: "#c9b896", ochre: "#e0a043", stone: "#4a3d31" }
 };
 
 /** A ten-sided die seen face on (kite face in the middle), centred on cx, cy, height h. */
@@ -26,36 +28,6 @@ function d10(cx, cy, h, fill, line, lw) {
   return `<polygon points="${outline}" fill="${fill}" stroke="${line}" stroke-width="${lw}" stroke-linejoin="round"/>
   <polygon points="${kite}" fill="none" stroke="${line}" stroke-width="${lw}" stroke-linejoin="round"/>
   ${facets.map(([a, b]) => `<line x1="${a.split(",")[0]}" y1="${a.split(",")[1]}" x2="${b.split(",")[0]}" y2="${b.split(",")[1]}" stroke="${line}" stroke-width="${lw}" stroke-linecap="round"/>`).join("\n  ")}`;
-}
-
-/** rolldamage: a d10 struck on an impact burst, and the word "rolldamage". */
-function rolldamage(c, id) {
-  const burst = [];
-  for (let i = 0; i < 24; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 12, r = i % 2 ? 50 : 86 - (i % 4 === 0 ? 0 : 12);
-    burst.push(`${(100 + r * Math.cos(a)).toFixed(1)},${(100 + r * Math.sin(a)).toFixed(1)}`);
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 200" width="790" height="200">
-<title>rolldamage</title>
-<defs>
-  <filter id="${id}-rough" x="-10%" y="-10%" width="120%" height="120%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7"/>
-    <feDisplacementMap in="SourceGraphic" scale="5"/>
-  </filter>
-</defs>
-<g filter="url(#${id}-rough)">
-  <polygon points="${burst.join(" ")}" fill="${c.ochre}"/>
-</g>
-<g transform="rotate(-14 100 100)">
-  ${d10(100, 100, 118, c.red, c.pale, 4)}
-  <text x="100" y="${100 - 118 * 0.06}" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="bold" fill="${c.pale}" text-anchor="middle" dominant-baseline="middle">00</text>
-</g>
-<text x="205" y="128" font-family="'Arial Black', 'Segoe UI Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="80" textLength="556" lengthAdjust="spacingAndGlyphs">
-  <tspan fill="${c.ink}">roll</tspan><tspan fill="${c.red}">damage</tspan>
-</text>
-<rect x="209" y="146" width="556" height="6" rx="3" fill="${c.ochre}"/>
-</svg>
-`;
 }
 
 /** RPG-Simple: a painted d10 on a stone disc, and the words "RPG" and "Simple". */
@@ -89,10 +61,9 @@ function rpgSimple(c, id) {
 
 /** Every logo file: { "<name>.svg": text }. */
 function logos() {
-  const out = {};
+  const out = rolldamageLogos();
   for (const [ink, c] of Object.entries(INK)) {
     const sfx = ink === "dark" ? "" : "-light";
-    out[`rolldamage${sfx}.svg`] = rolldamage(c, `rd${sfx}`);
     out[`rpg-simple${sfx}.svg`] = rpgSimple(c, `rs${sfx}`);
   }
   return out;

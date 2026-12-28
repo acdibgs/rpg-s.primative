@@ -7,7 +7,8 @@ Layout:
     scripts/art/build-svg.js            renders creatures.js into the SVGs
     art/backgrounds/<name>.svg        swappable backgrounds (cave-wall, limestone, ochre-rock, parchment)
     scripts/art/make-backgrounds.js    renders the background samples
-    art/logos/<name>.svg              the logos: rolldamage (publisher) and rpg-simple (game system); <name>-light.svg for dark backgrounds
+    art/logos/<name>.svg              the logos: rolldamage (publisher; also -icon, -icon-small for 32 px and under, and -one-color) and rpg-simple (game system); <name>-light.svg for dark backgrounds
+    scripts/art/rolldamage.js          path data for the RollDamage logo
     scripts/art/make-logos.js          renders the logos
 
 - File name = the creature's id in app/data/creatures, exactly (snake_case: `cave_bear`, `dire_wolf_alpha`). The keys in creatures.js are the same ids.

@@ -20,6 +20,95 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-024: A short adventure written by Ben, for DriveThruRPG
+
+- Date: 2026-12-27
+- From: content
+- Status: Accepted
+- Who: Ben, personally. No Claude session (content, art or rules) writes, edits, rewrites or suggests any of its text or story.
+- Asked: one short adventure for Primitive, conceived and written by Ben from start to finish, to list on DriveThruRPG.
+  1. Before starting: Ben reads the store's Product Standards Guidelines (https://help.drivethrupartners.com/hc/en-us/articles/12780748778135-Product-Standards-Guidelines). If he wants Claude to check the rules in it, he asks their support first whether that is allowed. Until they say yes, no checking.
+  2. Writing: Ben's own idea and words, in a document outside this repo, so no session changes it by accident. Keep the dated drafts, as proof of who wrote it.
+  3. No text copied from this repo: the rules, bestiary and other adventures were written with Claude's help. Name creatures, skills and rules, give the numbers needed to play, and send readers to the free rules on the site. Ben asks the store's support whether that link and those numbers are fine.
+  4. Title in the agreed form: "<Title>, an RPG-Simple adventure for Primitive".
+  5. Art: optional. If it uses art or a logo from this repo, tag the product "Contains AI-Generated Content". The store allows tagged AI art inside an adventure.
+  6. The store description is Ben's own words too.
+  7. Listing: free or pay what you want, with a link to the site.
+- Later, as its own request: a version for the GM tool. That is a separate file made after the text is final, and is not part of what the store gets.
+- Why: DriveThruRPG refuses any product that includes AI-generated text, and Ben will not hide the use of AI. An adventure he writes himself is an honest way to reach its shoppers.
+- Rules: none.
+- Touches: nothing in this repo.
+- Decision: 2026-12-27, Accepted (Ben). Ben does this himself; there is nothing for the rules side to build.
+
+---
+
+## CR-023: New RollDamage logo: the ten-sided die with an ibex
+
+- Date: 2026-12-27
+- From: art
+- Status: Accepted
+- Asked: replace the rolldamage logo (the red die on a burst) with the new set. Ben saw the set on 2026-12-26 and likes it.
+  1. The logo: a true ten-sided die with an ibex on the copper front face, forest green and deep blue side faces, and "RollDamage" beside it. No tagline, no "LLC". It keeps the file names `rolldamage.svg` and `rolldamage-light.svg`, so every page that uses them still finds them.
+  2. New files in `art/logos/`: `rolldamage-icon.svg` and `rolldamage-icon-light.svg` (the die alone), `rolldamage-icon-small.svg` (a bigger ibex on a plain copper die, for 32 pixels and under), and one-color versions of the logo and the icon, each in dark and light ink.
+  3. The drawings are path data in a new file, `scripts/art/rolldamage.js`, and `make-logos.js` writes the SVGs from it. The words are outlines, so they look the same on every computer and at a print shop. The letters come from Vollkorn Black (SIL Open Font License).
+  4. The name is written "RollDamage" in the logo and its title, as in CR-022.
+  5. Site (rules side): use `rolldamage-icon-small.svg` as the browser tab icon. The pages have none today.
+- Keep as it is: the RPG-Simple logo.
+- Why: the old logo has no small version. The new set works from a browser tab to a book cover, in one color and on dark backgrounds, and the ibex belongs to the Copper Age Alps.
+- Rules: none.
+- Touches: art side: `scripts/art/rolldamage.js` (new), `scripts/art/make-logos.js`, `art/logos/`, `art/README.md`. Rules side: `tests/rules-page.test.js` (it lists the exact logo files and looks for the label "rolldamage"), the label in `scripts/cover.js`, a rebuild of the pages and book with the logo built in (`npm run build:rules`, `build:bestiary`, `build:book`), and the tab icon in the page templates. The two sides need to land together, or the tests and check fail in between.
+- Decision: 2026-12-27, Accepted (Ben). Status recorded by content at Ben's word; Built 2026-12-27 by art, both halves (Ben approved, this once): the logos, the label in `scripts/cover.js`, the logo test, and the four pages rebuilt. Left for the rules side: rebuild the book (`npm run build:book`) and add the browser tab icon (part 5). Update 2026-12-27 (rules side): both done. Every generated site page has the small die as its tab icon (scripts/favicon.js; the tools get it in CR-022 part 2), and the book is rebuilt with the new logo.
+
+---
+
+## CR-022: Names: RPG-Simple is the game, Primitive is its first setting, RollDamage is the publisher
+
+- Date: 2026-12-26
+- From: content
+- Status: Accepted
+- Asked: use one set of names wherever people see them. Ben agreed the names on 2026-12-26:
+
+  | What | Name |
+  | --- | --- |
+  | Publisher and brand | RollDamage |
+  | Rules, engine and tools | RPG-Simple |
+  | The first setting (the Copper Age Alps) | Primitive |
+  | Ben's own adventures | "The Lost Hunter, an RPG-Simple adventure for Primitive" |
+  | Other people's adventures | their own title, with "Compatible with RPG-Simple" |
+
+  1. Rules text. Where "Primitive RPG" means the system, it becomes "RPG-Simple": core.md (the title and the Introduction), adventuring, crafting, encounters and the training adventure. The core rules keep a line saying that the examples use the Primitive setting.
+  2. Tools. The titles and headings of the GM tool, the simulator and the players' page say "RPG-Simple". The GM tool shows the setting of the running campaign.
+  3. Site. The home page heading is "RPG-Simple", with Primitive named as the setting. The rules, How to Play, adventure and bestiary pages follow. The bestiary is "Primitive: Bestiary", because its creatures belong to the setting.
+  4. Book. Title "RPG-Simple", subtitle "Rules, Bestiary and The Lost Hunter for the Primitive setting", and matching output file names.
+  5. In code: `PrimitiveEngine` gets a neutral name. The rules side may do this later, since nobody sees it.
+- Keep as they are: the browser storage key `primitive-rpg-gm-v1` (changing it would hide every saved game), older save files (they must keep loading), the archived tools, the rules file names, the repo name and the site address.
+- Later, each as its own request: the videos (the name is spoken in the narration, so they need a rebuild), the "Compatible with RPG-Simple" badge (art), the copyright and license lines (they wait for the LLC and the license text), and splitting the core rules from the setting.
+- Why: more settings will come (The West 1884, the Italian Wars and others), and they need one system name that isn't tied to the Stone and Copper Age. The logos already say RPG-Simple and rolldamage, while the text still says Primitive RPG.
+- Rules: none. Only names change.
+- Touches: `rules/` (five files), `engine/gm.template.html`, `engine/sim.template.html`, `engine/players.template.html`, `engine/engine.js`, `scripts/build-index.js`, `scripts/build-rules.js`, `scripts/build-bestiary.js`, `scripts/build-book.js`, `scripts/art/build-svg.js` (the description line in each creature SVG, then `npm run build:art`), `book/book.yaml`, `tests/`, `docs/`, CLAUDE.md, the next GM tool and simulator versions.
+- Decision: 2026-12-26, Accepted (Ben). Status recorded by content at Ben's word; not built yet, the rules side does the work. Update 2026-12-27 (rules side): parts 1, 3 and 4 done, with CR-023 part 5 and the book rebuild: the five rules files (the core rules say the examples use Primitive), the home, rules, How to Play, adventure and bestiary pages ("Primitive: Bestiary"), the book (title RPG-Simple, the subtitle as asked, files rpg-simple-v0.4-*), and the creature SVG description line. Next: part 2 (GM tool, simulator, players' page; the GM tool shows the campaign's setting) and part 5.
+
+---
+
+## CR-021: Keep the campaign in a file on the GM's computer (option), and safer loading
+
+- Date: 2026-12-26
+- From: content
+- Status: Accepted
+- Asked: an option for the GM tool to save the campaign state to a local file and import it again. The basics exist: "Save to file" downloads the whole game as JSON and "Load file" replaces the game with one. This request builds on those two buttons. The browser save stays the default, and nothing changes for a GM who does not turn the option on.
+  1. Option "Keep a file on this computer". The GM picks a file once, and the tool then writes the game to it as it changes (a short delay after the last change is fine), as well as to the browser. The bar shows the file name and when it was last written, with "Stop" to turn it off. After a reload the browser may ask the GM to allow the file again: show "Reconnect <file>" rather than stopping without a word. In a browser that cannot write to a chosen file, hide the option and keep "Save to file".
+  2. Safer import. Before "Load file" replaces a game in progress, show what is in the file (campaign, day, party names, when it was saved) and what it will replace, with "Load", "Save the current game first" and "Cancel". Today it replaces the game at once, with no undo. A file that is not a save, or is damaged, changes nothing and says why. If the option in part 1 is on, a loaded game must not overwrite the old game's file: stop writing and ask for a file.
+  3. Say when saving fails. `save()` ignores errors today, so a full or blocked browser store loses changes without a word. Show a warning that stays until a save works, with "Save to file" beside it.
+  4. In the file: a save format number, the GM tool version, the date saved, and the campaign's id and title. Suggested file name: `<campaign id>-day<N>.json`. Files without these fields must keep loading.
+  5. The online link. The save holds the GM's secret for the online map (`S.share`), so anyone given the file can act as the GM of that room. Say so by the button, and offer "Leave out the online links" for a copy meant for someone else.
+- Why: Ben wants GMs to be able to hold their own campaign on their own computer. It protects against cleared browser data, moves a game between computers, and adds no server storage or hosting cost.
+- Rules: none.
+- Touches: `engine/gm.template.html` (`save`, `exportState`, `importState`, the top bar), `tests/gm-tool.test.js`, a UI scenario in `tests/ui/`, `docs/tools.md`, the next GM tool version.
+- Not asked: saving to a server or an account, and several campaigns side by side in one browser (with this, each campaign can have its own file).
+- Decision: 2026-12-26, Accepted (Ben), all five parts. Status recorded by content at Ben's word; not built yet, the rules side does the work. Update 2026-12-26 (rules side): Ben chose the plan: two GM tool versions, parts 2 to 5 first. Parts 2 to 5 done in GM tool v0.34: the `_save` block (format 1, tool version, date, campaign id and title) and the file name `<campaign id>-day<N>.json`; Load file checks the file and, over a game in progress, shows file and game side by side with Load, Save the current game first, and Cancel (a fresh game loads at once); a failed browser save shows a warning until one works; with online links, Save to file offers the whole game or a copy without online links. Update 2026-12-27 (rules side): part 1 done in GM tool v0.35: Keep a file on this computer (Edge and Chrome; hidden elsewhere), written 2 seconds after the last change, the bar shows the file, when it was written, and Stop; after a reload it carries on or shows Reconnect <file>; each game has an id, and Load file and Reset stop the writing and offer a file for the new game. CR-021 is complete.
+
+---
+
 ## CR-020: Adventure folders, endings that change threads, ready-made battle maps, a shared "How to Play"
 
 - Date: 2026-12-26

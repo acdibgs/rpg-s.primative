@@ -123,7 +123,7 @@ test("cover sheets: the rules, adventure and bestiary pages open with the cover,
     const html = fs.readFileSync(p, "utf8");
     assert.match(html, /<header class="cover">/, p);
     assert.match(html, /aria-label="RPG-Simple"/, p);
-    assert.match(html, /aria-label="rolldamage"/, p);
+    assert.match(html, /aria-label="RollDamage"/, p);
     assert.match(html, /class="cv-frieze"><img src="data:image\/svg\+xml;base64,/, p);
   }
 });
@@ -131,6 +131,6 @@ test("cover sheets: the rules, adventure and bestiary pages open with the cover,
 test("logos: two of each, up to date with scripts/art/make-logos.js", () => {
   const { logos } = require("../scripts/art/make-logos");
   const all = logos();
-  assert.deepStrictEqual(Object.keys(all).sort(), ["rolldamage-light.svg", "rolldamage.svg", "rpg-simple-light.svg", "rpg-simple.svg"]);
+  assert.deepStrictEqual(Object.keys(all).sort(), ["rolldamage-icon-light.svg", "rolldamage-icon-one-color-light.svg", "rolldamage-icon-one-color.svg", "rolldamage-icon-small.svg", "rolldamage-icon.svg", "rolldamage-light.svg", "rolldamage-one-color-light.svg", "rolldamage-one-color.svg", "rolldamage.svg", "rpg-simple-light.svg", "rpg-simple.svg"]);
   for (const [f, text] of Object.entries(all)) assert.strictEqual(fs.readFileSync("art/logos/" + f, "utf8"), text, f + ": run npm run build:art");
 });

@@ -15,7 +15,7 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 const dataUri = (svg) => "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64");
 
 /** A logo's SVG without its fixed size, so CSS sizes it. */
-const logo = name => logos()[name].replace(/ width="\d+" height="\d+"/, "").replace(/^<svg /, `<svg role="img" aria-label="${name.startsWith("rolldamage") ? "rolldamage" : "RPG-Simple"}" `);
+const logo = name => logos()[name].replace(/ width="\d+" height="\d+"/, "").replace(/^<svg /, `<svg role="img" aria-label="${name.startsWith("rolldamage") ? "RollDamage" : "RPG-Simple"}" `);
 
 /** The cave-painting panel (L2) of a creature's art, as an image. */
 function painting(id) {
