@@ -62,6 +62,20 @@ test("the code and the file bring the same character back, also with line breaks
   assert.deepEqual(Code.read("\ufeff" + Code.fileText(ch)).character, want);
 });
 
+test("several codes in one text: each is read, a bad one does not stop the others", () => {
+  const bo = { ...ada, name: "Bo" }, a = Code.code(ada), b = Code.code(bo), names = t => Code.readAll(t).map(r => (r.ok ? r.character.name : r.why));
+  assert.deepEqual(names(`Ada: ${a}\nBo: ${b.slice(0, 30)}\n${b.slice(30)}`), ["Ada", "Bo"]);
+  assert.deepEqual(names(`${a.slice(0, 50)}\nBo: ${b}`), ["The code is not complete: copy all of it, from RPGS to the end.", "Bo"]);
+  assert.deepEqual(names(Code.fileText(ada)), ["Ada"]);
+  assert.match(names("hello")[0], /not a character code/);
+});
+
+test("a person's attacks: every weapon with every skill, the one of the TL first, ties by skill then damage", () => {
+  const list = (skills, items) => E.personAttacks({ skills: { dodge: 0, ...skills }, items }, context.catalog).map(a => `${a.weapon} ${a.action} ${a.skill}`);
+  assert.deepEqual(list({ strike: 13, throw: 15 }, ["spear", "spear"]), ["spear throw 15", "spear strike 13", "unarmed strike 13"]);
+  assert.deepEqual(list({ strike: 5, throw: 8 }, ["staff", "bow"]), ["bow throw 8", "staff strike 5", "unarmed strike 5"], "all TL 0");
+});
+
 test("a damaged code or a wrong file is refused with a reason", () => {
   const code = Code.code(ada), why = t => { const r = Code.read(t); assert.equal(r.ok, false); return r.why; };
   assert.match(why(""), /nothing to read/);

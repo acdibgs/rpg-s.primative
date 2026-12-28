@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-28
 - From: content (asked by Ben)
-- Status: Open
+- Status: Accepted
 - Asked: the simulator takes the code that the character page makes (CR-032), so nobody has to type a character's numbers in by hand.
   1. On each side, next to "Add from YAML": "Add from a character code", with a box to paste into and a button. It also reads the page's saved character file.
   2. Several codes in one paste, for example a whole party copied from a chat, add one member each. A code that cannot be read is named, and the others are still added.
@@ -38,7 +38,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Why: a player or GM can see at once how a new party does against a fight. It also makes it easy to test quick starts. For The West 1884 that took a separate script, which showed that a new Drover, Deputy, Scout and Doctor beat two hired guns only about 13% of the time.
 - Rules: none new. The reading, the creation check and the TL are already in `engine/character-code.js` and `engine/engine.js`.
 - Touches: `engine/sim.template.html`, `scripts/build-sim.js`, perhaps `engine/engine.js` (to say which weapon gives the TL), tests, `docs/tools.md`, the simulator's text on the home page, the next simulator version.
-- Decision:
+- Decision: 2026-12-28, Accepted (Ben), with three clarifications from the rules side: the weapon menu lists each weapon with each skill it uses (a spear thrown or in the hand); the reader takes several codes in one text, the format is unchanged; gear a built simulator does not know is named and left out, and a new version is built when a setting's skills or gear change. Built 2026-12-28: simulator v0.62, engine 0.17.0. Added: the untouched sample unit on a side is removed when a unit is added from a code or a YAML file. The 13% above is not that party of four, which wins 3.3% (100,000 fights in the simulator's own code); all six types together win 13.3%.
 
 ---
 

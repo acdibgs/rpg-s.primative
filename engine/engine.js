@@ -934,14 +934,22 @@
       return { skills: { ...Object.fromEntries(skillIds.map(id => [id, other])), ...shifted, ...skills }, items: [...(equipment || byRole || [])] };
     }
 
-    /** TL of a person by the formula: the best weapon carried (or Unarmed) with the skill it uses, and the best armor. */
-    function personTL({ skills, items = [], health = H.baseHealth }, catalog) {
+    /**
+     * Every way a person can attack: each weapon carried and Unarmed, with each skill it uses, and the best armor.
+     * [{ weapon, name, action, skill, damage, tags, armor, tl }], best first: by TL, then the skill, then the damage.
+     */
+    function personAttacks({ skills, items = [], health = H.baseHealth }, catalog) {
       const carried = items.map(id => catalog[id]).filter(Boolean);
       const armor = Math.max(0, ...carried.filter(i => i.type === "armor").map(i => i.armor));
-      const weapons = [catalog.unarmed, ...carried].filter(w => w && w.type === "weapon");
-      return Math.max(0, ...weapons.flatMap(w => (w.actions || []).map(a => threatLevel({
-        [a]: skills[a], dodge: skills[C.defenseSkill], damage: w.damage, armor, health, tags: a === attackSkills.firearm ? w.tags : undefined }))));
+      const weapons = [...new Set([catalog.unarmed, ...carried])].filter(w => w && w.type === "weapon");
+      return weapons.flatMap(w => (w.actions || []).map(a => {
+        const tags = a === attackSkills.firearm ? w.tags || [] : [];
+        return { weapon: w.id, name: w.name, action: a, skill: num(skills[a]), damage: w.damage, tags, armor,
+          tl: threatLevel({ [a]: skills[a], dodge: skills[C.defenseSkill], damage: w.damage, armor, health, tags }) };
+      })).sort((x, y) => y.tl - x.tl || y.skill - x.skill || y.damage - x.damage);
     }
+    /** TL of a person by the formula: the best of their attacks. */
+    const personTL = (person, catalog) => Math.max(0, ...personAttacks(person, catalog).map(a => a.tl));
 
     // --------------------------------------------------- making a character (CR-032)
     const NEW = () => required(rules, "creation");
@@ -985,7 +993,7 @@
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
-      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills, npcSheet, personTL,
+      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills, npcSheet, personAttacks, personTL,
       harder, rideDifficulty, mountedAttackDifficulty, resolveRide, mountCapacity,
       creationSkills, creationProblems, characterSummary,
       traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
@@ -995,5 +1003,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.16.0" };
+  return { create, seededRng, version: "0.17.0" };
 });

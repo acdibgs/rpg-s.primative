@@ -1511,6 +1511,44 @@ module.exports = [
       ok("a draft from the first version of the page is still found", ch.name === "Old");`
   },
   {
+    name: "simulator: characters from their code (v0.62, CR-033)",
+    page: "sim",
+    code: `
+      const $ = id => document.getElementById(id), msg = s => $(s + "Message").textContent, members = s => [...$(s).querySelectorAll(".member")];
+      ok("a sample on each side to start with", readRoster("sideA")[0].name === "Hunter" && readRoster("sideB")[0].name === "Raider");
+      members("sideB")[0].querySelector(".hp").value = 25;
+      const w = JSON.parse(JSON.stringify(SETTINGS[0]));
+      Object.assign(w, { id: "west", name: "West" }); w.skills.push({ id: "shoot", name: "Shoot", category: "physical" });
+      w.catalog.musket = { id: "musket", name: "Musket", type: "weapon", slots: 2, damage: 12, actions: ["shoot"], tags: ["singleShot", "slow"] };
+      SETTINGS.push(w);
+      const aff = { physical: 10, mental: 5, social: 0 };
+      const ada = { setting: "primitive", name: "Ada <b>", affinities: aff, points: { throw: 5, strike: 3, dodge: 7 }, items: [{ id: "spear", qty: 1 }, { id: "hide_armor", qty: 1 }] };
+      const bo = { setting: "west", name: "Bo", affinities: aff, points: { shoot: 14 }, items: [{ id: "musket", qty: 1 }, { id: "club", qty: 1 }] };
+      const a = CharacterCode.code(ada), b = CharacterCode.code(bo), lost = CharacterCode.code({ ...ada, setting: "moon", name: "Lu" });
+      $("sideACodes").value = "Ada: " + a; addCodes("sideA");
+      let r = readRoster("sideA")[0];
+      ok("the untouched sample makes room", members("sideA").length === 1 && msg("sideA").startsWith("Removed the sample Hunter."));
+      ok("numbers of the character", r.name === "Ada <b>" && [r.health, r.strike, r.dodge, r.damage, r.armor].join() === "20,15,17,5,1" && !r.tags.length && !firearmsOn());
+      ok("the message names setting, weapon and TL, the same as shown", msg("sideA").includes("Added Ada <b> (Primitive): Spear (Throw 15, damage 5), TL " + threatOf(r)) && !msg("sideA").includes("Not by") && !$("sideACodes").value);
+      const menu = members("sideA")[0].querySelector(".weapon");
+      ok("the menu: spear thrown or in the hand, and Unarmed", [...menu.options].map(o => o.textContent).join("|") === "Spear (Throw 15, damage 5)|Spear (Strike 13, damage 5)|Unarmed (Strike 13, damage 1)");
+      menu.value = "2"; menu.dispatchEvent(new Event("change", { bubbles: true })); r = readRoster("sideA")[0];
+      ok("another weapon brings its numbers", r.strike === 13 && r.damage === 1 && members("sideA")[0].querySelector(".unitThreatValue").textContent === String(threatOf(r)));
+      $("sideBCodes").value = a.slice(0, 40) + "\\n" + b + "\\n" + lost + "\\n" + a; addCodes("sideB");
+      ok("several codes: the bad ones are named, the others added", members("sideB").length === 3 && !msg("sideB").includes("sample") && readRoster("sideB")[0].health === 25 && msg("sideB").includes("Not added, Code 1: The code is not complete") && msg("sideB").includes('Not added, Code 3: Lu was made for "moon"') && $("sideBCodes").value);
+      ok("rules broken: said, and added anyway", msg("sideB").includes("Added Bo (West): Musket (Shoot 24, damage 12)") && msg("sideB").includes("Not by the creation rules: Spend exactly 15 skill points (1 left)."));
+      ok("a gun ticks Firearms and is set", firearmsOn() && readRoster("sideB")[1].tags.join() === "singleShot");
+      const bm = members("sideB")[1].querySelector(".weapon"); bm.value = "1"; bm.dispatchEvent(new Event("change", { bubbles: true }));
+      ok("back to a club: no gun", readRoster("sideB")[1].tags.length === 0 && readRoster("sideB")[1].damage === 6);
+      const file = new File([CharacterCode.fileText(ada)], "ada.json"), input = { files: [file, new File(["{}"], "bad.json")], value: "x" };
+      await loadCharacterFiles(input, "sideA");
+      ok("saved files too, a wrong one by its name", members("sideA").length === 2 && msg("sideA").includes("Not added, bad.json:"));
+      addCombatant("sideA");
+      ok("a normal member has no weapon menu", !members("sideA")[2].querySelector(".weapon"));
+      $("simulationCount").value = 50; $("runBtn").click();
+      ok("they fight", $("results").textContent.length > 20 && lastResults.length === 50);`
+  },
+  {
     name: "a player's character from a file or code (v0.42, CR-032)",
     code: `
       const made = { setting: "primitive", name: "Ada <b>", concept: "Hunter", affinities: { physical: 10, mental: 5, social: 0 }, points: { throw: 15 }, items: [{ id: "spear", qty: 2 }, { id: "hide_armor", qty: 1 }] };
