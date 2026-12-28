@@ -31,6 +31,7 @@ const fill = (text, marker, value) => {
 };
 let html = template;
 html = fill(html, "{{VERSION}}", version);
+html = fill(html, "<!--{{FAVICON}}-->", require("./favicon").faviconLink());
 html = fill(html, "/*{{ENGINE}}*/", engine);
 html = fill(html, "/*{{RULES}}*/null", rules);
 fs.writeFileSync(out, html);

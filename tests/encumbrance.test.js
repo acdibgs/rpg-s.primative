@@ -4,10 +4,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const PrimitiveEngine = require("../engine/engine");
+const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
-const engine = PrimitiveEngine.create(loadRules());
+const engine = RpgSimpleEngine.create(loadRules());
 const catalog = loadRules.loadCatalog();
 
 test("every item in the catalog has a slot count", () => {

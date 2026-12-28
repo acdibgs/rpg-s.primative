@@ -16,7 +16,7 @@ const fs = require("fs");
 const path = require("path");
 const Ajv2020 = require("ajv/dist/2020");
 const yaml = require("js-yaml");
-const PrimitiveEngine = require("../engine/engine");
+const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
 const root = path.join(__dirname, "..");
@@ -113,7 +113,7 @@ npcFiles.forEach((f, i) => { if (npcTemplates[i].id + ".yaml" !== f) fail(`npc_t
 
 // TL formula and difficulty bands come from the rules engine
 // (numbers in app/data/rules/threat_level.yaml). Whole numbers only.
-const engine = PrimitiveEngine.create(loadRules());
+const engine = RpgSimpleEngine.create(loadRules());
 const formulaTL = u => engine.threatLevel(u);
 
 console.log("TL drift");

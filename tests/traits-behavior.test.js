@@ -5,10 +5,10 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
-const PrimitiveEngine = require("../engine/engine");
+const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
-const engine = PrimitiveEngine.create(loadRules());
+const engine = RpgSimpleEngine.create(loadRules());
 const creature = id => yaml.load(fs.readFileSync(path.join(__dirname, "../app/data/creatures", id + ".yaml"), "utf8"));
 const at = roll => () => (roll - 1) / 100;
 const person = { strike: 20, dodge: 20, damage: 6, armor: 1, health: 20 };

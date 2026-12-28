@@ -1,10 +1,10 @@
 // Advancement tests (rules/rpg v0.4 core.md: Skill Advancement). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const PrimitiveEngine = require("../engine/engine");
+const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
-const engine = PrimitiveEngine.create(loadRules());
+const engine = RpgSimpleEngine.create(loadRules());
 
 test("practice required = next skill level (10->11 needs 11, 24->25 needs 25, 75->76 needs 76)", () => {
   assert.deepEqual([10, 24, 75].map(engine.practiceRequired), [11, 25, 76]);
@@ -88,7 +88,7 @@ test("end of session: learning first, then raises; encounter limits reset", () =
 
 test("end of session with an rng rolls d100", () => {
   const c = engine.recordFailure({ skills: { track: 100 } }, "track");
-  const r = engine.endOfSession(c, PrimitiveEngine.seededRng(7));
+  const r = engine.endOfSession(c, RpgSimpleEngine.seededRng(7));
   assert.equal(r.learned[0].gained, 1);                                         // any roll <= 100
   assert.ok(r.learned[0].roll >= 1 && r.learned[0].roll <= 100);
 });

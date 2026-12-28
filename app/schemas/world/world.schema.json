@@ -10,6 +10,7 @@
   "properties": {
     "id": { "type": "string" },
     "name": { "type": "string" },
+    "setting": { "description": "The RPG-Simple setting this world belongs to (CR-022), shown by the GM tool with a running campaign.", "type": "string" },
     "source": { "description": "The rules file the tables come from, under rules/.", "type": "string" },
 
     "bands": {

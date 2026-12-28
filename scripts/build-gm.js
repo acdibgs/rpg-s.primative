@@ -53,7 +53,8 @@ function mapView() {
 function renderPlayers() {
   const t = fs.readFileSync(path.join(root, "engine/players.template.html"), "utf8");
   if (t.split("/*{{MAPVIEW}}*/").length !== 2) throw new Error("players template has no /*{{MAPVIEW}}*/");
-  return t.replace("/*{{MAPVIEW}}*/", () => mapView());
+  if (t.split("<!--{{FAVICON}}-->").length !== 2) throw new Error("players template has no <!--{{FAVICON}}-->");
+  return t.replace("/*{{MAPVIEW}}*/", () => mapView()).replace("<!--{{FAVICON}}-->", () => require("./favicon").faviconLink());
 }
 const playersFile = path.join(root, "src/players.html");
 function buildPlayers(out = playersFile) { fs.writeFileSync(out, renderPlayers()); return { out }; }
@@ -77,6 +78,7 @@ function build(version, outDir = path.join(root, "src/tools")) {
   };
   let html = template;
   html = fill(html, "{{VERSION}}", version);
+  html = fill(html, "<!--{{FAVICON}}-->", require("./favicon").faviconLink());
   html = fill(html, "/*{{ENGINE}}*/", engine);
   html = fill(html, "/*{{MAPVIEW}}*/", mapView());
   html = fill(html, "/*{{JSYAML}}*/", `/*! js-yaml ${jsyamlPkg.version}, MIT License, https://github.com/nodeca/js-yaml */\n` + jsyaml);

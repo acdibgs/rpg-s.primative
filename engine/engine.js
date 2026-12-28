@@ -1,9 +1,9 @@
 /*
- * Primitive RPG rules engine.
+ * RPG-Simple rules engine (CR-022: the global was RpgSimpleEngine before engine 0.12.0).
  *
  * One implementation of the mechanic, shared by the simulator, the data
  * checks and the tests. Plain JavaScript, no dependencies. Works in Node
- * (require) and in a browser (<script>, sets window.PrimitiveEngine).
+ * (require) and in a browser (<script>, sets window.RpgSimpleEngine).
  *
  * The engine holds no game numbers. They come from app/data/rules/*.yaml,
  * passed in as a rules object:
@@ -11,18 +11,18 @@
  *     harvesting, crafting, threatLevel }
  * In Node, engine/load-rules.js builds it. The simulator build bakes it in.
  *
- *   const engine = PrimitiveEngine.create(rules);
+ *   const engine = RpgSimpleEngine.create(rules);
  *   engine.check({ skill: 40, difficulty: "difficult" }, rng)
  *   engine.attack(attacker, defender, rng)
  *   engine.threatLevel(unit)
  *   engine.firstAid(patient, { skill: 30, day: 1 }, rng)
  *
  * rng is a function returning a number in [0, 1), like Math.random.
- * Use PrimitiveEngine.seededRng(seed) for repeatable results.
+ * Use RpgSimpleEngine.seededRng(seed) for repeatable results.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.PrimitiveEngine = factory();
+  else root.RpgSimpleEngine = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
@@ -884,5 +884,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.11.0" };
+  return { create, seededRng, version: "0.12.0" };
 });

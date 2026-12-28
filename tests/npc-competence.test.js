@@ -6,10 +6,10 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
-const PrimitiveEngine = require("../engine/engine");
+const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
-const engine = PrimitiveEngine.create(loadRules());
+const engine = RpgSimpleEngine.create(loadRules());
 const data = f => yaml.load(fs.readFileSync(path.join(__dirname, "../app/data/npc_templates", f), "utf8"));
 const tier = id => data("competence.yaml").competence.find(c => c.id === id).primarySkill;
 

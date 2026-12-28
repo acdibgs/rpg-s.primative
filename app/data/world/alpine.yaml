@@ -9,6 +9,7 @@
 
 id: alpine
 name: The Alpine World
+setting: Primitive
 source: rpg v0.4 alpine world.md
 bands:
   - id: valley

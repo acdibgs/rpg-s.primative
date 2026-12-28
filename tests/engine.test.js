@@ -4,11 +4,11 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
-const PrimitiveEngine = require("../engine/engine");
+const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
 const root = path.join(__dirname, "..");
-const engine = PrimitiveEngine.create(loadRules());
+const engine = RpgSimpleEngine.create(loadRules());
 const person = { health: 20, strike: 20, dodge: 20, damage: 6, armor: 1 };
 const creature = id => {
   const c = yaml.load(fs.readFileSync(path.join(root, "app/data/creatures", id + ".yaml"), "utf8"));
@@ -68,7 +68,7 @@ test("resistance lowers the success tier (Great vs Resistance 1 = Good)", () => 
 });
 
 test("d100 gives 1..100 and a seeded rng repeats", () => {
-  const a = PrimitiveEngine.seededRng(42), b = PrimitiveEngine.seededRng(42);
+  const a = RpgSimpleEngine.seededRng(42), b = RpgSimpleEngine.seededRng(42);
   const rolls = Array.from({ length: 1000 }, () => engine.d100(a));
   assert.deepEqual(rolls, Array.from({ length: 1000 }, () => engine.d100(b)));
   assert.equal(Math.min(...rolls), 1);

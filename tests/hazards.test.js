@@ -2,10 +2,10 @@
 // Resolving Hazards). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const PrimitiveEngine = require("../engine/engine");
+const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
-const engine = PrimitiveEngine.create(loadRules());
+const engine = RpgSimpleEngine.create(loadRules());
 
 test("severities: Minor Difficult, Major Extreme -1 Tier, Severe Extreme -2 Tiers", () => {
   assert.deepEqual(engine.hazardDifficulty("mud"), { difficulty: "difficult", tierModifier: 0 });
@@ -51,7 +51,7 @@ test("a failed roll keeps its failure tier", () => {
 });
 
 test("hazardCheck rolls; unknown hazards throw", () => {
-  const r = engine.hazardCheck("mud", { skill: 50 }, PrimitiveEngine.seededRng(1));
+  const r = engine.hazardCheck("mud", { skill: 50 }, RpgSimpleEngine.seededRng(1));
   assert.ok(r.result.roll >= 1 && r.result.roll <= 100);
   assert.throws(() => engine.hazard("quicksand"));
 });

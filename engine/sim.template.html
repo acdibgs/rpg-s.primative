@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Primitive RPG Combat Simulator v{{VERSION}}</title>
+<title>RPG-Simple Combat Simulator v{{VERSION}}</title>
+<!--{{FAVICON}}-->
 <style>
 body{ font-family:Arial,sans-serif; max-width:1600px; margin:auto; padding:20px; }
 h1,h2{ margin-bottom:8px; }
@@ -29,7 +30,7 @@ canvas{ border:1px solid #ccc; margin-top:20px; }
 </head>
 <body>
 
-<h1>Primitive RPG Combat Simulator v{{VERSION}}</h1>
+<h1>RPG-Simple Combat Simulator v{{VERSION}}</h1>
 <p>TL (threat level): baseline person (HP 20, Strike 20, Dodge 20, Damage 6, Armor 1) = TL 10. Side TL is the sum of unit TLs.</p>
 <p>Initiative: each combatant rolls d100 once per encounter. Lowest acts first and the order stays fixed.</p>
 
@@ -77,14 +78,14 @@ canvas{ border:1px solid #ccc; margin-top:20px; }
 </script>
 
 <script>
-/* Primitive RPG rules engine (engine/engine.js), inlined by scripts/build-sim.js. Do not edit here. */
+/* RPG-Simple rules engine (engine/engine.js), inlined by scripts/build-sim.js. Do not edit here. */
 /*{{ENGINE}}*/
 </script>
 
 <script>
 /* Game rules from app/data/rules/*.yaml, inlined by scripts/build-sim.js. */
 const RULES = /*{{RULES}}*/null;
-const ENGINE = PrimitiveEngine.create(RULES);
+const ENGINE = RpgSimpleEngine.create(RULES);
 
 /* The simulator uses the engine for all of the mechanic. */
 function d100(){ return ENGINE.d100(Math.random); }
@@ -513,7 +514,7 @@ function exportCSV(){
     const blob = new Blob([rows.join("\n")], { type: "text/csv" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "primitive-rpg-simulation.csv";
+    link.download = "rpg-simple-simulation.csv";
     link.click();
 }
 

@@ -1125,7 +1125,7 @@ module.exports = [
         S = freshState(); S.day = 5; log("Something happened."); commit();
         exportState(); await tick(10);
         const f1 = JSON.parse(await files[0].blob.text());
-        ok("no online links: saved at once, named by the day", files[0].name === "primitive-rpg-day5.json" && $("saveMenu").style.display === "none");
+        ok("no online links: saved at once, named by the day", files[0].name === "rpg-simple-day5.json" && $("saveMenu").style.display === "none");
         ok("the file starts with _save: format, tool version, date", Object.keys(f1)[0] === "_save" && f1._save.format === 1 && f1._save.tool === TOOL_VERSION && !isNaN(Date.parse(f1._save.saved)) && f1._save.campaign === null);
         // Part 5: with online links, a choice.
         S.share = { secret: "a".repeat(32), players: { p1: "b".repeat(16) } };
@@ -1133,7 +1133,7 @@ module.exports = [
         ok("with online links, Save to file asks which", $("saveMenu").style.display === "" && $("saveMenu").textContent.includes("anyone with this file can run your online map"));
         saveToFile(false); await tick(10);
         const f2 = JSON.parse(await files[1].blob.text());
-        ok("the copy leaves out the links and is named -copy", f2.share === undefined && files[1].name === "primitive-rpg-day5-copy.json" && S.share.secret === "a".repeat(32));
+        ok("the copy leaves out the links and is named -copy", f2.share === undefined && files[1].name === "rpg-simple-day5-copy.json" && S.share.secret === "a".repeat(32));
         exportState(); saveToFile(true); await tick(10);
         ok("the whole game keeps them", JSON.parse(await files[2].blob.text()).share.secret === "a".repeat(32));
         delete S.share; commit();
@@ -1154,7 +1154,7 @@ module.exports = [
         ok("Cancel changes nothing", $("loadDialog").style.display === "none" && S.day === 5);
         loadSaveText(file, "sela.json");
         [...$("loadDialogBody").querySelectorAll("button")].find(b => b.textContent === "Save the current game first").click(); await tick(10);
-        ok("Save the current game first: downloads it, then loads", files[3].name === "primitive-rpg-day5.json" && JSON.parse(await files[3].blob.text()).day === 5 && S.day === 9 && S.party[0].name === "Sela");
+        ok("Save the current game first: downloads it, then loads", files[3].name === "rpg-simple-day5.json" && JSON.parse(await files[3].blob.text()).day === 5 && S.day === 9 && S.party[0].name === "Sela");
         ok("the loaded game has no _save block, and the log says so", S._save === undefined && S.log[0].text === "Loaded sela.json." && $("loadDialog").style.display === "none");
         // Nothing in progress: loads at once; an old file without _save loads.
         S = freshState(); commit();
@@ -1235,6 +1235,18 @@ module.exports = [
         if (realPicker) window.showSaveFilePicker = realPicker; else delete window.showSaveFilePicker;
         keepStore = realStore; KEEP_DELAY = realDelay; renderKeep();
       }`
+  },
+  {
+    name: "the GM tool says RPG-Simple and shows the campaign's setting (v0.36, CR-022)",
+    code: `
+      const $ = id => document.getElementById(id);
+      ok("title and heading say RPG-Simple", document.title.startsWith("RPG-Simple GM Tool") && document.querySelector("h1").textContent.startsWith("RPG-Simple GM Tool"));
+      ok("the tab icon is there", !!document.querySelector('link[rel="icon"][href^="data:image/svg+xml;base64,"]'));
+      ok("no campaign: no setting shown", $("settingTag").textContent === "" && getComputedStyle($("settingTag")).display === "none");
+      S.camp = { ...S.camp, active: true, worldId: "alpine", campaignId: null }; commit();
+      ok("a running campaign shows its setting", $("settingTag").textContent === "Primitive setting" && $("settingTag").title === "The Alpine World");
+      S.camp = { ...S.camp, active: false }; commit();
+      ok("ended: hidden again", $("settingTag").textContent === "");`
   },
   {
     name: "old save files load",

@@ -36,3 +36,18 @@ test("names: the book is RPG-Simple, for the Primitive setting", () => {
   const src = fs.readFileSync("scripts/build-book.js", "utf8");
   assert.doesNotMatch(src, /primitive-rpg-v|Primitive RPG/);
 });
+
+test("names: the tools say RPG-Simple and have the tab icon (CR-022 part 2)", () => {
+  const path = require("path");
+  const latest = prefix => { const v = f => f.match(new RegExp("^" + prefix + "(\\d+)\\.(\\d+)\\.html$")); const fs2 = fs.readdirSync("src/tools").filter(v).sort((a, b) => { const x = v(a), y = v(b); return x[1] - y[1] || x[2] - y[2]; }); return path.join("src/tools", fs2[fs2.length - 1]); };
+  const link = faviconLink();
+  for (const [file, title] of [[latest("gmv"), /<title>RPG-Simple GM Tool v/], [latest("sim4v"), /<title>RPG-Simple Combat Simulator v/], ["src/players.html", /<title>Map - RPG-Simple<\/title>/]]) {
+    const html = fs.readFileSync(file, "utf8");
+    assert.match(html, title, file);
+    assert.ok(html.includes(link), file + " has the tab icon");
+    assert.doesNotMatch(html, /Primitive RPG|PrimitiveEngine/, file);
+  }
+  const E = require("../engine/engine");
+  assert.strictEqual(E.version, "0.12.0");
+  assert.strictEqual(typeof E.create, "function");
+});

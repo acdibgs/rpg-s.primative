@@ -32,7 +32,7 @@ test("the GM tool builds into one HTML file whose scripts parse", () => {
     const { out } = build("0.00", dir);
     const html = fs.readFileSync(out, "utf8");
     assert.ok(!html.includes("{{"), "every template marker is filled");
-    assert.match(html, /<title>Primitive RPG GM Tool v0\.00<\/title>/);
+    assert.match(html, /<title>RPG-Simple GM Tool v0\.00<\/title>/);
     const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
     assert.equal(scripts.length, 2);
     for (const s of scripts) new vm.Script(s);   // throws on a syntax error
@@ -89,7 +89,7 @@ test("save files: the _save block, the file name, and a copy without online link
   assert.deepEqual(JSON.parse(JSON.stringify(meta)), { format: 1, tool: "0.34", saved: "2026-12-26T12:00:00.000Z", campaign: { id: "the_crossing", title: "The Crossing" } });
   assert.equal(f.saveMeta({ day: 1, camp: {} }, "0.34", "", 0).campaign, null);
   assert.equal(f.saveFileName(game), "the_crossing-day4.json");
-  assert.equal(f.saveFileName({ day: 2, camp: { campaignId: null } }), "primitive-rpg-day2.json");
+  assert.equal(f.saveFileName({ day: 2, camp: { campaignId: null } }), "rpg-simple-day2.json");
   assert.equal(f.saveFileName({ day: 2, camp: { campaignId: "a b/../c" } }), "a-b-c-day2.json");
   const whole = JSON.parse(f.saveText(game, meta, true)), copy = JSON.parse(f.saveText(game, meta, false));
   assert.equal(Object.keys(whole)[0], "_save", "the _save block comes first");

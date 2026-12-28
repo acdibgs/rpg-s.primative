@@ -5,11 +5,11 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
-const PrimitiveEngine = require("../engine/engine");
+const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
 const rules = loadRules();
-const engine = PrimitiveEngine.create(rules);
+const engine = RpgSimpleEngine.create(rules);
 const recipe = name => rules.crafting.recipes.find(r => r.name === name);
 const at = roll => () => (roll - 1) / 100;
 const spear = recipe("Spear");          // 1 Wood, 1 Stone, 1 Plant Fiber; Normal

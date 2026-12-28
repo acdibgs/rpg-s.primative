@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Primitive RPG GM Tool v{{VERSION}}</title>
+<title>RPG-Simple GM Tool v{{VERSION}}</title>
+<!--{{FAVICON}}-->
 <style>
 body{ font-family:Arial,sans-serif; max-width:1400px; margin:auto; padding:16px; color:#222; }
 h1{ margin:0 0 6px; }
@@ -25,6 +26,8 @@ input[type=number]{ width:60px; }
 input.roll{ width:50px; }
 button{ padding:6px 12px; border:none; border-radius:6px; cursor:pointer; margin:2px; background:#3b82f6; color:white; }
 button.small{ padding:2px 8px; font-size:12px; }
+.setting-tag{ font-size:15px; font-weight:normal; color:#92400e; background:#fef3c7; border-radius:6px; padding:2px 8px; vertical-align:middle; }
+.setting-tag:empty{ display:none; }
 .savemenu{ position:absolute; right:0; top:26px; z-index:30; width:300px; display:flex; flex-direction:column; align-items:stretch; gap:2px; background:white; border:1px solid #ccc; border-radius:8px; padding:8px; box-shadow:0 4px 14px rgba(0,0,0,.15); }
 .savemenu .hint{ margin:0 0 6px; }
 .keepbox{ font-size:12px; display:inline-flex; align-items:center; gap:4px; }
@@ -70,7 +73,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 </head>
 <body>
 
-<h1>Primitive RPG GM Tool v{{VERSION}}</h1>
+<h1>RPG-Simple GM Tool v{{VERSION}} <span id="settingTag" class="setting-tag"></span></h1>
 <div class="bar">
   <span><b>Day</b><span id="dayNo">1</span></span>
   <button class="small" onclick="nextDay()">Next day</button>
@@ -592,7 +595,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 </section>
 
 <script>
-/* Primitive RPG rules engine (engine/engine.js), inlined by scripts/build-gm.js. Do not edit here. */
+/* RPG-Simple rules engine (engine/engine.js), inlined by scripts/build-gm.js. Do not edit here. */
 /*{{ENGINE}}*/
 /* js-yaml, inlined by scripts/build-gm.js (window.jsyaml). */
 /*{{JSYAML}}*/
@@ -604,7 +607,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 /* Rules (app/data/rules etc.) and game data (creatures, equipment, NPCs, skills), inlined by scripts/build-gm.js. */
 const RULES = /*{{RULES}}*/null;
 const DATA = /*{{DATA}}*/null;
-const E = PrimitiveEngine.create(RULES);
+const E = RpgSimpleEngine.create(RULES);
 const CAT = DATA.catalog;
 const STORE_KEY = "primitive-rpg-gm-v1";
 const BASE_MOVE = RULES.combat.movement.base;
@@ -3442,9 +3445,9 @@ function saveMeta(state, tool, campaignTitle, now) {
   const id = state.camp && state.camp.campaignId;
   return { format: SAVE_FORMAT, tool, saved: new Date(now).toISOString(), campaign: id ? { id, title: campaignTitle || id } : null };
 }
-/** <campaign id>-day<N>.json, or primitive-rpg-day<N>.json without a campaign. */
+/** <campaign id>-day<N>.json, or rpg-simple-day<N>.json without a campaign. */
 function saveFileName(state) {
-  const id = String((state.camp && state.camp.campaignId) || "primitive-rpg").replace(/[^A-Za-z0-9_-]+/g, "-");
+  const id = String((state.camp && state.camp.campaignId) || "rpg-simple").replace(/[^A-Za-z0-9_-]+/g, "-");
   return `${id}-day${state.day}.json`;
 }
 /** The file's text: _save first, then the game; links false leaves out the online links (share). */
@@ -3656,7 +3659,16 @@ function renderLog() {
 }
 
 // ------------------------------------------------------------ render all
+/** The setting of the running campaign by the heading (CR-022): the world's setting, or its name. */
+function renderSetting() {
+  const el = $("settingTag");
+  if (!el) return;
+  const w = S.camp && S.camp.active ? worldOf(S.camp.worldId) : null;
+  el.textContent = w ? (w.setting ? w.setting + " setting" : w.name) : "";
+  el.title = w ? w.name : "";
+}
 function renderAll() {
+  renderSetting();
   renderRecords();
   $("dayNo").textContent = S.day;
   if (document.activeElement !== $("sceneName")) $("sceneName").value = S.scene;

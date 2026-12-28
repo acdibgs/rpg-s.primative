@@ -2,10 +2,10 @@
 // Incapacitation and Death). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const PrimitiveEngine = require("../engine/engine");
+const RpgSimpleEngine = require("../engine/engine");
 const loadRules = require("../engine/load-rules");
 
-const engine = PrimitiveEngine.create(loadRules());
+const engine = RpgSimpleEngine.create(loadRules());
 const at = roll => () => (roll - 1) / 100;   // rng that makes d100 return roll
 
 test("health effects: Wounded -1 Movement, Critical one action or movement, 0 cannot act", () => {
