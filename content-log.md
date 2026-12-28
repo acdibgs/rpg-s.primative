@@ -5,6 +5,11 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-27 | C | proposals.md | CR-029 in proposals.md (move the dev folder out of OneDrive) | |
+| 2026-12-27 | C | proposals.md | CR-028 in proposals.md (settings and adventures in progress on branches; the merge is the continuity check) | |
+| 2026-12-27 | C | proposals.md | CR-027 in proposals.md (rule module: mounts, with a Ride skill) | RULES? |
+| 2026-12-27 | C | proposals.md | CR-026 in proposals.md (rule module: firearms) | RULES? |
+| 2026-12-27 | C | proposals.md | CR-025 in proposals.md (settings and rule modules: one repo, many settings) | |
 | 2026-12-27 | C | proposals.md | CR-024 in proposals.md (a short adventure written by Ben himself, for DriveThruRPG; no session touches its text) | |
 | 2026-12-27 | U | src/rules.html, src/how-to-play.html, src/lost-hunter.html, src/bestiary.html | Rebuilt with build:rules and build:bestiary for the new RollDamage logo on the covers (Ben approved, this once) | CR-023 |
 | 2026-12-27 | U | scripts/cover.js, tests/rules-page.test.js | Label "RollDamage" and the new list of logo files (rules-side files; Ben approved, this once) | CR-023 |

@@ -20,6 +20,159 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 ---
 
+## CR-029: Move the dev folder out of OneDrive
+
+- Date: 2026-12-27
+- From: content
+- Status: Accepted
+- Asked: move the rules side's working folder from `C:\Users\benst\OneDrive\Documents\dev\rpg-s` to `C:\_dev\rpg-s`, as Ben did for the creative clone (`C:\_creative\rpg-s.primative`). Do it between tasks, before CR-025 starts.
+  1. Commit and push everything first. `git status` must be clean and level with `origin/main`, with no stashes and no branches that exist only here.
+  2. Make a fresh clone at `C:\_dev\rpg-s`, not a copy of the old folder. Then `npm ci`, `npm run check` ("All OK"), `npm test` and `npm run test:ui`.
+  3. Files that are not in git do not come with a clone. Copy `video/*/build/` (about 850 MB) if the finished videos and narration should not be rebuilt. `book/build/` can be copied or rebuilt.
+  4. The secrets script stays where it is, in the OneDrive `dev` folder. CLAUDE.md says it is "in the folder above the repo", which stops being true, so that line should name the folder. Check that it still loads with a read-only call, and never print a value.
+  5. Point everything that opens the old path at the new one: the Claude app's folder for the dev session, editor workspaces, and shortcuts.
+  6. Rename the old folder to `rpg-s-old`, so nothing keeps using it by mistake. Ben deletes it after a week without trouble.
+- What changes for backup: OneDrive no longer keeps a copy, so GitHub is the only backup. Push at the end of every working session. Keep finished videos and book files that matter in OneDrive, as copies.
+- Why: OneDrive can lock or duplicate git's own files while it syncs. CR-025 moves most of the files in the repo at once, which is when that is most likely to go wrong.
+- Rules: none.
+- Touches: Ben's computer, one line in CLAUDE.md. Nothing in the repo uses the old path.
+- Decision: 2026-12-27, Accepted (Ben asked for it). The path `C:\_dev\rpg-s` is a suggestion. Status recorded by content at Ben's word; the rules side does it with Ben.
+
+---
+
+## CR-028: Settings and adventures in progress live on branches
+
+- Date: 2026-12-27
+- From: content
+- Status: Accepted
+- Asked: `main` holds only finished work. A setting or an adventure in progress gets its own branch, and merging it is the continuity check. This is Ben's idea (2026-12-27); the details below are for him to accept.
+  1. Branch names: `setting/<setting id>` and `adventure/<setting id>-<adventure id>`, for example `setting/the_west_1884`. An adventure for a setting that is itself still on a branch starts from that setting's branch and merges into it first.
+  2. What stays on `main`: rules, rule modules, engine, tools, the site, and `proposals.md`. A setting branch adds or changes only its own `settings/<id>/` folder (and its lines in `content-log.md`). If it needs a rule, that is a CR and goes to `main` first. This keeps merges free of conflicts.
+  3. Keep up: merge `main` into the branch at least weekly while someone works on it, and always before review, so the rules never drift far from the setting.
+  4. The creative side (content and art) works in its own clone of the same GitHub repository, not in the rules side's `rpg-s` folder (Ben, 2026-12-27). It switches branches there freely. The two sides meet only on GitHub: pull before starting, push when done. A local clone goes outside OneDrive, which can lock or duplicate git's own files while it syncs. The `rpg-s` folder stays on `main` for the rules side.
+  5. Merging goes through a pull request. It already runs `npm run check` and `npm test`, and Azure puts up a preview site for it.
+  6. The continuity check. Every line is ticked in the pull request before Ben merges:
+     - The checks and tests pass, and the published settings come out unchanged.
+     - Names, places, dates and distances agree with the setting's world file and its earlier adventures.
+     - Nothing contradicts the outcome of a published campaign or adventure.
+     - It uses only the core, the setting's modules, and its own or borrowed items.
+     - Threat Levels are measured in the simulator, not only estimated.
+     - It has been played at least once, and what went wrong is fixed.
+     - For a historical setting: sources are listed, invented parts are marked, and the people it portrays have been treated with care.
+     - Art and text are credited, with AI use stated.
+     - Ben has read it from start to finish.
+- Changes CR-025: part 6 no longer needs `draft` settings on `main`, since work in progress is not there. Everything on `main` must pass the check. Drop the `status` line from `setting.yaml`.
+- Order: the first branch, `setting/the_west_1884`, starts after CR-025 has moved Primitive into the new layout. Before that, its files would have no place to go.
+- Why: a half-finished setting can't break the live site, and the merge gives one clear moment to ask whether a new story fits what is already told.
+- Rules: none.
+- Touches: how we work, `docs/build.md`, CLAUDE.md (Two editors), a pull request template with the list in part 6.
+- Decision: 2026-12-27, Accepted (Ben), with a separate clone for the creative side (part 4). Status recorded by content at Ben's word; the pull request template and the docs are for the rules side.
+
+---
+
+## CR-027: Rule module: mounts (riding)
+
+- Date: 2026-12-27
+- From: content
+- Status: Accepted
+- Asked: a small rule module for riding (needs CR-025). The West 1884 lists it; the Italian Wars and others can later. Primitive does not: its horses stay pack animals that are led, as in CR-001. Ben asked for riding on 2026-12-27; the details below are for him to accept.
+  1. A new physical skill, Ride. Starting skill points stay the same.
+  2. No roll for ordinary riding: a trained, saddled horse at a walk, trot or canter on open ground.
+  3. Roll Ride when it matters: jumping a fence or gully, galloping at night or over bad ground, turning a stampede, staying on when the horse is hurt or panics. Difficulty comes from the ground, as in the core. Riding without a saddle or on a half-broken horse is one step harder. Only the most severe difficulty applies, as always.
+  4. Movement: a mounted character moves with the horse's Movement (6 for a horse: 6 hexes on normal ground, 4 on difficult, 2 on extreme) and still has an Action. Mounting or dismounting uses the Movement of that turn.
+  5. Attacks from the saddle use the normal attack skill. If the horse moved this turn, a ranged attack is Difficult.
+  6. An attacker chooses the horse or the rider. The rider uses their own Dodge, and the horse uses its own numbers. When the horse is hurt, the rider makes a Ride roll to stay on. When the horse goes down, the rider always comes off, and the roll is only to land well.
+  7. Falling off: the rider lands beside the horse. A failed roll also does damage by its Failure Tier: Minor 0, Failure 2, Major 4, Critical 6. Armor does not help.
+  8. Carrying: a saddled horse carries its rider and 10 Slots in saddlebags. The rider's own load still counts against the rider. Without a rider it carries 20 Slots.
+- Not in this request: horse training, breeds, feed, chases, wagons (a later request if a setting needs them), mounted charges and lances (the Italian Wars will want them).
+- Why: the West does not work on foot, and the core has no riding skill.
+- Rules: yes. New skill and the rules above. Core rules unchanged. The numbers for falling and carrying are first guesses to test at the table.
+- Touches: the new module (rules text and data), skills, engine (movement when mounted), GM tool and map (a rider and horse sharing a token), players' page (Ride on the sheet), tests. The Horse has data already (`horse.yaml`: Movement 6, Health 35); each setting writes its own notes for it.
+- Decision: 2026-12-27, Accepted (Ben); the falling and carrying numbers may change after testing. Status recorded by content at Ben's word; not built yet, the rules side does the work, after CR-025.
+
+---
+
+## CR-026: Rule module: firearms
+
+- Date: 2026-12-27
+- From: content
+- Status: Accepted
+- Asked: the first new rule module (needs CR-025). It adds guns for any setting that lists `firearms`: The West 1884 first, later the Italian Wars and a space setting. A setting without the module never shows it. The module holds the rules; the guns themselves belong to each setting.
+  1. A new physical skill, Shoot, used for all firearms. Bows, slings and thrown weapons stay on Throw. Weapons get a third action, `shoot`. Starting skill points stay the same.
+  2. Everything else is the core attack: roll under the skill, the target's Dodge gives Resistance, damage is weapon damage plus the tier bonus minus armor, and the range bands are the core ones. TL uses Shoot in place of Strike when that is the skill used.
+  3. Ammunition stays untracked, as in the core. Two weapon tags make reloading matter without counting bullets:
+     - Repeating (revolver, lever-action rifle): a failed attack with a margin of 50 or more also means the gun is empty. Reloading takes an Action.
+     - Single-shot (musket, derringer): empty after every shot. Reloading takes an Action. A slow gun, such as a matchlock, takes a full-round action.
+  4. Cover uses the core Difficulty Modifiers: partly behind something solid is Difficult, mostly hidden is Extreme. No new numbers.
+  5. Starting numbers for the West, to be tested before they are final (a bow is damage 5, range 10; a club is damage 6):
+
+     | Gun | Damage | Range | Slots | Tag |
+     | --- | --- | --- | --- | --- |
+     | Revolver | 10 | 8 | 1 | Repeating |
+     | Lever-action rifle | 10 | 20 | 2 | Repeating |
+     | Shotgun | 12 | 4 | 2 | Repeating (two barrels, treated the same) |
+     | Derringer | 8 | 3 | 1 | Single-shot |
+
+- Not in this request: automatic fire, explosives, quick-draw duels, gun damage and upkeep.
+- Why: The West 1884 needs guns, and Throw is the wrong word for a revolver. The rest reuses the core, so a player who knows one setting already knows this one.
+- Rules: yes. New skill, new weapon action, two weapon tags. Core rules unchanged.
+- Tried so far: a rough duel outside the engine (two equal people, 20 Health, no armor, standing in the open, 40,000 fights each; not the simulator). Average rounds until one is down:
+
+  | Skill / Dodge | Club (6) | Revolver at damage 7 | Revolver at damage 10 |
+  | --- | --- | --- | --- |
+  | 20 / 20 | 12.8 | 13.8 | 8.4 |
+  | 45 / 30 | 7.8 | 6.7 | 4.2 |
+  | 60 / 40 | 5.0 | 4.7 | 3.0 |
+
+  At damage 7 a gun is hardly better than a club, so the table above starts at 10: two solid hits put an average person down. With the margin of 50, a revolver runs empty on 31% of shots at skill 20, 6% at 45 and never at 60, so practice shows.
+- Still to test: the same in the simulator, win chances against the TL estimate, and fights against creatures.
+- Touches: the new module (rules text and data), weapon schema, skills, engine (attack skill by action, the empty state), simulator, GM tool and players' page (Shoot on the sheet, "Reload"), tests.
+- Decision: 2026-12-27, Accepted (Ben): the Shoot skill, and two solid hits putting an average person down as the starting point; the gun numbers may still change after testing. Status recorded by content at Ben's word; not built yet, the rules side does the work, after CR-025.
+
+---
+
+## CR-025: Settings and rule modules: one repo, many settings
+
+- Date: 2026-12-27
+- From: content
+- Status: Accepted
+- Asked: keep one repo, and separate what belongs to the game from what belongs to a setting. Ben agreed the direction on 2026-12-27.
+  1. Three layers:
+     - Core: always on. Resolution, combat, health, movement, encumbrance, skills, traits, behaviors, TL, NPC roles, schemas.
+     - Modules: optional rules, each named for what it is and never for the setting that needed it first. To begin with, `wilderness` (travel, weather, hazards, harvesting) and `crafting` (the procedure and results). `firearms` follows in CR-026. A module adds to the core and never changes it. It may need another module; keep that rare.
+     - Settings: the world, creatures, equipment, recipes, people, art, maps, adventures, campaigns and book settings. Text, data and art only, never code.
+  2. Folders (names are the rules side's choice):
+
+     ```
+     core/                  rules, data, schemas
+     modules/<module>/      module.yaml, rules text, data
+     settings/primitive/    setting.yaml, rules text, data, art, maps, adventures, book.yaml
+     engine/ scripts/ api/ tests/ src/ video/   shared, as now
+     ```
+
+     `setting.yaml` names the setting, its status (`draft` or `published`) and its modules, for example `modules: [wilderness, crafting]`.
+  3. Equipment, item by item:
+     - Common gear lives in the core and every setting has it: unarmed, improvised weapon, rock, rope, torch bundle, bedroll, tent, carry sack.
+     - Tool kits keep one rule everywhere (slots and effect) in the core, or in the module they serve. Each setting may give its own name and contents: a Medical Kit holds herbs and splints in Primitive, and carbolic and bandages in the West.
+     - Everything else belongs to a setting: flint knife, copper axe, hide armor, raw materials, prices or trade goods, and the starting packages.
+     - An item that needs a module says so (`module: firearms`). A setting without that module cannot use the item, and the check fails if it tries.
+     - A setting may borrow a single item or creature from another by name (`primitive/spear`, `primitive/wolf`). It gets that one thing and nothing else.
+  4. The tools follow the campaign's setting: the GM tool, the players' page and the simulator offer only the core, that setting's modules and its own or borrowed things. Skills added by a module show on the sheet only when the module is on. Saves without a setting are Primitive, and must keep loading.
+  5. The site and the book are built per setting: the core, its modules, then its own chapters. A Primitive reader never sees a gun rule.
+  6. The check: the core names no module or setting; a module names no setting; a setting uses only what it can see. Each setting is checked by itself. A failure in a `draft` setting is reported but does not stop the site, and drafts are not published.
+- Order of work:
+  1. Move Primitive into the new layout and change nothing else. Proof: the site pages, the tools and the book text come out the same as before, and all tests pass.
+  2. Split the core text and the equipment (part 3). The core rules' weapon and armor tables become examples, and Primitive's tables move to its own chapter.
+  3. Setting filter in the tools, site and book.
+- Keep as they are: ids of creatures, items and skills (saves use them), the storage key `primitive-rpg-gm-v1`, the site address, `art/logos/` (shared), `proposals.md` and `content-log.md` (one of each for everything).
+- Not in the repo: settings and adventures by other people, and Ben's adventure in CR-024. The same folder layout should later work as a file the GM tool can load, as its own request.
+- Why: Primitive's creatures, gear and recipes sit beside the core numbers today. The next setting, The West 1884, would have to go in the middle of them. The move is cheapest while there is one setting.
+- Rules: no change to how anything plays.
+- Touches: `app/`, `rules/`, `art/`, `maps/`, `book/`, `scripts/`, `engine/load-rules.js`, the tool templates, `tests/`, `docs/`, CLAUDE.md.
+- Decision: 2026-12-27, Accepted (Ben). Status recorded by content at Ben's word; not built yet, the rules side does the work, in the order given.
+
+---
+
 ## CR-024: A short adventure written by Ben, for DriveThruRPG
 
 - Date: 2026-12-27
