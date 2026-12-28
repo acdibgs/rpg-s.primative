@@ -5,6 +5,10 @@ Written by the content session (see "Two editors" in CLAUDE.md). The rules sessi
 
 | Date | Op | File | Summary | Flag |
 | --- | --- | --- | --- | --- |
+| 2026-12-28 | U | settings/primitive/adventures/lamed_cattle/ | Four ready-made characters (TL 46), fights rated for them and measured, a version of both fights for new characters, credits | RULES? (driving a wolf off with one check each) |
+| 2026-12-28 | C | settings/primitive/adventures/lamed_cattle/ | Lamed Cattle at the Ford: adventure, two fights, handout, ford battle map (branch adventure/primitive-lamed_cattle) | CR-020 |
+| 2026-12-28 | U | settings/primitive/data/campaigns/the_crossing.yaml | The ford_wolves thread runs lamed_cattle; new place: Wooded slope above the ford | |
+| 2026-12-28 | C | src/adventure-lamed-cattle.html, src/index.html | Built with build:rules and build:index: the handout page and its home page card | |
 | 2026-12-28 | C | proposals.md | CR-033 in proposals.md (paste a character's code into the combat simulator) | |
 | 2026-12-27 | C | proposals.md | CR-030 in proposals.md (people in an encounter file, not only creatures) | |
 | 2026-12-27 | C | proposals.md | CR-029 in proposals.md (move the dev folder out of OneDrive) | |

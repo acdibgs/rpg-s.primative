@@ -1,0 +1,220 @@
+# Lamed Cattle at the Ford: a side quest of The Crossing and the Riders, one session.
+# Plays out the thread "ford_wolves" of the campaign the_crossing (day 5 on).
+# Fights are in encounters.yaml, the players' page is handout.md,
+# the battle map is maps/ford.yaml.
+id: lamed_cattle
+title: Lamed Cattle at the Ford
+type: mixed
+credits: Published by RollDamage. Text written with Claude (AI). Art generated with Claude (AI).
+hook: Herders at Stone Ford wake to two cows hamstrung and bleeding. The folk say the Knockers rode them, and everyone knows who woke the Knockers.
+objective: Find out what lamed the cattle, and stop it before the hunters give up the ford.
+background: >-
+  Three wolves have followed the herds down to the valley and denned on the
+  wooded slope above Stone Ford. The old she-wolf has pups and stays close to
+  the den. The other two hunt at night. They bite at the hind legs, and the
+  fires and dogs have so far driven them off before they could feed. One of the
+  two cows was not bitten at all. Someone cut her with a flint blade: a raider
+  scout, testing how well the herd is guarded. Nobody at the ford knows this.
+  Bram, who leads the hunters, has found strange round hoofprints and is
+  keeping quiet about them.
+players: 2-4
+sessions: 1
+
+# Pre-generated characters: the young folk blamed for the fallen stone. TL 46 together, about
+# 11 each: the fights are rated for these four. Only the skills the adventure lists.
+characters:
+- name: Runa the Hunter
+  health: 20
+  armor: 1
+  skills: {throw: 25, track: 30, survival: 20, sneak: 20, move: 20, dodge: 15}
+  equipment: [bow, tracking_kit, survival_kit, hide_armor]
+- name: Dov the Wrestler
+  health: 20
+  armor: 2
+  skills: {strike: 30, dodge: 25, intimidate: 25, move: 20, climb: 15}
+  equipment: [club, thick_hide_armor]
+- name: Mirel the Talker
+  health: 20
+  armor: 1
+  skills: {persuade: 30, deceive: 25, throw: 25, sneak: 15, dodge: 15}
+  equipment: [spear, survival_kit, hide_armor]
+- name: Eska the Healer
+  health: 20
+  armor: 1
+  skills: {firstAid: 30, survival: 25, strike: 15, persuade: 15, dodge: 15}
+  equipment: [spear, medical_kit, hide_armor]
+
+scenes:
+- id: lamed_cow
+  name: "Scene 1: The Lamed Cows"
+  type: discovery
+  description: >-
+    Two cows lie by the ford with their hind legs torn. A bowl of milk has been
+    set beside each one. Hesk, whose cows they are, will not let anyone touch
+    them until an elder has come. The ground around them is soft and full of prints.
+  primarySkills: [track, survival]
+  difficulty: normal
+  location: stone_ford
+  outcomes:
+    success: "Wolves did this: at least two, and they came from the trees"
+    good: The wolves went back up the wooded slope, and one of them limps
+    great: "Only one cow was bitten. The other has a single clean cut, made by a blade"
+    exceptional: Beside the cut cow is half a print, round and unsplit, like no beast the characters know
+    failure: The prints are trampled, and it could well have been the Knockers
+  notes: >-
+    This is the campaign sign "lamed_cattle": anyone sees the wounds, the roll
+    is for reading them. After a failure the story goes on. The characters
+    can still ask for a watch, and the wolves come that night anyway. Do not
+    explain the cut or the round print. If asked, Bram says "a stone, maybe" and
+    changes the subject.
+
+- id: two_camps
+  name: "Scene 2: Two Camps, One Watch"
+  type: obstacle
+  description: >-
+    The herders and the hunters camp on opposite sides of the ford and are not
+    speaking. The herders say the hunters' snares drew the trouble. The hunters
+    say it is Knocker work and the characters brought it. A watch tonight needs
+    both camps: the herders to hold the cattle, the hunters to feed the fires.
+  primarySkills: [persuade, deceive, intimidate]
+  difficulty: difficult
+  location: stone_ford
+  outcomes:
+    success: One camp helps. There are fires, but only on one side of the herd
+    good: Both camps help. Fires burn on both sides of the herd
+    great: Both camps help, and Hesk and Bram agree to share the watch until the crossing
+    failure: Nobody helps. The characters watch alone in the dark
+  notes: >-
+    Difficult because the village blames the characters. Make it Normal if they
+    can show what they learned in Scene 1, or if they offer something in return.
+    Deceive works too: "the Knockers fear a ring of fire" gets the fires lit, and
+    leaves both camps surer than ever that the Knockers are real.
+
+- id: night_watch
+  name: "Scene 3: The Night at the Ford"
+  type: climax
+  description: >-
+    Mist comes off the river after moonset. The cattle bunch together and stop
+    chewing. Two shapes leave the trees, low and slow, and one of them limps.
+  primarySkills: [strike, throw, intimidate]
+  encounterIds: [lamed_cattle_night, lamed_cattle_night_new]
+  map: ford
+  location: stone_ford
+  outcomes:
+    success: The wolves are killed or driven off, and the herd is safe tonight
+    great: The herd is safe, and the characters see exactly where the wolves go to ground
+    failure: Another cow is lost and someone is hurt
+  notes: >-
+    The map has two fires. The upper one burns if one camp helped, both if both
+    camps did, and neither if nobody did. Beyond the firelight, Throw and Track are Difficult. The
+    herders hold the cattle and do not fight. The wolves want a cow, not a
+    battle: noise, fire and a bold rush (Intimidate) can turn them. If they are
+    driven off rather than killed, they will be back.
+    Two wolves are rated for the four ready-made characters. With only two of
+    them, use one wolf.
+    New characters: only the limping wolf comes, and the way to win is to drive
+    it off, not to fight it. Before any fight starts, each character gets one try:
+    Intimidate (shout and rush it), Throw (a burning branch) or Survival (feed the
+    fire and hold the cattle together). It is Easy if a fire is burning, Normal if
+    not. The first success turns the wolf. If everyone fails, it bites one
+    character (5 damage, less Armor), takes a cow and goes.
+
+- id: wooded_slope
+  name: "Scene 4: Up the Wooded Slope"
+  type: obstacle
+  description: >-
+    By daylight a trail leads from the ford up through wet conifers to a rock
+    shelf. The last stretch is steep and slick with meltwater.
+  primarySkills: [track, survival]
+  difficulty: normal
+  hazardIds: [steep_slope]
+  location: wolf_den
+  losesTime: true
+  outcomes:
+    success: Find the den under the rock shelf
+    good: Find the den and come at it from downwind
+    great: "Come from downwind and see everything first: how many wolves are there, and that there are pups"
+    failure: Lose the trail and the day. The wolves have another night at the herd
+  notes: >-
+    Optional. The characters may be content with one safe night, but the wolves
+    stay unless something changes. Easy if they saw where the wolves went to
+    ground. Rope or another aid makes the steep stretch one step easier.
+
+- id: the_den
+  name: "Scene 5: The Den"
+  type: resolution
+  description: >-
+    A low hole under the rock, trodden earth, cattle bones. The she-wolf stands
+    in the mouth of it. Behind her, something small is whining.
+  primarySkills: [survival, sneak, intimidate]
+  encounterIds: [lamed_cattle_den, lamed_cattle_den_new]
+  location: wolf_den
+  outcomes:
+    success: The wolves leave the slope, by smoke, noise or spears
+    good: The wolves leave and nobody is hurt
+    failure: The she-wolf holds the den and the wolves stay
+  notes: >-
+    Several answers work. Smoke at the den mouth (Survival) makes the she-wolf
+    carry her pups away. Leaving a carcass far up the slope draws the pack off
+    for a few days. Killing them ends it for good. The characters may also
+    decide to leave them be and guard the herd instead: that is the "partial"
+    ending, and it is a fair choice.
+    Three wolves are too many to fight for the ready-made characters, and more
+    so for new ones: say plainly that charging the den looks deadly. With new
+    characters the other wolves are away hunting, and only the she-wolf is home.
+
+harvest:
+  when: For each wolf killed
+  skills: [track, survival]
+  resources: {meat: 1, hide: 1, bones: 1}
+  notes: A Hunting Kit grants +1 Tier.
+
+conclusion:
+  success:
+  - The wolves are gone, and the hunters stay at the ford until the herds have crossed
+  - "Crossing: the hunters are there to drive the herds over"
+  - "Riders: the hunters are away at the ford when the raid hits the village"
+  - "Penance: at the ford, at least, people stop blaming the characters"
+  partial:
+  - The wolves are still on the slope, but the herd is guarded
+  - "Ford wolves: the thread stays open. Leave its clock alone while both camps keep the watch, and advance it if the watch breaks up"
+  - "Ford feud: if both camps shared the watch, the quarrel cools for now"
+  failure:
+  - The wolves keep coming, and the hunters begin to talk of leaving
+  - "Penance: the folk are surer than ever that the characters are cursed"
+
+# What each ending does to the campaign's threads (CR-020).
+effects:
+  success:
+  - { thread: ford_wolves, status: resolved }
+  partial:
+  - { thread: ford_wolves, status: engaged }
+  failure:
+  - { thread: ford_wolves, status: engaged, clock: 1 }
+  - { thread: penance, clock: 1 }
+
+followUpHooks:
+- One of the cows was cut with a blade. Who would lame a cow and leave it?
+- Bram has seen the round print before, and he is afraid of it.
+- If the she-wolf was killed and the pups were not, someone at the ford has taken one home.
+
+npcs:
+- name: Hesk
+  role: commoner
+  motivation: family
+  goal: Keep the rest of the herd alive until the crossing
+- name: Bram
+  role: hunter
+  motivation: status
+  goal: Keep the hunting rights at the ford, and keep the hoofprints quiet
+
+designNotes: >-
+  If the party comes late, use the ford_wolves clock. At 0 or 1, play it as
+  written. At 2 a herder is dead: the wolves now go for people first, and both camps
+  want blood, so Scene 2 is about stopping a reckless hunt. At 3 the hunters
+  have left: Scene 2 becomes persuading Bram to come back. No scene needs a kill,
+  and no failed roll ends the story. Never confirm or deny the Knockers.
+  The fights are rated for the four ready-made characters (TL 46 together). For
+  new characters, use the fights marked "new characters", make the rolls in
+  Scenes 1, 2 and 4 one step easier, and let fire, noise and good ideas do what
+  their weapons cannot.
