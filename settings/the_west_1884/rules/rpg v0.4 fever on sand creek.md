@@ -9,6 +9,14 @@ Designed for:
 
 Status: Draft v0.4, not yet played.
 
+**Made for the four ready-made characters.** The rolls and the fights are set for them, because they are better than new characters. If the players bring new characters, use the changes below.
+
+### For New Characters
+
+- Make every roll one step easier: Extreme becomes Difficult, Difficult becomes Normal, Normal becomes Easy.
+- If Voss hires guns, use one instead of two. The gun runs at 10 Health or less.
+- With only two new characters, leave the hired guns out.
+
 ---
 
 ## Background
@@ -107,9 +115,16 @@ If Voss hired guns, they open fire from the creek bank, 12 hexes away, as soon a
 | Settler | 20 | 20 | 15 | Shotgun | 15 |
 | Drover | 20 | 25 | 20 | Revolver | 16 |
 
-The hired guns run when one of them is hit hard. The four ready-made characters are TL 61 together, so two hired guns (TL 52) are Easy to Fair. Even so, expect one or two characters to go down if they trade shots in the open. Cover, distance and talk are worth more than a second gun.
+The hired guns run when one of them goes down.
 
-With two players, use only one hired gun, and see that one of the players has Ruth. A full fight at the fence would be a massacre, and the players should see that coming.
+| Players | Hired Guns | The Players Win a Shootout in the Open |
+| --- | --- | --- |
+| The four ready-made characters (TL 61) | Two (TL 52) | About 78% |
+| Ruth and one other ready-made character | One (TL 26) | About 79%, with Isaiah |
+| Four new characters (TL 26) | One (TL 26), who runs at 10 Health or less | About 78% |
+| Three new characters | One, who runs at 10 Health or less | About 69% |
+
+Even so, expect one or two characters to go down if they trade shots in the open. Cover, distance and talk are worth more than a second gun. Two hired guns are Deadly for new characters. A full fight at the fence would be a massacre, and the players should see that coming.
 
 ---
 

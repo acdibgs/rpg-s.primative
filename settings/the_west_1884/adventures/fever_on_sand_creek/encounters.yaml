@@ -1,4 +1,5 @@
 # Fever on Sand Creek's fights, from settings/the_west_1884/rules/rpg v0.4 fever on sand creek.md (Scene 5).
+# The fights are rated for the four ready-made characters. sand_creek_one_gun is for new characters, or two players.
 # Encounter TL = sum of the opposition's TL: the formula, with the weapon carried.
 encounters:
 - id: sand_creek_hired_guns
@@ -18,8 +19,28 @@ encounters:
   environment:
     terrain: normal
     description: They fire from the creek bank, 12 hexes away, as soon as peace looks likely.
-  behavior: They run when one of them is hit hard.
-  notes: Only if Voss hired them. With two players, use only one, and see that one of the players has Ruth.
+  behavior: They run when one of them goes down.
+  notes: Only if Voss hired them, and only for the ready-made characters. For new characters, or two players, use The One Hired Gun.
+
+- id: sand_creek_one_gun
+  name: "Fever on Sand Creek: The One Hired Gun"
+  type: combat
+  party:
+    description: Four new characters, a Drover, a Deputy, a Scout and a Doctor (TL 7, 12, 7 and 0)
+    tl: 26
+  opposition:
+  - npc: warrior
+    name: Hired gun
+    count: 1
+    skills: {shoot: 35, dodge: 25}
+    equipment: [revolver]
+  tl: 26
+  rating: fair
+  environment:
+    terrain: normal
+    description: The gun fires from the creek bank, 12 hexes away, as soon as peace looks likely.
+  behavior: Runs at 10 Health or less.
+  notes: In place of the two hired guns, for new characters, or for two players when one of them has Ruth. With only two new characters, leave it out.
 
 - id: sand_creek_settlers
   name: "Fever on Sand Creek: The Settlers"

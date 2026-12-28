@@ -84,7 +84,7 @@ scenes:
   type: climax
   description: Sundown, or noon if Dahl was not persuaded. Eight settlers face six drovers across the wire, all armed. The players stand between them.
   primarySkills: [persuade, intimidate]
-  encounterIds: [sand_creek_hired_guns, sand_creek_settlers, sand_creek_drovers]
+  encounterIds: [sand_creek_hired_guns, sand_creek_one_gun, sand_creek_settlers, sand_creek_drovers]
   difficulty: extreme
   outcomes:
     success: The guns come down
@@ -129,4 +129,4 @@ npcs:
   role: Lease inspector for the Cherokee Nation
   goal: Keep a border war away from the Nation
 
-designNotes: It can end without a shot, and every proof the players win makes the peace easier. No single failed roll ends the search. A full fight at the fence would be a massacre, and the players should see that coming.
+designNotes: Made for the four ready-made characters. For new characters, make every roll one step easier and use one hired gun, not two. It can end without a shot, and every proof the players win makes the peace easier. No single failed roll ends the search. A full fight at the fence would be a massacre, and the players should see that coming.
