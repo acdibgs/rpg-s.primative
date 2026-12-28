@@ -15,7 +15,7 @@ Details live in `docs/`; read the one for the area you work in:
 ```
 core/      The game, always on (CR-025): rules/ (markdown), data/ (YAML: rules, skills, traits, behaviors, generators, NPC roles, common gear), schemas/ (JSON schemas for all data)
 modules/   Optional rules, each with module.yaml, rules/, data/: wilderness (hazards, harvesting), crafting. A module names no setting
-settings/  primitive/: setting.yaml (its modules), rules/, data/ (creatures, equipment, recipes, what NPC roles carry, encounters, world, campaigns), art/, maps/, book.yaml
+settings/  primitive/: setting.yaml (its modules), rules/, data/ (creatures, equipment, recipes, what NPC roles carry, encounters, world, campaigns), art/, maps/, book.yaml, site.yaml (the site pages' texts and order)
            adventures/<id>/: one folder per adventure (adventure.yaml, optional encounters.yaml, handout.md, maps/; CR-020), read by scripts/adventures.js
            art/: creatures/<creature id>.svg and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
            maps/: Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
@@ -81,6 +81,7 @@ Current TLs are the `tl:` fields in `settings/primitive/data/creatures/*.yaml` (
 
 - `engine/engine.js` is the one implementation of the mechanic. It holds no game numbers: it reads them from `core/data/rules/` and the other rules YAML. The simulator and GM tool are built from templates with the engine inlined: edit `engine/sim.template.html` or `engine/gm.template.html`, then `npm run build:sim -- N.NN` or `npm run build:gm -- N.NN` (a new version each time; old ones go to `src/tools/archive`). Never edit a built or old version.
 - `npm run check` validates every data file against its schema and all cross-references, compares the world YAML and NPC generators with the rules markdown, checks that the bestiary, bestiary page and art are up to date, and checks text encoding. It must end with "All OK".
+- Every setting is checked and built by itself (CR-025 part 3): scripts/each-setting.js runs check, build:rules, build:bestiary, build:index and build:book once for each folder in `settings/`. scripts/layer-check.js keeps settings out of the core and modules. The GM tool holds every setting and follows the campaign's.
 - `npm test` must pass after any engine, rules YAML or tool change. After a GM tool change also run `npm run test:ui` (browser scenarios in tests/ui/, needs Edge or Chrome) and add a scenario for the new feature.
 - GitHub runs `npm run check` and `npm test` on every push to main; if either fails, the site is not deployed.
 - Generated files, never edited by hand: `src/index.html`, `src/bestiary.html`, `src/players.html` (from engine/players.template.html: `npm run build:players`, also run by build:gm), the bestiary list and cards (between the markers), `settings/primitive/art/creatures/*.svg`, `src/tools/*.html`.

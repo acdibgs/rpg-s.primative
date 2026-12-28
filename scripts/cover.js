@@ -1,5 +1,5 @@
 // The cover sheet at the top of the site's reading pages (src/rules.html, src/lost-hunter.html, src/bestiary.html):
-// the RPG-Simple logo, the page's title, a frieze of cave paintings from the bestiary art, and the rolldamage
+// the RPG-Simple logo, the page's title, a frieze of cave paintings from the setting's bestiary art, and the rolldamage
 // logo with the site address. Everything is inlined (logos, art, background), so a saved or printed page keeps it.
 // On screen it is a dark banner; in print it fills the first page on its own.
 //   coverCss()                                 CSS for the page's <style>
@@ -8,7 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 const { logos } = require("./art/make-logos");
-const { artDir } = require("../engine/layout");
+const layout = require("../engine/layout");
 
 const SITE = "rpgprimitive.rolldamage.com";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -19,7 +19,7 @@ const logo = name => logos()[name].replace(/ width="\d+" height="\d+"/, "").repl
 
 /** The cave-painting panel (L2) of a creature's art, as an image. */
 function painting(id) {
-  const file = path.join(artDir, "creatures", id + ".svg");
+  const file = layout.artFile(id);
   if (!fs.existsSync(file)) throw new Error(`cover: no art for ${id}`);
   const svg = fs.readFileSync(file, "utf8").replace(/viewBox="0 0 720 202" width="720" height="202"/, 'viewBox="240 0 240 180" width="240" height="180"');
   if (!svg.includes('viewBox="240 0 240 180"')) throw new Error(`cover: unexpected art layout in ${id}.svg`);
@@ -27,12 +27,13 @@ function painting(id) {
 }
 
 function coverCss() {
-  const wall = fs.readFileSync(path.join(artDir, "backgrounds", "cave-wall.svg"), "utf8");
+  const name = (layout.site() || {}).background;   // a file in the setting's art/backgrounds; without one the cover is plain dark
+  const wall = name ? `, url("${dataUri(fs.readFileSync(path.join(layout.artDir, "backgrounds", name + ".svg"), "utf8"))}") center/cover` : "";
   return `
 html{ overflow-x:hidden; }
 .cover{ position:relative; box-sizing:border-box; width:100vw; margin:-20px calc(50% - 50vw) 28px; min-height:88vh; padding:48px 6vw 36px;
   display:flex; flex-direction:column; justify-content:space-between; gap:24px; color:#f2e8d5; font-family:Georgia,serif;
-  background:linear-gradient(rgba(20,16,12,0.55), rgba(20,16,12,0.88)), url("${dataUri(wall)}") center/cover, #1c1914; }
+  background:linear-gradient(rgba(20,16,12,0.55), rgba(20,16,12,0.88))${wall}, #1c1914; }
 .cover .cv-logo svg{ width:min(420px, 80%); height:auto; display:block; }
 .cover .cv-kicker{ font-family:Arial,sans-serif; letter-spacing:3px; text-transform:uppercase; font-size:14px; color:#e0a043; margin:0 0 8px; }
 .cover .cv-title{ font-size:clamp(44px, 8vw, 88px); line-height:1.02; margin:0; font-weight:bold; color:#f2e8d5; border:0; padding:0; }

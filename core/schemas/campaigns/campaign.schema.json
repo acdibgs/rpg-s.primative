@@ -10,7 +10,7 @@
   "properties": {
     "id": { "type": "string" },
     "title": { "type": "string" },
-    "world": { "description": "A world id from settings/primitive/data/world.", "type": "string" },
+    "world": { "description": "A world id from settings/<id>/data/world.", "type": "string" },
     "summary": { "type": "string" },
 
     "start": {
@@ -25,7 +25,7 @@
       }
     },
 
-    "adventures": { "description": "Adventure ids from settings/primitive/adventures used in this campaign.", "type": "array", "items": { "type": "string" } },
+    "adventures": { "description": "Adventure ids from settings/<id>/adventures used in this campaign.", "type": "array", "items": { "type": "string" } },
 
     "days": {
       "description": "Planned events on a given day, whatever the players do.",

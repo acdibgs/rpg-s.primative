@@ -51,7 +51,7 @@
     },
 
     "origin": {
-      "description": "native: lives in the Alps in the setting. exotic: Ice Age or distant animals, legends only.",
+      "description": "native: lives where the setting is. exotic: from elsewhere, or a legend.",
       "enum": [
         "native",
         "exotic"

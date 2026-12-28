@@ -5,6 +5,7 @@
 // is separate from npm test. Set UI_BROWSER to a browser path to choose one.
 // A scenario with page: "players" runs in the players' map page (src/players.html)
 // instead, opened with ?room=<scenario.room> (and &me=<scenario.me>, a player's own link), without its automatic start.
+// It takes a while: run it in parts at the same time, e.g. npm run test:ui -- --part 1/3 (and 2/3, 3/3).
 "use strict";
 const fs = require("fs");
 const os = require("os");
@@ -12,7 +13,11 @@ const path = require("path");
 const { spawn } = require("child_process");
 const { pathToFileURL } = require("url");
 const { build, buildPlayers } = require("./build-gm");
-const scenarios = require("../tests/ui/gm-scenarios");
+const every = require("../tests/ui/gm-scenarios");
+const partArg = process.argv[process.argv.indexOf("--part") + 1];
+const part = process.argv.includes("--part") ? /^(\d+)\/(\d+)$/.exec(partArg || "") : [null, 1, 1];
+if (!part || +part[1] < 1 || +part[1] > +part[2]) { console.error("--part takes N/M, e.g. 1/3"); process.exit(1); }
+const scenarios = every.filter((sc, i) => i % part[2] === part[1] - 1);
 
 const CANDIDATES = [
   process.env.UI_BROWSER,
@@ -112,7 +117,7 @@ async function main() {
     await sleep(500);
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* the browser may still hold the profile */ }
   }
-  console.log(failed ? `\n${failed} UI check(s) failed` : `\nAll UI checks passed (${scenarios.length} scenarios)`);
+  console.log(failed ? `\n${failed} UI check(s) failed` : `\nAll UI checks passed (${scenarios.length} scenarios${partArg && part[0] ? `, part ${part[0]} of ${every.length}` : ""})`);
   return failed ? 1 : 0;
 }
 

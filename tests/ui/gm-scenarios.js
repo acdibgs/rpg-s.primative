@@ -1249,6 +1249,53 @@ module.exports = [
       ok("ended: hidden again", $("settingTag").textContent === "");`
   },
   {
+    name: "each setting has its own lists, modules and campaigns (v0.37, CR-025)",
+    code: `
+      const $ = id => document.getElementById(id);
+      const texts = id => [...$(id).options].map(o => o.textContent).join("|");
+      const seen = el => getComputedStyle(el).display !== "none";
+      ok("one setting: nothing to choose", $("settingBox").hidden && S.setting === "primitive");
+      const primitiveHazards = texts("hzHazard"), primitiveCatalog = CAT;
+      // A second setting without modules, with a revolver, a shooting skill and its own world and campaign.
+      const p = SETTINGS[0], w = JSON.parse(JSON.stringify(p));
+      w.id = "west"; w.name = "West"; w.modules = [];
+      delete w.rules.hazards; delete w.rules.harvesting; delete w.rules.crafting;
+      w.data.creatures = w.data.creatures.filter(c => c.id === "wolf");
+      w.data.skills.push({ id: "shoot", name: "Shoot", category: "physical" });
+      w.data.catalog.revolver = { id: "revolver", name: "Revolver", type: "weapon", slots: 1, damage: 6, range: 8, actions: ["strike"] };
+      delete w.data.catalog.spear;
+      // Its data name no hazard (npm run check refuses that without the module).
+      const strip = x => { if (Array.isArray(x)) x.forEach(strip); else if (x && typeof x === "object") for (const k of Object.keys(x)) { if (k === "hazard" || k === "hazardIds" || k === "hazards") delete x[k]; else strip(x[k]); } };
+      strip(w.data);
+      w.data.worlds = [{ ...w.data.worlds[0], id: "plains", name: "The Plains" }];
+      w.data.campaigns = [{ ...w.data.campaigns[0], id: "dust", title: "Dust", world: "plains" }];
+      SETTINGS.push(w); renderAll();
+      ok("two settings: a list", !$("settingBox").hidden && texts("settingPick") === "Primitive|West");
+      $("pcName").value = "Ada"; [...document.querySelectorAll("#pcPoints input")][0].value = 15; createPC();
+      ok("a Primitive character has no Shoot", S.party.length === 1 && S.party[0].skills.shoot === undefined);
+      pickSetting("west");
+      ok("West: its own things only", CAT.revolver && !CAT.spear && texts("cbCreature").includes("Wolf") && !texts("cbCreature").includes("Bear") && texts("ckSkill").includes("Shoot") && SKILL_IDS.includes("shoot"));
+      ok("the character gets the new skill", S.party[0].skills.shoot === 0);
+      ok("no modules: no hazard, harvest, craft or repair", [...document.querySelectorAll("[data-module]")].length === 4 && [...document.querySelectorAll("[data-module]")].every(el => !seen(el)) && $("tabChecks").textContent === "Checks" && $("tabCraft").textContent === "Stores");
+      nextDay();
+      ok("a day passes and a check rolls", ($("ckWho").value = S.party[0].id, $("ckSkill").value = "shoot", $("ckRoll").value = 50, doCheck(), $("ckResult").textContent.length > 5));
+      const save = JSON.stringify(S);
+      pickSetting("primitive");
+      ok("back to Primitive: all of it is back", CAT === primitiveCatalog && texts("hzHazard") === primitiveHazards && !texts("ckSkill").includes("Shoot") && [...document.querySelectorAll("[data-module]")].every(el => !el.hidden) && $("tabCraft").textContent === "Crafting & Harvest");
+      ok("the campaign list names the settings", texts("cpPick").includes("West: Dust") && texts("cpPick").includes("Primitive: "));
+      $("cpPick").value = "dust"; startCampaign();
+      ok("a campaign brings its setting", S.setting === "west" && SETTING.id === "west" && $("settingTag").textContent === "West setting" && $("settingPick").disabled);
+      ok("its Campaign tab has no travel check", !$("cpTravel").textContent.includes("Travel ("));
+      const click = t => [...$("loadDialogBody").querySelectorAll("button")].find(b => b.textContent === t).click();
+      const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };
+      loadSaveText(JSON.stringify(old), "old.json"); click("Load");
+      ok("a save without a setting is Primitive", S.setting === "primitive" && SETTING.id === "primitive" && S.day === 3);
+      loadSaveText(save, "west.json"); click("Load");
+      ok("a West save opens in West", SETTING.id === "west" && S.party[0].name === "Ada");
+      loadSaveText(JSON.stringify({ ...old, setting: "moon" }), "moon.json");
+      ok("a save of an unknown setting is refused", $("loadDialogBody").textContent.includes("not in this GM tool") && SETTING.id === "west" && S.party[0].name === "Ada");`
+  },
+  {
     name: "old save files load",
     code: `
       const old = { day: 3, scene: "Old", sceneNo: 1, nextId: 5, party: [], stores: { counts: {}, lots: [] }, setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [] };

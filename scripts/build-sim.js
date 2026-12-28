@@ -1,6 +1,6 @@
 // Build a new simulator version from engine/sim.template.html.
 //   npm run build:sim -- 0.57
-// Inlines engine/engine.js and the rules YAML (as JSON) so the result is one
+// Inlines engine/engine.js and the core rules YAML (as JSON; no module or setting) so the result is one
 // self-contained HTML file that works offline. Writes src/tools/sim4v<version>.html
 // and refuses to overwrite an existing version (old versions are never edited).
 const fs = require("fs");
@@ -22,7 +22,7 @@ if (existing) {
 
 const template = fs.readFileSync(path.join(root, "engine/sim.template.html"), "utf8");
 const engine = fs.readFileSync(path.join(root, "engine/engine.js"), "utf8");
-const rules = JSON.stringify(loadRules());
+const rules = JSON.stringify(loadRules(require("../engine/layout").layout(null)));
 if (engine.includes("</script")) throw new Error("engine.js must not contain </script");
 
 const fill = (text, marker, value) => {

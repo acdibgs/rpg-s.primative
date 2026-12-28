@@ -28,6 +28,7 @@ button{ padding:6px 12px; border:none; border-radius:6px; cursor:pointer; margin
 button.small{ padding:2px 8px; font-size:12px; }
 .setting-tag{ font-size:15px; font-weight:normal; color:#92400e; background:#fef3c7; border-radius:6px; padding:2px 8px; vertical-align:middle; }
 .setting-tag:empty{ display:none; }
+[hidden]{ display:none !important; }
 .savemenu{ position:absolute; right:0; top:26px; z-index:30; width:300px; display:flex; flex-direction:column; align-items:stretch; gap:2px; background:white; border:1px solid #ccc; border-radius:8px; padding:8px; box-shadow:0 4px 14px rgba(0,0,0,.15); }
 .savemenu .hint{ margin:0 0 6px; }
 .keepbox{ font-size:12px; display:inline-flex; align-items:center; gap:4px; }
@@ -79,6 +80,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
   <button class="small" onclick="nextDay()">Next day</button>
   <span style="margin-left:12px"><b>Scene</b><input id="sceneName" style="width:180px" onchange="setScene(this.value)"></span>
   <button class="small" onclick="newScene()">New scene</button>
+  <span id="settingBox" hidden style="margin-left:12px"><b>Setting</b> <select id="settingPick" onchange="pickSetting(this.value)"></select></span>
   <span class="hint">Practice: at most 1 per skill per scene.</span>
   <span style="flex:1"></span>
   <span id="saveBox" style="position:relative"><button class="small green" onclick="exportState()">Save to file</button>
@@ -101,10 +103,10 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 <nav>
   <button data-tab="party" class="on">Party</button>
   <button data-tab="campaign">Campaign</button>
-  <button data-tab="checks">Checks &amp; Hazards</button>
+  <button data-tab="checks" id="tabChecks">Checks &amp; Hazards</button>
   <button data-tab="combat">Combat</button>
   <button data-tab="healing">Healing</button>
-  <button data-tab="craft">Crafting &amp; Harvest</button>
+  <button data-tab="craft" id="tabCraft">Crafting &amp; Harvest</button>
   <button data-tab="session">Session</button>
   <button data-tab="log">Log</button>
 </nav>
@@ -299,7 +301,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
     <div id="ckResult" class="result"></div>
     <div id="ckRecord"></div>
   </div>
-  <div class="panel">
+  <div class="panel" data-module="wilderness">
     <h2>Hazard</h2>
     <div class="form">
       <label>Hazard <select id="hzHazard" onchange="hazardChanged()"></select></label>
@@ -476,7 +478,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
       <label>Patient <select id="faPatient" class="partySel"></select></label>
     </div>
     <div class="form">
-      <label><input id="faKit" type="checkbox"> Medical Kit (+1 Tier on success)</label>
+      <label><input id="faKit" type="checkbox"> <span data-item="medical_kit">Medical Kit</span> (+1 Tier on success)</label>
       <label>Difficulty <select id="faDiff" class="diffSel"></select></label>
       <label>Roll <input id="faRoll" class="roll" type="number"></label>
       <label><input id="faPractice" type="checkbox" checked> Practice</label>
@@ -501,9 +503,9 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
         <button class="small" onclick="addStore(+1)">Add</button>
         <button class="small grey" onclick="addStore(-1)">Remove</button>
       </div>
-      <div class="hint">Crafting materials come from the stores; tools must be carried by the crafter. Raw Hides spoil after 3 days unless prepared.</div>
+      <div class="hint" id="stHint"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-module="wilderness">
       <h2>Harvest</h2>
       <div class="form">
         <label>Creature <select id="hvSource"></select></label>
@@ -511,7 +513,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
         <label>Skill <select id="hvSkill"><option value="track">Track</option><option value="survival">Survival</option></select></label>
       </div>
       <div class="form">
-        <label><input id="hvKit" type="checkbox"> Hunting Kit (+1 Tier)</label>
+        <label><input id="hvKit" type="checkbox"> <span data-item="hunting_kit">Hunting Kit</span> (+1 Tier)</label>
         <label>Difficulty <select id="hvDiff" class="diffSel"></select></label>
         <label>Roll <input id="hvRoll" class="roll" type="number"></label>
         <label><input id="hvPractice" type="checkbox" checked> Practice</label>
@@ -521,7 +523,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
     </div>
   </div>
   <div>
-    <div class="panel">
+    <div class="panel" data-module="crafting">
       <h2>Craft</h2>
       <div class="form">
         <label>Crafter <select id="crCrafter" class="partySel" onchange="renderCraft()"></select></label>
@@ -537,7 +539,7 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
       </div>
       <div id="crResult" class="result"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-module="crafting">
       <h2>Repair</h2>
       <div class="form">
         <label>Item <select id="rpRecipe" onchange="renderCraft()"></select></label>
@@ -604,23 +606,59 @@ ol.steps{ margin:4px 0; padding-left:22px; font-size:13px; } ol.steps li.past{ c
 </script>
 
 <script>
-/* Rules (core/data/rules etc.) and game data (creatures, equipment, NPCs, skills), inlined by scripts/build-gm.js. */
-const RULES = /*{{RULES}}*/null;
-const DATA = /*{{DATA}}*/null;
-const E = RpgSimpleEngine.create(RULES);
-const CAT = DATA.catalog;
+/*
+ * The settings (CR-025), inlined by scripts/build-gm.js: [{ id, name, modules, rules, data }]. Each holds the core,
+ * its modules and its own or borrowed things, and nothing of another setting. One is in use at a time, S.setting:
+ * useSetting() points the names below at it, and syncSetting() follows the game (a campaign started, a file loaded).
+ */
+const SETTINGS = /*{{SETTINGS}}*/null;
+const DEFAULT_SETTING = "primitive";   // the setting of a save from before v0.37
+const settingById = id => SETTINGS.find(s => s.id === (id || DEFAULT_SETTING));
+let SETTING, RULES, DATA, E, CAT, BASE_MOVE, SKILL_IDS, DIFFS, NPC_ROLES, COMPETENCE, RECIPES, DATA_RESOURCES, PICKABLE;
+const TIER_NAMES = {};
+function useSetting(s) {
+  SETTING = s; RULES = s.rules; DATA = s.data;
+  E = RpgSimpleEngine.create(RULES);
+  CAT = DATA.catalog;
+  BASE_MOVE = RULES.combat.movement.base;
+  SKILL_IDS = DATA.skills.map(x => x.id);
+  [...RULES.resolution.successTiers, ...RULES.resolution.failureTiers].forEach(t => { TIER_NAMES[t.id] = t.name; });
+  const mod = RULES.resolution.difficultyModifiers;
+  DIFFS = Object.keys(mod).sort((a, b) => mod[b] - mod[a]);
+  NPC_ROLES = npcRolesOf(DATA);
+  COMPETENCE = DATA.competence || [];
+  RECIPES = (RULES.crafting || { recipes: [] }).recipes;
+  DATA_RESOURCES = Object.values(CAT).filter(i => i.type === "resource");
+  PICKABLE = Object.values(CAT).filter(i => i.id !== "unarmed").sort((a, b) => a.name.localeCompare(b.name));
+}
+/** Does the setting in use have this rule module (wilderness, crafting, ...)? */
+const hasModule = id => SETTING.modules.includes(id);
+/** The setting a world belongs to. */
+const settingOfWorld = id => SETTINGS.find(s => s.data.worlds.some(w => w.id === id));
+/** Follows S.setting: after a change, everything that lists the setting's skills, gear, roles or hazards is filled again. */
+function syncSetting() {
+  const want = settingById(S.setting) || SETTINGS[0];
+  if (want === SETTING) return;
+  useSetting(want);
+  S.party.forEach(c => SKILL_IDS.forEach(id => { if (c.skills[id] === undefined) c.skills[id] = 0; }));
+  fillSettingLists();
+}
+/** The Setting list (shown when the tool has more than one): for a game without a campaign; a campaign brings its own. */
+function pickSetting(id) {
+  const to = settingById(id);
+  const lost = to ? [...new Set(S.party.flatMap(c => (c.items || []).map(it => it.id)))].filter(i => !to.data.catalog[i]) : [];
+  if (!to || S.camp.active || (lost.length && !confirm(`${to.name} does not have ${lost.map(itemName).join(", ")}. The party keeps them, but they do nothing there. Change the setting?`))) return renderSetting();
+  S.setting = id;
+  S.setup = { out: [], enemies: [] };
+  log(`Setting: ${to.name}.`);
+  commit();
+}
 const STORE_KEY = "primitive-rpg-gm-v1";
-const BASE_MOVE = RULES.combat.movement.base;
 
 // ------------------------------------------------------------ names and helpers
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const SKILL_IDS = DATA.skills.map(s => s.id);
 const skillName = id => (DATA.skills.find(s => s.id === id) || { name: id }).name;
-const TIER_NAMES = {};
-[...RULES.resolution.successTiers, ...RULES.resolution.failureTiers].forEach(t => { TIER_NAMES[t.id] = t.name; });
-const DIFFS = Object.keys(RULES.resolution.difficultyModifiers)
-  .sort((a, b) => RULES.resolution.difficultyModifiers[b] - RULES.resolution.difficultyModifiers[a]);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const diffLabel = d => `${cap(d)} (${RULES.resolution.difficultyModifiers[d] >= 0 ? "+" : ""}${RULES.resolution.difficultyModifiers[d]})`;
 const itemName = id => (CAT[id] ? CAT[id].name : id);
@@ -672,7 +710,7 @@ function freshState() {
   return { gameId: newGameId(), day: 1, scene: "Scene 1", sceneNo: 1, nextId: 1, party: [], stores: { counts: {}, lots: [] },
            setup: { out: [], enemies: [] }, combat: null, defeated: [], log: [],
            camp: { active: false, worldId: null, campaignId: null, autoRoll: true }, days: {}, loadedCampaigns: [],
-           map: freshMap() };
+           map: freshMap(), setting: DEFAULT_SETTING };
 }
 function load() {
   try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || freshState(); } catch (e) { S = freshState(); }
@@ -799,16 +837,16 @@ function createPC() {
   commit();
 }
 /*
- * NPC roles from settings/primitive/data/npc_templates. A template with equipmentByProfession
+ * NPC roles from the npc_templates data. A template with equipmentByProfession
  * (Specialist) gives one role per profession: that equipment, every skill at
  * skillStructure.other; the GM then sets the primary, secondary and supporting
  * skills. Health and Movement default to the core values when a template has none.
  */
-const NPC_ROLES = DATA.npcTemplates.flatMap(t => (t.equipmentByProfession
+const npcRolesOf = data => data.npcTemplates.flatMap(t => (t.equipmentByProfession
   ? Object.keys(t.equipmentByProfession).map(prof => ({ key: t.id + ":" + prof, label: `${t.name} (${cap(prof)})`, t, prof }))
   : [{ key: t.id, label: t.name, t }]));
 const npcRole = key => NPC_ROLES.find(r => r.key === key);
-const COMPETENCE = DATA.competence || [];
+useSetting(settingById() || SETTINGS[0]);
 const tierOf = id => COMPETENCE.find(c => c.id === id);
 /** A role template's skills at a competence tier (npcs.md): the listed skills shift so the best equals the tier. */
 function npcFromTemplate(key, name, id, competence, picks) {
@@ -1563,10 +1601,10 @@ function doFirstAid() {
  *   encounter = { roll, table, from, to, result } (result: the world table cell)
  *   crossing  = a hazard id every river crossing uses today (a flood day)
  */
-const worldOf = id => DATA.worlds.find(w => w.id === id);
+const worldOf = id => SETTINGS.flatMap(s => s.data.worlds).find(w => w.id === id);
 const WORLD = () => worldOf(S.camp.worldId) || DATA.worlds[0];
 /** Campaigns: those built into the tool, and those loaded from a file (a loaded one replaces a built-in with the same id). */
-const allCampaigns = () => { const loaded = S.loadedCampaigns || []; return [...loaded, ...DATA.campaigns.filter(c => !loaded.some(l => l.id === c.id))]; };
+const allCampaigns = () => { const loaded = S.loadedCampaigns || []; return [...loaded, ...SETTINGS.flatMap(s => s.data.campaigns).filter(c => !loaded.some(l => l.id === c.id))]; };
 const CAMPAIGN = () => allCampaigns().find(c => c.id === S.camp.campaignId) || null;
 const bandName = id => (WORLD().bands.find(b => b.id === id) || { name: id }).name;
 const seasonName = id => (WORLD().seasons.find(s => s.id === id) || { name: id }).name;
@@ -1593,8 +1631,10 @@ function plannedDays(from, to) {
 }
 function startCampaign() {
   const id = $("cpPick").value, c = allCampaigns().find(x => x.id === id);
+  const setting = settingOfWorld(c ? c.world : id.slice(6)) || SETTING;
   if (c) {
-    if (!confirm(`Start "${c.title}" on day ${c.start.day}? The day counter moves to ${c.start.day}.`)) return;
+    if (!confirm(`Start "${c.title}" on day ${c.start.day}? The day counter moves to ${c.start.day}.` + (setting !== SETTING ? ` The tool changes to the ${setting.name} setting.` : ""))) return;
+    S.setting = setting.id; syncSetting();
     S.camp = { ...S.camp, active: true, worldId: c.world, campaignId: c.id, threads: null, signs: null, npcs: null, locations: null, at: null, plannedDone: {}, adv: {} };
     S.day = c.start.day;
     S.days[S.day] = { season: c.start.season, band: c.start.band, weather: "", harsh: false, cold: null, encounter: null, crossing: null };
@@ -1602,6 +1642,7 @@ function startCampaign() {
     campaignCopy();   // threads first, so the day 1 planned line gets its thread note (CR-010)
     for (const d of (c.days || []).filter(x => x.day === S.day)) log(`Planned for day ${S.day}: ${d.text}` + plannedThreadNote(d));
   } else {
+    S.setting = setting.id; syncSetting();
     S.camp = { ...S.camp, active: true, worldId: id.slice(6), campaignId: null, threads: null, signs: null, npcs: null, locations: null, at: null, plannedDone: {} };
     log(`Tracking days in ${WORLD().name}.`);
   }
@@ -1913,11 +1954,12 @@ function sendCheck(skill, difficulty, tier, best) {
 
 function renderCampaign() {
   const W = WORLD();
-  if (!W) { $("cpCampaign").innerHTML = "<p class='hint'>No world data in this build.</p>"; return; }
+  if (!W && !SETTINGS.some(s => s.data.worlds.length)) { $("cpCampaign").innerHTML = "<p class='hint'>No world data in this build.</p>"; return; }
   // Campaign panel
   if (!S.camp.active) {
-    const opts = [...allCampaigns().map(c => ({ value: c.id, label: `${c.title} (starts day ${c.start.day})${(S.loadedCampaigns || []).includes(c) ? ", loaded" : ""}` })),
-                  ...DATA.worlds.map(w => ({ value: "world:" + w.id, label: `No campaign: just ${w.name}` }))];
+    const of = world => SETTINGS.length > 1 && settingOfWorld(world) ? settingOfWorld(world).name + ": " : "";
+    const opts = [...allCampaigns().map(c => ({ value: c.id, label: `${of(c.world)}${c.title} (starts day ${c.start.day})${(S.loadedCampaigns || []).includes(c) ? ", loaded" : ""}` })),
+                  ...SETTINGS.flatMap(s => s.data.worlds).map(w => ({ value: "world:" + w.id, label: `${of(w.id)}No campaign: just ${w.name}` }))];
     $("cpCampaign").innerHTML = `<div class="form"><select id="cpPick">${opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select>
       <button class="green" onclick="startCampaign()">Start</button></div>
       <p class="hint">Starting a campaign sets the day, season and band from its file. Next day then carries them forward and rolls an encounter.</p>`;
@@ -1946,18 +1988,22 @@ function renderCampaign() {
   $("cpSeason").value = t.season; $("cpBand").value = t.band;
   if (document.activeElement !== $("cpWeather")) $("cpWeather").value = t.weather || "";
   $("cpHarsh").checked = !!t.harsh; $("cpCold").value = t.cold || "";
-  const tr = travelNow(), season = W.seasons.find(s => s.id === t.season), band = W.bands.find(b => b.id === t.band);
-  let html = `<div class="result${tr.closed ? " bad" : ""}">Travel (${skillName(W.travel.skill)}): ${diffLabel(tr.difficulty)}` +
+  const season = W.seasons.find(s => s.id === t.season), band = W.bands.find(b => b.id === t.band);
+  let html = "";
+  if (hasModule("wilderness") && W.travel) {
+    const tr = travelNow();
+    html = `<div class="result${tr.closed ? " bad" : ""}">Travel (${skillName(W.travel.skill)}): ${diffLabel(tr.difficulty)}` +
     (tr.difficulty !== tr.base ? `  [table: ${cap(tr.base)}${t.harsh ? ", one step harder" : ""}${tr.cold ? `, cold ${cap(tr.cold)}: the harder counts` : ""}]` : "") +
     (tr.closed ? `\n${cap(tr.closed)}.` : "") + `</div>
     <button class="small" onclick="sendCheck('${W.travel.skill}', '${tr.difficulty}')">Travel check in the Checks tab</button>`;
+  }
   if (t.crossing) {
     const h = E.hazard(t.crossing);
     html += `<div class="warn">Flood day: every river crossing today is a ${esc(h.name)}.</div>
       <button class="small" onclick="sendHazard('${h.id}')">Crossing hazard in the Checks tab</button>`;
   }
   html += `<p class="hint">${esc(band.name)}: ${esc(band.terrain)}. ${esc(season.name)}: ${esc(season.whereFolkAre)}; ${esc(season.notes)}.</p>`;
-  if (W.travel.cold) html += `<p class="hint">${esc(W.travel.cold.text)}</p>`;
+  if (hasModule("wilderness") && W.travel && W.travel.cold) html += `<p class="hint">${esc(W.travel.cold.text)}</p>`;
   $("cpTravel").innerHTML = html;
 
   // Encounter panel
@@ -2766,7 +2812,6 @@ function shareHeard(d, from) {
   else if (d.type === "kit") playerKit(ch, d);
   else if (d.type === "notes" && typeof d.text === "string") { ch.notes = d.text.slice(0, 4000); save(); shareQueue(); }
 }
-const PICKABLE = Object.values(CAT).filter(i => i.id !== "unarmed").sort((a, b) => a.name.localeCompare(b.name));
 /** What an item does, for the player's kit list. */
 function itemWhat(it) {
   if (it.type === "weapon") return [`Damage ${it.damage}`, it.reach ? `reach ${it.reach}` : "", it.range ? `range ${it.range}` : "", (it.actions || []).map(skillName).join(", ")].filter(Boolean).join(", ");
@@ -3192,7 +3237,8 @@ function checkCampaign(c) {
     if (!Number.isInteger(c.start.day)) bad.push("start day");
   }
   (c.threads || []).forEach(t => { if (!t.id || !t.name || !t.clock || !Number.isInteger(t.clock.max)) bad.push(`thread ${t.id || "?"}`); });
-  (c.npcs || []).forEach(n => { if (!n.id || !n.name || !npcRole(npcRoleKey(n)) || !tierOf(n.competence)) bad.push(`npc ${n.id || "?"}: role or competence`); });
+  const roles = npcRolesOf((settingOfWorld(c.world) || SETTING).data);
+  (c.npcs || []).forEach(n => { if (!n.id || !n.name || !roles.some(r => r.key === npcRoleKey(n)) || !tierOf(n.competence)) bad.push(`npc ${n.id || "?"}: role or competence`); });
   (c.locations || []).forEach(l => { if (!l.id || !l.name || (W && !W.bands.some(b => b.id === l.band))) bad.push(`location ${l.id || "?"}`); });
   (c.signs || []).forEach(sg => { if (!sg.id || !sg.text || !sg.realCause) bad.push(`sign ${sg.id || "?"}`); });
   return bad;
@@ -3279,7 +3325,6 @@ function dropSpoiled() {
   commit();
 }
 
-const RECIPES = RULES.crafting.recipes;
 const recipeById = id => RECIPES.find(r => r.itemId === id);
 const matText = mats => mats.map(m => `${m.quantity} ${itemName(m.resource)}`).join(", ") || "nothing";
 
@@ -3295,7 +3340,12 @@ function renderCraft() {
     (spoiled.length ? `<div class="warn">Spoiled: ${spoiled.map(l => `${l.qty} ${esc(itemName(l.resource))} (day ${l.day})`).join(", ")}
       <button class="small grey" onclick="dropSpoiled()">Throw away</button></div>` : "");
   fillSelect($("stRes"), DATA_RESOURCES.map(r => ({ value: r.id, label: r.name })));
-  // Craft
+  const spoils = DATA_RESOURCES.filter(r => r.spoilsAfterDays).map(r => `${r.name} spoils after ${r.spoilsAfterDays} days unless prepared.`);
+  $("stHint").textContent = [hasModule("crafting") ? "Crafting materials come from the stores; tools must be carried by the crafter." : "", ...spoils].filter(Boolean).join(" ");
+  if (hasModule("crafting") && RECIPES.length) renderProjects(inv);
+  if (hasModule("wilderness")) renderHarvest();
+}
+function renderProjects(inv) {
   fillSelect($("crRecipe"), RECIPES.map(r => ({ value: r.itemId, label: `${r.name} (${cap(r.difficulty)}, ${RULES.crafting.scales[r.scale]})` })));
   fillSelect($("rpRecipe"), RECIPES.map(r => ({ value: r.itemId, label: r.name })));
   const rec = recipeById($("crRecipe").value), crafter = charById($("crCrafter").value);
@@ -3307,7 +3357,8 @@ function renderCraft() {
     `<span class="warn"> Missing ${esc([...Object.entries(can.missingMaterials).map(([k, v]) => `${v} ${itemName(k)}`), ...can.missingTools.map(t => itemName(t) + " (crafter)")].join(", "))}.</span>`);
   const rrec = recipeById($("rpRecipe").value), need = E.repairNeeds(rrec, $("rpSev").value);
   $("rpInfo").textContent = `Repair: Craft, ${cap(need.difficulty)}; materials: ${matText(need.materials)}.`;
-  // Harvest
+}
+function renderHarvest() {
   fillSelect($("hvSource"), [
     ...S.defeated.map(d => ({ value: "d:" + d.id, label: `${d.name} (killed day ${d.day})` })),
     ...DATA.creatures.filter(c => c.harvest).map(c => ({ value: "c:" + c.id, label: `${c.name} (any)` }))]);
@@ -3323,7 +3374,6 @@ function renderCraft() {
     $("hvWho").dataset.last = hv.id;
   }
 }
-const DATA_RESOURCES = Object.values(CAT).filter(i => i.type === "resource");
 
 function doCraft() {
   try {
@@ -3484,7 +3534,7 @@ function gameInProgress(state) { return !!(state && ((state.party && state.party
 // SAVEFILE END
 
 const TOOL_VERSION = "{{VERSION}}";
-const campaignTitleOf = (id, game) => { const c = [...((game && game.loadedCampaigns) || []), ...DATA.campaigns].find(x => x.id === id); return c ? c.title : ""; };
+const campaignTitleOf = (id, game) => { const c = [...((game && game.loadedCampaigns) || []), ...SETTINGS.flatMap(s => s.data.campaigns)].find(x => x.id === id); return c ? c.title : ""; };
 /** Save to file: with online links there is a choice (CR-021 part 5); without, it saves at once. */
 function exportState() {
   if (S.share && S.share.secret) { const m = $("saveMenu"); m.style.display = m.style.display === "none" ? "" : "none"; return; }
@@ -3511,6 +3561,7 @@ let pendingLoad = null;
 function loadSaveText(text, name) {
   const r = readSave(text);
   if (!r.ok) { pendingLoad = null; return showLoadDialog(`<h3>Could not load ${esc(name)}</h3><p class="why">${esc(r.why)}</p><p>Your game is unchanged.</p><button onclick="closeLoadDialog()">Close</button>`); }
+  if (!settingById(r.data.setting)) { pendingLoad = null; return showLoadDialog(`<h3>Could not load ${esc(name)}</h3><p class="why">Its setting, ${esc(r.data.setting)}, is not in this GM tool. Use a newer version.</p><p>Your game is unchanged.</p><button onclick="closeLoadDialog()">Close</button>`); }
   pendingLoad = { data: r.data, name };
   if (!gameInProgress(S)) return loadPending();
   const a = saveSummary(r.data, r.meta, campaignTitleOf), b = saveSummary(S, null, campaignTitleOf);
@@ -3650,7 +3701,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function resetAll() {
   if (!confirm("Erase the party, stores, combat and log? (Save to file first if you want to keep them.)")) return;
   keepRelease("The game was reset, so the tool stopped writing to");
-  S = freshState();
+  S = { ...freshState(), setting: SETTING.id };
   commit();
 }
 function clearLog() { S.log = []; commit(); }
@@ -3659,15 +3710,20 @@ function renderLog() {
 }
 
 // ------------------------------------------------------------ render all
-/** The setting of the running campaign by the heading (CR-022): the world's setting, or its name. */
+/** The setting of the running campaign by the heading (CR-022): the setting of its world. */
 function renderSetting() {
   const el = $("settingTag");
   if (!el) return;
   const w = S.camp && S.camp.active ? worldOf(S.camp.worldId) : null;
-  el.textContent = w ? (w.setting ? w.setting + " setting" : w.name) : "";
+  el.textContent = w ? SETTING.name + " setting" : "";
   el.title = w ? w.name : "";
+  $("settingBox").hidden = SETTINGS.length < 2;
+  fillSelect($("settingPick"), SETTINGS.map(s => ({ value: s.id, label: s.name })));
+  $("settingPick").value = SETTING.id;
+  $("settingPick").disabled = !!w;   // a campaign brings its setting
 }
 function renderAll() {
+  syncSetting();
   renderSetting();
   renderRecords();
   $("dayNo").textContent = S.day;
@@ -3688,12 +3744,16 @@ function renderAll() {
   renderFromGm();
 }
 
-function init() {
-  load();
+/** Everything that lists the setting's own things and is not drawn by renderAll; panels of modules it does not have are hidden. */
+function fillSettingLists() {
+  document.querySelectorAll("[data-module]").forEach(el => { el.hidden = !hasModule(el.dataset.module); });
+  document.querySelectorAll("[data-item]").forEach(el => { if (CAT[el.dataset.item]) el.textContent = itemName(el.dataset.item); });
+  $("tabChecks").textContent = hasModule("wilderness") ? "Checks & Hazards" : "Checks";
+  $("tabCraft").textContent = [hasModule("crafting") && "Crafting", hasModule("wilderness") && "Harvest"].filter(Boolean).join(" & ") || "Stores";
   document.querySelectorAll(".skillSel").forEach(el => fillSelect(el, DATA.skills.map(s => ({ value: s.id, label: s.name }))));
   document.querySelectorAll(".diffSel").forEach(el => fillSelect(el, DIFFS.map(d => ({ value: d, label: diffLabel(d) })), "normal"));
   document.querySelectorAll(".tierSel").forEach(el => fillSelect(el, [-2, -1, 0, 1, 2].map(n => ({ value: n, label: n ? signed(n) : "0" })), 0));
-  fillSelect($("hzHazard"), RULES.hazards.hazards.map(h => ({ value: h.id, label: `${h.name} (${h.severity})` })));
+  if (hasModule("wilderness")) fillSelect($("hzHazard"), RULES.hazards.hazards.map(h => ({ value: h.id, label: `${h.name} (${h.severity})` })));
   fillSelect($("npcComp"), [{ value: "", label: "As the template" }, ...COMPETENCE.map(c => ({ value: c.id, label: `${c.name} (${c.primarySkill})` }))]);
   fillSelect($("nnComp"), COMPETENCE.map(c => ({ value: c.id, label: `${c.name} (${c.primarySkill})` })), "trained");
   fillSelect($("nnRole"), NPC_ROLES.map(r => ({ value: r.key, label: r.label })), "commoner");
@@ -3701,8 +3761,14 @@ function init() {
   fillSelect($("nnMot"), [{ value: "", label: "-" }, ...GEN_LIST("motivation").map(x => ({ value: x, label: x }))]);
   fillSelect($("nnMot2"), [{ value: "", label: "-" }, ...GEN_LIST("motivation").map(x => ({ value: x, label: x }))]);
   fillSelect($("nnRel"), [{ value: "", label: "-" }, ...GEN_LIST("relationship").map(x => ({ value: x, label: x }))]);
-  hazardChanged();
+  if (hasModule("wilderness")) hazardChanged();
   initBuilder();
+}
+
+function init() {
+  load();
+  useSetting(settingById(S.setting) || SETTINGS[0]);
+  fillSettingLists();
   document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
     document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));

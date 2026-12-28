@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "settings/site.schema.json",
+  "title": "Site pages of a setting",
+  "description": "settings/<id>/site.yaml (CR-025): the texts and order of the setting's pages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "home",
+    "players",
+    "order",
+    "pages"
+  ],
+  "$defs": {
+    "cover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kicker",
+        "title"
+      ],
+      "properties": {
+        "kicker": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "creatures": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "text"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "keys": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "properties": {
+    "home": {
+      "type": "string",
+      "minLength": 1
+    },
+    "background": {
+      "type": "string"
+    },
+    "players": {
+      "$ref": "#/$defs/keys"
+    },
+    "order": {
+      "$ref": "#/$defs/keys"
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "out",
+          "title",
+          "h1",
+          "lead",
+          "cover"
+        ],
+        "properties": {
+          "out": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.html$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "h1": {
+            "type": "string"
+          },
+          "files": {
+            "$ref": "#/$defs/keys"
+          },
+          "lead": {
+            "type": "string"
+          },
+          "cover": {
+            "$ref": "#/$defs/cover"
+          },
+          "card": {
+            "$ref": "#/$defs/card"
+          }
+        }
+      }
+    },
+    "bestiary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "lead",
+        "cover"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "lead": {
+          "type": "string"
+        },
+        "cover": {
+          "$ref": "#/$defs/cover"
+        },
+        "card": {
+          "$ref": "#/$defs/card"
+        }
+      }
+    }
+  }
+}

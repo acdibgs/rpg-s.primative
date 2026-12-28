@@ -1,9 +1,9 @@
 # Encumbrance, from core/rules/rpg v0.4 core.md (Encumbrance) and
-# settings/primitive/rules/rpg v0.4 equipment.md. Items occupy Slots.
+# core/rules/rpg v0.4 equipment.md. Items occupy Slots.
 
 capacity: 10   # slots carried without penalty
 
-# How many slots an item uses (settings/primitive/rules/rpg v0.4 equipment.md, How Many Slots):
+# How many slots an item uses (core/rules/rpg v0.4 equipment.md, How Many Slots):
 # rate size and weight 0-4 each; the item uses the larger. Tiny items
 # (rating 0) are carried in bundles of a handful = 1 slot. Worn armor counts.
 slotRatings:

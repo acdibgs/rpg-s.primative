@@ -1,0 +1,100 @@
+// Settings side by side (CR-025 part 3): the layers stay apart, and a second setting goes through the real
+// scripts (check, site pages, GM tool) without anything of Primitive's. Run: npm test
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { spawnSync } = require("child_process");
+const layout = require("../engine/layout");
+const loadRules = require("../engine/load-rules");
+const { layerProblems } = require("../scripts/layer-check");
+const { settingBundles } = require("../scripts/build-gm");
+
+const root = path.join(__dirname, "..");
+/** A copy of the repo's own files with a second setting, West (no modules, one own weapon, a borrowed wolf). */
+function twoSettings() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "settings-"));
+  for (const d of ["core", "modules", "settings", "engine", "scripts", "art", "src"])
+    fs.cpSync(path.join(root, d), path.join(dir, d), { recursive: true, filter: p => !p.includes(path.join("src", "tools", "archive")) });
+  for (const f of ["package.json", "CLAUDE.md"]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.symlinkSync(path.join(root, "node_modules"), path.join(dir, "node_modules"), "junction");
+  fs.writeFileSync(path.join(dir, ".gitignore"), "node_modules\n");
+  spawnSync("git", ["init", "-q"], { cwd: dir });   // the text check lists files with git
+  const write = (rel, text) => { const p = path.join(dir, "settings/west", rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); };
+  write("setting.yaml", "id: west\nname: Dusty West\ndescription: Dust and cattle towns.\nmodules: []\nborrow: [primitive/wolf]\n");
+  write("data/equipment/weapons.yaml", "weapons:\n  - { id: revolver, name: Revolver, type: weapon, slots: 1, damage: 6, range: 8, actions: [throw] }\n");
+  write("rules/rpg v0.4 west gear.md", "# West Gear\n\nA Revolver does 6 damage.\n");
+  write("rules/rpg v0.4 bestiary.md", "# Bestiary\n\n<!-- BESTIARY START: generated from settings/west/data/creatures by npm run build:bestiary. Edit the YAML, not these cards. -->\n<!-- BESTIARY END -->\n");
+  write("site.yaml", `home: "Dust and cattle towns."
+players: [how to play, west gear]
+order: [west gear]
+pages:
+  - { out: rules.html, title: "Dusty West: the rules", h1: The rules, lead: The rules., cover: { kicker: Rules, title: The Rules, creatures: [wolf] }, card: { name: The rules, text: All of them. } }
+  - { out: how-to-play.html, title: "Dusty West: How to Play", h1: How to Play, files: [players], lead: For players., cover: { kicker: For players, title: How to Play } }
+bestiary: { title: "Dusty West: Bestiary", lead: "{count} creature.", cover: { kicker: Bestiary, title: Bestiary, sub: "{count} creature." } }
+`);
+  return dir;
+}
+
+test("the core names no module or setting, a module no setting", () => assert.deepEqual(layerProblems(root), []));
+
+test("the layer check finds a name, a folder and an id from a higher layer; an example in the rules is fine", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "layers-"));
+  try {
+    const files = {
+      "settings/west/setting.yaml": "id: west\nname: Dusty West\n", "settings/west/data/creatures/bison.yaml": "id: bison\n",
+      "modules/guns/data/guns.yaml": "guns:\n  - id: jam_check\n", "modules/guns/rules/guns.md": "In the Dusty West a gun jams.\n",
+      "core/rules/a.md": "Examples from Dusty West.\nSee modules/guns.\n", "core/data/x.yaml": "uses: [jam_check, bison, other]\n", "core/schemas/s.json": "{ \"d\": \"settings/west/data\" }\n"
+    };
+    for (const [f, text] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); }
+    assert.deepEqual(layerProblems(dir), [
+      "core/rules/a.md:2: names the module guns", "core/schemas/s.json:1: names the setting west", "modules/guns/rules/guns.md:1: names the setting Dusty West",
+      'core/data/x.yaml: uses "jam_check", which only the module guns has', 'core/data/x.yaml: uses "bison", which only the setting west has']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("rules: a module's rules only with the module; the core alone has none (the simulator)", () => {
+  const all = Object.keys(loadRules()), core = Object.keys(loadRules(layout.layout(null)));
+  assert.deepEqual(all.filter(k => !core.includes(k)).sort(), ["crafting", "harvesting", "hazards"]);
+});
+
+test("a second setting goes through check, site and GM tool, with nothing of Primitive's", () => {
+  const dir = twoSettings();
+  try {
+    const run = (...args) => { const env = { ...process.env }; delete env.RPG_SETTING; delete env.NODE_TEST_CONTEXT; const r = spawnSync(process.execPath, args, { cwd: dir, env, encoding: "utf8" }); return { code: r.status, out: r.stdout + r.stderr }; };
+    const before = f => fs.readFileSync(path.join(root, "src", f), "utf8");
+    for (const s of ["build-bestiary", "build-rules", "build-index"]) { const r = run("scripts/each-setting.js", `scripts/${s}.js`); assert.equal(r.code, 0, r.out); }
+    // Primitive's pages are the same as without West; West's are in their own folder.
+    for (const f of ["rules.html", "how-to-play.html", "lost-hunter.html", "bestiary.html"]) assert.ok(fs.readFileSync(path.join(dir, "src", f), "utf8") === before(f), f + " changed");
+    const west = f => fs.readFileSync(path.join(dir, "src/west", f), "utf8");
+    assert.match(west("rules.html"), /href="\.\.\/index\.html"/);
+    assert.ok(!/Harvesting Procedure|id="crafting"|id="wilderness"|id="alpine-world"/.test(west("rules.html")), "no module or Primitive chapter");
+    assert.match(west("how-to-play.html"), /A Revolver does 6 damage/);
+    assert.match(west("bestiary.html"), /1 creature\./);
+    assert.match(fs.readFileSync(path.join(dir, "src/index.html"), "utf8"), /href="west\/index\.html"/);
+
+    const check = run("scripts/each-setting.js", "scripts/check-data.js");
+    assert.equal(check.code, 0, check.out.split("\n").filter(l => /FAIL|Error|problem/.test(l)).join("\n") || check.out.slice(-800));
+    assert.match(check.out, /=== Setting: west ===[\s\S]*All OK\s*$/);
+
+    // The GM tool gets each setting's own things.
+    const [p, w] = settingBundles([layout.layout("primitive", dir), layout.layout("west", dir)]);
+    assert.equal(p.data.catalog.revolver, undefined);
+    assert.ok(w.data.catalog.revolver && !w.data.catalog.spear);
+    assert.deepEqual(w.data.creatures.map(c => c.id), ["wolf"]);
+    assert.equal(w.rules.hazards, undefined);
+
+    // A setting uses only what it can see: a hazard without the wilderness module is refused.
+    fs.mkdirSync(path.join(dir, "settings/west/adventures/ride"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "settings/west/adventures/ride/adventure.yaml"), fs.readFileSync(path.join(root, "settings/primitive/adventures/lost_hunter/adventure.yaml"), "utf8").replace(/^id: .*/m, "id: ride"));
+    const bad = run("scripts/each-setting.js", "scripts/check-data.js");
+    assert.equal(bad.code, 1);
+    assert.match(bad.out, /ride[^\n]*unknown (hazard|equipment)/);
+    assert.match(bad.out, /Failed for: west/);
+  } finally {
+    fs.unlinkSync(path.join(dir, "node_modules"));   // the link only, never what it points to
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

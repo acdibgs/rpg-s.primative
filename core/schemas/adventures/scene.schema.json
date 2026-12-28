@@ -23,7 +23,7 @@
     },
     "notes": { "type": "string" },
     "losesTime": { "description": "A failure here can cost time. The GM tool shows a Lose time button that advances the clock of the thread running the adventure by 1.", "type": "boolean" },
-    "map": { "description": "CR-020: a ready-made battle map of this adventure (settings/primitive/adventures/<id>/maps/<map id>.yaml). The GM tool shows Load map on the scene.", "type": "string" },
+    "map": { "description": "CR-020: a ready-made battle map of this adventure (settings/<id>/adventures/<id>/maps/<map id>.yaml). The GM tool shows Load map on the scene.", "type": "string" },
     "location": { "description": "Where the scene takes place: a location id of the campaign that runs the adventure. The GM tool's Start this scene moves the party there; npm run check verifies it exists in every campaign whose thread uses the adventure.", "type": "string" }
   }
 }
