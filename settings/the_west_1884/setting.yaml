@@ -1,7 +1,17 @@
 # The West 1884 setting: a cattle town on the southern edge of Kansas, summer 1884 (CR-025, CR-028).
 # modules: the optional rules it uses, each a folder in modules/.
-# It also needs mounts (CR-027). Add it here when it is on main: a module that does not exist yet is an error.
 id: the_west_1884
 name: The West 1884
 description: A railhead cattle town in Kansas in the summer of 1884, perhaps its last good year.
-modules: [wilderness, crafting, firearms]
+credits: Published by RollDamage. Text written with Claude (AI). Art generated with Claude (AI).
+sources:
+- "Kansas quarantines Texas cattle, 1885 (History.com)"
+- "Cowtowns; Cowboys; Prohibition (Kansapedia, Kansas Historical Society)"
+- "Caldwell, Kansas (Legends of America)"
+- "The Lesser-Known History of African-American Cowboys (Smithsonian Magazine)"
+- "The lease of the Cherokee Outlet (okcslsa, RootsWeb)"
+- "Entries CH021 and CH025, The Encyclopedia of Oklahoma History and Culture (Oklahoma Historical Society)"
+- "Texas Cattle Fever (National Agricultural Library)"
+- "Bulletin 69 (Kansas State Agricultural Experiment Station)"
+- "Handgun ammunition prices in the 1880s (The Gun Mag)"
+modules: [wilderness, crafting, firearms, mounts]

@@ -1,16 +1,37 @@
 # Fever on Sand Creek, from settings/the_west_1884/rules/rpg v0.4 fever on sand creek.md.
 # Its fights are in encounters.yaml beside this file.
-# Waiting for the mounts module (CR-027):
-# - characters: two of them have Ride. Until then they are only in handout.md.
-# - ride as a skill of scene the_storm.
 id: fever_on_sand_creek
 title: Fever on Sand Creek
 type: mixed
+credits: Published by RollDamage. Text written with Claude (AI). Art generated with Claude (AI).
 hook: Ingrid Dahl's milk cows are dying of Texas fever, and the homesteaders blame Lucius Reed's herd. At sundown tomorrow they will ride out to shoot it. Marshal Pike asks the characters to find the truth first.
 objective: Find out who brought the fever, and stop a battle at the fence.
 background: Reed's herd came in four days ago, too recently to be the cause. Six weeks ago the railroad agent, Harlan Voss, took $200 to let another herd rest overnight on the settlers' grass, then shipped it out quietly. That herd left the fever behind.
 players: 2-4
 sessions: 1
+
+# Ready-made characters. Everyone also has a horse, a saddle and $5.
+characters:
+- name: Ruth Calder
+  health: 20
+  armor: 0
+  skills: {shoot: 30, dodge: 25, intimidate: 25, persuade: 20, track: 15, move: 10, jump: 10, climb: 10, sneak: 10, strike: 10, throw: 10, ride: 10, survival: 10, craft: 10, firstAid: 10, deceive: 10}
+  equipment: [revolver, shotgun, tracking_kit]
+- name: Isaiah Cole
+  health: 20
+  armor: 0
+  skills: {ride: 30, shoot: 25, survival: 25, strike: 20, dodge: 15, move: 10, jump: 10, climb: 10, sneak: 10, throw: 10, track: 10, craft: 10, firstAid: 10, persuade: 10, intimidate: 10, deceive: 10}
+  equipment: [revolver, lariat, survival_kit, bedroll]
+- name: Rosa Vega
+  health: 20
+  armor: 0
+  skills: {track: 30, ride: 30, survival: 20, sneak: 20, shoot: 20, move: 10, jump: 10, climb: 10, strike: 10, throw: 10, dodge: 10, craft: 10, firstAid: 10, persuade: 10, intimidate: 10, deceive: 10}
+  equipment: [lever_action_rifle, tracking_kit, survival_kit]
+- name: Abel Finch
+  health: 20
+  armor: 0
+  skills: {firstAid: 30, persuade: 25, craft: 20, deceive: 20, shoot: 15, move: 10, jump: 10, climb: 10, sneak: 10, strike: 10, throw: 10, ride: 10, dodge: 10, track: 10, survival: 10, intimidate: 10}
+  equipment: [derringer, medical_kit, survival_kit]
 
 scenes:
 - id: dead_cows
@@ -51,7 +72,7 @@ scenes:
   name: "Scene 4: The Storm"
   type: complication
   description: After midnight, lightning breaks over Sand Creek. Two thousand cattle run for the new wire and the Dahl house behind it.
-  primarySkills: [survival]
+  primarySkills: [ride, survival]
   difficulty: difficult
   outcomes:
     success: One success turns the herd. The settlers see drovers save a homestead. Tick the turned herd

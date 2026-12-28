@@ -1,0 +1,40 @@
+# Ready-made characters for the character page (CR-032), from settings/the_west_1884/rules/rpg v0.4 west equipment.md
+# (Character Types). Each is a legal start that a player can take as it is or change. package: one of
+# equipment/packages.yaml.
+quickStarts:
+- id: drover
+  name: Drover
+  text: Works cattle from the saddle, in any weather.
+  affinities: {physical: 10, mental: 5, social: 0}
+  points: {ride: 6, survival: 4, shoot: 3, strike: 2}
+  package: drover
+- id: deputy
+  name: Deputy
+  text: Keeps the peace with a hard look, and a gun if it comes to that.
+  affinities: {physical: 10, mental: 0, social: 5}
+  points: {shoot: 6, dodge: 3, intimidate: 4, persuade: 2}
+  package: deputy
+- id: scout
+  name: Scout
+  text: Rides ahead, reads the ground and is hard to notice.
+  affinities: {physical: 10, mental: 5, social: 0}
+  points: {track: 6, ride: 3, sneak: 3, shoot: 3}
+  package: scout
+- id: doctor
+  name: Doctor
+  text: Patches people up and talks them down. Not a fighter.
+  affinities: {physical: 0, mental: 10, social: 5}
+  points: {firstAid: 8, persuade: 4, craft: 3}
+  package: doctor
+- id: homesteader
+  name: Homesteader
+  text: Builds, mends and holds on to a claim.
+  affinities: {physical: 5, mental: 10, social: 0}
+  points: {craft: 6, survival: 4, shoot: 3, persuade: 2}
+  package: homesteader
+- id: gambler
+  name: Gambler
+  text: Reads people, bluffs and bargains. Quick to duck.
+  affinities: {physical: 5, mental: 0, social: 10}
+  points: {deceive: 6, persuade: 3, shoot: 4, dodge: 2}
+  package: gambler

@@ -2,7 +2,7 @@
 
 What people carry and buy in The West 1884. The rules for Slots, kits and gear are in the equipment rules. This chapter has the West's own tables.
 
-Status: Draft v0.4. The numbers for horses and saddles come with the mounts rules, which are not written yet. Here they have only a price.
+Status: Draft v0.4.
 
 ---
 
@@ -63,8 +63,15 @@ Each kit works as in the equipment, crafting and wilderness rules. Some go by an
 | Lariat | 1 | Climb, haul, catch a steer | $3 |
 | Bedroll | 1 | Shelter and rest, with a slicker for the rain | $5 |
 | Trail Food | 1 | Stored food | 3 days for $1 |
-| Horse | \- | Riding | $40 |
-| Saddle and bridle | \- | Riding | $35 |
+
+### Horses
+
+| Item | What It Does | Price |
+| --- | --- | --- |
+| Horse | Carries its rider and 10 Slots, or 20 Slots without a rider | $40 |
+| Saddle and bridle | Without them, riding is one step harder and there are no saddlebags | $35 |
+
+A saddle uses no Slots. Riding is in the mounts rules, and the Horse is in the bestiary.
 
 ---
 
@@ -92,6 +99,21 @@ Everyone also has a horse, a saddle and $5.
 - **Deputy:** Revolver, Shotgun, Field Glass. 4 Slots
 - **Scout:** Lever-Action Rifle, Field Glass, Trail Outfit. 5 Slots
 - **Doctor:** Derringer, Doctor's Bag, Trail Outfit. 4 Slots
+- **Homesteader:** Shotgun, Axe Handle, Tool Roll. 5 Slots
+- **Gambler:** Derringer, Bowie Knife. 2 Slots
+
+### Character Types
+
+A new character can start as one of these. Each follows the character creation rules: affinities of +10, +5 and +0, and 15 skill points. Change anything you like.
+
+| Type | Affinities | Points | Package |
+| --- | --- | --- | --- |
+| Drover | Physical +10, Mental +5, Social +0 | Ride 6, Survival 4, Shoot 3, Strike 2 | Drover |
+| Deputy | Physical +10, Mental +0, Social +5 | Shoot 6, Dodge 3, Intimidate 4, Persuade 2 | Deputy |
+| Scout | Physical +10, Mental +5, Social +0 | Track 6, Ride 3, Sneak 3, Shoot 3 | Scout |
+| Doctor | Physical +0, Mental +10, Social +5 | First Aid 8, Persuade 4, Craft 3 | Doctor |
+| Homesteader | Physical +5, Mental +10, Social +0 | Craft 6, Survival 4, Shoot 3, Persuade 2 | Homesteader |
+| Gambler | Physical +5, Mental +0, Social +10 | Deceive 6, Persuade 3, Shoot 4, Dodge 2 | Gambler |
 
 ---
 
@@ -101,5 +123,3 @@ Everyone also has a horse, a saddle and $5.
 - [Cowboys (Kansapedia)](https://www.kansashistory.gov/kansapedia/cowboys/15597): a cowboy's pay
 
 *Game assumption:* every other price is an estimate and still to be checked.
-
-This chapter was written with the help of Claude, an AI.

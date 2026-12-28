@@ -1,5 +1,5 @@
 # The West's utility equipment, from settings/the_west_1884/rules/rpg v0.4 west equipment.md.
-# Common items are in core/data/equipment. The saddle waits for the mounts module (CR-027).
+# Common items are in core/data/equipment. A saddle is not an item (CR-027).
 utilities:
 - id: lariat
   name: Lariat

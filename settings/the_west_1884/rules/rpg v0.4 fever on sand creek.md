@@ -7,7 +7,7 @@ Designed for:
 - 2 to 4 players
 - One evening
 
-Status: Draft v0.4, not yet played. It needs the mounts rules (Ride and horses), which are not written yet.
+Status: Draft v0.4, not yet played.
 
 ---
 
@@ -136,5 +136,3 @@ They are in the players' handout, with the situation as the players know it.
 ## Design Notes
 
 It can end without a shot, and every proof the players win makes the peace easier. No single failed roll ends the search: each fact has another way to reach it.
-
-This adventure was written with the help of Claude, an AI.

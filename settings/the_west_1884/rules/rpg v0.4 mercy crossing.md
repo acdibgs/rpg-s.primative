@@ -6,7 +6,7 @@ This chapter adds no new rules. It gives the Game Master a town, its people and 
 
 Mercy Crossing and everyone in it are invented. The history around them is real, and section 6 lists the sources. Anything marked *Game assumption* is invented for play.
 
-The West 1884 uses the core rules and four optional rule modules: wilderness, crafting, firearms and mounts. The mounts rules are not written yet. Until they are, this chapter names the skill Ride but gives no numbers for horses. Gear and prices are in "rpg v0.4 west equipment", and a first adventure is in "rpg v0.4 fever on sand creek".
+The West 1884 uses the core rules and four optional rule modules: wilderness, crafting, firearms and mounts. Gear and prices are in "rpg v0.4 west equipment", the Horse is in "rpg v0.4 bestiary", and a first adventure is in "rpg v0.4 fever on sand creek".
 
 ---
 
@@ -123,5 +123,3 @@ The town, its people, their numbers and Rowe's post are game inventions. The his
 - [Texas fever (Kansas State, bulletin 69)](https://extension.k-state.edu/historicpublications/pubs/SB069.PDF): 30 to 40 days to show
 
 Before this is published, a Cherokee reader or a historian should check the parts about the Cherokee Nation, and Rowe's post in particular.
-
-This chapter was written with the help of Claude, an AI.

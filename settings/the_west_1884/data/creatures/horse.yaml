@@ -1,0 +1,26 @@
+# The Horse of The West 1884, for riding (CR-027). Same numbers and drawing as Primitive's pack Horse.
+id: horse
+name: Horse
+size: large
+tl: 27
+origin: native
+rideable: true
+behavior:
+  id: herdAnimal
+  type: herdAnimal
+traits:
+- swift
+- herdAnimal
+health: 35
+armor: 1
+movement: 6
+damage: 6
+reach: 1
+skills:
+  strike: 35
+  dodge: 30
+attack: Kick and Bite
+notes: >-
+  A trained saddle horse, the way everyone in the West gets around. Bolts from
+  gunfire, fire and stampedes, and kicks when cornered. Hurting or stealing one
+  is a serious crime.
