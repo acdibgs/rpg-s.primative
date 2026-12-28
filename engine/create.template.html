@@ -52,15 +52,16 @@ footer{ font-size:12px; color:#777; margin-top:24px; }
 <p>Work down the page. When nothing is left to fix, save the character, print it, or send your GM the code.</p>
 <main>
 <section class="step" id="settingStep"><h2>Setting</h2><div id="setting"></div></section>
-<section class="step"><h2>Quick start</h2>
-  <p class="hint">Take one as it is, or change it below. Or skip this and make your own.</p>
+<section class="step"><h2>How to start</h2>
+  <p class="hint">Choose Custom to make every choice yourself, or take a ready-made start and change what you like.</p>
   <div class="choices" id="quick"></div></section>
 <section class="step"><h2>Name</h2>
   <label>Name <input type="text" id="name" maxlength="60" autocomplete="off"></label>
   <label>Who are they? (optional) <input type="text" id="concept" maxlength="200" autocomplete="off"></label></section>
 <section class="step"><h2>Affinities</h2>
   <p class="hint" id="affHint"></p>
-  <div class="aff" id="aff"></div></section>
+  <div class="aff" id="aff"></div>
+  <p id="affNote" aria-live="polite"></p></section>
 <section class="step"><h2>Skill points</h2>
   <p class="hint" id="pointHint"></p>
   <p><b id="left" aria-live="polite"></b> <button id="clearPoints">Clear the points</button></p>
@@ -98,8 +99,8 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 let W, E, ch;   // the setting, its engine, the character (character-code.js: only the choices)
 
 const blank = setting => {
-  const w = SETTINGS.find(s => s.id === setting) || SETTINGS[0], { categories, values } = w.rules.creation.affinities;
-  return { setting: w.id, name: "", concept: "", affinities: Object.fromEntries(categories.map((c, i) => [c, values[i]])), points: {}, items: [] };
+  const w = SETTINGS.find(s => s.id === setting) || SETTINGS[0];
+  return { setting: w.id, name: "", concept: "", affinities: {}, points: {}, items: [] };   // Custom: the player sets the affinities
 };
 const context = () => ({ skills: W.skills, catalog: W.catalog });
 const problems = () => E.creationProblems(ch, context());
@@ -113,18 +114,17 @@ function start(character) {
   W = SETTINGS.find(s => s.id === character.setting) || SETTINGS[0];
   E = RpgSimpleEngine.create(W.rules);
   // A draft from an older page: leave out what is gone.
-  const empty = blank(W.id), fits = E.creationProblems({ ...character, name: "x", points: { ...character.points } }, context()).every(p => !p.startsWith("Affinities"));
-  ch = { ...empty, ...character, setting: W.id, affinities: fits ? character.affinities : empty.affinities,
+  const { affinities: { categories, values }, skillPoints } = W.rules.creation;
+  ch = { ...blank(W.id), ...character, setting: W.id, affinities: Object.fromEntries(Object.entries(character.affinities).filter(([c, v]) => categories.includes(c) && values.includes(v))),
     points: Object.fromEntries(W.skills.map(s => [s.id, character.points[s.id]]).filter(([, n]) => Number.isInteger(n) && n > 0)),
     items: character.items.filter(i => Object.hasOwn(W.catalog, i.id)) };
   if (pointsLeft() < 0) ch.points = {};
-  const { affinities: { categories, values }, skillPoints } = W.rules.creation;
   $("settingStep").hidden = SETTINGS.length < 2;
   $("setting").innerHTML = SETTINGS.map(s => `<label><input type="radio" name="setting" value="${s.id}"${s === W ? " checked" : ""}> <b>${esc(s.name)}</b> <span class="hint">${esc(s.description)}</span></label>`).join("");
   $("quick").parentNode.hidden = !W.quickStarts.length;
-  $("quick").innerHTML = W.quickStarts.map(q => `<button data-quick="${q.id}"><b>${esc(q.name)}</b><small>${esc(q.text)}</small></button>`).join("");
-  $("affHint").textContent = `What comes naturally: ${values.map(v => "one +" + v).join(", ")}. The bonus goes on every skill of that kind. Choosing one swaps it with the other.`;
-  $("aff").innerHTML = categories.map(c => `<label>${cap(c)} <select data-aff="${c}">${values.map(v => `<option value="${v}">+${v}</option>`).join("")}</select></label>`).join("");
+  $("quick").innerHTML = `<button id="custom"><b>Custom</b><small>Choose your own affinities, skills and gear.</small></button>` + W.quickStarts.map(q => `<button data-quick="${q.id}"><b>${esc(q.name)}</b><small>${esc(q.text)}</small></button>`).join("");
+  $("affHint").textContent = `What comes naturally: ${values.map(v => "one +" + v).join(", ")}. The bonus goes on every skill of that kind.`;
+  $("aff").innerHTML = categories.map(c => `<label>${cap(c)} <select data-aff="${c}"><option value="">Choose</option>${values.map(v => `<option value="${v}">+${v}</option>`).join("")}</select></label>`).join("");
   $("pointHint").textContent = `Spend ${skillPoints} points on any skills. Each point is +1. You roll d100: the skill or lower succeeds.`;
   $("skills").innerHTML = categories.map(c => `<h3>${cap(c)}</h3>` + W.skills.filter(s => s.category === c).map(s =>
     `<div class="row"><span class="what">${esc(s.name)}</span><button data-minus="${s.id}" aria-label="One point less on ${esc(s.name)}">&minus;</button><span class="n" id="p-${s.id}"></span><button data-plus="${s.id}" aria-label="One point more on ${esc(s.name)}">+</button><span class="sum" id="v-${s.id}"></span></div>`).join("")).join("");
@@ -147,7 +147,9 @@ const itemText = i => (i.type === "weapon" ? weaponText(i) : i.type === "armor" 
 function draw() {
   try { localStorage.setItem(STORE, CharacterCode.fileText(ch)); } catch (e) { /* no storage: the page still works */ }
   const s = E.characterSummary(ch, context()), left = pointsLeft(), wrong = problems(), ok = !wrong.length;
-  for (const el of document.querySelectorAll("[data-aff]")) el.value = ch.affinities[el.dataset.aff];
+  for (const el of document.querySelectorAll("[data-aff]")) el.value = String(ch.affinities[el.dataset.aff] ?? "");
+  const { categories, values } = W.rules.creation.affinities, unset = categories.filter(c => ch.affinities[c] === undefined), twice = values.filter(v => categories.filter(c => ch.affinities[c] === v).length > 1);
+  $("affNote").innerHTML = [...twice.map(v => `+${v} is used more than once: each value goes to one kind.`), unset.length ? `Still to choose: ${unset.map(cap).join(", ")}.` : ""].filter(Boolean).map(x => `<span class="bad">${x}</span>`).join(" ") || '<span class="good">All three are set.</span>';
   for (const k of W.skills) {
     const n = ch.points[k.id] || 0;
     $("p-" + k.id).textContent = n;
@@ -160,6 +162,7 @@ function draw() {
   $("clearPoints").disabled = !Object.keys(ch.points).length;
   for (const p of W.packages) document.querySelector(`[data-package="${p.id}"]`).classList.toggle("on", sameItems(packageItems(p), ch.items));
   for (const q of W.quickStarts) document.querySelector(`[data-quick="${q.id}"]`).classList.toggle("on", isQuick(q));
+  if ($("custom")) $("custom").classList.toggle("on", !W.quickStarts.some(isQuick));
   $("items").innerHTML = ch.items.map(it => { const i = W.catalog[it.id]; return `<div class="row"><span class="what">${esc(i.name)}<small>${esc(itemText(i))}</small></span><button data-less="${i.id}" aria-label="One ${esc(i.name)} less">&minus;</button><span class="n">${it.qty}</span><button data-more="${i.id}" aria-label="One ${esc(i.name)} more">+</button><span class="sum">${i.slots * it.qty} Slot${i.slots * it.qty === 1 ? "" : "s"}</span></div>`; }).join("") || '<p class="hint">Nothing yet.</p>';
   const armors = ch.items.filter(i => W.catalog[i.id].type === "armor").reduce((a, i) => a + i.qty, 0), cap10 = W.rules.encumbrance.capacity, over = s.slots > cap10;
   $("load").innerHTML = `<b>${s.slots} Slots: ${esc(cap(s.load))}.</b> ${over ? `<span class="bad">${esc(s.effect)}. ${cap10} Slots or fewer have no penalty.</span>` : `No penalty up to ${cap10}.`}${armors > 1 ? ' <span class="bad">Only your best armor counts.</span>' : ""}`;
@@ -202,10 +205,11 @@ document.addEventListener("click", ev => {
   else if (d.minus) { ch.points[d.minus] = (ch.points[d.minus] || 0) - 1; if (ch.points[d.minus] < 1) delete ch.points[d.minus]; }
   else if (d.more) change(d.more, 1);
   else if (d.less) change(d.less, -1);
-  else if (d.quick) {
-    const q = W.quickStarts.find(x => x.id === d.quick), started = (Object.keys(ch.points).length || ch.items.length) && !W.quickStarts.some(isQuick);
+  else if (d.quick || b.id === "custom") {
+    const q = W.quickStarts.find(x => x.id === d.quick), started = [ch.affinities, ch.points, ch.items].some(x => Object.keys(x).length) && !W.quickStarts.some(isQuick);
     if (!replaceOk(started, "your affinities, points and gear")) return;
-    ch.affinities = { ...q.affinities }; ch.points = { ...q.points }; ch.items = packageItems(W.packages.find(p => p.id === q.package));
+    if (!q) { ch.affinities = {}; ch.points = {}; ch.items = []; }
+    else { ch.affinities = { ...q.affinities }; ch.points = { ...q.points }; ch.items = packageItems(W.packages.find(p => p.id === q.package)); }
   } else if (d.package) {
     if (!replaceOk(ch.items.length && !W.packages.some(p => sameItems(packageItems(p), ch.items)), "the gear in your list")) return;
     ch.items = packageItems(W.packages.find(p => p.id === d.package));
@@ -221,9 +225,7 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", ev => {
   const el = ev.target;
   if (el.dataset.aff) {
-    const v = Number(el.value), other = Object.keys(ch.affinities).find(c => c !== el.dataset.aff && ch.affinities[c] === v);
-    if (other) ch.affinities[other] = ch.affinities[el.dataset.aff];
-    ch.affinities[el.dataset.aff] = v;
+    if (el.value === "") delete ch.affinities[el.dataset.aff]; else ch.affinities[el.dataset.aff] = Number(el.value);
     draw();
   } else if (el.name === "setting") {
     if (!replaceOk(ch.items.length || Object.keys(ch.points).length, "your points and gear: each setting has its own")) { start(ch); return; }

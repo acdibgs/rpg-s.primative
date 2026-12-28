@@ -29,7 +29,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
   1. One page, `src/create.html`, linked from the home page. It works on a phone, and offline once saved.
   2. Steps: choose the setting, name the character, assign affinities, spend skill points, choose a starting package or gear, review.
   3. It follows the rules as you go: points left, Slots used, Armor, Health, and what being overloaded does. It says what is wrong and does not let you finish until it is fixed. Gear is a starting package or free choice, and the GM has the last word on it.
-  4. Quick start: a few ready-made spreads (hunter, scout, healer and talker) that fill in the skills and gear and can then be changed.
+  4. Quick start: a few ready-made spreads (hunter, scout, healer and talker) that fill in the skills and gear and can then be changed. Or Custom, where the player sets the affinities and everything else by hand (Ben, 2026-12-28).
   5. It offers only what the chosen setting has: its skills, packages and gear. Ride and Shoot appear only with their modules.
   6. The result: a character file to save, a short code to paste to the GM, and a sheet to print.
   7. GM tool: "Add a character from a file or code", next to the party. It checks the character again and shows any problem. The GM can accept it anyway.

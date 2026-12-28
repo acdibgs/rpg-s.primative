@@ -1444,12 +1444,16 @@ module.exports = [
     page: "create",
     code: `
       const click = sel => document.querySelector(sel).click(), txt = id => $(id).textContent;
+      const aff = (c, v) => { const el = document.querySelector('[data-aff="' + c + '"]'); el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); };
       const type = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); };
       ok("nothing chosen: cannot finish", $("copy").disabled && $("save").disabled && $("print").disabled && txt("problems").includes("Give the character a name") && txt("problems").includes("15 left") && $("codeBox").hidden);
-      ok("one setting: no choice of setting, no Shoot or Ride", $("settingStep").hidden && !$("v-shoot") && !$("v-ride") && txt("v-throw") === "skill 10");
+      ok("one setting: no choice of setting, no Shoot or Ride", $("settingStep").hidden && !$("v-shoot") && !$("v-ride"));
+      ok("Custom to start with: no affinity set, the player chooses each", $("custom").classList.contains("on") && document.querySelector('[data-aff="physical"]').value === "" && txt("affNote").includes("Still to choose: Physical, Mental, Social") && txt("v-throw") === "skill 0" && txt("problems").includes("Affinities must be"));
       type("name", "Ada <i>x</i>");
-      const sel = document.querySelector('[data-aff="mental"]'); sel.value = "10"; sel.dispatchEvent(new Event("change", { bubbles: true }));
-      ok("affinities swap, so they stay legal", ch.affinities.mental === 10 && ch.affinities.physical === 5 && ch.affinities.social === 0 && txt("v-track") === "skill 10");
+      aff("mental", "10"); aff("physical", "10");
+      ok("nothing changes by itself; the same value twice is pointed out", ch.affinities.mental === 10 && ch.affinities.physical === 10 && ch.affinities.social === undefined && txt("affNote").includes("+10 is used more than once") && txt("affNote").includes("Still to choose: Social"));
+      aff("physical", "5"); aff("social", "0");
+      ok("one of each: set", txt("affNote") === "All three are set." && txt("v-track") === "skill 10" && !txt("problems").includes("Affinities"));
       for (let i = 0; i < 17; i++) click('[data-plus="track"]');
       ok("15 points at most, all on one skill if you like", ch.points.track === 15 && txt("v-track") === "skill 25" && txt("left") === "0 points left" && document.querySelector('[data-plus="move"]').disabled);
       ok("ready to finish, names are escaped", !$("copy").disabled && txt("problems").includes("Ready") && !document.querySelector("#sheet i") && txt("sheet").includes("Ada <i>x</i>"));
@@ -1469,6 +1473,10 @@ module.exports = [
       start(CharacterCode.read(localStorage.getItem(STORE)).character);
       ok("the draft is kept in the browser", $("name").value === "Ada <i>x</i>" && ch.points.throw === 5);
       ok("no sideways scrolling", document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+      $("custom").click();
+      ok("Custom after a quick start clears the choices, not the name", !Object.keys(ch.affinities).length && !ch.items.length && pointsLeft() === 15 && $("name").value === "Ada <i>x</i>" && $("custom").classList.contains("on"));
+      aff("social", "10"); start(CharacterCode.read(localStorage.getItem(STORE)).character);
+      ok("a half-made choice is kept in the draft", ch.affinities.social === 10 && Object.keys(ch.affinities).length === 1);
       $("again").click();
       ok("start again clears it", !$("name").value && !ch.items.length && pointsLeft() === 15);`
   },
