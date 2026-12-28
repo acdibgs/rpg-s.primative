@@ -24,7 +24,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 
 - Date: 2026-12-27
 - From: content
-- Status: Open
+- Status: Accepted
 - Asked: let `opposition` in an encounter (`encounters.yaml` of an adventure, and the shared file) list people as well as creatures. The GM tool can already put hostile NPCs in a fight by hand; this lets an adventure prepare them.
   1. An entry has either `creature` (as today) or `npc`, never both. `npc` is an NPC role id, and `name` is what the table calls them:
 
@@ -49,7 +49,7 @@ The content log points here with one line, e.g. "CR-002 in proposals.md".
 - Rules: none. NPCs already use the same rules as characters.
 - Order: can be built before CR-026. The example above needs CR-026 for Shoot and the revolver; Primitive's raiders with clubs can test it sooner.
 - Touches: `core/schemas/encounters/encounter.schema.json`, `scripts/check-data.js`, `engine/gm.template.html`, `scripts/build-rules.js` if a page's cover art comes from a fight with no creature, tests, `docs/data.md`, `docs/tools.md`, the next GM tool version.
-- Decision:
+- Decision: 2026-12-27, Accepted (Ben). Status recorded by content at Ben's word; not built yet, the rules side does the work.
 
 ---
 
