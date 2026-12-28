@@ -94,7 +94,7 @@ Current TLs are the `tl:` fields in `app/data/creatures/*.yaml` (the list is in 
 
 ## Secrets and when they expire
 
-Values never go in the repo. Ben keeps them encrypted with `Secrets-Load.ps1` in the folder above the repo (it loads them as environment variables). Never print a value; test a secret with a read-only call. Check this table at the start of a session and warn Ben 2 weeks before a date. When a secret is renewed, store the new value with the script, update the place it is used, and update its row.
+Values never go in the repo. Ben keeps them encrypted with `Secrets-Load.ps1` at `C:\Users\benst\OneDrive\Documents\dev\Secrets-Load.ps1` (outside the repo; it stays there when the repo moves, CR-029; it loads them as environment variables). Never print a value; test a secret with a read-only call. Check this table at the start of a session and warn Ben 2 weeks before a date. When a secret is renewed, store the new value with the script, update the place it is used, and update its row.
 
 | Secret | Used for | Where it is set | Expires |
 |---|---|---|---|
