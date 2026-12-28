@@ -24,6 +24,9 @@ label.yaml{ display:inline-block; padding:8px 14px; border-radius:6px; cursor:po
 .unitThreat{ font-size:13px; color:#555; margin:4px 0; }
 .calc{ background:#7c3aed; color:white; }
 .remove{ background:#dc2626; color:white; }
+.codes{ margin:6px 0; font-size:13px; }
+.codes textarea{ width:100%; box-sizing:border-box; }
+.member select.weapon{ width:auto; max-width:100%; }
 .gunRow, .gunNote{ display:none; }
 body.guns .gunRow{ display:list-item; }
 body.guns .gunNote{ display:block; }
@@ -47,6 +50,11 @@ canvas{ border:1px solid #ccc; margin-top:20px; }
         <label class="add yaml">Add from YAML
             <input type="file" accept=".yaml,.yml" multiple hidden onchange="loadYaml(this, 'sideA')">
         </label>
+        <details class="codes"><summary>Add from a character code</summary>
+            <textarea id="sideACodes" rows="3" placeholder="Paste one or more codes from the Make a character page (each starts with RPGS1.)"></textarea>
+            <button class="add" onclick="addCodes('sideA')">Add</button>
+            <label>or open character files <input type="file" accept=".json" multiple onchange="loadCharacterFiles(this, 'sideA')"></label>
+        </details>
         <div id="sideAMessage" class="message"></div>
         <button class="calc" onclick="humansForSide('sideA')">Humans for 50/50 vs this side</button>
         <div id="sideACalc" class="unitThreat"></div>
@@ -59,6 +67,11 @@ canvas{ border:1px solid #ccc; margin-top:20px; }
         <label class="add yaml">Add from YAML
             <input type="file" accept=".yaml,.yml" multiple hidden onchange="loadYaml(this, 'sideB')">
         </label>
+        <details class="codes"><summary>Add from a character code</summary>
+            <textarea id="sideBCodes" rows="3" placeholder="Paste one or more codes from the Make a character page (each starts with RPGS1.)"></textarea>
+            <button class="add" onclick="addCodes('sideB')">Add</button>
+            <label>or open character files <input type="file" accept=".json" multiple onchange="loadCharacterFiles(this, 'sideB')"></label>
+        </details>
         <div id="sideBMessage" class="message"></div>
         <button class="calc" onclick="humansForSide('sideB')">Humans for 50/50 vs this side</button>
         <div id="sideBCalc" class="unitThreat"></div>
@@ -85,11 +98,15 @@ canvas{ border:1px solid #ccc; margin-top:20px; }
 <script>
 /* RPG-Simple rules engine (engine/engine.js), inlined by scripts/build-sim.js. Do not edit here. */
 /*{{ENGINE}}*/
+/* A character as a code or file (engine/character-code.js, window.CharacterCode). */
+/*{{CHARCODE}}*/
 </script>
 
 <script>
 /* Game rules from core/data/rules/*.yaml, inlined by scripts/build-sim.js. */
 const RULES = /*{{RULES}}*/null;
+/* Each setting's skills and gear, only to read characters (CR-033). */
+const SETTINGS = /*{{SETTINGS}}*/null;
 const ENGINE = RpgSimpleEngine.create(RULES);
 
 /* The simulator uses the engine for all of the mechanic. */
@@ -131,6 +148,7 @@ function addCombatant(containerId, combatant = null){
 Type <select class="type">${options}</select>
 <br><br>
 <ul>
+${unit.attacks ? `<li>Weapon <select class="weapon">${unit.attacks.map((a, i) => `<option value="${i}"></option>`).join("")}</select></li>` : ""}
 ${field("HP", "hp", unit.health)}
 ${field("Strike", "strike", unit.strike)}
 ${field("Dodge", "dodge", unit.dodge)}
@@ -144,6 +162,18 @@ ${field("Armor", "armor", unit.armor)}
 <button class="remove" onclick="this.parentElement.remove(); updateThreat();">Remove</button>`;
 
     div.querySelector(".name").value = unit.name;
+    /* A character from a code: another weapon brings its own skill, damage and gun. */
+    if(unit.attacks){
+        const menu = div.querySelector(".weapon");
+        unit.attacks.forEach((a, i) => { menu.options[i].textContent = attackText(a); });
+        menu.onchange = () => {
+            const a = unit.attacks[Number(menu.value)];
+            div.querySelector(".strike").value = a.skill;
+            div.querySelector(".damage").value = a.damage;
+            setGun(div, a.tags);
+        };
+        setGun(div, unit.tags);
+    }
     document.getElementById(containerId).appendChild(div);
     updateThreat();
 }
@@ -182,6 +212,74 @@ function fromYaml(entry){
     return { unit, notes };
 }
 
+/* The page starts with a sample unit on each side. An untouched one makes room for the first unit from a file or code,
+   so it does not fight along unnoticed. */
+const SAMPLES = {};
+function addSample(containerId, unit){
+    addCombatant(containerId, unit);
+    SAMPLES[containerId] = { member: document.getElementById(containerId).lastElementChild, was: JSON.stringify(readRoster(containerId)[0]) };
+}
+function dropSample(containerId, messages){
+    const s = SAMPLES[containerId], side = document.getElementById(containerId);
+    delete SAMPLES[containerId];
+    if(!s || side.children.length !== 1 || side.firstElementChild !== s.member || JSON.stringify(readRoster(containerId)[0]) !== s.was) return;
+    messages.push("Removed the sample " + readRoster(containerId)[0].name + ".");
+    s.member.remove();
+}
+
+/* ---------- Characters from the Make a character page (CR-033) ---------- */
+const GUN_TAGS = ["repeating", "singleShot"];
+function setGun(div, tags){
+    const tag = GUN_TAGS.find(t => (tags || []).includes(t)) || "";
+    div.querySelector(".gun").value = tag;
+    if(tag && !firearmsOn()){ document.getElementById("firearms").checked = true; toggleFirearms(); }
+}
+const attackText = a => `${a.name} (${a.skillName} ${a.skill}, damage ${a.damage})`;
+
+/* One read character: { unit, message }, or an error when its setting is not in this simulator. */
+function fromCharacter(ch){
+    const name = ch.name || "No name", setting = SETTINGS.find(s => s.id === ch.setting);
+    if(!setting) throw new Error(`${name} was made for ${ch.setting ? '"' + ch.setting + '"' : "an unknown setting"}, which this simulator does not have. Use a newer simulator.`);
+    const sum = ENGINE.characterSummary(ch, setting);
+    const attacks = ENGINE.personAttacks({ skills: sum.skills, items: ch.items.map(i => i.id), health: sum.health }, setting.catalog)
+        .map(a => ({ ...a, skillName: (setting.skills.find(s => s.id === a.action) || { name: a.action }).name }));
+    const best = attacks[0], wrong = ENGINE.creationProblems(ch, setting);
+    return {
+        unit: { name, type: "Character", health: sum.health, strike: best.skill, dodge: sum.skills.dodge, damage: best.damage, armor: sum.armor, tags: best.tags, attacks },
+        message: `Added ${name} (${setting.name}): ${attackText(best)}, TL ${best.tl}.` + (wrong.length ? " Not by the creation rules: " + wrong.join(" ") : "")
+    };
+}
+/* Adds every character of the texts; returns how many could not be read. */
+function addCharacters(texts, containerId){
+    const messages = [];
+    let bad = 0;
+    for(const { label, text } of texts){
+        const found = CharacterCode.readAll(text);
+        found.forEach((r, i) => {
+            const which = label || (found.length > 1 ? "Code " + (i + 1) : "");
+            try{
+                if(!r.ok) throw new Error(r.why);
+                const { unit, message } = fromCharacter(r.character);
+                dropSample(containerId, messages);
+                addCombatant(containerId, unit);
+                messages.push(message);
+            }
+            catch(error){ bad++; messages.push("Not added" + (which ? ", " + which : "") + ": " + error.message); }
+        });
+    }
+    document.getElementById(containerId + "Message").textContent = messages.join("\n");
+    return bad;
+}
+function addCodes(containerId){
+    const box = document.getElementById(containerId + "Codes");
+    if(!addCharacters([{ text: box.value }], containerId)) box.value = "";
+}
+async function loadCharacterFiles(input, containerId){
+    const texts = await Promise.all(Array.from(input.files).map(async f => ({ label: f.name, text: await f.text() })));
+    input.value = "";
+    addCharacters(texts, containerId);
+}
+
 async function loadYaml(input, containerId){
     const messages = [];
 
@@ -193,6 +291,7 @@ async function loadYaml(input, containerId){
 
             entries.forEach(entry => {
                 const { unit, notes } = fromYaml(entry);
+                dropSample(containerId, messages);
                 addCombatant(containerId, unit);
                 messages.push("Added " + unit.name + (notes.length ? " (" + notes.join("; ") + ")" : ""));
             });
@@ -540,8 +639,8 @@ document.getElementById("runBtn").addEventListener("click", runSimulation);
 document.getElementById("exportBtn").addEventListener("click", exportCSV);
 
 /* Default units */
-addCombatant("sideA", { name:"Hunter", type:"Character", health:20, strike:20, dodge:20, damage:6, armor:1 });
-addCombatant("sideB", { name:"Raider", type:"Character", health:20, strike:20, dodge:20, damage:6, armor:1 });
+addSample("sideA", { name:"Hunter", type:"Character", health:20, strike:20, dodge:20, damage:6, armor:1 });
+addSample("sideB", { name:"Raider", type:"Character", health:20, strike:20, dodge:20, damage:6, armor:1 });
 </script>
 </body>
 </html>

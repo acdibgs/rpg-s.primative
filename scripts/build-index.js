@@ -26,7 +26,7 @@ const TOOLS = [
   {
     prefix: "sim4v",
     name: "Combat Simulator",
-    text: "Pit two sides against each other thousands of times: win chances, Threat Level (TL) per unit and side, a histogram, CSV export and the \"Humans for 50/50\" calculator."
+    text: "Pit two sides against each other thousands of times: win chances, Threat Level (TL) per unit and side, a histogram, CSV export, characters from their code, and the \"Humans for 50/50\" calculator."
   }
 ];
 

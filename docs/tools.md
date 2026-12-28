@@ -24,6 +24,8 @@ Details for work on `engine/sim.template.html`, `engine/gm.template.html` and th
 
 Features: two sides, per-unit and per-side TL, live TL comparison and guide win chance, Monte Carlo runs, histogram, CSV export, "Add from YAML" (loads files from settings/primitive/data/creatures), and the "Humans for 50/50" calculator. Edit `engine/sim.template.html` (UI) or `engine/engine.js` (mechanic); the build puts the version in the title and h1. js-yaml is embedded.
 
+Characters from their code (v0.62, CR-033): "Add from a character code" on each side takes one or more codes (a whole chat is fine) or saved character files from the Make a character page. The member gets the weapon that gives the character's TL (ties: the higher skill, then damage), its skill as Strike, and a menu with every other weapon and skill. A gun ticks Firearms. A character that breaks the creation rules is added with a note; an unknown setting is refused. The sample unit each side starts with is removed when the first unit comes from a code or a YAML file, unless it was changed: it used to fight along unnoticed. For this the simulator holds each setting's skills and gear: build a new version when those change, as with the GM tool.
+
 YAML import maps: name, health (number or {max,current}/{value}), skills.strike, skills.dodge, damage (default 6), armor (number or {value}); type Creature if `behavior` is present.
 
 Combat in the simulator: initiative d100 once, lowest first, random tie-break, fixed order; each unit attacks a random living enemy; units at 0 HP lose their turns; 500-round cap, a draw if both sides stand (since v0.56; the calculator scores a draw as 0.5). No movement, range, strategy or behavior, on purpose.

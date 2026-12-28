@@ -69,5 +69,15 @@
     } catch (e) { return no("The code is damaged: copy it again."); }
   }
 
-  return { FORMAT, VERSION, clean, code, fileText, read };
+  /**
+   * Every character in a text, e.g. a chat with a code from each player, or one file's text:
+   * [{ ok: true, character } or { ok: false, why }], in order. A bad code does not stop the others.
+   */
+  function readAll(input) {
+    const s = String(input == null ? "" : input).slice(0, 50 * MAX);
+    const codes = /^\s*\ufeff?\s*\{/.test(s) ? [] : s.replace(/\s+/g, "").split(/(?=RPGS\d+\.)/).filter(x => /^RPGS\d+\./.test(x));
+    return codes.length ? codes.map(read) : [read(s)];
+  }
+
+  return { FORMAT, VERSION, clean, code, fileText, read, readAll };
 });
