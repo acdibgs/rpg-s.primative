@@ -1,0 +1,4 @@
+# An optional rule module (CR-025). A setting turns it on in its setting.yaml.
+id: firearms
+name: Firearms
+description: Guns, the Shoot skill, reloading and cover.

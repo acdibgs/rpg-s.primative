@@ -755,29 +755,23 @@ function weaponOptions(c) {
     if (!w || w.type !== "weapon") continue;
     for (const a of w.actions || []) {
       out.push({ value: id + ":" + a, label: `${w.name} (${skillName(a)}, dmg ${w.damage})`, damage: w.damage,
-                 mode: a === RULES.combat.attackSkills.ranged ? "ranged" : "melee" });
+                 mode: E.attackMode(a) });
     }
   }
   return out;
 }
 
+/** The attack skills of a unit by id (Strike, Throw, and Shoot with the firearms module). */
+const attackValues = skills => Object.fromEntries(Object.values(E.attackSkills).map(id => [id, skills[id] || 0]));
 /** Engine unit for a party member with one weapon option. */
 function charUnit(c, weapon) {
-  return { id: c.id, strike: c.skills.strike, throw: c.skills.throw, dodge: c.skills.dodge,
+  return { id: c.id, ...attackValues(c.skills), dodge: c.skills.dodge,
            damage: weapon ? weapon.damage : CAT.unarmed.damage, armor: armorOf(c),
            health: c.health, maxHealth: c.maxHealth, dead: !!c.dead, traits: [] };
 }
 
-/** Best TL over the weapons the character carries (the attack skill that weapon uses), at max Health. */
-function charTL(c) {
-  let best = 0;
-  for (const w of weaponOptions(c)) {
-    const u = { ...charUnit(c, w), health: c.maxHealth };   // TL is at max Health, not current
-    if (w.mode === "ranged") u.strike = 0; else u.throw = 0;
-    best = Math.max(best, E.threatLevel(u));
-  }
-  return best;
-}
+/** Best TL over the weapons the character carries (the attack skill that weapon uses), at max Health, not current. */
+const charTL = c => E.personTL({ skills: c.skills, items: (c.items || []).map(it => it.id), health: c.maxHealth }, CAT);
 
 function blankSkills(v) { const s = {}; SKILL_IDS.forEach(id => { s[id] = v; }); return s; }
 
@@ -849,14 +843,11 @@ const npcRole = key => NPC_ROLES.find(r => r.key === key);
 useSetting(settingById() || SETTINGS[0]);
 const tierOf = id => COMPETENCE.find(c => c.id === id);
 /** A role template's skills at a competence tier (npcs.md): the listed skills shift so the best equals the tier. */
-function npcFromTemplate(key, name, id, competence, picks) {
+function npcFromTemplate(key, name, id, competence, picks, own = {}) {   // own: { skills, equipment } of an encounter's person (CR-030)
   const { t, prof, label } = npcRole(key);
-  const other = Number.isFinite(t.otherSkills) ? t.otherSkills : t.skillStructure ? t.skillStructure.other : 0;
-  const skills = blankSkills(other);
   const tier = tierOf(competence);
-  const listed = picks && t.skillStructure ? specialistSkills(t.skillStructure, picks) : t.skills;
-  Object.assign(skills, tier && listed ? E.competenceSkills(listed, tier.primarySkill) : listed || {});
-  const items = prof ? t.equipmentByProfession[prof] : t.equipment || [];
+  const { skills, items } = E.npcSheet(t, { skillIds: SKILL_IDS, profession: prof, primary: tier && tier.primarySkill,
+    listed: picks && t.skillStructure ? specialistSkills(t.skillStructure, picks) : t.skills, skills: own.skills, equipment: own.equipment });
   return newCharacter({ id, name: name || label, concept: label + (tier ? ", " + tier.name : ""), kind: "npc", skills,
                         items: items.filter(i => CAT[i]), health: t.health, movement: t.movement });
 }
@@ -1122,9 +1113,9 @@ function removeEnemy(i) { S.setup.enemies.splice(i, 1); numberEnemies(); commit(
 function enemyTemplateUnit(e) {
   if (e.kind === "creature") {
     const cr = creatureById(e.creatureId);
-    return { strike: cr.skills.strike, throw: cr.skills.throw, dodge: cr.skills.dodge, damage: cr.damage, armor: cr.armor, health: cr.health };
+    return { ...attackValues(cr.skills), dodge: cr.skills.dodge, damage: cr.damage, armor: cr.armor, health: cr.health };
   }
-  return npcFromTemplate(e.templateId, e.name, "preview", e.competence, e.picks);
+  return npcFromTemplate(e.templateId, e.name, "preview", e.competence, e.picks, e);
 }
 /** Creatures: the measured tl from the data (authoritative). NPCs: the formula with their best weapon. */
 function enemyTL(e) {
@@ -1141,7 +1132,7 @@ function renderThreat() {
     const ratio = enemyTLsum / partyTL, band = E.difficulty(ratio);
     html += `<br>Enemy / Party = <b>${Math.round(ratio * 100)}%</b>: <b>${esc(band.name)}</b>, about ${Math.round(E.guideWinChance(ratio))}% party win chance (simulated guide).`;
   }
-  const warn = [];
+  const warn = (S.setup.notPlaced || []).map(x => `Not in this fight: ${x}, which this setting does not have. Add it by hand.`);
   const kinds = [...new Map(S.setup.enemies.filter(e => e.kind === "creature").map(e => [e.creatureId, e])).values()];
   for (const e of kinds) {
     const cr = creatureById(e.creatureId);
@@ -1149,7 +1140,7 @@ function renderThreat() {
     const anyone = party.some(c => weaponOptions(c).some(w => E.canHurt(charUnit(c, w), def, { mode: w.mode })));
     if (party.length && !anyone) warn.push(`No one in the party can hurt the ${cr.name} (Dodge ${cr.skills.dodge || 0}, Armor ${cr.armor}): Deadly whatever the TL.`);
   }
-  S.setup.enemies.filter(e => e.kind === "npc" && !e.picks && npcRole(e.templateId) && npcRole(e.templateId).t.skillStructure)
+  S.setup.enemies.filter(e => e.kind === "npc" && !e.picks && !e.skills && npcRole(e.templateId) && npcRole(e.templateId).t.skillStructure)
     .forEach(e => warn.push(`${e.name} is a Specialist with no skills picked: every skill is ${npcRole(e.templateId).t.skillStructure.other}.`));
   party.filter(c => specialistGap(c)).forEach(c => warn.push(`${c.name}: ${specialistGap(c)}`));
   S.setup.enemies.filter(e => e.kind === "npc" && e.picks).forEach(e => {
@@ -1183,7 +1174,7 @@ function engineUnit(u, weapon) {
   const h = health(u), sk = skillsOf(u);
   const armor = u.ref ? armorOf(charById(u.ref)) : u.armor;
   const damage = weapon && Number.isFinite(weapon.damage) ? weapon.damage : u.ref ? CAT.unarmed.damage : u.damage;
-  return { id: u.id, strike: sk.strike || 0, throw: sk.throw || 0, dodge: sk.dodge || 0, damage, armor,
+  return { id: u.id, ...attackValues(sk), dodge: sk.dodge || 0, damage, armor,
            traits: u.traits || [], behavior: u.behavior, health: h.health, maxHealth: h.maxHealth, dead: h.dead,
            isolated: !!u.isolated, tl: u.tl, leader: !!u.leader };
 }
@@ -1201,7 +1192,7 @@ function startCombat() {
                     armor: cr.armor, damage: cr.damage, skills: { ...cr.skills }, traits: [...(cr.traits || [])],
                     behavior: cr.behavior ? { ...cr.behavior } : null, tl: cr.tl };
     } else {
-      const c = npcFromTemplate(e.templateId, e.name, "tmp", e.competence, e.picks);
+      const c = npcFromTemplate(e.templateId, e.name, "tmp", e.competence, e.picks, e);
       const best = weaponOptions(c).sort((a, b) => b.damage - a.damage)[0];
       units[id] = { id, side: "enemy", name: e.name, npc: true, health: c.health, maxHealth: c.maxHealth,
                     armor: armorOf(c), damage: best.damage, weapons: weaponOptions(c), skills: c.skills, traits: [], items: c.items };
@@ -1216,7 +1207,7 @@ function startCombat() {
   recStart();
   setScene(S.combat.name + " (day " + S.day + ")", true);
   clog(`Initiative: ${S.combat.order.map(id => `${unitOf(id).name} ${unitOf(id).init}`).join(", ")}`);
-  S.setup.enemies = []; delete S.setup.encounterId;
+  S.setup.enemies = []; delete S.setup.encounterId; delete S.setup.notPlaced;
   selectTurnDefaults();
   commit();
 }
@@ -1296,9 +1287,9 @@ function renderAttack() {
   const a = unitOf($("atAttacker").value);
   if (!a) return;
   fillSelect($("atTarget"), enemiesOf(a).filter(x => !health(x).dead).map(u => ({ value: u.id, label: u.name + (health(u).health <= 0 ? " (down)" : "") })));
-  const weapons = a.ref ? weaponOptions(charById(a.ref)) : a.npc ? a.weapons : [{ value: "natural", label: `${attackName(a)} (dmg ${a.damage})`, mode: "melee" }];
+  const weapons = attackWeapons(a);
   const best = [...weapons].sort((x, y) => y.damage - x.damage)[0];
-  fillSelect($("atWeapon"), weapons, best && best.value);
+  fillSelect($("atWeapon"), weapons.map(w => (isEmpty(a, w) ? { ...w, label: w.label + " - EMPTY" } : w)), best && best.value);
   if ($("atWeapon").dataset.attacker !== a.id) {   // new attacker: start on their best weapon
     if (best) $("atWeapon").value = best.value;
     $("atWeapon").dataset.attacker = a.id;
@@ -1336,6 +1327,11 @@ function renderAttack() {
     hint += `<br>${esc(t.name)}: Dodge ${du.dodge} (Resistance ${res}), Armor ${du.armor}.` +
             (E.canHurt(au, du, { mode: w && w.mode }) ? "" : ` <span class="warn">${esc(a.name)} cannot hurt ${esc(t.name)} with this attack.</span>`);
   }
+  const gun = gunOf(chosenWeapon(a));
+  if (gun) {
+    const n = emptyGuns(a, gun), of = gunCount(a, gun), how = E.slowReload(CAT[gun]) ? "Movement and Action" : "an Action";
+    hint += `<br>${esc(itemName(gun))}: ${esc(gunTags(CAT[gun]))}.` + (n ? ` <span class="warn">${of > 1 ? `${n} of ${of} empty` : "Empty"}.</span> <button class="small" onclick="reloadGun()">Reload (${how})</button>` : "");
+  }
   $("atHint").innerHTML = hint;
 }
 
@@ -1356,11 +1352,48 @@ function recStart() {
 function rec(ev) { const c = C(); if (c && !c.ended && c.rec) c.rec.events.push({ round: c.round, ...ev }); }
 const recDown = u => { const h = health(u); return { down: h.health <= 0, dead: !!h.dead || !!u.fled }; };
 
+/*
+ * Guns (CR-026, the firearms module). u.empty = { weaponId: how many of them are empty }: a unit with two revolvers
+ * has two guns. It lives in the combat, so every gun is loaded when a fight starts.
+ */
+const gunOf = w => (w && w.mode === "firearm" ? w.value.split(":")[0] : "");
+const gunTags = item => (item.tags || []).map(t => ((RULES.firearms || { tags: {} }).tags[t] || { name: t }).name).join(", ");
+function gunCount(u, id) { return (u.ref ? charById(u.ref).items : u.items || []).filter(it => it.id === id).reduce((n, it) => n + (it.qty || 1), 0) || 1; }
+const emptyGuns = (u, id) => ((u && u.empty) || {})[id] || 0;
+const isEmpty = (u, w) => !!u && !!gunOf(w) && emptyGuns(u, gunOf(w)) >= gunCount(u, gunOf(w));
+const attackWeapons = a => (a.ref ? weaponOptions(charById(a.ref)) : a.npc ? a.weapons : [{ value: "natural", label: `${attackName(a)} (dmg ${a.damage})`, mode: "melee", damage: a.damage }]);
+const chosenWeapon = a => { const ws = attackWeapons(a); return ws.find(x => x.value === $("atWeapon").value) || ws[0]; };
+/** Reload the chosen gun: the turn's Action, and for a Slow gun the Movement too. */
+function reloadGun(anyway) {
+  const c = C(), a = unitOf($("atAttacker").value), id = a && gunOf(chosenWeapon(a));
+  if (!id || !emptyGuns(a, id)) return;
+  if (isOut(a)) return show("atResult", `${a.name} cannot act.`, false);
+  const now = c.turnNo || 0, slow = E.slowReload(CAT[id]);
+  const why = anyway ? "" : attackRefusal(a) || (slow && (c.moved || {})[unitKey(a)] === now ? `${a.name} has already moved, and the ${itemName(id)} takes the whole turn to reload.` : "");
+  if (why) {
+    $("atResult").className = "result bad";
+    $("atResult").innerHTML = `${esc(why)} <button class="small red" onclick="reloadGun(true)">Reload anyway</button> <span class="hint">(a ruling; logged)</span>`;
+    return;
+  }
+  a.empty[id]--;
+  if (a.id === c.order[c.turn]) {
+    (c.attacked = c.attacked || {})[a.id] = now;
+    (c.reloaded = c.reloaded || {})[a.id] = now;
+    if (slow) (c.moved = c.moved || {})[unitKey(a)] = now;
+  }
+  const text = `${a.name} reloads the ${itemName(id)}${slow ? " (the whole turn)" : ""}.${anyway ? " Reload anyway (GM)." : ""}`;
+  if (unitSeen(a)) plog(`${a.name} reloads.`);
+  rec({ type: "state", key: unitKey(a), text, ...recDown(a) });
+  show("atResult", text, true);
+  clog(text);
+  commit();
+}
+
 /** CR-016: why an attack is refused (one Action per turn, on your own turn), or "". */
 function attackRefusal(a) {
   const c = C(), cur = unitOf(c.order[c.turn]);
   if (cur && a.id !== cur.id) return `Not ${a.name}'s turn (it is ${cur.name}'s).`;
-  if ((c.attacked || {})[a.id] === (c.turnNo || 0)) return `${a.name} has already attacked this turn.`;
+  if ((c.attacked || {})[a.id] === (c.turnNo || 0)) return `${a.name} has already ${(c.reloaded || {})[a.id] === (c.turnNo || 0) ? "reloaded" : "attacked"} this turn.`;
   return "";
 }
 /** Can the players see this unit? Party members always; an enemy when its token stands on a revealed hex. */
@@ -1383,8 +1416,8 @@ function doAttack(anyway) {
       $("atResult").innerHTML = `${esc(why)} <button class="small red" onclick="doAttack(true)">Attack anyway</button> <span class="hint">(a Ready action or a ruling; logged)</span>`;
       return;
     }
-    const weapons = a.ref ? weaponOptions(charById(a.ref)) : a.npc ? a.weapons : [{ value: "natural", mode: "melee", damage: a.damage }];
-    const w = weapons.find(x => x.value === $("atWeapon").value) || weapons[0];
+    const w = chosenWeapon(a);
+    if (isEmpty(a, w)) throw new Error(`The ${itemName(gunOf(w))} is empty. Reload it first.`);
     const au = engineUnit(a, w), du = engineUnit(t);
     const attackerFlags = {}, defenderFlags = {};
     document.querySelectorAll(".atFlag").forEach(f => { if (f.checked) (f.dataset.side === "a" ? attackerFlags : defenderFlags)[f.dataset.when] = true; });
@@ -1395,7 +1428,7 @@ function doAttack(anyway) {
     const r = E.resolve({ skill: skillVal, roll, difficulty: $("atDiff").value, tierModifier,
                           resistance: E.resistance(du.dodge) + tm.resistanceModifier });
     const damage = r.success ? E.damageFor(au, du, r.step) : 0;
-    const attackSkillId = RULES.combat.attackSkills[w.mode];
+    const attackSkillId = E.attackSkills[w.mode];
     const weaponName = w.value === "natural" ? attackName(a) : (CAT[w.value.split(":")[0]] || {}).name || "";
     let text = `${a.name} attacks ${t.name}${weaponName ? " with " + weaponName : ""} (${skillName(attackSkillId)} ${skillVal}, ${diffLabel($("atDiff").value)}` +
                `, Resistance ${E.resistance(du.dodge) + tm.resistanceModifier}${tierModifier ? ", tier " + signed(tierModifier) : ""}` +
@@ -1411,6 +1444,11 @@ function doAttack(anyway) {
         c.venom.push(t.id);
         text += `\n${t.name} is envenomed (one Venom roll at the end of the encounter).`;
       }
+    }
+    const gun = gunOf(w), emptied = gun && E.emptiesGun(CAT[gun], r);
+    if (emptied) {
+      a.empty = { ...a.empty, [gun]: emptyGuns(a, gun) + 1 };
+      text += `\n${gunCount(a, gun) > 1 ? "One" : "The"} ${itemName(gun)} is empty.`;
     }
     if ((a.traits || []).includes("packHunter")) c.packTarget = t.id;
     if (a.ref) text += afterRoll(charById(a.ref), attackSkillId, r, $("atPractice").checked);
@@ -1864,7 +1902,7 @@ function adventureBlock(t) {
   const a = t.adventure && adventureById(t.adventure);
   if (!a) return "";
   const st = advState(t), list = a.scenes || [];
-  const attackSkills = Object.values(RULES.combat.attackSkills);
+  const attackSkills = Object.values(E.attackSkills);
   const scenes = list.map(sc => {
     const diff = sc.difficulty || "normal", ss = st.scenes[sc.id] || {};
     const hazards = (sc.hazardIds || []).filter(h => E.hazard(h)), encounters = (sc.encounterIds || []).filter(encounterById);
@@ -1931,12 +1969,19 @@ function bestAt(skill) {
   return S.party.filter(c => !c.dead && c.health > 0)
     .reduce((best, c) => !best || (c.skills[skill] || 0) > (best.skills[skill] || 0) ? c : best, undefined);
 }
-/** A sample encounter's creatures go to the Combat setup. */
+/** An encounter's creatures and people (CR-030) go to the Combat setup; an entry this setting does not have is named there. */
 function sendEncounter(id) {
   const e = encounterById(id);
   S.setup.enemies = [];
-  for (const o of e.opposition || []) if (o.creature && creatureById(o.creature))
-    for (let i = 0; i < (o.count || 1); i++) S.setup.enemies.push({ kind: "creature", creatureId: o.creature, name: creatureById(o.creature).name });
+  S.setup.notPlaced = [];
+  for (const o of e.opposition || []) {
+    const cr = o.creature && creatureById(o.creature), key = o.npc && npcRoleKey({ role: o.npc, profession: o.profession });
+    const enemy = cr ? { kind: "creature", creatureId: cr.id, name: cr.name }
+      : key && npcRole(key) ? { kind: "npc", templateId: key, name: o.name, baseName: o.name, competence: o.competence, skills: o.skills, equipment: o.equipment } : null;
+    if (enemy) for (let i = 0; i < (o.count || 1); i++) S.setup.enemies.push({ ...enemy });
+    else S.setup.notPlaced.push(`${o.count || 1} x ${o.name || o.creature || o.npc || "an entry"}`);
+  }
+  if (S.setup.notPlaced.length) log(`${e.name}: not in this fight: ${S.setup.notPlaced.join(", ")}.`);
   numberEnemies();
   S.setup.encounterId = id;   // a loaded map may have start hexes for it (CR-020)
   $("cbName").value = e.name;
@@ -2437,7 +2482,7 @@ function renderMap() {
       (sel.down ? "" : sel.aquatic ? `<div>Aquatic: water is normal ground${sel.waterMovement ? `; ${sel.waterMovement} hexes when the whole move is in water` : ""}.</div>` : `<div class="hint">Shallow water counts as difficult ground, deep water as extreme (and a River Crossing Move roll to enter it).</div>`);
     if (at) {
       const others = tokens.filter(t => t.key !== sel.key && m.tokens[t.key]);
-      const melee = sel.weapons.filter(w => w.mode === "melee"), ranged = sel.weapons.filter(w => w.mode === "ranged" && w.range);
+      const melee = sel.weapons.filter(w => w.mode === "melee"), ranged = sel.weapons.filter(w => w.mode !== "melee" && w.range);
       const reach = Math.max(1, ...melee.map(w => w.reach || 1));
       side += others.length ? `<table>${others.map(t => {
         const d = hexDistance(at, m.tokens[t.key]);
@@ -2814,13 +2859,13 @@ function shareHeard(d, from) {
 }
 /** What an item does, for the player's kit list. */
 function itemWhat(it) {
-  if (it.type === "weapon") return [`Damage ${it.damage}`, it.reach ? `reach ${it.reach}` : "", it.range ? `range ${it.range}` : "", (it.actions || []).map(skillName).join(", ")].filter(Boolean).join(", ");
+  if (it.type === "weapon") return [`Damage ${it.damage}`, it.reach ? `reach ${it.reach}` : "", it.range ? `range ${it.range}` : "", (it.actions || []).map(skillName).join(", "), gunTags(it).toLowerCase()].filter(Boolean).join(", ");
   if (it.type === "armor") return `Armor ${it.armor}`;
   return it.effect || it.purpose || "";
 }
 /** The difficulty of an attack at distance d (core rules, Reach and Range): a difficulty id, or "" if it cannot reach. */
 function attackDifficulty(item, mode, d) {
-  if (mode !== "ranged") return d <= (item.reach || 1) ? "normal" : "";
+  if (mode === "melee") return d <= (item.reach || 1) ? "normal" : "";
   for (const b of RULES.combat.rangeBands) if (b.upTo !== undefined && d <= b.upTo * item.range) return b.difficulty;
   return "";
 }
@@ -2855,10 +2900,10 @@ function playerState(ch) {
       const d = hexDistance(at, p);
       out.targets.push({ name: u.name, c: p.c, r: p.r, dist: d, attacks: weaponOptions(ch).map(w => {
         const [id, action] = w.value.split(":"), item = CAT[id], value = ch.skills[action] || 0, diff = attackDifficulty(item, w.mode, d);
-        const ok = diff && diff !== "impossible";
+        const me = Object.values(c.units).find(x => x.ref === ch.id), empty = isEmpty(me, w), ok = diff && diff !== "impossible" && !empty;
         return { weapon: item.name, skill: skillName(action), value, damage: item.damage, diff: ok ? cap(diff) : "",
                  roll: ok ? value + RULES.resolution.difficultyModifiers[diff] : null,
-                 note: ok ? "" : w.mode === "ranged" ? "too far" : `out of reach (reach ${item.reach || 1})` };
+                 note: ok ? "" : empty ? "empty: reload first" : w.mode !== "melee" ? "too far" : `out of reach (reach ${item.reach || 1})` };
       }) });
     }
   }

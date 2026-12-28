@@ -116,9 +116,31 @@
       return resolve({ ...options, roll: d100(rng) });
     }
 
-    /** Attack skill a unit uses: Strike for melee, Throw for ranged. */
+    // Attack mode -> skill: the core's melee and ranged, and firearm with the firearms module (CR-026).
+    const F = rules.firearms || { attackSkills: {}, tags: {} };
+    const attackSkills = { ...C.attackSkills, ...F.attackSkills };
+
+    /** Attack skill a unit uses: Strike for melee, Throw for ranged, Shoot for a firearm. */
     function attackSkill(unit, mode = "melee") {
-      return num(unit[C.attackSkills[mode]]);
+      return num(unit[attackSkills[mode]]);
+    }
+
+    /** The attack mode of a weapon action ("strike" -> "melee"). */
+    function attackMode(action) {
+      return Object.keys(attackSkills).find(m => attackSkills[m] === action) || "melee";
+    }
+
+    const tagsOf = weapon => ((weapon && weapon.tags) || []).map(t => F.tags[t]).filter(Boolean);
+
+    /** Is the gun empty after this shot? r: the result of resolve() or attack(). */
+    function emptiesGun(weapon, r) {
+      return tagsOf(weapon).some(t => t.emptyAfterEveryShot ||
+        (t.emptyOnFailureMargin !== undefined && !r.success && !r.hit && !r.pushedDown && r.margin >= t.emptyOnFailureMargin));
+    }
+
+    /** Does reloading this gun take the whole turn (Movement and Action), not only the Action? */
+    function slowReload(weapon) {
+      return tagsOf(weapon).some(t => t.fullRoundReload);
     }
 
     /** Damage of a hit at a given success step (0 = Basic). */
@@ -129,7 +151,7 @@
 
     /**
      * One attack. Only the attacker rolls; the defender's Dodge gives Resistance.
-     * Returns { roll, hit, tier, damage }.
+     * Returns { roll, hit, tier, damage, margin, pushedDown }.
      */
     function attack(attacker, defender, rng, options = {}) {
       const r = resolve({
@@ -140,7 +162,7 @@
         resistance: resistance(defender[C.defenseSkill]) + num(options.resistanceModifier)
       });
       const damage = r.success ? damageFor(attacker, defender, r.step) : 0;
-      return { roll: r.roll, hit: r.success, tier: r.tier, damage };
+      return { roll: r.roll, hit: r.success, tier: r.tier, damage, margin: r.margin, pushedDown: !!r.pushedDown };
     }
 
     /** Exact average damage of one attack (no randomness). */
@@ -832,11 +854,12 @@
 
     // ----------------------------------------------------------- TL
 
-    /** Unit TL by the formula. Uses the better of Strike and Throw. */
+    /** Unit TL by the formula. Uses the best attack skill; tags: those of the gun it fights with (a single-shot gun halves Offense). */
     function threatLevel(unit) {
-      const strike = Math.max(num(unit.strike), num(unit.throw));
+      const strike = Math.max(...Object.values(attackSkills).map(s => num(unit[s])));
+      const divisor = tagsOf(unit).reduce((d, t) => d * (t.offenseDivisor || 1), 1);
       const offense = Math.max(strike - T.offense.strikeOffset, 0) *
-                      Math.max(num(unit.damage) - T.offense.damageOffset, 0);
+                      Math.max(num(unit.damage) - T.offense.damageOffset, 0) / divisor;
       const mult = band(T.durability.dodgeMultipliers, Math.max(0, num(unit.dodge)), "min", "max").multiplier;
       const durability = Math.max(num(unit.health), 0) * mult *
                          (T.durability.armorOffset + num(unit.armor)) / T.durability.armorDivisor;
@@ -867,8 +890,30 @@
       return pts[pts.length - 1][1];
     }
 
+    /**
+     * What an NPC of a role has: { skills, items }. In this order: the role's other-skills value for every id in
+     * skillIds, its listed skills, moved to a competence tier (primary: the tier's value), then own skills. items are
+     * the role's (a Specialist's by profession), or own equipment in their place.
+     *   listed   other listed skills than the role's (a Specialist's picks)
+     */
+    function npcSheet(template, { skillIds = [], profession, primary, listed = template.skills, skills = {}, equipment } = {}) {
+      const other = Number.isFinite(template.otherSkills) ? template.otherSkills : template.skillStructure ? template.skillStructure.other : 0;
+      const shifted = listed && Number.isFinite(primary) ? competenceSkills(listed, primary) : listed;
+      const byRole = profession ? (template.equipmentByProfession || {})[profession] : template.equipment;
+      return { skills: { ...Object.fromEntries(skillIds.map(id => [id, other])), ...shifted, ...skills }, items: [...(equipment || byRole || [])] };
+    }
+
+    /** TL of a person by the formula: the best weapon carried (or Unarmed) with the skill it uses, and the best armor. */
+    function personTL({ skills, items = [], health = H.baseHealth }, catalog) {
+      const carried = items.map(id => catalog[id]).filter(Boolean);
+      const armor = Math.max(0, ...carried.filter(i => i.type === "armor").map(i => i.armor));
+      const weapons = [catalog.unarmed, ...carried].filter(w => w && w.type === "weapon");
+      return Math.max(0, ...weapons.flatMap(w => (w.actions || []).map(a => threatLevel({
+        [a]: skills[a], dodge: skills[C.defenseSkill], damage: w.damage, armor, health, tags: a === attackSkills.firearm ? w.tags : undefined }))));
+    }
+
     return {
-      rules, d100, resistance, resolve, check, attackSkill, attack, damageFor,
+      rules, d100, resistance, resolve, check, attackSkills, attackSkill, attackMode, emptiesGun, slowReload, attack, damageFor,
       expectedDamage, canHurt, healthState, scaledHealth,
       healthEffects, applyDamage, naturalRecovery, resolveFirstAid, firstAid,
       practiceRequired, awardPractice, recordFailure, raiseSkills, endOfSession,
@@ -876,7 +921,7 @@
       recipeUnits, canCraft, resolveCraft, craft, repairNeeds,
       resolveHarvest, harvestCreature, isSpoiled,
       hazard, hazardDifficulty, resolveHazard, hazardCheck,
-      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills,
+      difficultySteps, travelDifficulty, encounterTable, encounterFor, isEncounter, competenceSkills, npcSheet, personTL,
       traitDef, hasTrait, activeTraits, attackTraitModifiers, traitResistance, detectionDifficulty,
       venomKills, resolveVenom, venomCheck, behavior, chooseTarget, shouldRetreat,
       threatLevel, sideThreatLevel, difficulty, guideWinChance,
@@ -884,5 +929,5 @@
     };
   }
 
-  return { create, seededRng, version: "0.12.0" };
+  return { create, seededRng, version: "0.14.0" };
 });

@@ -41,7 +41,7 @@
     "skills": {
       "type": "object",
       "propertyNames": {
-        "enum": ["move", "jump", "climb", "sneak", "strike", "throw", "dodge", "track",
+        "enum": ["move", "jump", "climb", "sneak", "strike", "throw", "shoot", "dodge", "track",
                  "survival", "craft", "firstAid", "persuade", "intimidate", "deceive"]
       },
       "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 }

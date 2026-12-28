@@ -14,11 +14,12 @@ const RULE_FILES = {
   hazards: "hazards/hazards.yaml",
   traits: "traits/traits.yaml",
   behaviors: "behaviors/behaviors.yaml",
-  threatLevel: "rules/threat_level.yaml"
+  threatLevel: "rules/threat_level.yaml",
+  firearms: "rules/firearms.yaml"
 };
 
 // These belong to a rule module: a setting without it (or the core alone) has no such rules.
-const MODULE_OF = { harvesting: "wilderness", hazards: "wilderness", crafting: "crafting" };
+const MODULE_OF = { harvesting: "wilderness", hazards: "wilderness", crafting: "crafting", firearms: "firearms" };
 
 function loadRules(L = layout) {
   const rules = {};

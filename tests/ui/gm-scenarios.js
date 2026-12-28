@@ -52,6 +52,8 @@ const FAKE_NET = `
   };
   const tick = ms => new Promise(r => setTimeout(r, ms));`;
 
+const FIREARMS = require("js-yaml").load(require("fs").readFileSync(require("path").join(__dirname, "../../modules/firearms/data/rules/firearms.yaml"), "utf8"));
+
 module.exports = [
   {
     name: "builder and party",
@@ -1294,6 +1296,84 @@ module.exports = [
       ok("a West save opens in West", SETTING.id === "west" && S.party[0].name === "Ada");
       loadSaveText(JSON.stringify({ ...old, setting: "moon" }), "moon.json");
       ok("a save of an unknown setting is refused", $("loadDialogBody").textContent.includes("not in this GM tool") && SETTING.id === "west" && S.party[0].name === "Ada");`
+  },
+  {
+    name: "guns: Shoot, empty, Reload, two guns, a slow gun (v0.38, CR-026)",
+    code: `
+      const $ = id => document.getElementById(id);
+      ok("Primitive has no Shoot and no gun", !SKILL_IDS.includes("shoot") && !E.attackSkills.firearm);
+      const w = JSON.parse(JSON.stringify(SETTINGS[0]));
+      w.id = "west"; w.name = "West"; w.modules = ["firearms"];
+      w.rules.firearms = ${JSON.stringify(FIREARMS)};
+      w.data.skills.push({ id: "shoot", name: "Shoot", category: "physical" });
+      const gun = (id, name, damage, range, tags) => { w.data.catalog[id] = { id, name, type: "weapon", slots: 1, damage, range, actions: ["shoot"], tags }; };
+      gun("revolver", "Revolver", 10, 8, ["repeating"]); gun("matchlock", "Matchlock", 12, 8, ["singleShot", "slow"]);
+      SETTINGS.push(w); S.setting = "west";
+      renderAll();
+      const ada = newCharacter({ name: "Ada", kind: "pc", skills: { ...blankSkills(10), shoot: 30 }, items: ["revolver", "matchlock"] });
+      S.party.push(ada); commit();
+      ok("TL: the revolver with Shoot", charTL(ada) === E.threatLevel({ shoot: 30, dodge: 10, damage: 10, armor: 0, health: 20 }));
+      S.setup.enemies.push({ kind: "creature", creatureId: "bear", name: "Bear" }); startCombat();
+      const c = C(), u = Object.values(c.units).find(x => x.ref), foe = Object.values(c.units).find(x => !x.ref);
+      const myTurn = () => { do nextTurn(); while (c.order[c.turn] !== u.id); };
+      const shoot = (weapon, roll) => { $("atAttacker").value = u.id; $("atWeapon").value = weapon + ":shoot"; renderAttack(); $("atRoll").value = roll; doAttack(); };
+      const button = () => [...$("atHint").querySelectorAll("button")].find(b => b.textContent.startsWith("Reload"));
+      myTurn(); shoot("revolver", 79);
+      ok("a miss by 49: still loaded", $("atResult").textContent.includes("Shoot 30") && !isEmpty(u, { mode: "firearm", value: "revolver:shoot" }) && !button());
+      myTurn(); shoot("revolver", 80);
+      ok("a miss by 50: empty, and the page says so", $("atResult").textContent.includes("The Revolver is empty.") && $("atWeapon").selectedOptions[0].textContent.includes("EMPTY") && button().textContent === "Reload (an Action)");
+      button().click();
+      ok("no reload in the same turn", $("atResult").textContent.includes("already attacked this turn") && emptyGuns(u, "revolver") === 1);
+      myTurn(); shoot("revolver", 5);
+      ok("an empty gun does not shoot", $("atResult").textContent.includes("is empty. Reload it first"));
+      $("atRoll").value = "";
+      S.map.tokens["c:" + ada.id] = { c: 1, r: 1 }; S.map.tokens["u:" + foe.id] = { c: 3, r: 1 }; delete S.map.hidden[hexKey(3, 1)];
+      const seen = () => playerState(ada).targets[0].attacks.find(a => a.weapon === "Revolver");
+      ok("the player's page: empty", seen().roll === null && seen().note === "empty: reload first");
+      button().click();
+      ok("reloaded, and that was the Action", emptyGuns(u, "revolver") === 0 && $("atResult").textContent.includes("Ada reloads the Revolver.") && c.pub[0].includes("Ada reloads."));
+      ok("the player's page: Shoot at the revolver's range", seen().skill === "Shoot" && seen().diff === "Normal" && seen().roll === 30 && playerState(ada).skills.some(s => s.name === "Shoot"));
+      shoot("revolver", 5);
+      ok("no shot in the turn of the reload", $("atResult").textContent.includes("Ada has already reloaded this turn."));
+      $("atRoll").value = "";
+      myTurn(); shoot("matchlock", 5);
+      ok("single-shot: empty after a hit", $("atResult").textContent.includes("The Matchlock is empty.") && button().textContent === "Reload (Movement and Action)");
+      myTurn(); $("atWeapon").value = "matchlock:shoot"; renderAttack();
+      c.moved = { ["c:" + ada.id]: c.turnNo }; button().click();
+      ok("a slow gun is not reloaded after moving", $("atResult").textContent.includes("takes the whole turn") && emptyGuns(u, "matchlock") === 1);
+      myTurn(); $("atWeapon").value = "matchlock:shoot"; renderAttack(); button().click();
+      ok("a slow reload takes Movement too", emptyGuns(u, "matchlock") === 0 && c.moved["c:" + ada.id] === c.turnNo);
+      ada.items.find(i => i.id === "revolver").qty = 2;
+      myTurn(); shoot("revolver", 95);
+      ok("two revolvers: one is empty", $("atResult").textContent.includes("One Revolver is empty.") && $("atHint").textContent.includes("1 of 2 empty") && !$("atWeapon").selectedOptions[0].textContent.includes("EMPTY"));
+      myTurn(); shoot("revolver", 95);
+      ok("the second shoots, then both are empty", $("atHint").textContent.includes("2 of 2 empty") && $("atWeapon").selectedOptions[0].textContent.includes("EMPTY"));`
+  },
+  {
+    name: "people in an encounter go to Combat (v0.39, CR-030)",
+    code: `
+      const $ = id => document.getElementById(id);
+      const prof = Object.keys(npcRole(NPC_ROLES.find(r => r.prof).key).t.equipmentByProfession)[0];
+      DATA.encounters.push({ id: "raid", name: "The Raid", type: "combat", tl: 0, opposition: [
+        { npc: "warrior", name: "Raider", count: 2, skills: { strike: 35, dodge: 25 }, equipment: ["club"] },
+        { creature: "wolf", count: 1 },
+        { npc: "warrior", name: "Raid leader", count: 1, competence: "veteran" },
+        { npc: "specialist", profession: prof, name: "Smith", count: 1, skills: { strike: 30 } },
+        { npc: "sheriff", name: "Sheriff", count: 1 }, { creature: "dragon", count: 2 }] });
+      S.party.push(newCharacter({ name: "Ada", kind: "pc", skills: blankSkills(30), items: ["club"] })); commit();
+      sendEncounter("raid");
+      ok("people and creatures, numbered, in the order listed", S.setup.enemies.map(e => e.name).join() === "Raider 1,Raider 2,Wolf,Raid leader,Smith");
+      ok("TL by the same formula", enemyTL(S.setup.enemies[0]) === E.threatLevel({ strike: 35, dodge: 25, damage: 6, armor: 0, health: 20 }));
+      ok("what cannot be placed is named", $("cbSummary").textContent.includes("Not in this fight: 1 x Sheriff") && $("cbSummary").textContent.includes("2 x dragon") && S.log.some(l => l.text.includes("not in this fight: 1 x Sheriff, 2 x dragon")));
+      ok("own skills count as set for a Specialist", !$("cbSummary").textContent.includes("Smith is a Specialist with no skills"));
+      S.map.start = { raid: [{ c: 5, r: 1 }, { c: 6, r: 1 }, { c: 7, r: 1 }, { c: 8, r: 1 }, { c: 9, r: 1 }] };
+      startCombat();
+      const foes = Object.values(C().units).filter(u => u.side === "enemy");
+      const raider = foes[0], leader = foes[3];
+      ok("their skills, equipment and armor", raider.skills.strike === 35 && raider.skills.move === 35 && raider.items.map(i => i.id).join() === "club" && raider.armor === 0);
+      ok("a tier moves the role's skills", leader.skills.strike === 55 && leader.skills.dodge === 50 && leader.armor === 2);
+      ok("start hexes in the order listed", foes.every((u, i) => S.map.tokens["u:" + u.id].c === 5 + i));
+      ok("the note goes with the fight", S.setup.notPlaced === undefined);`
   },
   {
     name: "old save files load",

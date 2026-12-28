@@ -1,0 +1,19 @@
+# Firearms, from modules/firearms/rules/rpg v0.4 firearms.md. Everything else about a shot is the core attack.
+# The guns are the setting's: weapons with the action shoot, a range, and the tag repeating or singleShot.
+
+# The skill of a gun, next to the core's melee and ranged (core/data/rules/combat.yaml, attackSkills).
+attackSkills:
+  firearm: shoot
+
+# When a gun is empty after a shot. Reloading takes an Action.
+tags:
+  repeating:
+    name: Repeating
+    emptyOnFailureMargin: 50   # a failed roll with this margin or more
+  singleShot:
+    name: Single-shot
+    emptyAfterEveryShot: true
+    offenseDivisor: 2          # Threat Level: it fires every second turn
+  slow:
+    name: Slow
+    fullRoundReload: true      # reloading takes Movement and Action

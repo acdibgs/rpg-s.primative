@@ -28,11 +28,11 @@ const settingIds = (base = root) => fs.readdirSync(path.join(base, "settings"), 
   .sort((a, b) => (b === DEFAULT_SETTING) - (a === DEFAULT_SETTING) || (a < b ? -1 : 1));
 const filesIn = (dir, ext) => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith(ext)).sort() : [];
 
-/** The layout of one setting: the core, the setting's modules, the setting. id null: the core alone. base: another repo root (tests). */
-function layout(id = DEFAULT_SETTING, base = root) {
+/** The layout of one setting: the core, the setting's modules, the setting. id null: the core alone, or with these modules. base: another repo root (tests). */
+function layout(id = DEFAULT_SETTING, base = root, modules = []) {
   const settingDir = id && path.join(base, "settings", id);
   const own = (...p) => settingDir && path.join(settingDir, ...p);
-  const setting = id ? yaml.load(fs.readFileSync(own("setting.yaml"), "utf8")) : { id: null, name: "Core", modules: [] };
+  const setting = id ? yaml.load(fs.readFileSync(own("setting.yaml"), "utf8")) : { id: null, name: "Core", modules };
   const moduleDirs = (setting.modules || []).map(m => {
     const dir = path.join(base, "modules", m);
     if (!fs.existsSync(path.join(dir, "module.yaml"))) throw new Error(`setting ${id}: no module "${m}" (modules/${m}/module.yaml)`);
