@@ -103,6 +103,8 @@ async function main() {
       const isCreate = sc.page === "create", ready = isCreate ? "typeof ch !== 'undefined' && !!ch" : "typeof S !== 'undefined' && typeof renderAll === 'function'";
       await cdp.send("Page.navigate", { url: isCreate ? createUrl : url });
       for (let i = 0; i < 100; i++) { if (await evaluate(ready + " && document.readyState === 'complete'").catch(() => false)) break; await sleep(100); }
+      // Only the default setting (it comes first), whatever else is in settings/; a scenario adds a second one itself.
+      await evaluate("SETTINGS.length = 1; true");
       await evaluate(isCreate ? "localStorage.clear(); window.confirm = () => true; start(blank()); true" : "localStorage.clear(); S = freshState(); window.confirm = () => true; window.alert = m => { throw new Error('alert: ' + m); }; window.realOpen = window.realOpen || window.open; window.open = () => null; commit(); true");
       let checks;
       try {
