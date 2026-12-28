@@ -30,11 +30,11 @@ quickStarts:
   name: Homesteader
   text: Builds, mends and holds on to a claim.
   affinities: {physical: 5, mental: 10, social: 0}
-  points: {craft: 6, survival: 4, shoot: 3, persuade: 2}
+  points: {craft: 4, survival: 3, shoot: 7, persuade: 1}
   package: homesteader
 - id: gambler
   name: Gambler
   text: Reads people, bluffs and bargains. Quick to duck.
   affinities: {physical: 5, mental: 0, social: 10}
-  points: {deceive: 6, persuade: 3, shoot: 4, dodge: 2}
+  points: {deceive: 4, persuade: 2, shoot: 7, dodge: 2}
   package: gambler

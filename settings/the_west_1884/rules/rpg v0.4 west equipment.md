@@ -112,8 +112,8 @@ A new character can start as one of these. Each follows the character creation r
 | Deputy | Physical +10, Mental +0, Social +5 | Shoot 6, Dodge 3, Intimidate 4, Persuade 2 | Deputy |
 | Scout | Physical +10, Mental +5, Social +0 | Track 6, Ride 3, Sneak 3, Shoot 3 | Scout |
 | Doctor | Physical +0, Mental +10, Social +5 | First Aid 8, Persuade 4, Craft 3 | Doctor |
-| Homesteader | Physical +5, Mental +10, Social +0 | Craft 6, Survival 4, Shoot 3, Persuade 2 | Homesteader |
-| Gambler | Physical +5, Mental +0, Social +10 | Deceive 6, Persuade 3, Shoot 4, Dodge 2 | Gambler |
+| Homesteader | Physical +5, Mental +10, Social +0 | Craft 4, Survival 3, Shoot 7, Persuade 1 | Homesteader |
+| Gambler | Physical +5, Mental +0, Social +10 | Deceive 4, Persuade 2, Shoot 7, Dodge 2 | Gambler |
 
 ---
 
