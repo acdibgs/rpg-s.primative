@@ -1,0 +1,18 @@
+# From core/rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
+# player characters. Skills not listed use otherSkills. What a role
+# carries is the setting's: its data/npc_templates/hunter.yaml.
+id: hunter
+name: Hunter
+role: hunter
+description: Hunters provide food, hides, and resources for the community.
+health: 20
+armor: 1
+movement: 3
+skills:
+  track: 40
+  survival: 40
+  throw: 40
+  sneak: 35
+  strike: 30
+otherSkills: 20
+notes: Hunters are often among the most respected members of a settlement because they provide food and valuable resources.

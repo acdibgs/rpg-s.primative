@@ -190,7 +190,8 @@ for (const doc of docs) {
 }
 
 // Bestiary cards: the stats must match the YAML too.
-const bestiary = docs.find(d => /beastiary/.test(d.name));
+const bestiary = docs.find(d => /beastiary/.test(d.name));   // the cards (the setting)
+const framework = docs.find(d => / creatures\.md$/.test(d.name));   // traits and behavior templates (the core)
 const STATS = { Health: "health", Armor: "armor", Movement: "movement", Damage: "damage", Reach: "reach" };
 const SKILLS = { Strike: "strike", Dodge: "dodge", Track: "track", Sneak: "sneak", Survival: "survival" };
 for (const c of creatures) {
@@ -225,17 +226,17 @@ const traitById = new Map(traits.map(t => [t.id, t]));
 const behaviorById = new Map(behaviors.map(b => [b.id, b]));
 const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
-// The YAML must hold exactly the traits and templates the bestiary defines.
+// The YAML must hold exactly the traits and templates the creature rules define.
 function headingsIn(section) {
-  const start = bestiary.lines.findIndex(l => l === "## " + section);
-  const end = bestiary.lines.findIndex((l, i) => i > start && l.startsWith("## "));
-  return bestiary.lines.slice(start, end).filter(l => l.startsWith("### ")).map(l => l.slice(4).trim());
+  const start = framework.lines.findIndex(l => l === "## " + section);
+  const end = framework.lines.findIndex((l, i) => i > start && l.startsWith("## "));
+  return framework.lines.slice(start, end).filter(l => l.startsWith("### ")).map(l => l.slice(4).trim());
 }
 const ruleTraits = headingsIn("Creature Traits"), ruleBehaviors = headingsIn("Behavior Templates");
 if (!sameSet(ruleTraits, traits.map(t => t.name)))
-  fail(`traits.yaml names [${traits.map(t => t.name)}] differ from bestiary [${ruleTraits}]`);
+  fail(`traits.yaml names [${traits.map(t => t.name)}] differ from the creature rules [${ruleTraits}]`);
 if (!sameSet(ruleBehaviors, behaviors.map(b => b.name)))
-  fail(`behaviors.yaml names [${behaviors.map(b => b.name)}] differ from bestiary [${ruleBehaviors}]`);
+  fail(`behaviors.yaml names [${behaviors.map(b => b.name)}] differ from the creature rules [${ruleBehaviors}]`);
 const behaviorTypes = ajv.getSchema("core/behavior.schema.json").schema.properties.type.enum;
 if (!sameSet(behaviorTypes, behaviors.map(b => b.id)))
   fail(`behavior.schema.json types [${behaviorTypes}] differ from behaviors.yaml ids [${behaviors.map(b => b.id)}]`);
@@ -297,6 +298,9 @@ for (const n of npcTemplates) {
   (n.equipment || []).forEach(e => need(carryIds, e, "equipment", `npc ${n.id}`));
   Object.values(n.equipmentByProfession || {}).flat().forEach(e => need(carryIds, e, "equipment", `npc ${n.id}`));
 }
+// An item that needs a rule module is only for settings that use it (CR-025).
+for (const it of [...weapons, ...armors, ...toolkits, ...utilities, ...resources])
+  if (it.module && !layout.setting.modules.includes(it.module)) fail(`item ${it.id}: needs the module "${it.module}", which ${layout.id} does not use`);
 // Starting packages: items exist and add up to the stated total.
 const catalog = loadRules.loadCatalog();
 for (const pk of loadYaml("equipment/packages.yaml").packages) {

@@ -1,6 +1,6 @@
 // Build the site's reading pages from the rules markdown (core, modules, setting: engine/layout.js), one HTML file each (PAGES below):
 //   src/rules.html        the rules: core first, then the companions (the creature cards are left out:
-//                         they are src/bestiary.html, made by build-bestiary.js; the Creature Framework stays)
+//                         they are src/bestiary.html, made by build-bestiary.js)
 //   src/lost-hunter.html  the sample adventure, The Lost Hunter: its players' handout
 //                         (settings/primitive/adventures/lost_hunter/handout.md), How to Play, then the adventure
 //                         (rpg v0.4 training adventure.md)
@@ -21,17 +21,18 @@ const { loadAdventures } = require("./adventures");
 const layout = require("../engine/layout");
 
 const root = path.join(__dirname, "..");
-const ORDER = ["core", "how to play", "equipment", "crafting", "encounters", "adventuring", "npcs", "beastiary", "threat level", "alpine world", "training adventure"];
+const ORDER = ["core", "how to play", "primitive weapons and kits", "equipment", "primitive equipment", "crafting", "encounters", "wilderness", "adventuring", "npcs", "creatures", "beastiary", "threat level", "alpine world", "training adventure"];
 // files: rules file keys, or "handout:<adventure id>" for the setting's adventures/<id>/handout.md;
 // null = every rules file no other page names. The adventure pages are added by allPages().
+const PLAYERS = ["how to play", "primitive weapons and kits"];   // How to Play, then the setting's gear on one page
 const PAGES = [
   { out: "rules.html", files: null, title: "RPG-Simple: the rules", h1: "The rules",
     cover: { kicker: "Rules", title: "The Rules", sub: "The core rules and the companion rules: everything you need to play, in one place.", creatures: ["aurochs", "horse", "ibex", "red_deer"] },
     lead: "The core rules first, then the companion rules, with contents. Generated from the rules markdown, so it always matches it. The creatures are on their own page, the <a href=\"bestiary.html\">bestiary</a>, the players' summary on <a href=\"how-to-play.html\">How to Play</a>, and the sample adventure on <a href=\"lost-hunter.html\">The Lost Hunter</a>. Print it or save it as a PDF from your browser." },
-  { out: "how-to-play.html", files: ["how to play"], title: "RPG-Simple: How to Play", h1: "How to Play",
+  { out: "how-to-play.html", files: PLAYERS, title: "RPG-Simple: How to Play", h1: "How to Play",
     cover: { kicker: "For players", title: "How to Play", sub: "Rolling, weapons and kits, fights, injury and healing: what a player needs at the table.", creatures: ["ibex", "wolf", "chamois"] },
     lead: "The rules a player needs at the table, shared by every adventure: hand it out with an adventure's players' handout. Generated from the rules markdown. The full rules are on <a href=\"rules.html\">the rules</a> page." },
-  { out: "lost-hunter.html", files: ["handout:lost_hunter", "how to play", "training adventure"], title: "The Lost Hunter, an RPG-Simple adventure for Primitive", h1: "The Lost Hunter",
+  { out: "lost-hunter.html", files: ["handout:lost_hunter", ...PLAYERS, "training adventure"], title: "The Lost Hunter, an RPG-Simple adventure for Primitive", h1: "The Lost Hunter",
     cover: { kicker: "Sample adventure", title: "The Lost Hunter", sub: "A first evening for 2 to 4 new players. A young hunter is missing near the river: find him before dark.", creatures: ["chamois", "wolf", "red_deer"] },
     lead: "The sample adventure: a first evening for 2 to 4 new players. The players' handout and How to Play, then the GM quick reference and the full adventure. Generated from the rules markdown and the adventure's handout. The <a href=\"rules.html\">rules</a> and the <a href=\"bestiary.html\">bestiary</a> have their own pages." }
 ];
@@ -68,7 +69,7 @@ function allPages(data) {
   const { adventures, encounters } = loadAdventures(data);
   const extra = adventures.filter(a => a && a.id && !named.has("handout:" + a.id) && fs.existsSync(handoutPart(a.id, data).path)).map(a => {
     const creatures = adventureCreatures(a, encounters);
-    return { out: `adventure-${a.id.replace(/_/g, "-")}.html`, files: ["handout:" + a.id, "how to play"], adventure: a.id,
+    return { out: `adventure-${a.id.replace(/_/g, "-")}.html`, files: ["handout:" + a.id, ...PLAYERS], adventure: a.id,
       title: `${a.title}, an RPG-Simple adventure for Primitive (players' handout)`, h1: a.title,
       cover: { kicker: "Adventure", title: a.title, sub: a.hook || "", creatures: creatures.length ? creatures : ["red_deer"] },
       lead: `The players' handout for ${esc(a.title)}${a.players ? `, for ${esc(String(a.players))} players` : ""}, then How to Play. The GM runs the adventure in the GM tool. Generated from the adventure's handout and the rules markdown. The <a href="rules.html">rules</a> and the <a href="bestiary.html">bestiary</a> have their own pages.` };
@@ -267,7 +268,7 @@ function build() {
   return all.map(p => ({ out: p.out, bytes: p.html.length }));
 }
 
-module.exports = { ORDER, PAGES, HANDOUT, handoutPart, allPages, adventureCreatures, rulesFiles, pageFiles, pageMarkdown, inline, renderFile, render, renderAll, loadDocs, stale, build, outFile };
+module.exports = { ORDER, PAGES, PLAYERS, HANDOUT, handoutPart, allPages, adventureCreatures, rulesFiles, pageFiles, pageMarkdown, inline, renderFile, render, renderAll, loadDocs, stale, build, outFile };
 
 if (require.main === module) {
   for (const { out, bytes } of build()) console.log(`Wrote ${path.relative(root, out)} (${Math.round(bytes / 1024)} KB)`);

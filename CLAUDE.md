@@ -13,9 +13,9 @@ Details live in `docs/`; read the one for the area you work in:
 ## Layout
 
 ```
-core/      The game, always on (CR-025): rules/ (markdown), data/ (YAML: rules, skills, traits, behaviors, generators), schemas/ (JSON schemas for all data)
+core/      The game, always on (CR-025): rules/ (markdown), data/ (YAML: rules, skills, traits, behaviors, generators, NPC roles, common gear), schemas/ (JSON schemas for all data)
 modules/   Optional rules, each with module.yaml, rules/, data/: wilderness (hazards, harvesting), crafting. A module names no setting
-settings/  primitive/: setting.yaml (its modules), rules/, data/ (creatures, equipment, recipes, npc_templates, encounters, world, campaigns), art/, maps/, book.yaml
+settings/  primitive/: setting.yaml (its modules), rules/, data/ (creatures, equipment, recipes, what NPC roles carry, encounters, world, campaigns), art/, maps/, book.yaml
            adventures/<id>/: one folder per adventure (adventure.yaml, optional encounters.yaml, handout.md, maps/; CR-020), read by scripts/adventures.js
            art/: creatures/<creature id>.svg and backgrounds/. Generated: edit scripts/art/creatures.js, run `npm run build:art`. See art/README.md
            maps/: Alpine world maps (alpine maps.html: regional hex map, cross-section, Riverfeld village)
@@ -38,7 +38,7 @@ content-log.md   Content and art changes, one line each (newest first)
 proposals.md     Change requests (CR-nnn) from content and art; the rules side sets the status
 ```
 
-Key rules files, in `core/rules/` (core, how to play, encounters, adventuring, npcs, threat level), `modules/crafting/rules/` and `settings/primitive/rules/` (equipment, beastiary, alpine world, training adventure): `rpg v0.4 core.md` (core rules; was rpg v0.3.3.md, renamed Dec 2026), `rpg v0.4 beastiary.md` (filename spelling is intentional, do not rename; the creature list and cards are generated), `encounters`, `adventuring`, `equipment`, `crafting`, `npcs`, `training adventure`, `rpg v0.4 threat level.md` (TL plan), and `rpg v0.4 alpine world.md` (the setting: Copper Age Alps, about 3300 BCE, the Iceman's world; seasons, altitude bands, hazards, settlements, personas, encounter tables).
+Key rules files, in `core/rules/` (core, how to play, equipment, creatures, encounters, adventuring, npcs, threat level), `modules/` (crafting, wilderness: hazards and harvesting) and `settings/primitive/rules/` (primitive equipment, primitive weapons and kits, beastiary, alpine world, training adventure): `rpg v0.4 core.md` (core rules; was rpg v0.3.3.md, renamed Dec 2026), `rpg v0.4 beastiary.md` (filename spelling is intentional, do not rename; the creature list and cards are generated), `encounters`, `adventuring`, `equipment`, `crafting`, `npcs`, `training adventure`, `rpg v0.4 threat level.md` (TL plan), and `rpg v0.4 alpine world.md` (the setting: Copper Age Alps, about 3300 BCE, the Iceman's world; seasons, altitude bands, hazards, settlements, personas, encounter tables).
 
 ## Core mechanic
 

@@ -1,4 +1,4 @@
-# Creature behavior templates, from settings/primitive/rules/rpg v0.4 beastiary.md
+# Creature behavior templates, from core/rules/rpg v0.4 creatures.md
 # (Behavior Templates). A creature's behavior.type names one of these.
 #
 # targetPriority   Pick the first that applies, in order.

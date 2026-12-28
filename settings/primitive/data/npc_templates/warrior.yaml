@@ -1,18 +1,3 @@
-# From core/rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
-# player characters. Skills not listed use otherSkills. Equipment ids refer
-# to settings/primitive/data/equipment; otherEquipment is items the equipment rules do not list.
-id: warrior
-name: Warrior
-role: warrior
-description: Warriors defend the settlement against hostile creatures, rival groups, and other threats.
-health: 20
-armor: 2
-movement: 3
-skills:
-  strike: 45
-  dodge: 40
-  move: 35
-  intimidate: 30
-otherSkills: 20
+# What a Warrior carries in Primitive, from settings/primitive/rules/rpg v0.4 primitive equipment.md (NPC Equipment).
+# The role is in core/data/npc_templates. Ids refer to the equipment data.
 equipment: [club, spear, thick_hide_armor]
-notes: Warriors frequently act as guards, escorts, scouts, and defenders.

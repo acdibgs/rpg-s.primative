@@ -1,4 +1,4 @@
-// Trait and behavior tests (settings/primitive/rules/rpg v0.4 beastiary.md: Creature Traits,
+// Trait and behavior tests (core/rules/rpg v0.4 creatures.md: Creature Traits,
 // Behavior Templates). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");

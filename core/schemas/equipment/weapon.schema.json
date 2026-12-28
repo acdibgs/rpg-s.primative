@@ -12,6 +12,7 @@
   ],
 
   "properties": {
+    "module": { "description": "The rule module this item needs (CR-025). A setting without it cannot use the item.", "type": "string" },
 
     "damage": {
       "type": "integer",

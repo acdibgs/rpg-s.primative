@@ -4,7 +4,7 @@
 
 **Status:** Playtest Edition. Consolidates v0.3.1 to v0.3.3 and the rules settled since.
 
-**Setting:** Primitive era. The campaign setting is the Copper Age Alps, about 3300 BCE (rpg v0.4 alpine world.md).
+**Setting:** Any. A setting adds its own world, creatures, equipment and adventures, and says which optional rules it uses.
 
 **Purpose:** The core mechanic. The v0.4 companion rules (listed under Companion Rules) build on it.
 
@@ -90,7 +90,7 @@ Characters are created in five steps.
 5. Begin Play
 ```
 
-Starting equipment comes from the starting packages in the equipment rules.
+Starting equipment comes from the setting's starting packages.
 
 ---
 
@@ -450,6 +450,8 @@ Minimum damage:
 
 ## Armor Examples
 
+Each setting lists its own armor. These are Primitive's.
+
 | Armor Kit | Armor |
 | --- | --- |
 | None | 0 |
@@ -698,7 +700,7 @@ Only the most severe difficulty applies.
 
 Difficulty modifiers do not stack.
 
-Hazards (river crossings, rockfall, storms and the like) use these difficulties and tier modifiers. They are listed in the encounters rules.
+Hazards (river crossings, rockfall, storms and the like) use these difficulties and tier modifiers. They are in the hazard rules, for settings that use them.
 
 ---
 
@@ -861,7 +863,7 @@ Water is shallow (calm, up to the waist) or deep (over the head, or fast).
 | Water | Walkers | Aquatic creatures |
 | --- | --- | --- |
 | Shallow | Difficult ground | Normal ground |
-| Deep | Extreme ground, and a River Crossing Move roll when entering it (encounters rules) | Normal ground |
+| Deep | Extreme ground, and a River Crossing Move roll when entering it (hazard rules) | Normal ground |
 
 An Aquatic creature uses its water Movement (bestiary) when its whole move is in water, and its Movement otherwise.
 
@@ -871,7 +873,7 @@ Example: an Alligator (Movement 2, water Movement 4) swims 4 hexes along a river
 
 # Encumbrance
 
-Items occupy Slots. Rate an item's size and weight from 0 to 4; it uses the larger. Tiny items come in bundles of a handful that use 1 Slot. Worn armor counts. The ratings and every item's Slots are in the equipment rules (How Many Slots).
+Items occupy Slots. Rate an item's size and weight from 0 to 4; it uses the larger. Tiny items come in bundles of a handful that use 1 Slot. Worn armor counts. The ratings are in the equipment rules (How Many Slots); the setting lists its items' Slots.
 
 ---
 
@@ -928,22 +930,16 @@ Equipment determines effectiveness.
 
 # Weapons
 
+Every setting has the first three weapons and lists its own. Spear, Bow and Club are examples from Primitive.
+
 | Weapon | Damage | Reach | Range | Actions |
 | --- | --- | --- | --- | --- |
 | Unarmed | 1 | 1 | \- | Strike |
 | Improvised Weapon | 2 | 1 | \- | Strike |
 | Rock (Thrown) | 3 | \- | 3 | Throw |
-| Dart | 2 | \- | 4 | Throw |
-| Flint Knife | 4 | 1 | \- | Strike |
-| Staff | 4 | 2 | \- | Strike |
-| Sling | 4 | \- | 8 | Throw |
 | Spear | 5 | 2 | 5 | Strike, Throw |
 | Bow | 5 | \- | 10 | Throw |
 | Club | 6 | 1 | \- | Strike |
-| Stone Axe | 6 | 1 | \- | Strike |
-| Copper Axe | 6 | 1 | \- | Strike |
-
-Copper is no sharper or deadlier than stone, so a copper weapon has the same numbers as its stone version. Copper holds its edge longer and can be mended or recast (see Repair in the crafting rules). Its real worth is status and trade.
 
 ---
 
@@ -957,9 +953,6 @@ Examples:
 
 ```PlainText
 Club
-Stone Axe
-Copper Axe
-Flint Knife
 Improvised Weapon
 Unarmed
 ```
@@ -1078,7 +1071,7 @@ Notes:
 
 Creatures use the same rules as characters.
 
-The full creature rules (card format, traits, behavior templates, harvesting, Threat Level) are in the bestiary. A creature's stats already include its stat traits (Giant, Keen Tracker, Powerful, Reach Predator, Swift, Thick Hide, Tough); never apply them again.
+The full creature rules (card format, traits, behavior templates, Threat Level) are in the creature rules, and a setting's creatures are in its bestiary. A creature's stats already include its stat traits (Giant, Keen Tracker, Powerful, Reach Predator, Swift, Thick Hide, Tough); never apply them again.
 
 ---
 
@@ -1108,15 +1101,15 @@ These v0.4 files build on the core rules:
 
 | File | Covers |
 | --- | --- |
-| rpg v0.4 equipment.md | Items, Slots, armor, kits, starting packages |
-| rpg v0.4 crafting.md | Recipes, crafting results, repair, copper |
-| rpg v0.4 encounters.md | Encounter design, difficulty, creature behavior, hazards, river crossings |
+| rpg v0.4 how to play.md | The players' rules on one page |
+| rpg v0.4 equipment.md | Slots, kits, common gear |
+| rpg v0.4 creatures.md | Creature cards, traits, behavior |
+| rpg v0.4 encounters.md | Encounter design, difficulty, creature behavior |
 | rpg v0.4 adventuring.md | Building adventures: generation formula, adventure sheet |
-| rpg v0.4 npcs.md | NPC templates, competence tiers, generators |
-| rpg v0.4 beastiary.md | Creatures, traits, behavior, harvesting |
+| rpg v0.4 npcs.md | NPC roles, competence tiers, generators |
 | rpg v0.4 threat level.md | Threat Level (TL) and encounter difficulty |
-| rpg v0.4 alpine world.md | The setting: seasons, bands, travel, encounter tables, folk signs |
-| rpg v0.4 training adventure.md | A first adventure |
+
+A setting adds the optional rules it uses, such as crafting, hazards and harvesting, and its own chapters.
 
 ---
 
@@ -1163,3 +1156,4 @@ Health states scale to maximum Health. Tier modifiers move only successful rolls
 
 Core rules renamed to v0.4 to match the companion rules, with a list of them. Initiative ties broken at random. First Aid at Normal difficulty by default; Medical Kit noted. Critical and Overloaded choose each turn. Slot ratings summarized. Pointers to hazards, creature Movement and stat traits.
 
+The core rules no longer hold a setting's gear: weapons, armor, crafting projects and starting packages are in the setting's equipment chapter. Hazards, harvesting and crafting are optional rules a setting can use. Nothing plays differently.

@@ -1,5 +1,5 @@
 // Crafting and harvesting tests (modules/crafting/rules/rpg v0.4 crafting.md; rpg v0.4
-// beastiary.md: Harvesting). Run: npm test
+// wilderness.md: Harvesting). Run: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");

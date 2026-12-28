@@ -1,29 +1,5 @@
-# Draft from the v0.3.3 / v0.4 rules. Review before use.
+# Primitive's weapons, from settings/primitive/rules/rpg v0.4 primitive equipment.md. Common ones are in core/data/equipment.
 weapons:
-- id: unarmed
-  name: Unarmed
-  type: weapon
-  damage: 1
-  reach: 1
-  actions:
-  - strike
-  slots: 0   # nothing carried
-- id: improvised_weapon
-  name: Improvised Weapon
-  type: weapon
-  damage: 2
-  reach: 1
-  actions:
-  - strike
-  slots: 0   # picked up on the spot
-- id: rock
-  name: Rock
-  type: weapon
-  damage: 3
-  range: 3
-  actions:
-  - throw
-  slots: 1   # carried as a Rock Pouch
 - id: flint_knife
   name: Flint Knife
   type: weapon

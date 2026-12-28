@@ -23,14 +23,17 @@ formats:
 # leaves out (the core rules' own contents list: the book has its own). file can also be a list of parts, each
 # a rules file key or handout:<adventure id> (settings/primitive/adventures/<id>/handout.md), printed one after another.
 chapters:
-  - { file: how to play, title: How to Play, art: ibex }
+  - { file: [how to play, primitive weapons and kits], title: How to Play, art: ibex }
   - { file: core, title: Core Rules, art: aurochs, drop: [Table of Contents] }
   - { file: equipment, title: Equipment, art: boar }
+  - { file: primitive equipment, title: Primitive Equipment, art: bear }
   - { file: crafting, title: Crafting, art: red_deer }
   - { file: encounters, title: Encounters, art: wolf }
+  - { file: wilderness, title: Wilderness, art: snake }
   - { file: adventuring, title: Adventuring, art: chamois }
   - { file: npcs, title: People, art: horse }
-  - { file: beastiary, title: Creatures, art: cave_bear }
+  - { file: creatures, title: Creatures, art: wild_cat }
+  - { file: beastiary, title: Bestiary, art: cave_bear }
   - { file: threat level, title: Threat Level, art: cave_lion }
   - { file: alpine world, title: The Alpine World, art: mammoth }
   - { file: [handout:lost_hunter, training adventure], title: The Lost Hunter, art: lynx }

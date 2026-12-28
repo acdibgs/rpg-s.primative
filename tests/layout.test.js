@@ -35,20 +35,50 @@ test("Primitive: files come from the core, its modules and the setting", () => {
 test("a setting sees only its own modules, and rules files are listed over the layers by name", () => {
   inRepo(base, dir => {
     const w = L.layout("west", dir);
-    assert.ok(w.find("rules/guns.yaml"));
-    assert.equal(w.find("rules/boats.yaml"), null);
+    assert.equal(w.files("rules/guns.yaml").length, 1);
+    assert.equal(w.files("rules/boats.yaml").length, 0);
     assert.throws(() => w.file("rules/boats.yaml"), /no layer of west/);
     assert.deepEqual(w.rulesFiles().map(f => f.file), ["a.md", "b.md"]);
     assert.deepEqual(w.list("rules"), ["rules/guns.yaml"]);
   });
 });
 
-test("a file in two layers and an unknown module are errors", () => {
+test("a value or rules file in two layers and an unknown module are errors", () => {
   inRepo({ ...base, "settings/west/data/rules/guns.yaml": "x: 2\n", "settings/west/rules/b.md": "# B\n" }, dir => {
     const w = L.layout("west", dir);
     assert.throws(() => w.file("rules/guns.yaml"), /more than one layer/);
-    assert.throws(() => w.list("rules"), /more than one layer/);
+    assert.throws(() => w.readYaml("rules/guns.yaml"), /"x" is in more than one layer/);
+    assert.deepEqual(w.list("rules"), ["rules/guns.yaml"]);
     assert.throws(() => w.rulesFiles(), /more than one layer/);
   });
   inRepo({ ...base, "settings/west/setting.yaml": "id: west\nmodules: [trains]\n" }, dir => assert.throws(() => L.layout("west", dir), /no module "trains"/));
+});
+
+test("lists in several layers add up, core first; an id twice is an error", () => {
+  const files = { ...base, "core/data/equipment/weapons.yaml": "weapons: [{ id: rock, slots: 1 }]\n", "settings/west/data/equipment/weapons.yaml": "weapons: [{ id: revolver, slots: 1 }]\n" };
+  inRepo(files, dir => assert.deepEqual(L.layout("west", dir).readYaml("equipment/weapons.yaml").weapons.map(w => w.id), ["rock", "revolver"]));
+  inRepo({ ...files, "settings/west/data/equipment/weapons.yaml": "weapons: [{ id: rock, slots: 2 }]\n" }, dir => assert.throws(() => L.layout("west", dir).readYaml("equipment/weapons.yaml"), /"rock" twice/));
+});
+
+test("tool kits: one rule everywhere, the setting's own name and contents", () => {
+  const files = { ...base, "core/data/equipment/toolkits.yaml": "toolkits: [{ id: medical_kit, name: Medical Kit, slots: 1 }]\n" };
+  const kits = text => ({ ...files, "settings/west/data/equipment/kits.yaml": text });
+  inRepo(kits("kits: { medical_kit: { name: Doctor's Bag, contents: Carbolic and bandages } }\n"), dir =>
+    assert.deepEqual(L.layout("west", dir).readYaml("equipment/toolkits.yaml").toolkits, [{ id: "medical_kit", name: "Doctor's Bag", slots: 1, contents: "Carbolic and bandages" }]));
+  inRepo(kits("kits: { tool_belt: { contents: x } }\n"), dir => assert.throws(() => L.layout("west", dir).readYaml("equipment/toolkits.yaml"), /no kit "tool_belt"/));
+});
+
+test("borrow: one creature or item from another setting, and nothing else", () => {
+  const files = { ...base,
+    "settings/alps/setting.yaml": "id: alps\nmodules: []\n",
+    "settings/alps/data/creatures/wolf.yaml": "id: wolf\n", "settings/alps/data/creatures/bear.yaml": "id: bear\n",
+    "settings/alps/data/equipment/weapons.yaml": "weapons: [{ id: spear }, { id: bow }]\n" };
+  const west = refs => ({ ...files, "settings/west/setting.yaml": `id: west\nmodules: []\nborrow: [${refs}]\n` });
+  inRepo(west("alps/wolf, alps/spear"), dir => {
+    const w = L.layout("west", dir);
+    assert.deepEqual(w.list("creatures"), ["creatures/wolf.yaml"]);
+    assert.equal(w.readYaml("creatures/wolf.yaml").id, "wolf");
+    assert.deepEqual(w.readYaml("equipment/weapons.yaml").weapons.map(x => x.id), ["spear"]);
+  });
+  inRepo(west("alps/dragon"), dir => assert.throws(() => L.layout("west", dir), /borrow "alps\/dragon"/));
 });

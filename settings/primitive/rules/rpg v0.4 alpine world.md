@@ -8,6 +8,8 @@ This chapter adds no new subsystems. It gives the Game Master places, seasons, p
 
 Anything marked *Game assumption* is invented for play and is not historical.
 
+Primitive uses the core rules and two optional rule modules, wilderness (hazards, travel, harvesting) and crafting. Its gear and crafting projects are in "rpg v0.4 primitive equipment", its creatures in "rpg v0.4 beastiary", and a first adventure in "rpg v0.4 training adventure".
+
 ---
 
 ## 1. The Age
@@ -102,9 +104,9 @@ Hazards use existing systems only. Pick a skill, set the difficulty, and use the
 
 Treat falls and cold as the same kinds of injury the core rules already use. Do not invent new damage rules.
 
-River crossings follow "rpg v0.4 encounters": a crossing aid (a log, rope or raft) lowers the difficulty one step (Extreme to Difficult, Difficult to Normal). The tier penalty stays.
+River crossings follow "rpg v0.4 wilderness": a crossing aid (a log, rope or raft) lowers the difficulty one step (Extreme to Difficult, Difficult to Normal). The tier penalty stays.
 
-River crossings: Survival finds a ford, a fallen log or another crossing aid, which makes the crossing one step easier (see Aids in the encounters rules).
+River crossings: Survival finds a ford, a fallen log or another crossing aid, which makes the crossing one step easier (see Aids in the wilderness rules).
 
 ---
 
@@ -213,7 +215,7 @@ NPCs use the existing NPC rules (role, competence tier, equipment, motivation, r
 
 Use the existing weapon and armor tables. Typical items:
 
-- **Weapons:** spear, bow, sling, club, staff, flint knife. A copper axe fights like a stone axe; it is a status item that holds its edge and can be recast (see the equipment and crafting rules).
+- **Weapons:** spear, bow, sling, club, staff, flint knife. A copper axe fights like a stone axe; it is a status item that holds its edge and can be recast (see Copper in Primitive Equipment).
 - **Armor:** hide armor, thick hide armor. Bear-fur caps and hide shoes keep out the cold.
 - **Tools:** flint kit, antler tips, birch-bark containers, backpack frame, fire-making kit (flint, pyrite and tinder fungus), embers carried in bark.
 - **Clothing:** goat leather leggings, sheepskin coats, grass cloaks, hide shoes lined with grass.

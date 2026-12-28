@@ -1,0 +1,17 @@
+# From core/rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
+# player characters. Skills not listed use otherSkills. What a role
+# carries is the setting's: its data/npc_templates/merchant.yaml.
+id: merchant
+name: Merchant
+role: merchant
+description: Merchants specialize in trade, negotiation, and resource exchange.
+health: 20
+armor: 0
+movement: 3
+skills:
+  persuade: 55
+  deceive: 40
+  craft: 35
+  survival: 30
+otherSkills: 15
+notes: Merchants are often well-traveled and possess information about distant groups and opportunities.

@@ -1,0 +1,17 @@
+# From core/rules/rpg v0.4 npcs.md (NPC Roles). NPCs use the same rules as
+# player characters. Skills not listed use otherSkills. What a role
+# carries is the setting's: its data/npc_templates/specialist.yaml.
+#
+# A specialist picks skills to fit the profession: one primary, one
+# secondary, some supporting. The rules do not give Health, Armor or
+# Movement for specialists, so they are left out (use the core defaults).
+id: specialist
+name: Specialist
+role: specialist
+description: Specialists focus on a particular profession or area of expertise.
+skillStructure:
+  primary: 55
+  secondary: 40
+  supporting: 30
+  other: 15
+examples: [Healer, Crafter, Scout, Tracker, Shaman, Animal Handler]

@@ -46,9 +46,9 @@ Azure Static Web Apps deploys the `src` folder on every push to main: https://rp
 | Page | Made by | From |
 |---|---|---|
 | `src/index.html` (home page) | `npm run build:index` (build:gm and build:sim run it too) | `scripts/build-index.js`; links the newest tools in `src/tools/` |
-| `src/rules.html` | `npm run build:rules` | Every rules file except How to Play and the training adventure; the creature cards become a link to the bestiary |
-| `src/how-to-play.html` | `npm run build:rules` | `core/rules/rpg v0.4 how to play.md` (the players' rules, shared by every adventure) |
-| `src/lost-hunter.html` | `npm run build:rules` | `settings/primitive/adventures/lost_hunter/handout.md`, then How to Play, then `settings/primitive/rules/rpg v0.4 training adventure.md` |
+| `src/rules.html` | `npm run build:rules` | Every rules file except How to Play, the gear page and the training adventure; the creature cards become a link to the bestiary |
+| `src/how-to-play.html` | `npm run build:rules` | `core/rules/rpg v0.4 how to play.md` (the players' rules, shared by every adventure), then the setting's gear page (`rpg v0.4 primitive weapons and kits.md`) |
+| `src/lost-hunter.html` | `npm run build:rules` | `settings/primitive/adventures/lost_hunter/handout.md`, then How to Play and the gear page, then `settings/primitive/rules/rpg v0.4 training adventure.md` |
 | `src/adventure-<id>.html` | `npm run build:rules` | One for each other adventure with a `handout.md`: the handout, then How to Play. A page whose adventure or handout is gone is removed by the build (and fails the check until then) |
 | `src/bestiary.html` | `npm run build:bestiary` | `settings/primitive/data/creatures/` and `settings/primitive/art/creatures/` |
 | `src/tools/gmv*.html`, `src/tools/sim4v*.html` | `npm run build:gm -- N.NN`, `npm run build:sim -- N.NN` | The templates in `engine/` with the engine and data inlined; one self-contained file each |

@@ -1,0 +1,27 @@
+# Common weapons, from core/rules/rpg v0.4 equipment.md (Common Gear). Every setting has these.
+# A setting adds its own in settings/<id>/data/equipment (the lists add up, see engine/layout.js).
+weapons:
+- id: unarmed
+  name: Unarmed
+  type: weapon
+  damage: 1
+  reach: 1
+  actions:
+  - strike
+  slots: 0   # nothing carried
+- id: improvised_weapon
+  name: Improvised Weapon
+  type: weapon
+  damage: 2
+  reach: 1
+  actions:
+  - strike
+  slots: 0   # picked up on the spot
+- id: rock
+  name: Rock
+  type: weapon
+  damage: 3
+  range: 3
+  actions:
+  - throw
+  slots: 1   # carried as a Rock Pouch

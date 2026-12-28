@@ -1,4 +1,4 @@
-# Starting equipment packages, from settings/primitive/rules/rpg v0.4 equipment.md.
+# Starting equipment packages, from settings/primitive/rules/rpg v0.4 primitive equipment.md.
 # totalSlots is the total the rules state; npm run check adds up the items.
 packages:
 - id: hunter

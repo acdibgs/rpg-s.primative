@@ -1,0 +1,13 @@
+# What Primitive's tool kits hold, from settings/primitive/rules/rpg v0.4 primitive equipment.md (Tool Kits).
+# The kits themselves (slots, effect) are in the core and the modules. name: only if it differs here.
+kits:
+  crafting_kit:
+    contents: Stone-working tools, shaping tools, cutting implements, and repair materials
+  medical_kit:
+    contents: Herbs, bandages, splints, needles, and similar supplies
+  hunting_kit:
+    contents: Traps, cordage, skinning tools, and preservation materials
+  tracking_kit:
+    contents: Trail markers, tracking aids, and observation tools
+  survival_kit:
+    contents: Fire-making tools, basic shelter materials, and survival supplies

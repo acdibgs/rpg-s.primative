@@ -47,6 +47,8 @@ Because competence values align naturally with the Resistance system, an NPC's e
 
 ## NPC Roles
 
+The setting says what each role usually carries.
+
 ### Commoner
 
 Commoners represent the majority of a settlement's population, including laborers, gatherers, fishers, and family members.
@@ -62,12 +64,6 @@ Commoners represent the majority of a settlement's population, including laborer
 - Persuade 25
 
 All other skills: 15
-
-#### Typical Equipment
-
-- Carry Sack
-- Waterskin
-- Food Rations
 
 #### Notes
 
@@ -93,13 +89,6 @@ Hunters provide food, hides, and resources for the community.
 
 All other skills: 20
 
-#### Equipment
-
-- Spear
-- Hunting Kit
-- Survival Kit
-- Hide Armor
-
 #### Notes
 
 Hunters are often among the most respected members of a settlement because they provide food and valuable resources.
@@ -122,12 +111,6 @@ Warriors defend the settlement against hostile creatures, rival groups, and othe
 - Intimidate 30
 
 All other skills: 20
-
-#### Equipment
-
-- Club
-- Spear
-- Thick Hide Armor
 
 #### Notes
 
@@ -152,12 +135,6 @@ Leaders guide settlements, hunting bands, clans, and families.
 
 All other skills: 25
 
-#### Equipment
-
-- Spear
-- Hide Armor
-- Ceremonial Items
-
 #### Notes
 
 A leader's authority often comes from wisdom, reputation, survival skill, or proven accomplishments rather than physical strength alone.
@@ -180,12 +157,6 @@ Merchants specialize in trade, negotiation, and resource exchange.
 - Survival 30
 
 All other skills: 15
-
-#### Equipment
-
-- Carry Sack
-- Trade Goods
-- Waterskin
 
 #### Notes
 
@@ -216,27 +187,6 @@ Examples include:
 #### Equipment
 
 Equipment should reflect the specialist's profession.
-
-### Healer
-
-- Staff
-- Medical Kit
-- Survival Kit
-- Hide Armor
-
-#### Crafter
-
-- Club
-- Crafting Kit
-- Carry Sack
-- Hide Armor
-
-#### Scout
-
-- Bow
-- Tracking Kit
-- Survival Kit
-- Hide Armor
 
 ---
 

@@ -60,7 +60,7 @@ movement:
   # Water (core rules, Terrain > Water): the ground each kind of water counts
   # as. Aquatic creatures treat all water as normal ground, at their
   # waterMovement when the whole move is in water. Entering deep water takes a
-  # River Crossing Move roll (one of deepWaterHazards, encounters rules).
+  # River Crossing Move roll (one of deepWaterHazards, hazard rules).
   water:
     shallow: difficult
     deep: extreme

@@ -1,0 +1,28 @@
+# Common utility equipment, from core/rules/rpg v0.4 equipment.md (Common Gear). Every setting has these.
+# A setting adds its own in settings/<id>/data/equipment (the lists add up, see engine/layout.js).
+utilities:
+- id: rope
+  name: Rope
+  type: utility
+  slots: 1
+  purpose: Climbing, hauling, trapping
+- id: torch_bundle
+  name: Torch Bundle
+  type: utility
+  slots: 1
+  purpose: Light source
+- id: carry_sack
+  name: Carry Sack
+  type: utility
+  slots: 1
+  purpose: Storage
+- id: bedroll
+  name: Bedroll
+  type: utility
+  slots: 1
+  purpose: Shelter and rest
+- id: tent
+  name: Tent
+  type: utility
+  slots: 2
+  purpose: Shelter

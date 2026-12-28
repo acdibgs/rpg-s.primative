@@ -1,12 +1,11 @@
-# Resources, from modules/crafting/rules/rpg v0.4 crafting.md (Materials),
-# settings/primitive/rules/rpg v0.4 equipment.md (Resources and Trade Goods) and
-# settings/primitive/rules/rpg v0.4 beastiary.md (Harvesting: Resource Types).
+# Resources, from settings/primitive/rules/rpg v0.4 primitive equipment.md
+# (Resources and Trade Goods, Materials, Harvested Resources).
 #
 # category material  Crafting material. One unit = enough for one standard project.
 # category food      Stored food.
 # category harvest   Gained by harvesting creatures (creature harvest: keys).
 #
-# slots from settings/primitive/rules/rpg v0.4 equipment.md. Each harvested unit is one
+# slots from settings/primitive/rules/rpg v0.4 primitive equipment.md. Each harvested unit is one
 # deer-sized share, the same as one Hide.
 # spoilsAfterDays: lost after this many days unless prepared or preserved.
 resources:

@@ -1,0 +1,9 @@
+# Tool kits, from core/rules/rpg v0.4 equipment.md (Tool Kits). A kit keeps one rule (slots, effect)
+# in every setting. A setting gives its contents, and a name if it differs, in its equipment/kits.yaml.
+# Kits that serve a module are in that module.
+toolkits:
+- id: medical_kit
+  name: Medical Kit
+  type: toolkit
+  slots: 1
+  effect: +1 Tier on successful First Aid checks

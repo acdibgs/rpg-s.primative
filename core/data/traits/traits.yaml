@@ -1,4 +1,4 @@
-# Creature traits, from settings/primitive/rules/rpg v0.4 beastiary.md (Creature Traits).
+# Creature traits, from core/rules/rpg v0.4 creatures.md (Creature Traits).
 #
 # kind: stat         The bonus is ALREADY INCLUDED in every creature's stats
 #                    (YAML and bestiary). The engine must NOT apply it again.

@@ -10,6 +10,10 @@
     "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
     "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string", "minLength": 1 },
-    "modules": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_]+$" } }
+    "modules": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+    "borrow": {
+      "description": "Single creatures or items of another setting: <setting>/<id>.",
+      "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_]+/[a-z0-9_]+$" }
+    }
   }
 }

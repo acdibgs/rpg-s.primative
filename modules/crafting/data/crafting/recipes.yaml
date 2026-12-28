@@ -1,0 +1,63 @@
+# Crafting, from modules/crafting/rules/rpg v0.4 crafting.md. The recipes are the setting's, in its
+# data/crafting/recipes.yaml; the two files are read as one (engine/layout.js).
+# Characters do not learn recipes: anyone with the knowledge, materials,
+# tools and time may attempt a project. Roll Craft at the project's
+# Difficulty (resolution.yaml) and apply the result below.
+
+# Time each project scale takes. Projects may be interrupted and finished later.
+scales:
+  simple: One Action
+  standard: One Scene
+  major: One Day
+  large: Several Days
+
+results:
+# materialsLost: none | half (all units together, round down, at least 1;
+# the crafter chooses which) | all. timeFactor 0.5 = half the usual time.
+  criticalFailure:
+    text: All project materials are lost.
+    completed: false
+    materialsLost: all
+  majorFailure:
+    text: Half the project materials are lost (all units together, round down, at least 1; the crafter chooses which). E.g. of 3 units 1 is lost, of 4 units 2, of 1 unit 1.
+    completed: false
+    materialsLost: half
+  failure:
+    text: No progress is made.
+    completed: false
+    materialsLost: none
+  minorFailure:
+    text: No progress is made.
+    completed: false
+    materialsLost: none
+  basicSuccess:
+    text: Project completed successfully.
+    completed: true
+  goodSuccess:
+    text: Project completed efficiently. It takes half its usual time.
+    completed: true
+    timeFactor: 0.5
+  greatSuccess:
+    text: Project completed in half its usual time; recover one material unit used in the project.
+    completed: true
+    timeFactor: 0.5
+    materialsRecovered: 1
+  exceptionalSuccess:
+    text: Project completed in half its usual time; recover one material unit used in the project. Gain 1 Practice Point in Craft even if one has already been earned during the current scene.
+    completed: true
+    timeFactor: 0.5
+    materialsRecovered: 1
+    extraPractice: 1
+
+repair:
+- severity: minor
+  materials: none
+  difficulty: easy
+- severity: significant
+  materials: half
+  difficulty: normal
+- severity: major
+  materials: half
+  difficulty: difficult
+# "half" = half the original materials of each kind, rounded up.
+# Destroyed items cannot be repaired and must be crafted again.
